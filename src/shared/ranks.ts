@@ -24,7 +24,8 @@ export const LEVELS = [
 export type LevelId = (typeof LEVELS)[number]['id']
 
 /** Learning days that reach the weekly goal. */
-export const WEEKLY_GOAL = 4
+export const DEFAULT_WEEKLY_GOAL = 4
+export const weeklyGoal = (progress: LearningProgress) => progress.profile?.weeklyGoal ?? DEFAULT_WEEKLY_GOAL
 
 /** Taste, not a mistake: these coach remarks never cost a rank. */
 const STYLE_RULES = new Set([

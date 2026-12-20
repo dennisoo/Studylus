@@ -90,6 +90,12 @@ export function useProgress() {
     [enqueueWrite]
   )
 
+  async function flushBeforeRestart() {
+    clearTimeout(draftTimer.current)
+    await writeQueue.current
+    await saveProgress(progressRef.current)
+  }
+
   const completeItem = useCallback(
     (itemId: string, contentVersion?: number, solution?: CodeState) =>
       commit((prev) => markItemCompleted(prev, itemId, undefined, contentVersion, solution), true),
@@ -172,9 +178,9 @@ export function useProgress() {
 
   /** Returns the rank of this attempt, the XP it added and the XP now, or undefined when it earns none. */
   const rateItem = useCallback(
-    (itemId: string, mode: EditorMode, hasRemark: boolean): { rank: Rank; gained: number; xp: number } | undefined => {
+    (itemId: string, mode: EditorMode, hasRemark: boolean, retrying = false): { rank: Rank; gained: number; xp: number } | undefined => {
       const before = totalXp(progressRef.current)
-      const rated = rateAttempt(progressRef.current, itemId, mode, hasRemark)
+      const rated = rateAttempt(progressRef.current, itemId, mode, hasRemark, retrying)
       commit(() => rated.progress, true)
       const xp = totalXp(rated.progress)
       return rated.rank && { rank: rated.rank, gained: xp - before, xp }
@@ -205,6 +211,7 @@ export function useProgress() {
   return {
     progress,
     loaded,
+    flushBeforeRestart,
     addSlip,
     beginAgain,
     rateItem,

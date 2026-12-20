@@ -53,7 +53,7 @@ export const en: Messages = {
     languageLabel: (title) => `Language for ${title}`,
     librarySummary: 'All courses',
     pathProgress: (done, total) => `${done} of ${total}`,
-    weekTitle: (days, goal) => `${days} of ${goal} days`,
+    weekTitle: (days, goal) => `${days} of ${goal} ${goal === 1 ? 'day' : 'days'}`,
     weekNote: (left) =>
       left <= 0 ? 'Weekly goal reached' : left === 1 ? 'One more for your weekly goal' : `${left} more for your weekly goal`,
     weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],

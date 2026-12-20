@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  DEFAULT_THEME,
   isThemePreference,
   resolveTheme,
   type ThemePreference,
@@ -16,9 +17,9 @@ function readInitialPreference(): ThemePreference {
   if (window.studylusTheme) return 'system'
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
-    return isThemePreference(stored) ? stored : 'system'
+    return isThemePreference(stored) ? stored : DEFAULT_THEME
   } catch {
-    return 'system'
+    return DEFAULT_THEME
   }
 }
 

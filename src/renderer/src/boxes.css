@@ -998,15 +998,61 @@ select.home-language {
 }
 
 /* Below a passed exercise: the rank and the way on stay in sight. */
+/* Animate a single outer edge. The rank and actions keep their natural size inside it. */
 .pass-panel {
   position: sticky;
   bottom: -18px;
+  flex: none;
+  min-height: 0;
+  margin: auto -20px -18px;
+  padding: 6px 20px;
+  background: var(--bg-margin);
+  overflow: clip;
+  overflow-anchor: none;
+  interpolate-size: allow-keywords;
+}
+
+.pass-panel:has(.rank-award.is-collapsed) { height: 48px; }
+.pass-panel .rank-details { padding-top: 8px; }
+
+.pass-actions {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin: auto -20px -18px;
-  padding: 14px 20px 18px;
-  background: var(--bg-margin);
+  padding-block: 8px 12px;
+}
+
+.rank-award + .pass-actions { padding-top: 12px; }
+
+.pass-panel .view-solution {
+  justify-content: center;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--focus);
+  background: var(--accent-tint);
+  border-color: var(--accent);
+}
+
+.pass-panel .view-solution:hover:not(:disabled) {
+  color: var(--accent-fg);
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.pass-panel .exam-retry {
+  justify-content: center;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--coach-brilliant);
+  background: var(--coach-brilliant-bg);
+  border-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.pass-panel .exam-retry:hover:not(:disabled) {
+  color: var(--bg-surface);
+  background: var(--coach-brilliant);
+  border-color: transparent;
 }
 
 .pass-panel .btn-primary {
@@ -1016,11 +1062,103 @@ select.home-language {
   font-size: 15px;
 }
 
+.rank-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.rank-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  right: 36px;
+  width: calc(100cqw - 36px);
+  padding-inline: 10px 4px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.rank-summary span { color: var(--accent); }
+
+.rank-toggle svg {
+  width: 36px;
+  height: 36px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--border-soft);
+  margin-left: auto;
+}
+
+.rank-award.is-collapsed .rank-toggle {
+  background: var(--border-soft);
+  width: 100%;
+}
+
+.rank-toggle:hover svg,
+.rank-award.is-collapsed .rank-toggle:hover { background: var(--bg-hover); }
+.rank-award.is-collapsed .rank-summary { opacity: 1; }
+.rank-award.is-collapsed .rank-toggle svg { transform: rotate(180deg); }
+
 .rank-award {
+  container-type: inline-size;
+  position: relative;
+  line-height: 1.3;
+}
+
+/* Mock exams show a standalone award without the exercise panel. */
+.mock-exam-result .rank-award {
+  overflow: clip;
+  interpolate-size: allow-keywords;
+}
+
+.mock-exam-result .rank-award.is-collapsed { height: 36px; }
+
+.rank-details {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  line-height: 1.3;
+}
+
+.rank-award.is-collapsed .rank-details,
+.rank-award.is-collapsed + .pass-actions {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pass-panel,
+  .mock-exam-result .rank-award {
+    transition: height 230ms cubic-bezier(.33, 0, .2, 1);
+  }
+
+  .rank-details,
+  .pass-actions {
+    transition: opacity 140ms 60ms, visibility 140ms 60ms;
+  }
+
+  .rank-award.is-collapsed .rank-details,
+  .rank-award.is-collapsed + .pass-actions {
+    transition: opacity 110ms, visibility 110ms;
+  }
+
+  .rank-summary { transition: opacity 110ms; }
+  .rank-award.is-collapsed .rank-summary { transition-delay: 90ms; }
+  .rank-toggle { transition: background-color 180ms; }
+  .rank-toggle svg { transition: transform 230ms cubic-bezier(.33, 0, .2, 1); }
 }
 
 .rank-award small {
@@ -1296,6 +1434,15 @@ select.home-language {
   margin: auto;
 }
 
+.onboarding h1,
+.setup-updates h2,
+.study-preferences h3,
+.onboarding-actions .link-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .onboarding h1 {
   margin: 0;
   font-size: 30px;
@@ -1309,7 +1456,7 @@ select.home-language {
 
 .onboarding-columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 20px;
 }
 
@@ -1354,6 +1501,7 @@ select.home-language {
 
 .onboarding-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
   align-items: center;
   margin-top: auto;
@@ -1739,3 +1887,87 @@ button.home-last {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.onboarding .study-preferences,
+.setup-profile {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+.onboarding .study-preferences section {
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.onboarding .study-preferences h3 {
+  margin: 0 0 20px;
+  font-size: 20px;
+}
+
+.study-preferences .segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: min(100%, 384px);
+  padding: 4px;
+}
+
+.study-preferences .seg-btn {
+  justify-content: center;
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.study-preferences .seg-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+.study-preferences .theme-options svg { width: 20px; height: 20px; }
+.onboarding .theme-options .seg-btn { flex-direction: column; gap: 8px; padding: 12px 0; }
+.onboarding .theme-options svg { width: 32px; height: 32px; }
+.onboarding .goal-options .seg-btn { min-height: 46px; font-size: 16px; }
+.study-preferences small { display: block; margin-top: 12px; color: var(--text-muted); font-size: 14px; }
+
+.setup-profile .home-profile,
+.setup-profile .setup-updates {
+  grid-area: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.setup-profile .home-profile { text-align: center; }
+.setup-profile .profile-picture { width: 96px; }
+.setup-profile h2 { margin: 0; font-size: 20px; }
+.setup-profile small { color: var(--text-muted); line-height: 1.5; }
+
+.onboarding .profile-name {
+  background: var(--bg-hover);
+}
+
+.update-actions {
+  margin-top: 10px;
+  align-items: center;
+}
+
+.update-notice {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  max-width: calc(100% - 40px);
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  box-shadow: 0 6px 24px #0003;
+}
+
+.btn.delete-data { color: var(--danger, #d74747); }

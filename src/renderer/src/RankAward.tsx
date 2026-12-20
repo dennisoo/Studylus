@@ -1,9 +1,13 @@
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { memo, type CSSProperties, useEffect, useRef, useState } from 'react'
 import type { Messages } from '../../shared/i18n'
 import { levelOf, RANKS, type Rank } from '../../shared/ranks'
 import { Icon, RankBadge } from './art'
 import { CODE_START_MS, LEVEL_UP_MS, SEGMENT_MS, stampMs } from './rankTiming'
 import { playRankSound } from './sounds'
+
+// The XP counter changes every frame while the badge animates independently.
+const AnimatedBadge = memo(RankBadge)
+const LevelIcon = memo(Icon)
 
 const SHINE: Record<Rank, string> = {
   F: '#e59188',
@@ -113,6 +117,7 @@ function sparkle(scene: HTMLElement, rank: Rank, stamp: number): () => void {
 }
 
 interface RankAwardProps {
+  controlsPanel?: boolean
   t: Messages
   rank: Rank
   /** XP this attempt added; 0 when an earlier, better rank stays. */
@@ -124,7 +129,11 @@ interface RankAwardProps {
 }
 
 /** A passed attempt: the code builds up, the badge lands, then the XP bar fills with what was really earned. */
-export function RankAward({ t, rank, gained, xp, note }: RankAwardProps) {
+export function RankAward({ t, rank, gained, xp, note, controlsPanel }: RankAwardProps) {
+  const [collapsed, setCollapsed] = useState(false)
+  const toggleLabel = controlsPanel
+    ? collapsed ? 'Expand results' : 'Minimize results'
+    : collapsed ? 'Expand rank' : 'Minimize rank'
   const rule = note ?? t.ranks.rules[rank]
   // An exercise keeps its best rank, a mock exam has none to keep.
   const earned = gained > 0 || note ? t.ranks.xpGained(gained) : t.ranks.bestKept
@@ -167,32 +176,50 @@ export function RankAward({ t, rank, gained, xp, note }: RankAwardProps) {
   const finalLevel = t.ranks.levels[levelOf(xp).id]
 
   return (
-    <div className={`rank-award${reduced ? ' is-still' : ''}`} style={style}>
-      <div className="rank-show" ref={scene}>
-        <div className={`rank-prize${tier ? '' : ' is-shake'}`}>
-          <RankBadge rank={rank} size={BADGE_SIZE[tier]} label={t.ranks.label(rank)} buildStamp={reduced ? undefined : stamp} />
-          {tier >= 5 && <div className="rank-gleam" />}
+    <div className={`rank-award${collapsed ? ' is-collapsed' : ''}${reduced ? ' is-still' : ''}`} style={style}>
+      <button
+        type="button"
+        className="rank-toggle"
+        aria-expanded={!collapsed}
+        aria-label={toggleLabel}
+        title={toggleLabel}
+        onClick={() => setCollapsed((previous) => !previous)}
+      >
+        <span className="rank-summary" aria-hidden="true">
+          <strong>{t.ranks.label(rank)}</strong>
+          <span>{earned}</span>
+        </span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M3 10l5-5 5 5" />
+        </svg>
+      </button>
+      <div className="rank-details" aria-hidden={collapsed}>
+        <div className="rank-show" ref={scene}>
+          <div className={`rank-prize${tier ? '' : ' is-shake'}`}>
+            <AnimatedBadge rank={rank} size={BADGE_SIZE[tier]} label={t.ranks.label(rank)} buildStamp={reduced ? undefined : stamp} />
+            {tier >= 5 && <div className="rank-gleam" />}
+          </div>
         </div>
-      </div>
-      <div className="rank-outcome">
-        <strong>{t.ranks.label(rank)}</strong>
-        <small>{rule}</small>
-      </div>
-      <div className="rank-xp">
-        <div className="rank-xp-head">
-          <span key={shown.id} className={crossedNow ? 'rank-level is-up' : 'rank-level'}>
-            <Icon name={shown.id} size={26} />
-            <b>{t.ranks.levels[shown.id]}</b>
-            {crossedNow && <span className="rank-up">{t.ranks.levelUp}</span>}
-          </span>
-          <b className="rank-gained">{earned}</b>
+        <div className="rank-outcome">
+          <strong>{t.ranks.label(rank)}</strong>
+          <small>{rule}</small>
         </div>
-        <div className="rank-meter" aria-hidden="true">
-          <i style={{ width: `${shown.share * 100}%` }} />
-        </div>
-        <div className="rank-xp-foot" aria-hidden="true">
-          <small>{t.ranks.xp(Math.round(value))}</small>
-          {shown.next && <small>{t.ranks.xpToNext(toNext, t.ranks.levels[shown.next.id])}</small>}
+        <div className="rank-xp">
+          <div className="rank-xp-head">
+            <span key={shown.id} className={crossedNow ? 'rank-level is-up' : 'rank-level'}>
+              <LevelIcon name={shown.id} size={26} />
+              <b>{t.ranks.levels[shown.id]}</b>
+              {crossedNow && <span className="rank-up">{t.ranks.levelUp}</span>}
+            </span>
+            <b className="rank-gained">{earned}</b>
+          </div>
+          <div className="rank-meter" aria-hidden="true">
+            <i style={{ transformOrigin: 'left', transform: `scaleX(${shown.share})` }} />
+          </div>
+          <div className="rank-xp-foot" aria-hidden="true">
+            <small>{t.ranks.xp(Math.round(value))}</small>
+            {shown.next && <small>{t.ranks.xpToNext(toNext, t.ranks.levels[shown.next.id])}</small>}
+          </div>
         </div>
       </div>
       <span className="visually-hidden" role="status">

@@ -44,18 +44,18 @@ describe('shared theme helpers', () => {
 })
 
 describe('main theme persistence', () => {
-  test('falls back to system when preferences file is missing or invalid', () => {
+  test('falls back to dark when preferences file is missing or invalid', () => {
     const dir = makeTempDir()
-    expect(loadThemePreference(dir)).toBe('system')
+    expect(loadThemePreference(dir)).toBe('dark')
 
     writeFileSync(join(dir, PREFERENCES_FILE), '{not-valid-json', 'utf8')
-    expect(loadThemePreference(dir)).toBe('system')
+    expect(loadThemePreference(dir)).toBe('dark')
 
     writeFileSync(join(dir, PREFERENCES_FILE), JSON.stringify(['dark']), 'utf8')
-    expect(loadThemePreference(dir)).toBe('system')
+    expect(loadThemePreference(dir)).toBe('dark')
 
     writeFileSync(join(dir, PREFERENCES_FILE), JSON.stringify({ theme: 'neon' }), 'utf8')
-    expect(loadThemePreference(dir)).toBe('system')
+    expect(loadThemePreference(dir)).toBe('dark')
   })
 
   test('saves and loads theme preference while preserving unrelated settings', () => {

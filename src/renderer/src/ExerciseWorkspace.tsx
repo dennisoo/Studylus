@@ -99,13 +99,15 @@ interface ExerciseWorkspaceProps {
     contentVersion: number,
     draftFiles?: Record<string, string>
   ): void
+  onRetry(): void
+  onExitRetry?(): void
   onExamReset(exerciseId: string): void
   /** A failed check or an opened hint. */
   onSlip(exerciseId: string): void
   /** The learner empties the exercise to write it again. */
   onStartOver(exerciseId: string): void
   /** Rates the attempt that just passed. undefined: it earns no rank. */
-  onRate(exerciseId: string, mode: EditorMode, hasRemark: boolean): { rank: Rank; gained: number; xp: number } | undefined
+  onRate(exerciseId: string, mode: EditorMode, hasRemark: boolean, retrying?: boolean): { rank: Rank; gained: number; xp: number } | undefined
   onAcknowledgeUpdate(itemId: string, contentVersion: number): void
   onTopicReview?(topicId: string, exerciseId: string, rating: CardRating, nowMs: number): void
   onFollowSuggestion?(suggestion: NextSuggestion): void
@@ -132,6 +134,8 @@ export function ExerciseWorkspace({
   onComplete,
   onDraftChange,
   onExamSubmit,
+  onRetry,
+  onExitRetry,
   onExamReset,
   onSlip,
   onStartOver,
@@ -145,6 +149,9 @@ export function ExerciseWorkspace({
   onOpenHelpLink
 }: ExerciseWorkspaceProps) {
   const mode = exercise.mode
+  // A rank retry is local to this workspace. Keep the normal draft and exam record intact.
+  const retrying = Boolean(onExitRetry)
+  const [retryLocked, setRetryLocked] = useState(false)
   const exerciseText = resolveExerciseText(exercise, locale)
   const language = getLanguage(exercise.language)
   const supportsTrace = Boolean(language.trace)
@@ -155,10 +162,10 @@ export function ExerciseWorkspace({
   const mainName = language.mainFile
   const files = fileList(exercise)
   const hasFiles = exercise.extraFiles.length > 0
-  const [initialFiles] = useState(() => contentsFor(exercise, progress.items[exercise.id], undefined))
+  const [initialFiles] = useState(() => contentsFor(exercise, retrying ? undefined : progress.items[exercise.id], undefined))
   const [testResults, setTestResults] = useState<Record<string, TestRunResult | undefined>>({})
   const [bottomTab, setBottomTab] = useState<'output' | 'tests' | 'steps' | 'graph'>(() =>
-    mode === 'exam' && progress.exams[exercise.id]?.submitted ? 'tests' : 'output'
+    !retrying && mode === 'exam' && progress.exams[exercise.id]?.submitted ? 'tests' : 'output'
   )
   // Both belong to the exact code they were made for and disappear from the editor when it changes.
   const [reviews, setReviews] = useState<Record<string, { code: string; findings: CoachFinding[] } | undefined>>({})
@@ -186,16 +193,19 @@ export function ExerciseWorkspace({
 
   const [earned, setEarned] = useState<{ rank: Rank; gained: number; xp: number }>()
 
-  const isExamSubmitted = mode === 'exam' && Boolean(progress.exams[exercise.id]?.submitted)
+  const isExamSubmitted = retrying ? retryLocked : mode === 'exam' && Boolean(progress.exams[exercise.id]?.submitted)
   // An exercise nobody has started opens with its text large, to be read first. Moving on to another one keeps the size.
-  const [largeTask, setLargeTask] = useState(() => !isExamSubmitted && isUntouched(exercise, initialFiles))
+  const [largeTask, setLargeTask] = useState(() => !retrying && !isExamSubmitted && isUntouched(exercise, initialFiles))
   const canUseConsole = mode === 'learn' || isExamSubmitted
   const testResult = testResults[exercise.id]
-  // A repaired bug or a puzzle has more than one good answer, so the sample is offered once the own one passes.
-  const canCompare = (exercise.task === 'fix' || exercise.kind === 'puzzle') && Boolean(testResult?.passed)
+  const saved = progress.items[exercise.id]
+  const canCompare = Boolean(testResult?.passed || (!retrying && !reviewSessionId && (
+    mode === 'learn' ? saved?.completed && saved.completedVersion === exerciseVersion
+      : isExamSubmitted && progress.exams[exercise.id]?.passed
+  )))
   const sampleShown = canCompare && showSolution
   const examPassed =
-    testResult?.passed ?? (isExamSubmitted ? progress.exams[exercise.id]?.passed : undefined)
+    testResult?.passed ?? (!retrying && isExamSubmitted ? progress.exams[exercise.id]?.passed : undefined)
   const review = reviews[exercise.id]
   const signature = signatureOf(code, hasFiles ? editedFiles : undefined)
   const reviewOutdated = review !== undefined && review.code !== signature
@@ -432,7 +442,7 @@ export function ExerciseWorkspace({
     setCode(all[main]!)
     setEditedFiles(extra)
     drafts.current[ex.id] = { [main]: all[main]!, ...extra }
-    onDraftChangeRef.current(ex.id, all[main]!, ex.extraFiles.length > 0 ? extra : undefined)
+    if (!retrying) onDraftChangeRef.current(ex.id, all[main]!, ex.extraFiles.length > 0 ? extra : undefined)
   }
 
   /** Shows another exercise, or the same one again with the given texts. Undo history starts anew. */
@@ -443,6 +453,11 @@ export function ExerciseWorkspace({
     view.setState(createFileStates(ex, contents, locked))
     setActiveFile(getLanguage(ex.language).mainFile)
     edited(contents)
+  }
+
+  function revealEditor() {
+    flushSync(() => setShowSolution(false))
+    editor.current?.focus()
   }
 
   function switchFile(name: string) {
@@ -551,6 +566,7 @@ export function ExerciseWorkspace({
   }
 
   function startRun() {
+    if (sampleShown) revealEditor()
     if (!canUseConsole || status !== 'idle') return
     clearOutput()
     setHasRunOutput(false)
@@ -588,6 +604,7 @@ export function ExerciseWorkspace({
   }
 
   function startTests(lockExam: boolean) {
+    if (sampleShown) revealEditor()
     if (status !== 'idle') return
     const targetId = exercise.id
     const { code: currentCode, files: filesForRun, draftFiles } = snapshot()
@@ -596,7 +613,8 @@ export function ExerciseWorkspace({
     const prevTopicReview = progress.reviews[topic.id]
     latestResultRef.current = undefined
     refocus.current = true
-    if (lockExam) {
+    if (retrying) setRetryLocked(true)
+    else if (lockExam) {
       onExamSubmit(targetId, false, currentCode, exerciseVersion, draftFiles)
     }
     setHasRunOutput(false)
@@ -614,11 +632,11 @@ export function ExerciseWorkspace({
       const currentResult = latestResultRef.current
       // A locked exam that has no result yet is failed, and a failed attempt costs a slip.
       if (!currentResult) {
-        if (lockExam) onSlip(targetId)
+        if (lockExam && !retrying) onSlip(targetId)
         return
       }
-      if (currentResult.passed) setEarned(onRate(targetId, mode, costsRank(findings)))
-      if (lockExam && (wasMastered || currentResult.passed)) {
+      if (currentResult.passed) setEarned(onRate(targetId, mode, costsRank(findings), retrying))
+      if (!retrying && lockExam && (wasMastered || currentResult.passed)) {
         const rating = gradeCardReview(currentResult, findings)
         const nowMs = Date.now()
         const nextReview = scheduleReview(prevTopicReview, rating, 'exam', nowMs)
@@ -640,9 +658,10 @@ export function ExerciseWorkspace({
         onResult: (result) => {
           if (!mounted.current) return
           latestResultRef.current = result
+          if (result.passed) setLargeTask(false)
           setTestResults((prev) => ({ ...prev, [targetId]: result }))
-          if (!result.passed) onSlip(targetId)
-          if (lockExam) {
+          if (!retrying && !result.passed) onSlip(targetId)
+          if (lockExam && !retrying) {
             onExamSubmit(targetId, result.passed, currentCode, exerciseVersion, draftFiles)
           } else if (result.passed) {
             onComplete(targetId, exerciseVersion, { code: currentCode, ...(draftFiles ? { files: draftFiles } : {}) })
@@ -666,6 +685,7 @@ export function ExerciseWorkspace({
 
   /** With graphCode, the program runs with this code at the end: a graph of the learner and the call. */
   function startRecording(nextTarget: string | null, graphCode?: string) {
+    if (sampleShown) revealEditor()
     if (!canUseConsole || status !== 'idle' || !language.trace) return
     const { all, code: currentCode, files: filesForRun, draftFiles } = snapshot()
     if (graphCode === undefined) setChosenTarget(nextTarget)
@@ -760,6 +780,36 @@ export function ExerciseWorkspace({
         ? t.cards.ratingWorksBut
         : t.cards.ratingAgain
 
+  const navigation = mode === 'learn' && topic.write.length > 1 && (
+    <nav className="exercise-nav" aria-label={t.task.exerciseNavLabel}>
+      <button
+        type="button"
+        className="btn btn-small"
+        aria-label={t.task.previousExercise}
+        disabled={writeIndex <= 0}
+        onClick={(event) => switchExercise(event, topic.write[writeIndex - 1]!)}
+      >
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M10 3.5 5.5 8l4.5 4.5" />
+        </svg>
+        {t.actions.previous}
+      </button>
+      <span className="exercise-nav-count">{t.task.exerciseCount(writeIndex + 1, topic.write.length)}</span>
+      <button
+        type="button"
+        className="btn btn-small"
+        aria-label={t.task.nextExercise}
+        disabled={writeIndex === topic.write.length - 1}
+        onClick={(event) => switchExercise(event, topic.write[writeIndex + 1]!)}
+      >
+        {t.actions.next}
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 3.5 10.5 8 6 12.5" />
+        </svg>
+      </button>
+    </nav>
+  )
+
   return (
     <div className="workspace">
       <TaskPane
@@ -767,9 +817,15 @@ export function ExerciseWorkspace({
         title={exerciseText.title}
         large={largeTask}
         onLargeChange={setLargeTask}
-        focusCode={() => editor.current?.focus()}
+        focusCode={revealEditor}
+        navigation={largeTask && navigation}
         meta={
-          exercise.kind === 'puzzle' ? (
+          onExitRetry ? (
+            <div className="exam-status-row">
+              <span className="exam-badge">Exam retry</span>
+              <button className="btn btn-small" onClick={onExitRetry}>Exit retry</button>
+            </div>
+          ) : exercise.kind === 'puzzle' ? (
             <div className="exam-status-row">
               <Icon name={exercise.difficulty!} size={26} />
               <span className="exam-badge">
@@ -857,37 +913,6 @@ export function ExerciseWorkspace({
           </p>
         )}
 
-
-        {mode === 'learn' && topic.write.length > 1 && (
-          <nav className="exercise-nav" aria-label={t.task.exerciseNavLabel}>
-            <button
-              type="button"
-              className="btn btn-small"
-              aria-label={t.task.previousExercise}
-              disabled={writeIndex <= 0}
-              onClick={(event) => switchExercise(event, topic.write[writeIndex - 1]!)}
-            >
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M10 3.5 5.5 8l4.5 4.5" />
-              </svg>
-              {t.actions.previous}
-            </button>
-            <span className="exercise-nav-count">{t.task.exerciseCount(writeIndex + 1, topic.write.length)}</span>
-            <button
-              type="button"
-              className="btn btn-small"
-              aria-label={t.task.nextExercise}
-              disabled={writeIndex === topic.write.length - 1}
-              onClick={(event) => switchExercise(event, topic.write[writeIndex + 1]!)}
-            >
-              {t.actions.next}
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M6 3.5 10.5 8 6 12.5" />
-              </svg>
-            </button>
-          </nav>
-        )}
-
         {mode === 'exam' && isExamSubmitted && reviewOutcome && (
           <div className={`card-review-banner ${reviewRatingClass}`} role="status">
             <div className="card-review-head">
@@ -901,33 +926,61 @@ export function ExerciseWorkspace({
           </div>
         )}
 
+        {!largeTask && navigation}
         {showNextBlock && (
           <div className="pass-panel">
-          {earned && (
-            <RankAward t={t} rank={earned.rank} gained={earned.gained} xp={earned.xp} />
-          )}
-          {nextSuggestion && onFollowSuggestion ? (
-            <div className="next-suggestion-card">
-              <div className="next-suggestion-head">
-                <span className="section-label">{t.suggestions.heading}</span>
-                <span className="suggestion-kind-badge">{t.suggestions.kinds[nextSuggestion.kind]}</span>
-              </div>
-              {nextSuggestionTitle && <p className="next-suggestion-label">{nextSuggestionTitle}</p>}
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => onFollowSuggestion(nextSuggestion)}
-              >
-                {nextSuggestionButtonLabel ?? t.suggestions.continueButton}
-              </button>
+            {earned && (
+              <RankAward controlsPanel t={t} rank={earned.rank} gained={earned.gained} xp={earned.xp} />
+            )}
+            <div className="pass-actions">
+              {canCompare && (
+                <button
+                  type="button"
+                  className="btn view-solution"
+                  onClick={() => {
+                    setLargeTask(false)
+                    if (sampleShown) revealEditor()
+                    else setShowSolution(true)
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M1 10s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Z" />
+                    <circle cx="10" cy="10" r="2.7" />
+                  </svg>
+                  {sampleShown ? 'Back to my code' : 'View solution'}
+                </button>
+              )}
+              {earned && !retrying && !isTopicReview && saved?.rank !== 'SS' && (
+                <button type="button" className="btn exam-retry" onClick={onRetry} disabled={status !== 'idle'}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 2v4h4M2.4 6a6 6 0 1 1 0 4" />
+                  </svg>
+                  Retry in exam mode
+                </button>
+              )}
+              {nextSuggestion && onFollowSuggestion ? (
+                <div className="next-suggestion-card">
+                  <div className="next-suggestion-head">
+                    <span className="section-label">{t.suggestions.heading}</span>
+                    <span className="suggestion-kind-badge">{t.suggestions.kinds[nextSuggestion.kind]}</span>
+                  </div>
+                  {nextSuggestionTitle && <p className="next-suggestion-label">{nextSuggestionTitle}</p>}
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => onFollowSuggestion(nextSuggestion)}
+                  >
+                    {nextSuggestionButtonLabel ?? t.suggestions.continueButton}
+                  </button>
+                </div>
+              ) : (
+                <div className="task-next-row">
+                  <button type="button" className="btn btn-primary" onClick={onNext}>
+                    {nextLabel ?? (!retrying && mode === 'exam' ? (hasNextTopic ? t.actions.nextTopic : t.actions.finishPath) : t.actions.next)}
+                  </button>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="task-next-row">
-              <button type="button" className="btn btn-primary" onClick={onNext}>
-                {nextLabel ?? (mode === 'exam' ? (hasNextTopic ? t.actions.nextTopic : t.actions.finishPath) : t.actions.next)}
-              </button>
-            </div>
-          )}
           </div>
         )}
       </TaskPane>
@@ -1021,12 +1074,12 @@ export function ExerciseWorkspace({
                   </svg>
                   {t.actions.stop}
                 </button>
-                <button type="button" className="btn btn-primary" onClick={startNewExamAttempt}>
+                <button type="button" className="btn btn-primary" onClick={retrying ? onRetry : startNewExamAttempt}>
                   {t.actions.newAttempt}
                 </button>
               </>
             )}
-            {canCompare && <SolutionSwitch t={t} showing={showSolution} onChange={setShowSolution} />}
+            {canCompare && <SolutionSwitch t={t} showing={showSolution} onChange={(show) => show ? setShowSolution(true) : revealEditor()} />}
           </div>
 
           <span className="status-text" role="status">
@@ -1076,10 +1129,11 @@ export function ExerciseWorkspace({
               aria-labelledby={hasFiles ? `file-tab-${files.findIndex((file) => file.name === shownFile)}` : undefined}
               hidden={sampleShown}
             />
-            {sampleShown && <SampleCode t={t} code={exercise.solutionCode} language={exercise.language} />}
+            {sampleShown && <SampleCode t={t} key={shownFile} code={exercise.solutionFiles[shownFile] ?? exercise.solutionCode} language={exercise.language} />}
           </div>
           {canUseConsole && (
             <CoachPane
+              onYourCode={sampleShown ? revealEditor : undefined}
               t={t}
               findings={review?.findings}
               result={testResult}
@@ -1088,6 +1142,7 @@ export function ExerciseWorkspace({
               textOf={(finding) => resolveCoachText(exercise, finding, locale)}
               mainFile={hasFiles ? mainName : undefined}
               onGoToLine={(line, file) => {
+                revealEditor()
                 switchFile(file ?? mainName)
                 goToLine(editor.current!, line)
               }}

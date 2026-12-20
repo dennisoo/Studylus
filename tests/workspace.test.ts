@@ -108,6 +108,11 @@ test('learn mode distinguishes Run from Check, shows results on passing tests, e
   expect(passText).toContain('Your result: 8')
   expect(passText).toContain('Expected: 8')
 
+  expect(await codeBox().isVisible()).toBe(true)
+  await button('View solution').click()
+  expect(await page.locator('.sample-code').isVisible()).toBe(true)
+  await button('Back to my code').click()
+  expect(await codeBox().textContent()).toContain('total += number')
   // Infinite loop during Check can be stopped cleanly
   await codeBox().fill('def sum_list(numbers):\n    while True:\n        pass\n')
   await button('Check').click()
@@ -185,6 +190,11 @@ test('exam mode keeps palette and layout positions, disables aids, hides Run unt
 
   const results = page.getByRole('tabpanel', { name: 'Tests' })
   await results.waitFor()
+  expect(await codeBox().isVisible()).toBe(true)
+  await button('View solution').click()
+  await page.locator('.sample-code').waitFor()
+  await button('Your code').click()
+  await page.locator('.editor').evaluate(el => Promise.all(el.getAnimations().map(anim => anim.finished)))
   const submittedRects = await readLayoutRects()
   expect(submittedRects.editor).toEqual(learnRects.editor)
   expect(submittedRects.taskPane).toEqual(learnRects.taskPane)

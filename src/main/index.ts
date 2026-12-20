@@ -1,9 +1,11 @@
 import { isAbsolute, join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, ipcMain, nativeTheme, net, protocol, session } from 'electron'
+import { registerUpdates } from './updates'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol, session } from 'electron'
 import { LEAN_CHANNELS } from '../shared/lean'
 import { PROGRESS_CHANNELS } from '../shared/progress'
 import {
+  DEFAULT_THEME,
   isThemePreference,
   resolveTheme,
   THEME_CHANNELS,
@@ -49,7 +51,7 @@ async function serveRendererFile(request: Request): Promise<Response> {
   return new Response(response.body, { status: response.status, headers })
 }
 
-let themePreference: ThemePreference = 'system'
+let themePreference: ThemePreference = DEFAULT_THEME
 
 function currentThemeState(): ThemeState {
   return {
@@ -110,6 +112,34 @@ app.on('window-all-closed', () => {
 
 void app.whenReady().then(() => {
   const userDataDir = app.getPath('userData')
+  registerUpdates()
+  ipcMain.handle('data:reset', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win) return
+    const { response } = await dialog.showMessageBox(win, {
+      type: 'warning',
+      message: 'Delete all local learning data?',
+      detail: 'Your profile, picture, code, progress and settings will be permanently deleted. Export your progress first to keep a backup. Exported files and the Lean installation stay on this computer.',
+      buttons: ['Cancel', 'Delete permanently'],
+      defaultId: 0,
+      cancelId: 0
+    })
+    if (response !== 1) return
+    const url = win.webContents.getURL()
+    // Stop timers and pending saves before clearing the app's dedicated storage.
+    await win.loadURL('about:blank')
+    try {
+      await win.webContents.session.clearStorageData({ storages: ['indexdb', 'localstorage'] })
+      saveThemePreference(userDataDir, DEFAULT_THEME)
+      themePreference = DEFAULT_THEME
+      nativeTheme.themeSource = DEFAULT_THEME
+      syncWindowsTheme()
+    } catch {
+      dialog.showErrorBox('Studylus', 'Some data could not be deleted. Please try again.')
+    } finally {
+      await win.loadURL(url)
+    }
+  })
   themePreference = loadThemePreference(userDataDir)
   // Apply saved theme before creating the window so native frame and CSS media queries match at first paint.
   nativeTheme.themeSource = themePreference

@@ -39,7 +39,7 @@ function wheelLicenses(file) {
 }
 
 // Vite lists only the main bundle. These packages run in the web workers; pyodide is listed on its own below.
-const WORKER_PACKAGES = ['quickjs-emscripten-core', '@jitl/quickjs-wasmfile-release-sync', 'astring', 'acorn-walk']
+const WORKER_PACKAGES = ['electron-updater', 'quickjs-emscripten-core', '@jitl/quickjs-wasmfile-release-sync', 'astring', 'acorn-walk']
 const listed = readFileSync(npmLicenses, 'utf8')
 function workerLicenses() {
   const seen = new Set()
@@ -50,6 +50,12 @@ function workerLicenses() {
     const dir = join(root, 'node_modules', name)
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
     const licenseFile = ['LICENSE', 'LICENSE.md', 'LICENSE.txt'].map((file) => join(dir, file)).find(existsSync)
+    // lazy-val ships only its compiled files and declares MIT in package.json.
+    if (!licenseFile && name === 'lazy-val' && pkg.license === 'MIT') {
+      const mit = readFileSync(join(root, 'node_modules/electron-updater/LICENSE'), 'utf8')
+      texts.push(`## ${name} - ${pkg.version} (MIT)\n\n${mit.replace(/Copyright [^\n]+/, 'Copyright (c) ' + pkg.author)}`)
+      return
+    }
     if (!licenseFile) throw new Error(`No license file in ${dir}`)
     texts.push(`## ${name} - ${pkg.version} (${pkg.license})\n\n${readFileSync(licenseFile, 'utf8').trim()}`)
     for (const dependency of Object.keys(pkg.dependencies ?? {})) visit(dependency)

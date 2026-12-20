@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { homedir, tmpdir } from 'node:os'
+import { homedir, tmpdir, setPriority, constants } from 'node:os'
 import { delimiter, join } from 'node:path'
 import {
   LEAN_MAIN_FILE,
@@ -247,7 +247,7 @@ export async function runLean(
         // Kept apart: a line on stderr must not split a JSON line on stdout.
         const result: StepResult = { out: [], err: [], code: null }
         if (status) return resolve(result)
-        const proc = spawn(lean, args, {
+        const proc = spawn(lean, ['-j2', ...args], {
           cwd: dir,
           env,
           stdio: ['ignore', 'pipe', 'pipe'],
@@ -256,6 +256,14 @@ export async function runLean(
           detached: process.platform !== 'win32'
         })
         child = proc
+        // Leave CPU time for the UI during elaboration and #eval.
+        if (proc.pid) {
+          try {
+            setPriority(proc.pid, constants.priority.PRIORITY_BELOW_NORMAL)
+          } catch {
+            // The process may already have exited or priority changes may be denied.
+          }
+        }
         const collect = (into: Buffer[]) => (chunk: Buffer) => {
           size += chunk.length
           if (size > MAX_OUTPUT_BYTES) end('too-much-output')

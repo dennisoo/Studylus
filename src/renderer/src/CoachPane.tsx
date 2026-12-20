@@ -6,6 +6,7 @@ import { MARK_CLASS } from './codeMarks'
 import { renderInline } from './TaskText'
 
 interface CoachPaneProps {
+  onYourCode?(): void
   t: Messages
   /** undefined: the code has not been checked yet. */
   findings: CoachFinding[] | undefined
@@ -22,7 +23,7 @@ interface CoachPaneProps {
   onHint?(): void
 }
 
-export function CoachPane({ t, findings, result, busy, outdated, textOf, onGoToLine, mainFile, onShowSteps, onHint }: CoachPaneProps) {
+export function CoachPane({ t, onYourCode, findings, result, busy, outdated, textOf, onGoToLine, mainFile, onShowSteps, onHint }: CoachPaneProps) {
   const failedCase = result?.cases.find((testCase) => !testCase.passed)?.name
   const unexplained = findings && !result?.passed && !findings.some(isProblem)
 
@@ -36,6 +37,7 @@ export function CoachPane({ t, findings, result, busy, outdated, textOf, onGoToL
   return (
     <aside className="coach-pane" aria-label={t.coach.title}>
       <h2 className="section-label">{t.coach.title}</h2>
+      {onYourCode && <button type="button" className="btn btn-small" onClick={onYourCode}>View your code</button>}
       {!findings && <p className="coach-note">{busy && result ? t.coach.reviewing : t.coach.empty}</p>}
       {findings && outdated && <p className="coach-note">{t.coach.outdated}</p>}
 

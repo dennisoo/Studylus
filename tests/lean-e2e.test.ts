@@ -51,6 +51,12 @@ test('opens the first Lean exercise; starter runs and fails the tests, the solut
   const passed = page.getByRole('tabpanel', { name: 'Tests' }).getByText(/Tests: (\d+) \/ \1 passed/)
   await passed.waitFor()
   await coach().getByText('All tests passed. The coach has nothing to add.').waitFor()
+  expect(await codeBox().isVisible()).toBe(true)
+  expect(await page.locator('.sample-code').count()).toBe(0)
+  await button('View solution').click()
+  await page.locator('.sample-code').waitFor()
+  await coach().getByRole('button', { name: 'View your code' }).click()
+  expect(await codeBox().isVisible()).toBe(true)
 })
 
 test('shows a Lean error with its line number', async () => {

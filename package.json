@@ -1,6 +1,6 @@
 {
   "name": "studylus",
-  "version": "1.0.0",
+  "version": "1.0.7",
   "private": true,
   "description": "Desktop app for learning to code on your own again",
   "author": "dennisoo",
@@ -15,7 +15,7 @@
     "sync-packages": "node scripts/sync-pyodide-packages.mjs",
     "postinstall": "node scripts/sync-pyodide-packages.mjs",
     "test": "npm run build && vitest run",
-    "dist": "npm run build && node scripts/collect-licenses.mjs && electron-builder --win"
+    "dist": "npm run build && node scripts/collect-licenses.mjs && electron-builder --win --publish never"
   },
   "devDependencies": {
     "@astral-sh/ruff-wasm-web": "^0.17.7",
@@ -55,6 +55,11 @@
   "build": {
     "appId": "app.studylus",
     "productName": "Studylus",
+    "publish": {
+      "provider": "github",
+      "owner": "dennisoo",
+      "repo": "Studylus"
+    },
     "directories": {
       "output": "dist",
       "buildResources": "resources"
@@ -88,5 +93,8 @@
       "license": "LICENSE",
       "artifactName": "Studylus-Setup-${version}.exe"
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

@@ -5,6 +5,14 @@ import { CODE_START_MS, SEGMENT_MS } from './rankTiming'
 // Own flat pictures on a 32 grid: two tones of one colour each, light from the top left.
 // The markup is constant and ours, never text from a learner or a file.
 const ICONS = {
+  dark:
+    '<path fill="#8d8ae8" d="M25 22A13 13 0 0 1 11 3a14 14 0 1 0 18 18z"/><path fill="#ffc85b" d="m22 3 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',
+  light:
+    '<circle cx="16" cy="16" r="8" fill="#ffb632"/><path stroke="#ee9624" stroke-width="3" stroke-linecap="round" d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2"/>',
+  system:
+    '<path stroke="#8e9da8" stroke-linecap="round" stroke-width="3" d="M16 22v6m-6 0h12"/><rect x="2" y="4" width="28" height="20" rx="4" fill="#548dcc"/><path fill="#91caf6" d="M5 7h15L9 21H5z"/>',
+  download:
+    '<path d="M16 3v16m-7-7 7 7 7-7" fill="none" stroke="#44b49e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20v5q0 3 3 3h18q3 0 3-3v-5" fill="none" stroke="#619be6" stroke-width="4" stroke-linecap="round"/>',
   book:
     '<path fill="#7cc4f2" d="M3 7q7-3 13 1v19q-6-4-13-1z"/><path fill="#3f96d6" d="M29 7q-7-3-13 1v19q6-4 13-1z"/>',
   solved:

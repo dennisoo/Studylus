@@ -11,11 +11,12 @@ interface TaskPaneProps {
   large: boolean
   onLargeChange(large: boolean): void
   focusCode(): void
+  navigation?: ReactNode
   children: ReactNode
 }
 
 /** The text of an exercise, beside the editor or large over the whole workspace. */
-export function TaskPane({ t, title, meta, large, onLargeChange, focusCode, children }: TaskPaneProps) {
+export function TaskPane({ t, title, meta, large, onLargeChange, focusCode, navigation, children }: TaskPaneProps) {
   const pane = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export function TaskPane({ t, title, meta, large, onLargeChange, focusCode, chil
           </button>
         </div>
       )}
+      {navigation}
     </aside>
   )
 }

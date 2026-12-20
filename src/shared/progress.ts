@@ -47,6 +47,7 @@ export interface ItemProgress {
 }
 
 export interface Profile {
+  weeklyGoal?: number
   name?: string
   /** A small picture as a data URL. */
   picture?: string
@@ -223,11 +224,12 @@ export function rateAttempt(
   progress: LearningProgress,
   itemId: string,
   mode: EditorMode,
-  hasRemark: boolean
+  hasRemark: boolean,
+  retrying = false
 ): { progress: LearningProgress; rank?: Rank } {
   const prev = progress.items[itemId]
   if (!prev?.completed || prev.slips === undefined) return { progress }
-  const rank = rankFor(mode, prev.slips + (hasRemark ? 1 : 0))
+  const rank = rankFor(mode, (retrying ? 0 : prev.slips) + (hasRemark ? 1 : 0))
   const best = betterRank(prev.rank, rank)
   return {
     rank,
@@ -778,6 +780,8 @@ function parseProfile(value: unknown): Profile {
     (value.picture !== undefined && !isPicture(value.picture)) ||
     (value.avatar !== undefined && !(typeof value.avatar === 'string' && /^[a-z]{1,20}$/.test(value.avatar))) ||
     (value.background !== undefined && !(typeof value.background === 'string' && /^#[0-9a-f]{6}$/.test(value.background))) ||
+    (value.weeklyGoal !== undefined && (typeof value.weeklyGoal !== 'number' ||
+      !Number.isInteger(value.weeklyGoal) || value.weeklyGoal < 1 || value.weeklyGoal > 7)) ||
     (value.introSeen !== undefined && typeof value.introSeen !== 'boolean')
   ) {
     throw new Error('Malformed profile in progress file.')
@@ -787,6 +791,7 @@ function parseProfile(value: unknown): Profile {
     ...(value.picture !== undefined ? { picture: value.picture as string } : {}),
     ...(value.avatar !== undefined ? { avatar: value.avatar as string } : {}),
     ...(value.background !== undefined ? { background: value.background as string } : {}),
+    ...(value.weeklyGoal !== undefined ? { weeklyGoal: value.weeklyGoal } : {}),
     ...(value.introSeen !== undefined ? { introSeen: value.introSeen as boolean } : {})
   }
 }

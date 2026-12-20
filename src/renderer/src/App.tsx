@@ -25,7 +25,7 @@ import {
   pickReviewExercise,
   serializeProgress
 } from '../../shared/progress'
-import { learningWeek, totalXp, WEEKLY_GOAL } from '../../shared/ranks'
+import { learningWeek, totalXp, weeklyGoal } from '../../shared/ranks'
 import { getNextSuggestion, type NextSuggestion } from '../../shared/recommendations'
 import { buildDueQueue } from '../../shared/srs'
 import {
@@ -43,7 +43,8 @@ import { AreaView } from './AreaView'
 import { rememberCardArea } from './cardArea'
 import { CardsView } from './CardsView'
 import { CardWorkspace } from './CardWorkspace'
-import { Logo } from './art'
+import { Icon, Logo } from './art'
+import { StudyPreferences } from './StudyPreferences'
 import { BackButton } from './Course'
 import { CompleteView } from './CompleteView'
 import { ExerciseWorkspace } from './ExerciseWorkspace'
@@ -58,6 +59,8 @@ import { PathView } from './PathView'
 import { PlacementView } from './PlacementView'
 import { PredictView } from './PredictView'
 import { pickAny, PuzzlesView, unsolved } from './PuzzlesView'
+import { ProfileBox } from './HomeView'
+import { useUpdates } from './useUpdates'
 import { SettingsDialog } from './SettingsDialog'
 import { SetupDialog } from './SetupDialog'
 import { playCue } from './sounds'
@@ -76,11 +79,12 @@ type ViewState =
   | { kind: 'cards'; areaId: string }
   | { kind: 'card'; areaId: string; cardId: string; queue: string[]; deckId?: string }
   | { kind: 'puzzles'; areaId: string; filter: PuzzleFilter }
-  | { kind: 'puzzle'; areaId: string; puzzleId: string; filter: PuzzleFilter }
+  | { kind: 'puzzle'; areaId: string; puzzleId: string; filter: PuzzleFilter; retry?: number }
   | { kind: 'placement'; areaId: string }
   | { kind: 'mockExam'; areaId: string }
   | {
       kind: 'item'
+      retry?: number
       areaId: string
       pathId: string
       ref: TopicItemRef
@@ -121,6 +125,7 @@ export function App() {
   const {
     progress,
     loaded,
+    flushBeforeRestart,
     completeItem,
     updateDraft,
     setLastItem,
@@ -153,14 +158,25 @@ export function App() {
   const [dialog, setDialog] = useState<'levels' | 'settings' | null>(null)
   const [introRequested, setIntroRequested] = useState(false)
 
+  const goal = weeklyGoal(progress)
+  const preferences = (
+    <StudyPreferences
+      t={t}
+      theme={preference}
+      goal={goal}
+      onThemeChange={setPreference}
+      onGoalChange={(weeklyGoal) => saveProfile({ weeklyGoal })}
+    />
+  )
+
   // Sounds once when this week's learning days first reach the goal (not when the app loads already past it).
   const weekDays = learningWeek(progress).filter(Boolean).length
   const lastWeekDays = useRef<number | null>(null)
   useEffect(() => {
     if (!loaded) return
-    if (lastWeekDays.current !== null && lastWeekDays.current < WEEKLY_GOAL && weekDays >= WEEKLY_GOAL) playCue('goal')
+    if (lastWeekDays.current !== null && lastWeekDays.current < goal && weekDays >= goal) playCue('goal')
     lastWeekDays.current = weekDays
-  }, [loaded, weekDays])
+  }, [loaded, weekDays, goal])
 
   useEffect(() => {
     document.documentElement.lang = locale
@@ -521,7 +537,19 @@ export function App() {
     ? resolveSuggestionDetails(activeSuggestion, allKnownTopics, locale, t)
     : null
 
+  const retrying = (view.kind === 'item' || view.kind === 'puzzle') && Boolean(view.retry)
+  function retryInExam() {
+    if (view.kind === 'item' || view.kind === 'puzzle') setView({ ...view, retry: (view.retry ?? 0) + 1 })
+  }
+  function exitRetry() {
+    if (view.kind === 'item' || view.kind === 'puzzle') setView({ ...view, retry: undefined })
+  }
+
   function switchWorkspaceMode(nextMode: EditorMode) {
+    if (retrying && activeExercise?.mode === 'learn') {
+      if (nextMode === 'learn') exitRetry()
+      return
+    }
     if (view.kind !== 'item' || !activeTopic || !activeExercise || activeExercise.mode === nextMode) return
     selectPhase(activeTopic, nextMode === 'learn' ? 'write' : 'prove', view.areaId, view.pathId)
   }
@@ -666,6 +694,7 @@ export function App() {
     loaded &&
     view.kind === 'home' &&
     (introRequested || (!hasLearningActivity(progress) && !progress.profile?.introSeen))
+  const updates = useUpdates(loaded && !showIntro, flushBeforeRestart)
   const dueTopics = getDueTopics(TOPICS, progress)
 
   /** What the button after a finished topic says. */
@@ -688,18 +717,19 @@ export function App() {
 
   return (
     <main>
+      {!dialog && updates.notification}
       {setupPrompt && (
         <SetupDialog t={t} setup={setupPrompt.setup} commands={setupPrompt.commands} onClose={() => setSetupPrompt(null)} />
       )}
       {dialog === 'levels' && <LevelsDialog t={t} xp={totalXp(progress)} onClose={() => setDialog(null)} />}
       {dialog === 'settings' && (
         <SettingsDialog
+          updates={updates.controls}
           t={t}
           locale={locale}
-          theme={preference}
+          preferences={preferences}
           hasPicture={Boolean(progress.profile?.picture)}
           notice={transferNotice}
-          onThemeChange={setPreference}
           onExport={() => void handleExport()}
           onImport={() => void handleImport()}
           onRemovePicture={() => saveProfile({ picture: undefined })}
@@ -758,7 +788,7 @@ export function App() {
               <button
                 type="button"
                 className="seg-btn"
-                aria-pressed={activeExercise.mode === 'learn'}
+                aria-pressed={!retrying && activeExercise.mode === 'learn'}
                 onClick={() => switchWorkspaceMode('learn')}
               >
                 {t.modes.learn}
@@ -766,7 +796,7 @@ export function App() {
               <button
                 type="button"
                 className="seg-btn"
-                aria-pressed={activeExercise.mode === 'exam'}
+                aria-pressed={retrying || activeExercise.mode === 'exam'}
                 onClick={() => switchWorkspaceMode('exam')}
               >
                 {t.modes.exam}
@@ -796,6 +826,7 @@ export function App() {
 
       {showIntro && (
         <OnboardingView
+          preferences={preferences}
           t={t}
           locale={locale}
           onStart={(areaId, pathId) => {
@@ -808,7 +839,18 @@ export function App() {
             openPlacement(areaId)
           }}
           onSkip={closeIntro}
-        />
+        >
+          <div className="setup-profile">
+            <ProfileBox t={t} progress={progress} onSaveProfile={saveProfile}>
+              <small>Choose a picture and enter your name. Both are optional.</small>
+            </ProfileBox>
+            <section className="box setup-updates">
+              <h2><Icon name="download" size={26} /> Updates</h2>
+              {updates.toggle}
+              <small>You decide when to restart and install. You can change this in Settings.</small>
+            </section>
+          </div>
+        </OnboardingView>
       )}
 
       {loaded && view.kind === 'home' && !showIntro && (
@@ -994,12 +1036,14 @@ export function App() {
 
       {loaded && view.kind === 'puzzle' && activePuzzle && (
         <ExerciseWorkspace
-          key={activePuzzle.id}
+          key={activePuzzle.id + (view.retry ?? 0)}
           t={t}
           locale={locale}
           theme={resolved}
           topic={puzzleTopic(activePuzzle)}
-          exercise={activePuzzle}
+          exercise={retrying ? { ...activePuzzle, mode: 'exam' } : activePuzzle}
+          onRetry={retryInExam}
+          onExitRetry={retrying ? exitRetry : undefined}
           progress={progress}
           hasNextTopic={false}
           nextLabel={otherOpenPuzzles.length > 0 ? t.puzzles.next : t.puzzles.back}
@@ -1082,8 +1126,11 @@ export function App() {
           t={t}
           locale={locale}
           theme={resolved}
+          key={view.retry ?? 0}
           topic={activeTopic}
-          exercise={activeExercise}
+          exercise={retrying ? { ...activeExercise, mode: 'exam' } : activeExercise}
+          onRetry={retryInExam}
+          onExitRetry={retrying ? exitRetry : undefined}
           progress={progress}
           hasNextTopic={hasNextTopic}
           isTopicReview={view.isTopicReview}

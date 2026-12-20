@@ -1,0 +1,65 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect, test } from 'vitest'
+import { skipIntro, startElectron } from './start-electron'
+
+test('onboarding, update preferences and confirmed local reset', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'studylus-maintenance-'))
+  const app = await startElectron(dir)
+  try {
+    const page = await app.firstWindow()
+    const toggle = page.getByRole('checkbox', { name: /Automatically check/ })
+    const name = page.getByLabel('Your name')
+    const next = page.getByRole('button', { name: 'Next', exact: true })
+    await next.click()
+    expect(await toggle.isChecked()).toBe(true)
+    await name.fill('Sam')
+    await toggle.uncheck()
+    await page.getByLabel('Change picture').click()
+    await page.locator('.picture-choices button').nth(1).click()
+    await page.keyboard.press('Escape')
+    await next.click()
+    const option = (name: string) => page.getByRole('button', { name, exact: true })
+    await page.getByRole('heading', { name: 'Theme and weekly goal' }).waitFor()
+    expect(await option('Dark').getAttribute('aria-pressed')).toBe('true')
+    expect(await option('4 days').getAttribute('aria-pressed')).toBe('true')
+    await option('Light').click()
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light')
+    await option('6 days').click()
+    await skipIntro(page)
+    await page.reload()
+    await page.locator('.home-profile').waitFor()
+    expect(await name.inputValue()).toBe('Sam')
+    expect(await page.locator('.home-week-head').textContent()).toContain('0 of 6 days')
+    await option('Settings').click()
+    expect(await option('Light').getAttribute('aria-pressed')).toBe('true')
+    expect(await option('6 days').getAttribute('aria-pressed')).toBe('true')
+    await option('1 day').click()
+    await option('Close').click()
+    expect(await page.locator('.home-week-head').textContent()).toContain('0 of 1 day')
+    await option('Settings').click()
+    expect(await toggle.isChecked()).toBe(false)
+    await page.getByRole('button', { name: 'Check for updates' }).click()
+    await page.getByText('Updates are available in the installed Windows app.').waitFor()
+    const remove = page.getByRole('button', { name: /Delete my data/ })
+    await app.evaluate(({ dialog }) => {
+      let response = 0
+      dialog.showMessageBox = async () => ({ response: response++, checkboxChecked: false })
+    })
+    await remove.click()
+    await page.getByRole('dialog').waitFor()
+    expect(await toggle.isChecked()).toBe(false)
+    await remove.click()
+    await page.getByRole('button', { name: 'Skip setup' }).waitFor()
+    await next.click()
+    expect(await toggle.isChecked()).toBe(true)
+    expect(await name.inputValue()).toBe('')
+    await next.click()
+    expect(await option('Dark').getAttribute('aria-pressed')).toBe('true')
+    expect(await option('4 days').getAttribute('aria-pressed')).toBe('true')
+  } finally {
+    await app.close()
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 })
+  }
+})

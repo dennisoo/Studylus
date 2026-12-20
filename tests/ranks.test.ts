@@ -22,7 +22,7 @@ const pass = (progress: LearningProgress) => markItemCompleted(progress, id, und
 const finding = (rule: string, mark: CoachFinding['mark']): CoachFinding => ({ rule, mark, line: 1 })
 
 describe('ranks', () => {
-  test('each slip costs one rank, down to D; only Prove reaches SS', () => {
+  test('each slip costs one rank, down to D; only exam mode reaches SS', () => {
     expect([0, 1, 2, 3, 4, 9].map((slips) => rankFor('learn', slips))).toEqual(['S', 'A', 'B', 'C', 'D', 'D'])
     expect([0, 1, 2, 3, 4, 5, 9].map((slips) => rankFor('exam', slips))).toEqual(['SS', 'S', 'A', 'B', 'C', 'D', 'D'])
   })
@@ -75,13 +75,16 @@ describe('ranks', () => {
   test('export and import keep rank, slips and profile and refuse broken ones', () => {
     const progress: LearningProgress = {
       ...rateAttempt(pass(createEmptyProgress()), id, 'learn', false).progress,
-      profile: { name: 'Kim', picture: 'data:image/jpeg;base64,AAAA', avatar: 'fox', background: '#b84a52', introSeen: true }
+      profile: { name: 'Kim', weeklyGoal: 6, picture: 'data:image/jpeg;base64,AAAA', avatar: 'fox', background: '#b84a52', introSeen: true }
     }
     expect(parseProgressImport(serializeProgress(progress))).toEqual(progress)
     const broken = (change: (copy: LearningProgress) => void) => {
       const copy = structuredClone(progress)
       change(copy)
       return () => parseProgressImport(serializeProgress(copy))
+    }
+    for (const weeklyGoal of [0, 8, 2.5]) {
+      expect(broken((copy) => { copy.profile!.weeklyGoal = weeklyGoal })).toThrow()
     }
     expect(broken((copy) => Object.assign(copy.items[id]!, { rank: 'X' }))).toThrow()
     expect(broken((copy) => Object.assign(copy.items[id]!, { slips: -1 }))).toThrow()

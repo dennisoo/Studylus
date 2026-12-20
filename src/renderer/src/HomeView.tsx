@@ -4,7 +4,7 @@ import { getPathTopics } from '../../content/topics'
 import type { Locale, Messages } from '../../shared/i18n'
 import { isTopicMastered, type LearningProgress, MAX_NAME_LENGTH, type Profile } from '../../shared/progress'
 import { resolveExerciseText } from '../../shared/exercise'
-import { countRanks, learningWeek, profileStats, RANKS, studyWeek, topicRank, totalXp, WEEKLY_GOAL } from '../../shared/ranks'
+import { countRanks, learningWeek, profileStats, RANKS, studyWeek, topicRank, totalXp, weeklyGoal } from '../../shared/ranks'
 import { countDueReviews } from '../../shared/srs'
 import { resolveTopicText } from '../../shared/topic'
 import { Icon, RankBadge, topicIcon } from './art'
@@ -87,6 +87,7 @@ export function HomeView({
   const stats = profileStats(progress, (id) => EXERCISE_BY_ID.get(id)?.kind)
   const last = stats.last && { rank: stats.last.rank, title: resolveExerciseText(EXERCISE_BY_ID.get(stats.last.id)!, locale).title }
   const week = learningWeek(progress)
+  const goal = weeklyGoal(progress)
   const days = week.filter(Boolean).length
   const seconds = studyWeek(progress)
   const minutes = seconds.map((s) => Math.floor(s / 60))
@@ -240,8 +241,8 @@ export function HomeView({
           <div className="home-week-head">
             <Icon name="flame" size={42} />
             <span>
-              <strong>{t.home.weekTitle(days, WEEKLY_GOAL)}</strong>
-              <small>{t.home.weekNote(WEEKLY_GOAL - days)}</small>
+              <strong>{t.home.weekTitle(days, goal)}</strong>
+              <small>{t.home.weekNote(goal - days)}</small>
             </span>
           </div>
           <div className="week-time">
@@ -292,7 +293,7 @@ interface ProfileBoxProps {
   children: ReactNode
 }
 
-function ProfileBox({ t, progress, onSaveProfile, children }: ProfileBoxProps) {
+export function ProfileBox({ t, progress, onSaveProfile, children }: ProfileBoxProps) {
   const savedName = progress.profile?.name ?? ''
   const [name, setName] = useState(savedName)
   // An import changes the saved name while this box stays mounted; a key would drop the focus.

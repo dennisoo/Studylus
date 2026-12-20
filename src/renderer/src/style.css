@@ -382,6 +382,27 @@ dialog {
   visibility: hidden;
 }
 
+.task-large-footer .btn {
+  min-height: 36px;
+  padding-inline: 20px;
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sample-code {
+    animation: reveal-code 240ms ease-out;
+  }
+
+  .editor-row .editor:not([hidden]) {
+    transition: opacity 200ms ease-out;
+    @starting-style { opacity: 0; }
+  }
+}
+
+@keyframes reveal-code {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
 .task-large-footer {
   position: sticky;
   bottom: 0;

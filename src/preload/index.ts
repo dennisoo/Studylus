@@ -33,3 +33,15 @@ contextBridge.exposeInMainWorld('studylusLean', {
   },
   cancelInstall: (): Promise<void> => ipcRenderer.invoke(LEAN_CHANNELS.cancelInstall)
 })
+
+const maintenance: Window['maintenance'] = {
+  check: () => ipcRenderer.invoke('updates:check'),
+  install: () => ipcRenderer.send('updates:install'),
+  reset: () => ipcRenderer.invoke('data:reset'),
+  subscribe(listener) {
+    const handler = (_event: IpcRendererEvent, state: import('../shared/updates').UpdateState) => listener(state)
+    ipcRenderer.on('updates:state', handler)
+    return () => ipcRenderer.off('updates:state', handler)
+  }
+}
+contextBridge.exposeInMainWorld('maintenance', maintenance)

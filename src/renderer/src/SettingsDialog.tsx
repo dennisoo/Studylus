@@ -1,17 +1,16 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import type { Locale, Messages } from '../../shared/i18n'
-import type { ThemePreference } from '../../shared/theme'
 import { LanguageList } from './LanguageList'
 import { ModalDialog } from './ModalDialog'
 import { getSoundSettings, playCue, setSoundSettings } from './sounds'
 
 interface SettingsDialogProps {
+  updates: ReactNode
   t: Messages
   locale: Locale
-  theme: ThemePreference
+  preferences: ReactNode
   hasPicture: boolean
   notice: { kind: 'ok' | 'error'; text: string } | null
-  onThemeChange(theme: ThemePreference): void
   onExport(): void
   onImport(): void
   onRemovePicture(): void
@@ -19,15 +18,13 @@ interface SettingsDialogProps {
   onClose(): void
 }
 
-const THEMES: readonly ThemePreference[] = ['system', 'light', 'dark']
-
 export function SettingsDialog({
+  updates,
   t,
   locale,
-  theme,
+  preferences,
   hasPicture,
   notice,
-  onThemeChange,
   onExport,
   onImport,
   onRemovePicture,
@@ -41,14 +38,7 @@ export function SettingsDialog({
   }
   return (
     <ModalDialog title={t.settings.title} closeLabel={t.ranks.close} onClose={onClose}>
-      <h3>{t.settings.appearance}</h3>
-      <div className="segmented" role="group" aria-label={t.theme.groupLabel}>
-        {THEMES.map((id) => (
-          <button key={id} type="button" className="seg-btn" aria-pressed={theme === id} onClick={() => onThemeChange(id)}>
-            {t.theme[id]}
-          </button>
-        ))}
-      </div>
+      {preferences}
 
       <h3>{t.settings.sound}</h3>
       <div className="settings-actions">
@@ -70,6 +60,9 @@ export function SettingsDialog({
 
       <h3>{t.settings.languages}</h3>
       <LanguageList t={t} locale={locale} />
+
+      <h3>Updates</h3>
+      {updates}
 
       <h3>{t.settings.progress}</h3>
       <div className="settings-actions">
@@ -93,6 +86,10 @@ export function SettingsDialog({
           {notice.text}
         </p>
       )}
+      <h3>Local data</h3>
+      <button type="button" className="btn delete-data" onClick={() => void window.maintenance.reset()}>
+        Delete my data...
+      </button>
     </ModalDialog>
   )
 }

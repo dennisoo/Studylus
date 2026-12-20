@@ -44,9 +44,9 @@ afterAll(async () => {
   rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
 })
 
-test('defaults to System preference', async () => {
+test('defaults to Dark preference', async () => {
   await button('Settings').click()
-  expect(await themeButton('System').getAttribute('aria-pressed')).toBe('true')
+  expect(await themeButton('Dark').getAttribute('aria-pressed')).toBe('true')
   await button('Close').click()
 })
 

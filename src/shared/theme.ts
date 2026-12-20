@@ -1,4 +1,5 @@
 export type ThemePreference = 'system' | 'light' | 'dark'
+export const DEFAULT_THEME: ThemePreference = 'dark'
 export type ResolvedTheme = 'light' | 'dark'
 export type CodeFontId = 'jetbrains' | 'cascadia' | 'system'
 

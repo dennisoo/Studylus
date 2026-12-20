@@ -66,7 +66,9 @@ npm install
 npm run dev
 ```
 
-The internet is only needed for `npm install`, which also downloads the Python packages (SHA-256 checked) and Electron.
+The installed Windows app checks GitHub Releases on startup and every six hours, downloads updates automatically and waits for you to restart. Disable automatic checks during onboarding or in Settings. Manual checks also download available updates. For each new release, attach the installer, its blockmap and latest.yml from the same build.
+
+Development needs internet access for `npm install`, which also downloads the Python packages (SHA-256 checked) and Electron.
 
 | Command | What it does |
 |---|---|

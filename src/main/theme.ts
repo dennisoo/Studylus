@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { isThemePreference, type ThemePreference } from '../shared/theme'
+import { DEFAULT_THEME, isThemePreference, type ThemePreference } from '../shared/theme'
 
 export const PREFERENCES_FILE = 'preferences.json'
 
@@ -19,7 +19,7 @@ function readPreferencesObject(filePath: string): Record<string, unknown> {
 
 export function loadThemePreference(userDataDir: string): ThemePreference {
   const preferences = readPreferencesObject(join(userDataDir, PREFERENCES_FILE))
-  return isThemePreference(preferences.theme) ? preferences.theme : 'system'
+  return isThemePreference(preferences.theme) ? preferences.theme : DEFAULT_THEME
 }
 
 export function saveThemePreference(userDataDir: string, theme: ThemePreference): void {
