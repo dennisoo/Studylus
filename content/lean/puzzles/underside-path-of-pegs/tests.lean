@@ -1,0 +1,6 @@
+#eval Studylus.check "undersidePaths ['a','b','c'] [(0,1),(2,1)] ['a','b','c'] [0,2,5]" (undersidePaths ['a','b','c'] [(0,1),(2,1)] ['a','b','c'] [0,2,5]) ([some 0, some 1, none])
+#eval Studylus.check "undersidePaths ['a'] [] [] [0,9]" (undersidePaths ['a'] [] [] [0,9]) ([some 0, some 0])
+#eval Studylus.check "undersidePaths [] [] ['a'] [0]" (undersidePaths [] [] ['a'] [0]) ([none])
+#eval Studylus.check "undersidePaths ['a','b','c'] [(1,0),(2,1)] ['a','b','c'] [0,2]" (undersidePaths ['a','b','c'] [(1,0),(2,1)] ['a','b','c'] [0,2]) ([some 1,some 1])
+#eval Studylus.check "undersidePaths ['x','y'] [(0,1),(1,0),(0,7)] ['x','x','x','x'] [0,1]" (undersidePaths ['x','y'] [(0,1),(1,0),(0,7)] ['x','x','x','x'] [0,1]) ([some 2,some 2])
+#eval Studylus.check "undersidePaths ['q'] [] ['q','q'] [0]" (undersidePaths ['q'] [] ['q','q'] [0]) ([none])

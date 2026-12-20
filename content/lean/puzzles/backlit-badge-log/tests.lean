@@ -1,0 +1,5 @@
+#eval Studylus.check "badgeBands 5 [(2,5),(1,6),(2,5),(2,4),(1,7)]" (badgeBands 5 [(2,5),(1,6),(2,5),(2,4),(1,7)]) ([(2, 1), (1, 2), (2, 0)])
+#eval Studylus.check "badgeBands 0 [(8,0),(8,1),(8,0)]" (badgeBands 0 [(8,0),(8,1),(8,0)]) ([(8, 1), (8, 2), (8, 1)])
+#eval Studylus.check "badgeBands 0 []" (badgeBands 0 []) ([])
+#eval Studylus.check "badgeBands 3 [(1,4),(2,4),(1,8),(2,1)]" (badgeBands 3 [(1,4),(2,4),(1,8),(2,1)]) ([(1,2),(2,2),(2,0)])
+#eval Studylus.check "badgeBands 3 [(9,2),(9,3),(9,4),(9,3),(9,0)]" (badgeBands 3 [(9,2),(9,3),(9,4),(9,3),(9,0)]) ([(9,1),(9,2),(9,1),(9,0)])

@@ -1,0 +1,72 @@
+{
+  "id": "javascript/cards/24-two-sum-exists",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Two-sum target check"
+    }
+  },
+  "examples": [
+    {
+      "expression": "twoSumExists([2, 7, 11], 9)",
+      "expected": "true"
+    },
+    {
+      "expression": "twoSumExists([3, 1], 6)",
+      "expected": "false"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[2, 7, 11]"
+    },
+    {
+      "name": "target",
+      "type": "number",
+      "example": "9"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adding n to Set before checking allows reusing the same element twice",
+      "code": "function twoSumExists(numbers, target) {\n  const seen = new Set(numbers);\n  for (const n of numbers) {\n    if (seen.has(target - n)) return true;\n  }\n  return false;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Pre-populating `seen` with all elements lets `n` pair with itself when `2 * n === target`.",
+            "why": "For `[3, 1]` and target `6`, `3` sees `6 - 3 = 3` in the set even though `3` appears only once.",
+            "hints": [
+              "Trace `twoSumExists([3, 1], 6)` when `seen` already contains `3`.",
+              "Check `seen.has(target - n)` *before* adding `n` to `seen`.",
+              "Start with `const seen = new Set();` and call `seen.add(n)` after the `if` check."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function twoSumExists(numbers, target) {\n  const wanted = new Set();\n  for (const x of numbers) {\n    if (wanted.has(x)) return true;\n    wanted.add(target - x);\n  }\n  return false;\n}",
+    "function twoSumExists(numbers, target) {\n  const seen = new Map();\n  for (let i = 0; i < numbers.length; i++) {\n    const need = target - numbers[i];\n    if (seen.has(need)) return true;\n    seen.set(numbers[i], i);\n  }\n  return false;\n}"
+  ]
+}

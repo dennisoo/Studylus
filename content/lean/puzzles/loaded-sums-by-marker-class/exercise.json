@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/loaded-sums-by-marker-class",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Loaded sums by marker class"
+    }
+  },
+  "examples": [
+    {
+      "expression": "slotWeights 1 8 2 5",
+      "expected": "34"
+    },
+    {
+      "expression": "slotWeights 1 4 2 2",
+      "expected": "8"
+    },
+    {
+      "expression": "slotWeights 4 1 2 3",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Doubles a slot exactly on the pivot",
+      "code": "def slotWeights (lower upper marker pivot : Nat) : Nat :=\n  ((List.range' lower (upper + 1 - lower)).map fun n =>\n    if n % marker != 0 then n\n    else if n ≤ pivot && n / marker % 2 == 1 then n * 2\n    else if n ≥ pivot && n / marker % 2 == 0 then n / 2\n    else n).sum\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Doubles a slot exactly on the pivot.",
+            "why": "The pivot was included in the before region.",
+            "hints": [
+              "Try an odd-quotient multiple exactly at the pivot.",
+              "Does the before rule include the pivot itself?",
+              "Apply the doubling rule only on slots strictly below the pivot."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def slotWeights (lower upper marker pivot : Nat) : Nat :=\n  let through := fun n => n * (n + 1) / 2\n  let oddThrough := fun n => ((n + 1) / 2) ^ 2\n  if upper < lower then 0\n  else\n    let base := (upper + lower) * (upper + 1 - lower) / 2\n    let qlow := (lower + marker - 1) / marker\n    let qpre := (min upper (pivot - 1)) / marker\n    let extra := if pivot == 0 || qpre < qlow then 0\n      else marker * (oddThrough qpre - oddThrough (qlow - 1))\n    let begin := (max lower pivot + marker - 1) / marker\n    let finish := upper / marker\n    let reduction := marker * (through (finish / 2) - through ((begin - 1) / 2))\n    base + extra - reduction\n",
+    "def slotWeights (lower upper marker pivot : Nat) : Nat :=\n  let base := ((List.range' lower (upper + 1 - lower))).sum\n  let start := (lower + marker - 1) / marker\n  let length := upper / marker + 1 - start\n  let (bonus, loss) := (List.range' start length).foldl (fun (bonus, loss) quotient =>\n    let value := quotient * marker\n    if value < pivot && quotient % 2 == 1 then (bonus + value, loss)\n    else if value ≥ pivot && quotient % 2 == 0 then (bonus, loss + value - value / 2)\n    else (bonus, loss)) ((0, 0) : Nat × Nat)\n  base + bonus - loss\n"
+  ]
+}

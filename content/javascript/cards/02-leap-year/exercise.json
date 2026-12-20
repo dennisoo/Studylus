@@ -1,0 +1,67 @@
+{
+  "id": "javascript/cards/02-leap-year",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Logical_AND"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Leap year check"
+    }
+  },
+  "examples": [
+    {
+      "expression": "isLeapYear(2000)",
+      "expected": "true"
+    },
+    {
+      "expression": "isLeapYear(1900)",
+      "expected": "false"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "year",
+      "type": "number",
+      "example": "2000"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checking only year % 4 misses century rule",
+      "code": "function isLeapYear(year) {\n  return year % 4 === 0;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`year % 4 === 0` wrongly treats century years like `1900` as leap years.",
+            "why": "Years divisible by `100` are only leap years when also divisible by `400`.",
+            "hints": [
+              "What does your function return for `1900` vs `2000`?",
+              "Exclude years divisible by `100` unless divisible by `400`.",
+              "Return `year % 400 === 0 || (year % 4 === 0 && year % 100 !== 0)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function isLeapYear(year) {\n  if (year % 400 === 0) return true;\n  if (year % 100 === 0) return false;\n  return year % 4 === 0;\n}",
+    "const isLeapYear = (year) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;"
+  ]
+}

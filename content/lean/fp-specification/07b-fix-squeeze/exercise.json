@@ -1,0 +1,123 @@
+{
+  "id": "lean/fp-specification/07b-fix-squeeze",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Testable.lean",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/#List",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "i18n": {
+    "en": {
+      "topic": "Specification: say what a function must do, then test it",
+      "title": "Fix squeeze after a counterexample"
+    }
+  },
+  "examples": [
+    {
+      "expression": "squeeze []",
+      "expected": "[]"
+    },
+    {
+      "expression": "squeeze [1, 1, 2]",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "squeeze [2, 1, 1, 2, 2, 1]",
+      "expected": "[2, 1, 2, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "One of the equal values is kept twice",
+      "code": "import Plausible\nopen Plausible\n\n-- Collapses every run of equal neighbours into one value:\n-- [2, 1, 1, 2, 2, 2] becomes [2, 1, 2].\ndef squeeze : List Nat -> List Nat\n  | x :: y :: rest => if x == y then x :: squeeze rest else x :: squeeze (y :: rest)\n  | xs => xs\n\n-- Every value of the input must still be in the result.\n#eval Testable.check (forall xs : List Nat, xs.all (fun x => (squeeze xs).contains x) = true) { randomSeed := some 1 }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "When two neighbours are equal, this keeps `x` and then skips both `x` and `y`. For a run of three or more equal values the result is not collapsed: `squeeze [1, 1, 1]` is `[1, 1]`.",
+            "why": "After a pair `x`, `y` with `x == y`, the next value may be equal to them again. So the walk has to go on with `y :: rest` (or `x :: rest`), which still starts with the same value.",
+            "hints": [
+              "Compare `squeeze [1, 1, 1]` with `[1]`.",
+              "After the pair of equal values is removed, which value is still waiting in `rest`? Can it be equal to `x` as well?",
+              "In the equal case, call `squeeze (y :: rest)`: the value `y` stays and is compared with what follows."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "All duplicates are removed, not only neighbours",
+      "code": "import Plausible\nopen Plausible\n\n-- Collapses every run of equal neighbours into one value:\n-- [2, 1, 1, 2, 2, 2] becomes [2, 1, 2].\ndef squeeze (xs : List Nat) : List Nat :=\n  xs.eraseDups\n\n-- Every value of the input must still be in the result.\n#eval Testable.check (forall xs : List Nat, xs.all (fun x => (squeeze xs).contains x) = true) { randomSeed := some 1 }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`eraseDups` removes every value that appeared before, also if it is not a neighbour. `[1, 2, 1]` becomes `[1, 2]`.",
+            "why": "Only **neighbours** that are equal are collapsed. The two `1` in `[1, 2, 1]` are separated by `2`, so both stay.",
+            "hints": [
+              "Compare `squeeze [1, 2, 1]` with `[1, 2, 1]`.",
+              "Does the function look at the value next to `x`, or at all values seen before?",
+              "Compare `x` only with the next value `y`, as the starter does: `if x == y then ...`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The last value is dropped",
+      "code": "import Plausible\nopen Plausible\n\n-- Collapses every run of equal neighbours into one value:\n-- [2, 1, 1, 2, 2, 2] becomes [2, 1, 2].\ndef squeeze : List Nat -> List Nat\n  | x :: y :: rest => if x == y then squeeze (y :: rest) else x :: squeeze (y :: rest)\n  | _ => []\n\n-- Every value of the input must still be in the result.\n#eval Testable.check (forall xs : List Nat, xs.all (fun x => (squeeze xs).contains x) = true) { randomSeed := some 1 }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A list with one value, or none, gives `[]`. So the last value of every list is lost: `squeeze [5]` is `[]`.",
+            "why": "The last case is reached for `[]` and for a list with one value. A single value has no neighbour, so it stays as it is. Only `[]` may give `[]`.",
+            "hints": [
+              "What does `squeeze [5]` give?",
+              "Which lists reach the last arm of the `match`?",
+              "Return the list unchanged in the last arm: `| xs => xs`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A value is lost after a different neighbour",
+      "code": "import Plausible\nopen Plausible\n\n-- Collapses every run of equal neighbours into one value:\n-- [2, 1, 1, 2, 2, 2] becomes [2, 1, 2].\ndef squeeze : List Nat -> List Nat\n  | x :: y :: rest => if x == y then squeeze (y :: rest) else x :: squeeze rest\n  | xs => xs\n\n-- Every value of the input must still be in the result.\n#eval Testable.check (forall xs : List Nat, xs.all (fun x => (squeeze xs).contains x) = true) { randomSeed := some 1 }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "When `x` and `y` differ, `x` is kept but `y` is thrown away: the recursive call gets `rest` instead of `y :: rest`.",
+            "why": "The value `y` is not finished yet. It has to be kept itself, and it has to be compared with the value after it.",
+            "hints": [
+              "Compare `squeeze [1, 2, 3]` with `[1, 2, 3]`.",
+              "Which values does the recursive call in the `else` branch get to see?",
+              "Call `squeeze (y :: rest)` in both branches."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import Plausible\nopen Plausible\n\n-- Collapses every run of equal neighbours into one value:\n-- [2, 1, 1, 2, 2, 2] becomes [2, 1, 2].\ndef squeezeGo (prev : Nat) (acc : List Nat) : List Nat -> List Nat\n  | [] => acc.reverse\n  | x :: xs => if x == prev then squeezeGo prev acc xs else squeezeGo x (x :: acc) xs\n\ndef squeeze : List Nat -> List Nat\n  | [] => []\n  | x :: xs => squeezeGo x [x] xs\n\n-- Every value of the input must still be in the result.\n#eval Testable.check (forall xs : List Nat, xs.all (fun x => (squeeze xs).contains x) = true) { randomSeed := some 1 }\n",
+    "import Plausible\nopen Plausible\n\n-- Collapses every run of equal neighbours into one value:\n-- [2, 1, 1, 2, 2, 2] becomes [2, 1, 2].\ndef squeeze (xs : List Nat) : List Nat :=\n  match xs with\n  | [] => []\n  | x :: rest => x :: ((xs.zip rest).filter (fun p => p.1 != p.2)).map (fun p => p.2)\n\n-- Every value of the input must still be in the result.\n#eval Testable.check (forall xs : List Nat, xs.all (fun x => (squeeze xs).contains x) = true) { randomSeed := some 1 }\n"
+  ]
+}

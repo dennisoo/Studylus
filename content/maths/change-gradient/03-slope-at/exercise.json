@@ -1,0 +1,100 @@
+{
+  "id": "maths/change-gradient/03-slope-at",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative",
+    "https://numpy.org/doc/stable/reference/generated/numpy.gradient.html",
+    "https://openstax.org/books/calculus-volume-3/pages/4-6-directional-derivatives-and-the-gradient",
+    "https://scikit-learn.org/stable/modules/sgd.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Change and gradient: how a model learns",
+      "title": "Slope at a point"
+    }
+  },
+  "examples": [
+    {
+      "expression": "slope_at(lambda x: x * x, 3, 0.001)",
+      "expected": "6.0"
+    },
+    {
+      "expression": "slope_at(lambda x: x**3, 2, 0.1)",
+      "expected": "12.01"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "f",
+      "type": "Callable[[float], float]",
+      "example": "lambda x: x * x"
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "example": "3"
+    },
+    {
+      "name": "h",
+      "type": "float",
+      "example": "0.001"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forward difference",
+      "code": "def slope_at(f, x, h):\n    return round((f(x + h) - f(x)) / h, 3)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This uses `x` and `x + h`, not `x - h` and `x + h`.",
+            "why": "The slope between `x` and `x + h` is the slope in the middle of that piece, not at `x`. For `x * x` at 3 with `h = 0.001` it gives 6.001 instead of 6.0.",
+            "hints": [
+              "Compare your result for `lambda x: x**3` at 2 with `h = 0.1` to 12.01.",
+              "The point `x` should be in the middle of the two points you use.",
+              "Use `f(x + h) - f(x - h)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Divides by h",
+      "code": "def slope_at(f, x, h):\n    return round((f(x + h) - f(x - h)) / h, 3)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The two points are `2 * h` apart, not `h`.",
+            "why": "The slope is the change of `f` divided by the change of `x`. The result is twice too large.",
+            "hints": [
+              "Which distance is there between `x - h` and `x + h`?",
+              "Try `lambda x: x * x` at 3: you should get 6.0, not 12.0.",
+              "Divide by `2 * h`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def slope_at(f, x, h):\n    rise = f(x + h) - f(x - h)\n    run = (x + h) - (x - h)\n    return round(rise / run, 3)\n",
+    "def slope_at(f, x, h):\n    left = f(x - h)\n    right = f(x + h)\n    return round((right - left) / (2 * h), 3)\n"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "javascript/kl-objects-maps-sets/04-group-by-key",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Objects, Map & Set",
+      "title": "Group items into a Map"
+    }
+  },
+  "examples": [
+    {
+      "expression": "groupByKey([{ kind: 'a', v: 1 }, { kind: 'b', v: 2 }, { kind: 'a', v: 3 }], 'kind')",
+      "expected": "Map(2) { \"a\" => [{ kind: \"a\", v: 1 }, { kind: \"a\", v: 3 }], \"b\" => [{ kind: \"b\", v: 2 }] }"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "{ kind: string; v: number }[]",
+      "example": "[{ kind: 'a', v: 1 }, { kind: 'b', v: 2 }, { kind: 'a', v: 3 }]"
+    },
+    {
+      "name": "keyName",
+      "type": "string",
+      "example": "'kind'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Overwriting the bucket instead of pushing into it",
+      "code": "function groupByKey(items, keyName) {\n  const groups = new Map();\n  for (const item of items) {\n    groups.set(item[keyName], [item]);\n  }\n  return groups;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`groups.set(key, [item])` replaces the previous group array on every item.",
+            "why": "All items sharing the same key must be pushed into one array.",
+            "hints": [
+              "What happens when a second item has `kind: \"a\"`?",
+              "Check whether `groups.has(key)` before creating a new array.",
+              "Initialize `groups.set(key, [])` only when missing, then `groups.get(key).push(item)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function groupByKey(items, keyName) {\n  const map = new Map();\n  for (const item of items) {\n    const k = item[keyName];\n    if (!map.has(k)) map.set(k, []);\n    map.get(k).push(item);\n  }\n  return map;\n}",
+    "function groupByKey(items, keyName) {\n  return items.reduce((map, item) => {\n    const k = item[keyName];\n    const list = map.get(k) ?? [];\n    list.push(item);\n    map.set(k, list);\n    return map;\n  }, new Map());\n}"
+  ]
+}

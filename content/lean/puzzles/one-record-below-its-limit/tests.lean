@@ -1,0 +1,5 @@
+#eval Studylus.check "lastUnder [(1,3,false),(-2,0,false),(-4,-2,true),(4,4,false)]" (lastUnder [(1,3,false),(-2,0,false),(-4,-2,true),(4,4,false)]) (some 1)
+#eval Studylus.check "lastUnder [(0,1,true),(1,1,false)]" (lastUnder [(0,1,true),(1,1,false)]) (none)
+#eval Studylus.check "lastUnder []" (lastUnder []) (none)
+#eval Studylus.check "lastUnder [(4,9,true),(-1,0,false)]" (lastUnder [(4,9,true),(-1,0,false)]) (some 1)
+#eval Studylus.check "lastUnder [(1,2,false),(0,1,false)]" (lastUnder [(1,2,false),(0,1,false)]) (some 1)

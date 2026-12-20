@@ -1,0 +1,1 @@
+`sameDisplay(low, high, first, second)` counts integer readings x from low through high for which two displays show the same integer. A display [offset,scale] shows the quotient (x+offset)/scale rounded down, even for negative values. Bounds and offsets are integers between -100,000 and 100,000; low is at most high, and scales are integers 1–1000.

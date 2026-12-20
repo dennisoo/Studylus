@@ -1,0 +1,33 @@
+{
+  "id": "python/syntax-functions/01-overview",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions",
+    "https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Arguments, defaults, and scope",
+      "term": "Default arguments, tuple unpacking, and scope",
+      "termSummary": "Default argument values are evaluated once when `def` runs, so mutable defaults like `[]` must be replaced with `None`. Functions can return multiple values as a tuple.",
+      "tryPrompt": "Call `price_with_tax(100, rate=0.2)` on a new print line and step through to observe local scope.",
+      "stepNotes": {
+        "1": "Assign module-level `rate` to `0.05`.",
+        "4": "Define `price_with_tax` with `rate=0.1` evaluated once at definition time.",
+        "5": "Inside this call, `total` uses the parameter `rate`, not the outer variable.",
+        "6": "Return both the rounded total and the rate used as a tuple.",
+        "9": "Unpack the returned tuple into `final, used` and observe outer `rate` stays `0.05`."
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/preserve-every-equal-ink",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Preserve every equal ink"
+    }
+  },
+  "examples": [
+    {
+      "expression": "inkPrice(\"aba\", [3, 5, 1], [1])",
+      "expected": "1"
+    },
+    {
+      "expression": "inkPrice(\"aaa\", [2, 0, 3], [0, 2])",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "strip",
+      "type": "string",
+      "example": "\"aba\""
+    },
+    {
+      "name": "fees",
+      "type": "number[]",
+      "example": "[3, 5, 1]"
+    },
+    {
+      "name": "locked",
+      "type": "number[]",
+      "example": "[1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows the same letter on both sides",
+      "code": "function inkPrice(strip, fees, locked) {\n  const letters = \"abcdefghijklmnopqrstuvwxyz\";\n  const fixed = new Set(locked);\n  function sideCosts(start, end) {\n    const savings = new Map();\n    let total = 0;\n    let required = null;\n    for (let index = start; index < end; index += 1) {\n      const letter = strip[index];\n      if (fixed.has(index)) {\n        if (required !== null && required !== letter) return [];\n        required = letter;\n      }\n      total += fees[index];\n      savings.set(letter, (savings.get(letter) ?? 0) + fees[index]);\n    }\n    return [...(required ?? letters)].map((letter) => [letter, total - (savings.get(letter) ?? 0)]);\n  }\n  let best = Infinity;\n  for (let cut = 1; cut < strip.length; cut += 1) {\n    const right = sideCosts(cut, strip.length).sort((a, b) => a[1] - b[1]);\n    for (const [letter, cost] of sideCosts(0, cut)) {\n      const other = right.find(([label]) => label === letter);\n      if (other) best = Math.min(best, cost + other[1]);\n    }\n  }\n  return best === Infinity ? -1 : best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 23,
+        "i18n": {
+          "en": {
+            "what": "The two parts can end up with the same letter.",
+            "why": "The candidate check picks a letter that should be ruled out.",
+            "hints": [
+              "Try a strip containing only one letter.",
+              "Check which right-side letters can be paired with the current left-side letter.",
+              "Reject the right-side candidate when it uses the left-side letter."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function inkPrice(strip, fees, locked) {\n  const fixed = new Set(locked);\n  const alphabet = \"abcdefghijklmnopqrstuvwxyz\";\n  let best = Infinity;\n  for (const left of alphabet) {\n    for (const right of alphabet) {\n      if (left === right) continue;\n      const before = [0];\n      const after = Array(strip.length + 1).fill(0);\n      for (let index = 0; index < strip.length; index += 1) {\n        before.push(before[index] + (strip[index] === left ? 0 : fixed.has(index) ? Infinity : fees[index]));\n      }\n      for (let index = strip.length - 1; index >= 0; index -= 1) {\n        after[index] = after[index + 1] + (strip[index] === right ? 0 : fixed.has(index) ? Infinity : fees[index]);\n      }\n      for (let cut = 1; cut < strip.length; cut += 1) {\n        best = Math.min(best, before[cut] + after[cut]);\n      }\n    }\n  }\n  return best === Infinity ? -1 : best;\n}\n",
+    "function inkPrice(strip, fees, locked) {\n  if (strip.length < 2) return -1;\n  const fixed = new Set(locked);\n  const alphabet = \"abcdefghijklmnopqrstuvwxyz\";\n  function fee(index, letter) {\n    return strip[index] === letter ? 0 : fixed.has(index) ? Infinity : fees[index];\n  }\n  let left = [...alphabet].map((letter) => fee(0, letter));\n  let right = left.map(() => Infinity);\n  for (let index = 1; index < strip.length; index += 1) {\n    const ranked = left.map((price, letter) => [price, letter]).sort((a, b) => a[0] - b[0]);\n    right = right.map((price, letter) => {\n      const [switchPrice] = ranked[ranked[0][1] === letter ? 1 : 0];\n      return Math.min(price, switchPrice) + fee(index, alphabet[letter]);\n    });\n    left = left.map((price, letter) => price + fee(index, alphabet[letter]));\n  }\n  const best = Math.min(...right);\n  return best === Infinity ? -1 : best;\n}\n"
+  ]
+}

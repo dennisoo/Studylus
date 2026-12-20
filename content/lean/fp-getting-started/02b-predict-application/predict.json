@@ -1,0 +1,21 @@
+{
+  "id": "lean/fp-getting-started/02b-predict-application",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Function-Application/"
+  ],
+  "expectedOutput": "7\n8\n7\n16\n",
+  "i18n": {
+    "en": {
+      "title": "Function application and operators",
+      "explanation": "A function call binds tighter than any operator. `double 3 + 1` is `(double 3) + 1`, which is `7`, while `double (3 + 1)` is `8`. In the last line both calls are worked out first: `double (inc 3)` is `8` and `inc 1` is `2`, so the product is `16`."
+    }
+  }
+}

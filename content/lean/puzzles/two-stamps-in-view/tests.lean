@@ -1,0 +1,6 @@
+#eval Studylus.check "firstLabel [\"a\", \"aba\", \"aa\"] 'a' 'a'" (firstLabel ["a", "aba", "aa"] 'a' 'a') (some 1)
+#eval Studylus.check "firstLabel [\"ax\", \"ba\", \"ab\"] 'a' 'b'" (firstLabel ["ax", "ba", "ab"] 'a' 'b') (some 2)
+#eval Studylus.check "firstLabel [\"\", \"b\"] 'a' 'b'" (firstLabel ["", "b"] 'a' 'b') (none)
+#eval Studylus.check "firstLabel [\"éé\"] 'é' 'é'" (firstLabel ["éé"] 'é' 'é') (some 0)
+#eval Studylus.check "firstLabel [] 'a' 'b'" (firstLabel [] 'a' 'b') (none)
+#eval Studylus.check "firstLabel [\"ba\", \"bab\"] 'a' 'b'" (firstLabel ["ba", "bab"] 'a' 'b') (none)

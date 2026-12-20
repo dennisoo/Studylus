@@ -1,0 +1,71 @@
+{
+  "id": "javascript/pz-arrays-strings/05-fix-max-window",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Fix maximum window sum"
+    }
+  },
+  "examples": [
+    {
+      "expression": "maxWindowSum([2, 1, 5, 1, 3, 2], 3)",
+      "expected": "9"
+    },
+    {
+      "expression": "maxWindowSum([1, 2], 3)",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[2, 1, 5, 1, 3, 2]"
+    },
+    {
+      "name": "k",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Subtracting numbers[i - k + 1] removes the wrong element leaving k + 1 elements",
+      "code": "function maxWindowSum(numbers, k) {\n  if (k <= 0 || k > numbers.length) return null;\n  let windowSum = 0;\n  for (let i = 0; i < k; i++) {\n    windowSum += numbers[i];\n  }\n  let best = windowSum;\n  for (let i = k; i < numbers.length; i++) {\n    windowSum = windowSum + numbers[i] - numbers[i - k + 1];\n    if (windowSum > best) best = windowSum;\n  }\n  return best;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "`numbers[i - k + 1]` drops the second element of the old window instead of the one that just slid out.",
+            "why": "When adding `numbers[i]` to a window ending at `i - 1`, the element leaving the window of size `k` is at index `i - k`.",
+            "hints": [
+              "When `k = 3` and `i = 3`, which element was at the left edge of `[0, 1, 2]`?",
+              "Index `0` equals `i - k`, not `i - k + 1`.",
+              "Subtract `numbers[i - k]` instead of `numbers[i - k + 1]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function maxWindowSum(numbers, k) {\n  if (k <= 0 || k > numbers.length) return null;\n  let sum = 0;\n  for (let i = 0; i < k; i++) sum += numbers[i];\n  let best = sum;\n  for (let right = k; right < numbers.length; right++) {\n    sum += numbers[right] - numbers[right - k];\n    best = Math.max(best, sum);\n  }\n  return best;\n}",
+    "function maxWindowSum(numbers, k) {\n  if (k <= 0 || k > numbers.length) return null;\n  let current = 0;\n  let best = -Infinity;\n  for (let i = 0; i < numbers.length; i++) {\n    current += numbers[i];\n    if (i >= k) current -= numbers[i - k];\n    if (i >= k - 1 && current > best) best = current;\n  }\n  return best;\n}"
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "intermediate/graphs-javascript/04-visit-order",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "graphCall": "visitOrder(graph, {start})",
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/breadthfirst.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Graphs",
+      "title": "Breadth-first search"
+    }
+  },
+  "examples": [
+    {
+      "expression": "visitOrder(new Map([[\"a\", [\"b\", \"c\"]], [\"b\", [\"a\", \"d\"]], [\"c\", [\"a\"]], [\"d\", [\"b\"]]]), \"a\")",
+      "expected": "[\"a\", \"b\", \"c\", \"d\"]"
+    },
+    {
+      "expression": "visitOrder(new Map([[\"a\", [\"b\", \"c\"]], [\"b\", [\"a\", \"d\"]], [\"c\", [\"a\"]], [\"d\", [\"b\"]]]), \"d\")",
+      "expected": "[\"d\", \"b\", \"a\", \"c\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "graph",
+      "type": "Map<string | number, (string | number)[]>",
+      "example": "new Map([[\"a\", [\"b\", \"c\"]], [\"b\", [\"a\", \"d\"]], [\"c\", [\"a\"]], [\"d\", [\"b\"]]])"
+    },
+    {
+      "name": "start",
+      "type": "string | number",
+      "example": "\"a\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Takes the newest node first",
+      "code": "function visitOrder(graph, start) {\n  const order = [];\n  const seen = new Set([start]);\n  const queue = [start];\n  while (queue.length > 0) {\n    const node = queue.pop();\n    order.push(node);\n    for (const neighbor of graph.get(node)) {\n      if (!seen.has(neighbor)) {\n        seen.add(neighbor);\n        queue.push(neighbor);\n      }\n    }\n  }\n  return order;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`pop` takes the node that was added last, so this is a stack and not a queue.",
+            "why": "Breadth-first search needs the node that has been waiting longest. Otherwise nodes far away come before nodes nearby.",
+            "hints": [
+              "In which order does your function visit the nodes of the first example?",
+              "At which end do new nodes join, and at which end do you take them?",
+              "Take the node at the front with `shift()`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Marks nodes too late",
+      "code": "function visitOrder(graph, start) {\n  const order = [];\n  const seen = new Set();\n  const queue = [start];\n  while (queue.length > 0) {\n    const node = queue.shift();\n    seen.add(node);\n    order.push(node);\n    for (const neighbor of graph.get(node)) {\n      if (!seen.has(neighbor)) {\n        queue.push(neighbor);\n      }\n    }\n  }\n  return order;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A node is only marked when it leaves the queue. Until then, other nodes can add it again.",
+            "why": "If `b` and `c` both lead to `d`, then `d` is still unmarked when `c` looks at it. It ends up in the queue twice.",
+            "hints": [
+              "Which node appears twice in a failed test, and which two nodes lead to it?",
+              "When does the search know for the first time that a node will be visited?",
+              "Mark the neighbor at the moment you put it into the queue, and mark the start before the loop."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function visitOrder(graph, start) {\n  const seen = new Set([start]);\n  for (const node of seen) {\n    for (const neighbor of graph.get(node)) {\n      seen.add(neighbor);\n    }\n  }\n  return [...seen];\n}\n",
+    "function visitOrder(graph, start) {\n  const queue = [start];\n  const seen = new Set(queue);\n  let front = 0;\n  while (front < queue.length) {\n    const node = queue[front];\n    front += 1;\n    for (const neighbor of graph.get(node)) {\n      if (!seen.has(neighbor)) {\n        seen.add(neighbor);\n        queue.push(neighbor);\n      }\n    }\n  }\n  return queue;\n}\n"
+  ]
+}

@@ -1,0 +1,2 @@
+def band(board):
+    pass

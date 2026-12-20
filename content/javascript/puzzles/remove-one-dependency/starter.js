@@ -1,0 +1,2 @@
+function withdrawNote(size, notes) {
+}

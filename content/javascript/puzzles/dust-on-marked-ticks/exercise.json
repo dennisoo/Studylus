@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/dust-on-marked-ticks",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Dust on marked ticks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "clearDustWindows(8, 2, 3, 5)",
+      "expected": "4"
+    },
+    {
+      "expression": "clearDustWindows(4, 3, 2, 2)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "last",
+      "type": "number",
+      "example": "8"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "loud",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "quiet",
+      "type": "number",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts windows with several loud ticks",
+      "code": "function clearDustWindows(last, width, loud, quiet) {\n  const floor = Math.floor;\n  let count = 0;\n  for (let start = 0; start <= last; start += 1) {\n    const end = start + width - 1;\n    const noisy = floor(end / loud) - floor((start - 1) / loud);\n    const softly = floor(end / quiet) - floor((start - 1) / quiet);\n    if (noisy >= 1 && softly === 0) count += 1;\n  }\n  return count;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A window can qualify even with more than one loud tick.",
+            "why": "The comparison only sets a lower limit on the count.",
+            "hints": [
+              "Try a long window containing multiple loud ticks and no quiet tick.",
+              "What is the exact required loud count?",
+              "Keep the quiet test but require exactly one loud tick."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function clearDustWindows(last, width, loud, quiet) {\n  const changes = Array.from({ length:last + 2 }, () => [0,0]);\n  for (const [kind,period] of [loud,quiet].entries()) {\n    for (let tick = 0; tick < last + width; tick += period) {\n      const first = Math.max(0,tick - width + 1);\n      const end = Math.min(last,tick);\n      changes[first][kind] += 1;\n      changes[end + 1][kind] -= 1;\n    }\n  }\n  let loudCount = 0;\n  let quietCount = 0;\n  let total = 0;\n  for (const [n,q] of changes.slice(0,-1)) {\n    loudCount += n;\n    quietCount += q;\n    if (loudCount === 1 && quietCount === 0) total += 1;\n  }\n  return total;\n}\n",
+    "function clearDustWindows(last, width, loud, quiet) {\n  const periods = [loud,quiet];\n  const count = periods.map((period) => Math.ceil(width / period));\n  let total = 0;\n  for (let start = 0; start <= last; start += 1) {\n    if (count[0] === 1 && count[1] === 0) total += 1;\n    for (const [index,period] of periods.entries()) {\n      if (start % period === 0) count[index] -= 1;\n      if ((start + width) % period === 0) count[index] += 1;\n    }\n  }\n  return total;\n}\n"
+  ]
+}

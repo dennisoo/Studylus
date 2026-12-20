@@ -1,0 +1,7 @@
+#eval Studylus.check "protectFlag \"..A..\" 2" (protectFlag "..A.." 2) (some 4)
+#eval Studylus.check "protectFlag \".aF.b.\" 2" (protectFlag ".aF.b." 2) (some 1)
+#eval Studylus.check "protectFlag \"a..b\" 1" (protectFlag "a..b" 1) (none)
+#eval Studylus.check "protectFlag \"F.\" 0" (protectFlag "F." 0) (some 1)
+#eval Studylus.check "protectFlag \"..bF..c...\" 3" (protectFlag "..bF..c..." 3) (some 5)
+#eval Studylus.check "protectFlag \"ab\" 3" (protectFlag "ab" 3) (none)
+#eval Studylus.check "protectFlag \"F\" 0" (protectFlag "F" 0) (some 0)

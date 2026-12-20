@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-higher-order/03-fold",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 3,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Fold: one pattern for many functions",
+      "term": "Fold (foldr and foldl)",
+      "termSummary": "`foldr f init` replaces every `::` of a list by `f` and the `[]` by `init`. `foldl f init` runs from the left with an accumulator. For any inductive type, its fold has one parameter per constructor, and every recursive field is replaced by its result.",
+      "tryPrompt": "Change the start value `0` in the first line of the demo to `100` and run it. Then replace `(fun x acc => x + acc)` by `(fun x acc => x * acc)` and watch what the result of `foldr` becomes.",
+      "stepNotes": {},
+      "simplified": "The types of `List.foldl` and `List.foldr` are shown without the implicit parameters and universe levels (`{α : Type u_1}` and so on). Fold on trees is shown for the tree type defined in the lesson. The claim that a structural recursion is a fold when each step only needs the results for the smaller parts is a rule of thumb, not a precise theorem.",
+      "updatedNote": "New section: a fold can carry a state through a list of commands."
+    }
+  }
+}

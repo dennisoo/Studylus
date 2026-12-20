@@ -1,0 +1,85 @@
+{
+  "id": "python/kl-text-json-paths/04b-orders-module",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/modules.html",
+    "https://docs.python.org/3/library/json.html#json.loads",
+    "https://docs.python.org/3/library/pathlib.html#pathlib.Path.read_text"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text, JSON, regex & paths",
+      "title": "Order totals from a module"
+    }
+  },
+  "examples": [
+    {
+      "expression": "totals_per_customer()",
+      "expected": "{'Ada': 55, 'Ben': 52, 'Cleo': 8}"
+    },
+    {
+      "expression": "orders.load_orders('orders.json')[0]",
+      "expected": "{'id': 1, 'customer': 'Ada', 'amount': 30}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "path",
+      "type": "str",
+      "example": "\"orders.json\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Replacing the total of a customer instead of adding to it",
+      "code": "import orders\n\n\ndef totals_per_customer(path=\"orders.json\"):\n    totals = {}\n    for order in orders.load_orders(path):\n        totals[order[\"customer\"]] = order[\"amount\"]\n    return totals\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This line stores the amount of the latest order and forgets the earlier orders of the same customer.",
+            "why": "`totals[customer] = amount` overwrites the old value. A customer with two orders ends up with only the second amount.",
+            "hints": [
+              "Look at Ada in `orders.json`: she has two orders. What does the dict hold for her after the loop?",
+              "The new amount has to be added to what the dict already holds for this customer, which is `0` for a customer you see for the first time.",
+              "Use `totals[customer] = totals.get(customer, 0) + order[\"amount\"]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Skipping orders with an amount of 0",
+      "code": "import orders\n\n\ndef totals_per_customer(path=\"orders.json\"):\n    totals = {}\n    for order in orders.load_orders(path):\n        if order[\"amount\"]:\n            customer = order[\"customer\"]\n            totals[customer] = totals.get(customer, 0) + order[\"amount\"]\n    return totals\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`if order[\"amount\"]` is false for an amount of `0`, so that customer never gets into the result.",
+            "why": "The task says a customer with a total of `0` still appears. A number is \"falsy\" when it is `0`, which is not the same as \"has no value\".",
+            "hints": [
+              "What does `if 0:` do?",
+              "Do you need a check at all? Adding `0` to a total changes nothing.",
+              "Remove the `if` and add every order to the total of its customer."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from orders import load_orders\n\n\ndef totals_per_customer(path=\"orders.json\"):\n    totals = {}\n    for order in load_orders(path):\n        name = order[\"customer\"]\n        if name in totals:\n            totals[name] += order[\"amount\"]\n        else:\n            totals[name] = order[\"amount\"]\n    return totals\n",
+    "from collections import defaultdict\n\nimport orders\n\n\ndef totals_per_customer(path=\"orders.json\"):\n    totals = defaultdict(int)\n    for order in orders.load_orders(path):\n        totals[order[\"customer\"]] += order[\"amount\"]\n    return dict(totals)\n"
+  ]
+}

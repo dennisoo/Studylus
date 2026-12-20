@@ -1,0 +1,77 @@
+{
+  "id": "javascript/syntax-pitfalls/03-top-scores",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/conditions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Common JS pitfalls",
+      "title": "Top N scores without mutating input"
+    }
+  },
+  "examples": [
+    {
+      "expression": "topScores([10, 2, 30, 5], 2)",
+      "expected": "[30, 10]"
+    },
+    {
+      "expression": "topScores([4, 9], 0)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "scores",
+      "type": "number[]",
+      "example": "[10, 2, 30, 5]"
+    },
+    {
+      "name": "n",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Mutating the caller array with scores.sort()",
+      "code": "function topScores(scores, n) {\n  return scores.sort((a, b) => b - a).slice(0, n);\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`scores.sort(...)` mutates the caller array `scores` in place.",
+            "why": "Modifying an input array creates unexpected side effects for the caller.",
+            "hints": [
+              "What happens to `scores` outside the function if you call `scores.sort(...)`?",
+              "Copy the array before sorting, or use a non-mutating sort method.",
+              "Use `scores.toSorted((a, b) => b - a)` or `[...scores].sort((a, b) => b - a)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    ".toSorted"
+  ],
+  "alternatives": [
+    "function topScores(scores, n) {\n  return n <= 0 ? [] : scores.toSorted((a, b) => b - a).slice(0, n);\n}",
+    "function topScores(scores, n) {\n  const copy = scores.slice();\n  copy.sort((a, b) => b - a);\n  return copy.slice(0, Math.max(0, n));\n}"
+  ]
+}

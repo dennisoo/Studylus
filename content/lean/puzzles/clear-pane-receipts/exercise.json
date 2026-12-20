@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/clear-pane-receipts",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Clear pane receipts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "paneReceipts [[some 0,some 8],[none,some 2]] [[some 0,none]]",
+      "expected": "[(0, 1), (1, 1)]"
+    },
+    {
+      "expression": "paneReceipts [[none]] []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats zero capacity as missing",
+      "code": "def paneReceipts (panes : List (List (Option Nat))) (caps : List (List (Option Nat))) : List (Nat × Nat) := \n  panes.zipIdx.flatMap fun (row, r) =>\n    row.zipIdx.filterMap fun (mark, c) =>\n      let cap := (caps[r]?).bind (fun line => (line[c]?).join)\n      if mark.isSome && cap.getD 0 == 0 then some (r, c) else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Look at a capacity whose value is zero.",
+            "why": "Presence and a numeric value are separate.",
+            "hints": [
+              "Look at a capacity whose value is zero.",
+              "Presence and a numeric value are separate.",
+              "Check whether the optional entry is missing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def paneReceipts (panes : List (List (Option Nat))) (caps : List (List (Option Nat))) : List (Nat × Nat) := \n  let rec scan (rows limits : List (List (Option Nat))) (r : Nat) : List (Nat × Nat) :=\n    match rows with\n    | [] => []\n    | line :: rest =>\n      let rec visit (tiles sizes : List (Option Nat)) (c : Nat) : List (Nat × Nat) :=\n        match tiles with\n        | [] => []\n        | tile :: tail =>\n          let later := visit tail (sizes.drop 1) (c + 1)\n          if tile.isSome && sizes.head?.join.isNone then (r,c) :: later else later\n      visit line (limits.headD []) 0 ++ scan rest (limits.drop 1) (r + 1)\n  scan panes caps 0\n",
+    "def paneReceipts (panes : List (List (Option Nat))) (caps : List (List (Option Nat))) : List (Nat × Nat) := Id.run do\n  let present := caps.zipIdx.flatMap fun (line, r) =>\n    line.zipIdx.filterMap fun (cap, c) => cap.map fun _ => (r,c)\n  let mut result := #[]\n  for (line, r) in panes.zipIdx do\n    for (tile, c) in line.zipIdx do\n      if tile.isSome && !present.contains (r,c) then\n        result := result.push (r,c)\n  return result.toList\n"
+  ]
+}

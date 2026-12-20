@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/fast-label-printer",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/heapq.html#heapq.heappush"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "The quiet-time printer"
+    }
+  },
+  "examples": [
+    {
+      "expression": "press([0,0,0,3],'abcb')",
+      "expected": "'acb'"
+    },
+    {
+      "expression": "press([0,3],'aa')",
+      "expected": "'aa'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "times",
+      "type": "list[int]",
+      "example": "[0, 0, 0, 3]"
+    },
+    {
+      "name": "names",
+      "type": "str",
+      "example": "'abcb'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats an old ready notice as current",
+      "code": "def press(times, names):\n    from heapq import heappop, heappush\n\n    pending = {}\n    wake = []\n    ready = []\n    printed = []\n    i = minute = 0\n    while i < len(times) or pending:\n        if not pending:\n            minute = times[i]\n        while i < len(times) and times[i] == minute:\n            name = names[i]\n            first = pending.get(name, (i, i))[0]\n            pending[name] = first, i\n            heappush(wake, (minute + 2, first, name, i))\n            i += 1\n        while wake and wake[0][0] <= minute:\n            _, first, name, revision = heappop(wake)\n            if pending.get(name) == (first, revision):\n                heappush(ready, (first, name, revision))\n        while ready:\n            first, label, revision = heappop(ready)\n            if pending.get(label, (None,))[0] == first:\n                printed.append(label)\n                del pending[label]\n                break\n        else:\n            future = [times[i]] if i < len(times) else []\n            if wake:\n                future.append(wake[0][0])\n            minute = min(future)\n            continue\n        minute += 1\n    return \"\".join(printed)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "A revised letter can print while its replacement is still on hold.",
+            "why": "The first submission stays the same when a ready but unprinted job gets revised.",
+            "hints": [
+              "Let several letters become available together, then revise one that is still waiting.",
+              "A wake-up can be valid when it enters the ready pile and stale when removed.",
+              "Check the revision as well as the queue place immediately before printing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def press(times, names):\n    waiting = {}\n    out = []\n    i = clock = 0\n    while i < len(times) or waiting:\n        while i < len(times) and times[i] <= clock:\n            name = names[i]\n            birth = waiting.get(name, (i, 0))[0]\n            waiting[name] = birth, times[i] + 2\n            i += 1\n        options = [(birth, name) for name, (birth, due) in waiting.items()\n                   if due <= clock]\n        if options:\n            name = min(options)[1]\n            out.append(name)\n            del waiting[name]\n            clock += 1\n        else:\n            dates = [due for _, due in waiting.values()]\n            if i < len(times):\n                dates.append(times[i])\n            clock = min(dates)\n    return \"\".join(out)\n",
+    "def press(times, names):\n    from bisect import bisect_right\n\n    channels = {}\n    for i, (t, name) in enumerate(zip(times, names)):\n        dates, order = channels.setdefault(name, ([], []))\n        dates.append(t)\n        order.append(i)\n    jobs = {}\n    for name, (dates, order) in channels.items():\n        clear = [t + 2 for t in dates]\n        for j in range(len(dates) - 2, -1, -1):\n            if dates[j + 1] <= clear[j]:\n                clear[j] = clear[j + 1]\n        jobs[name] = (dates, order, clear)\n    used = {name: 0 for name in jobs}\n    result = []\n    now = 0\n    while jobs:\n        options = []\n        for name, (dates, order, clear) in jobs.items():\n            first = used[name]\n            last = max(first, bisect_right(dates, now) - 1)\n            options.append((max(now, clear[last]), order[first], name))\n        time, _, name = min(options)\n        result.append(name)\n        dates = jobs[name][0]\n        used[name] = bisect_right(dates, time)\n        if used[name] == len(dates):\n            del jobs[name]\n        now = time + 1\n    return \"\".join(result)\n"
+  ]
+}

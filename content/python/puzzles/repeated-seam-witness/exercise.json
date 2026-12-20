@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repeated-seam-witness",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.find"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "One repeated prefix with two endings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "longest_repeated_prefix('abxab')",
+      "expected": "'ab'"
+    },
+    {
+      "expression": "longest_repeated_prefix('aaaa')",
+      "expected": "''"
+    },
+    {
+      "expression": "longest_repeated_prefix('abac')",
+      "expected": "'a'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'abxab'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Does not check for a third occurrence",
+      "code": "def longest_repeated_prefix(text):\n    low, high = 0, len(text)\n    while low < high:\n        middle = (low + high + 1) // 2\n        if text.find(text[:middle], 1) >= 0:\n            low = middle\n        else:\n            high = middle - 1\n    if not low:\n        return ''\n    prefix = text[:low]\n    other = text.find(prefix, 1)\n    return prefix if other >= low else ''\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "A prefix with three equally long sightings can be returned.",
+            "why": "A later duplicate beyond the second position also invalidates the prefix.",
+            "hints": [
+              "Try a short prefix repeated in three places.",
+              "How many sightings qualify, including the one at the start?",
+              "After finding a second occurrence, check that searching beyond its start cannot find a third."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def longest_repeated_prefix(text):\n    low, high = 0, len(text)\n    while low < high:\n        middle = (low + high + 1) // 2\n        if text.find(text[:middle], 1) >= 0:\n            low = middle\n        else:\n            high = middle - 1\n    if not low:\n        return ''\n    prefix = text[:low]\n    other = text.find(prefix, 1)\n    return prefix if other >= low and text.find(prefix, other + 1) < 0 else ''\n",
+    "def longest_repeated_prefix(text):\n    size = len(text)\n    prefix_links = [0] * size\n    for i in range(1, size):\n        length = prefix_links[i - 1]\n        while length and text[length] != text[i]:\n            length = prefix_links[length - 1]\n        if text[length] == text[i]:\n            length += 1\n        prefix_links[i] = length\n    counts = [0] * (size + 1)\n    for link in prefix_links:\n        counts[link] += 1\n    for length in range(size, 0, -1):\n        counts[prefix_links[length - 1]] += counts[length]\n    longest = max((i for i in range(1, size) if counts[i]), default=0)\n    if longest and counts[longest] == 1 and text.find(text[:longest], 1) >= longest:\n        return text[:longest]\n    return ''\n"
+  ]
+}

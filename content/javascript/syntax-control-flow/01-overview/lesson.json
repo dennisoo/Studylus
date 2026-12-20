@@ -1,0 +1,33 @@
+{
+  "id": "javascript/syntax-control-flow/01-overview",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
+  ],
+  "i18n": {
+    "en": {
+      "title": "JavaScript loops, entries(), and switch",
+      "term": "for...of vs. C-style for",
+      "termSummary": "Use `for (const item of items)` to iterate over values directly, `items.entries()` when you need `[index, value]`, and `for (let i = 0; i < n; i++)` for numeric ranges.",
+      "tryPrompt": "Change `items` on line 1 to `[\"a\", \"b\", \"c\", \"d\"]` and step through to watch `total` update.",
+      "stepNotes": {
+        "1": "Create an array of three strings.",
+        "2": "Initialize an accumulator string.",
+        "3": "`items.entries()` yields `[index, item]` pairs in `for...of`.",
+        "4": "Append the formatted index and item.",
+        "5": "Print the result."
+      }
+    }
+  }
+}

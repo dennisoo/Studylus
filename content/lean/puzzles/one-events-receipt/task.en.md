@@ -1,0 +1,1 @@
+Use `stockReceipts initial events` to return stock numbers printed on receipts. A true event adds the given stock and prints the new stock. A false event takes that amount if enough stock exists, and prints the stock from just before taking it. Otherwise it prints nothing and stock does not change. Taking or adding zero can print a receipt.

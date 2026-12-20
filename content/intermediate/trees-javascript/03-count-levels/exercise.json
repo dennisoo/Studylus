@@ -1,0 +1,77 @@
+{
+  "id": "intermediate/trees-javascript/03-count-levels",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarytree.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Trees",
+      "title": "Count the levels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countLevels(new Node(5, new Node(2), new Node(9, new Node(7))))",
+      "expected": "3"
+    },
+    {
+      "expression": "countLevels(null)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "root",
+      "type": "{ value: number; left: object | null; right: object | null } | null",
+      "example": "new Node(5, new Node(2), new Node(9, new Node(7)))"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds both subtrees",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction countLevels(root) {\n  if (root === null) {\n    return 0;\n  }\n  return 1 + countLevels(root.left) + countLevels(root.right);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This adds the results of both subtrees, so it counts nodes instead of levels.",
+            "why": "The left and the right subtree lie next to each other. Only the deeper one decides how many levels there are.",
+            "hints": [
+              "How many levels does a root with two leaves have? What does your function return?",
+              "You know the levels of the left and of the right subtree. Which of the two numbers matters?",
+              "Use `1 +` the larger of the two results."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Does not handle a missing node",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction countLevels(root) {\n  if (root.left === null && root.right === null) {\n    return 1;\n  }\n  return 1 + Math.max(countLevels(root.left), countLevels(root.right));\n}\n",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction countLevels(root) {\n  if (!root) {\n    return 0;\n  }\n  const left = countLevels(root.left);\n  const right = countLevels(root.right);\n  return (left > right ? left : right) + 1;\n}\n",
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction countLevels(root) {\n  let levels = 0;\n  let current = root === null ? [] : [root];\n  while (current.length > 0) {\n    levels += 1;\n    current = current.flatMap((node) => [node.left, node.right]).filter((child) => child !== null);\n  }\n  return levels;\n}\n"
+  ]
+}

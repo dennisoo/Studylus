@@ -1,0 +1,2 @@
+def cuts(board):
+    pass

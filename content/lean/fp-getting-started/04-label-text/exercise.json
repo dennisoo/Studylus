@@ -1,0 +1,66 @@
+{
+  "id": "lean/fp-getting-started/04-label-text",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Function-Application/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Getting started: values, types and functions",
+      "title": "Build a text label"
+    }
+  },
+  "examples": [
+    {
+      "expression": "label \"Ada\" 36",
+      "expected": "\"Ada (36)\""
+    },
+    {
+      "expression": "label \"Bo\" 7",
+      "expected": "\"Bo (7)\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No space before the bracket",
+      "code": "def label (name : String) (age : Nat) : String :=\n  s!\"{name}({age})\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The text has no space between the name and the opening bracket.",
+            "why": "The result must be exactly `Ada (36)`. A string is compared character by character, so a missing space makes it a different string.",
+            "hints": [
+              "Compare your result with `\"Ada (36)\"` letter by letter.",
+              "Where in your string should a space be?",
+              "Put a space between `}` and `(`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Joining a Nat to a String with ++",
+      "code": "def label (name : String) (age : Nat) : String :=\n  name ++ \" (\" ++ age ++ \")\"",
+      "rule": "missing-instance"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def label (name : String) (age : Nat) : String :=\n  name ++ \" (\" ++ toString age ++ \")\"",
+    "def label (name : String) (age : Nat) : String :=\n  let number := toString age\n  name ++ \" (\" ++ number ++ \")\""
+  ]
+}

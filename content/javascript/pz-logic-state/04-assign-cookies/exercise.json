@@ -1,0 +1,57 @@
+{
+  "id": "javascript/pz-logic-state/04-assign-cookies",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Max satisfied requests (greedy)"
+    }
+  },
+  "examples": [
+    {
+      "expression": "maxFulfilled([3, 1, 2], [1, 1])",
+      "expected": "1"
+    },
+    {
+      "expression": "maxFulfilled([1, 2], [1, 2, 3])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "needs",
+      "type": "number[]",
+      "example": "[3, 1, 2]"
+    },
+    {
+      "name": "sizes",
+      "type": "number[]",
+      "example": "[1, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sorting without numeric comparator fails on numbers >= 10",
+      "code": "function maxFulfilled(needs, sizes) {\n  const sortedNeeds = [...needs].sort();\n  const sortedSizes = [...sizes].sort();\n  let i = 0;\n  let j = 0;\n  while (i < sortedNeeds.length && j < sortedSizes.length) {\n    if (sortedSizes[j] >= sortedNeeds[i]) {\n      i += 1;\n    }\n    j += 1;\n  }\n  return i;\n}",
+      "rule": "sort-lexicographic"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function maxFulfilled(needs, sizes) {\n  const reqs = needs.toSorted((a, b) => a - b);\n  const avail = sizes.toSorted((a, b) => a - b);\n  let count = 0;\n  for (const s of avail) {\n    if (count < reqs.length && s >= reqs[count]) {\n      count += 1;\n    }\n  }\n  return count;\n}",
+    "function maxFulfilled(needs, sizes) {\n  const n = [...needs].sort((a, b) => a - b);\n  const s = [...sizes].sort((a, b) => a - b);\n  let satisfied = 0;\n  let idx = 0;\n  for (const size of s) {\n    if (idx < n.length && size >= n[idx]) {\n      satisfied += 1;\n      idx += 1;\n    }\n  }\n  return satisfied;\n}"
+  ]
+}

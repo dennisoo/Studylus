@@ -1,0 +1,2 @@
+function pickSums(numbers, target) {
+}

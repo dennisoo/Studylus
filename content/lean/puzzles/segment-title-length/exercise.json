@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/segment-title-length",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Measured sections"
+    }
+  },
+  "examples": [
+    {
+      "expression": "measured \"A<猫é>z<q>\" '<' '>'",
+      "expected": "2"
+    },
+    {
+      "expression": "measured \">a<x|y>||<ab>\" '<' '>'",
+      "expected": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An open span adds its full tail",
+      "code": "def measured (text : String) (start stop : Char) : Nat :=\n  let width := fun (part : String) =>\n    let after := (part.toList.dropWhile (· != start)).drop 1\n    (after.takeWhile (· != stop)).length\n  ((text.splitOn \"|\").map width).sum",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "An unfinished span is counted.",
+            "why": "A contribution needs both boundary markers in the same section.",
+            "hints": [
+              "Try a section missing a stop.",
+              "Where would that span end?",
+              "Check that a later stop exists before using the length."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def measured (text : String) (start stop : Char) : Nat :=\n  let step := fun (s : Nat × Nat × Nat) (c : Char) =>\n    let (phase, width, total) := s\n    if c == '|' then (0, 0, total)\n    else if phase == 0 && c == start then (1, 0, total)\n    else if phase == 1 && c == stop then (2, 0, total + width)\n    else if phase == 1 then (1, width + 1, total)\n    else s\n  (text.toList.foldl step (0, 0, 0)).2.2",
+    "def measured (text : String) (start stop : Char) : Nat :=\n  let step := fun (s : Option Nat × Nat × Nat) (entry : Char × Nat) =>\n    let (closing, pending, total) := s\n    let (c,i) := entry\n    if c == '|' then (none, 0, total + pending)\n    else if c == stop then (some i, pending, total)\n    else if c == start then (closing, closing.elim 0 (fun j => i-j-1), total)\n    else s\n  let (_, last, total) := text.toList.reverse.zipIdx.foldl step (none, 0, 0)\n  total + last"
+  ]
+}

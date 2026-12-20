@@ -1,0 +1,75 @@
+{
+  "id": "python/functions/04-clamp",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions",
+      "title": "Clamp a number"
+    }
+  },
+  "examples": [
+    { "expression": "clamp(15, 0, 10)", "expected": "10" },
+    { "expression": "clamp(5, 0, 10)", "expected": "5" },
+    { "expression": "clamp(-3, 0, 10)", "expected": "0" }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "int",
+      "example": "15"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "example": "0"
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "example": "10"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Printing the clamped value instead of returning it",
+      "code": "def clamp(value, low, high):\n    if value < low:\n        print(low)\n    elif value > high:\n        print(high)\n    else:\n        print(value)\n",
+      "rule": "print-instead-of-return"
+    },
+    {
+      "label": "Forgetting to return value when it is already inside [low, high]",
+      "code": "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "If `value` is already between `low` and `high`, neither `if` runs and the function returns `None`.",
+            "why": "Every path through a function needs a `return` value, otherwise Python falls off the end and returns `None`.",
+            "hints": [
+              "Which test case fails and returns `None`?",
+              "What should `clamp(5, 0, 10)` give back after skipping both `if` checks?",
+              "Add `return value` at the end of the function."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def clamp(value, low, high):\n    if value < low:\n        value = low\n    if value > high:\n        value = high\n    return value\n",
+    "def clamp(value, low, high):\n    return max(low, min(value, high))\n"
+  ]
+}

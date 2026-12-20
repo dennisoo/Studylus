@@ -1,0 +1,1 @@
+`foldMatches(ribbon)` gets a string of lowercase English letters and slashes. Each slash separates pieces of ribbon. Ignore empty pieces. Count how many pieces end with the first letter of the previous nonempty piece. The first nonempty piece cannot count.

@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("sync([6], [2, 3])", lambda: mod.sync([6], [2, 3]), 4)
+    case("sync([4, 1], [4, 2])", lambda: mod.sync([4, 1], [4, 2]), 1)
+    case("sync([], [3])", lambda: mod.sync([], [3]), -1)
+    case("sync([1], [1])", lambda: mod.sync([1], [1]), -1)
+    case("sync([1, 2, 4], [3, 5])", lambda: mod.sync([1, 2, 4], [3, 5]), 3)
+    case("sync([7], [1, 3])", lambda: mod.sync([7], [1, 3]), -1)
+    case("sync([4, 3], [2, 2])", lambda: mod.sync([4, 3], [2, 2]), -1)
+    case("sync([10000000],[2,9999999])", lambda: mod.sync([10000000],[2,9999999]), -1)
+    case("sync([1, 4], [3, 2])", lambda: mod.sync([1, 4], [3, 2]), -1)

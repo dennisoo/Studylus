@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("duet(12, [2, 3, 4])", lambda: mod.duet(12, [2, 3, 4]), 5)
+    case("duet(8, [1, 2, 2, 4])", lambda: mod.duet(8, [1, 2, 2, 4]), 0)
+    case("duet(0, [])", lambda: mod.duet(0, []), 0)
+    case("duet(20, [7])", lambda: mod.duet(20, [7]), 0)
+    case("duet(6, [3, 3, 3])", lambda: mod.duet(6, [3, 3, 3]), 0)
+    case("duet(10, [5, 1, 5])", lambda: mod.duet(10, [5, 1, 5]), 0)
+    case("duet(1000000000, [2, 2])", lambda: mod.duet(1000000000, [2, 2]), 500000000)
+    case("duet(12, [2, 3, 6, 6, 6])", lambda: mod.duet(12, [2, 3, 6, 6, 6]), 0)
+    case("duet(24, [2, 3, 4, 6])", lambda: mod.duet(24, [2, 3, 4, 6]), 8)

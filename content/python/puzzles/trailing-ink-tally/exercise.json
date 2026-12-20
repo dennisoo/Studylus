@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/trailing-ink-tally",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Trailing ink tally"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ink_gap('.ab.c.z', '.')",
+      "expected": "1"
+    },
+    {
+      "expression": "ink_gap('a..b', '.')",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'.ab.c.z'"
+    },
+    {
+      "name": "mark",
+      "type": "str",
+      "example": "'.'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the very first copy",
+      "code": "def ink_gap(text, mark):\n    last = text.rfind(mark)\n    if last == -1:\n        return -1\n    previous = text.find(mark, 0, last)\n    return last - previous - 1 if previous >= 0 else -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A third copy can make the gap too wide.",
+            "why": "The final pair may start later than the first mark.",
+            "hints": [
+              "Try three marks with different gaps.",
+              "Which copy should pair with the last one?",
+              "Search backward in the text before the last mark."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def ink_gap(text, mark):\n    chunks = text.split(mark)\n    return len(chunks[-2]) if len(chunks) >= 3 else -1\n",
+    "def ink_gap(text, mark):\n    previous = last = -1\n    for index, char in enumerate(text):\n        if char == mark:\n            previous, last = last, index\n    return last - previous - 1 if previous >= 0 else -1\n"
+  ]
+}

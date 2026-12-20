@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/matched-list-beats",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Matched list beats"
+    }
+  },
+  "examples": [
+    {
+      "expression": "beats([1, 2, 1, 2], [2, 1, 2, 1])",
+      "expected": "2"
+    },
+    {
+      "expression": "beats([1, 1], [2, 2])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "list[int]",
+      "example": "[1,2,1,2]"
+    },
+    {
+      "name": "right",
+      "type": "list[int]",
+      "example": "[2,1,2,1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares exact starts instead of allowing a shifted phase",
+      "code": "def beats(left, right):\n    def signatures(trace, size):\n        patterns = set()\n        for start in range(len(trace) - 2 * size + 1):\n            beat = trace[start:start + size]\n            if beat == trace[start + size:start + 2 * size]:\n                cycle = tuple(beat)\n                patterns.add(cycle)\n        return patterns\n\n    for size in range(min(len(left), len(right)) // 2, 0, -1):\n        if signatures(left, size) & signatures(right, size):\n            return size\n    return 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Compares exact starts instead of allowing a shifted phase.",
+            "why": "The beats can match after a rotation even when their first entries are different.",
+            "hints": [
+              "Try a beat starting on a different note in each trace.",
+              "Can shifting the start around the same cycle make them match?",
+              "Compare rotation classes, not just exact first positions."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def beats(left, right):\n    from collections import deque\n\n    limit = min(len(left), len(right)) // 2\n\n    def runs(trace):\n        known = {}\n        for step in range(1, limit + 1):\n            run = 0\n            for i in range(len(trace) - step - 1, -1, -1):\n                run = run + 1 if trace[i] == trace[i + step] else 0\n                if run >= step:\n                    known.setdefault(step, set()).add(tuple(trace[i:i + step]))\n        return known\n\n    first, second = runs(left), runs(right)\n    for size in sorted(first.keys() & second.keys(), reverse=True):\n        for beat in first[size]:\n            cycle = deque(beat)\n            for _ in range(size):\n                if tuple(cycle) in second[size]:\n                    return size\n                cycle.rotate(1)\n    return 0\n",
+    "def beats(left, right):\n    for size in range(min(len(left), len(right)) // 2, 0, -1):\n        for i in range(len(left) - 2 * size + 1):\n            beat = left[i:i + size]\n            if left[i + size:i + 2 * size] != beat:\n                continue\n            for j in range(len(right) - 2 * size + 1):\n                other = right[j:j + size]\n                if right[j + size:j + 2 * size] != other:\n                    continue\n                doubled = beat + beat\n                if any(doubled[k:k + size] == other for k in range(size)):\n                    return size\n    return 0\n"
+  ]
+}

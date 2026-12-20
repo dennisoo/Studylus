@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-control-flow/02b-predict-for-else",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements"
+  ],
+  "expectedOutput": "all even\nfound odd\n",
+  "i18n": {
+    "en": {
+      "title": "Loop else after break",
+      "explanation": "The first loop never breaks so its `else` runs; the second breaks at `5` and skips its `else`."
+    }
+  }
+}

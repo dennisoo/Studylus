@@ -1,0 +1,6 @@
+#eval Studylus.check "promotedLane [(1,true),(2,true),(3,true),(4,false),(5,true)]" (promotedLane [(1,true),(2,true),(3,true),(4,false),(5,true)]) ([5, 2, 3, 1, 4])
+#eval Studylus.check "promotedLane [(1,false),(2,true),(3,false),(4,true),(5,true)]" (promotedLane [(1,false),(2,true),(3,false),(4,true),(5,true)]) ([2, 4, 5, 1, 3])
+#eval Studylus.check "promotedLane []" (promotedLane []) ([])
+#eval Studylus.check "promotedLane [(4,false),(5,false)]" (promotedLane [(4,false),(5,false)]) ([4, 5])
+#eval Studylus.check "promotedLane [(1,true),(2,false),(3,true),(4,true),(5,false)]" (promotedLane [(1,true),(2,false),(3,true),(4,true),(5,false)]) ([3, 1, 4, 2, 5])
+#eval Studylus.check "promotedLane [(1,true)]" (promotedLane [(1,true)]) ([1])

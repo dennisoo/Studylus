@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/guess-switch-position-from-totals",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Guess switch position from totals"
+    }
+  },
+  "examples": [
+    {
+      "expression": "restoreReadings [none,some 2,none] [1,3,4] 6 19 9",
+      "expected": "some (1, 3)"
+    },
+    {
+      "expression": "restoreReadings [none,none] [2,2] 5 10 5",
+      "expected": "some (2, 3)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only checks the total, not the weighted total",
+      "code": "def restoreReadings (readings : List (Option Int)) (weights : List Int) (total weighted bound : Int) : Option (Int × Int) := \n  let missing := (readings.zip weights).filterMap fun (item,w) =>\n    if item.isNone then some w else none\n  let known := readings.foldl (fun n item => n + item.getD 0) 0\n  let weighed := (readings.zip weights).foldl (fun n (v,w) => n + v.getD 0*w) 0\n  let need := total-known\n  let _moment := weighted-weighed\n  match missing with\n  | [_,_] =>\n    let possible := (List.range (2*bound.toNat+1)).filterMap fun i =>\n      let v := Int.ofNat i-bound\n      let other := need-v\n      if other >= -bound && other <= bound\n      then some ((v-other).natAbs,v,other) else none\n    let ranked := possible.mergeSort (fun (d,v,_) (e,w,_) => d < e || (d == e && v <= w))\n    ranked.head?.map (fun (_,v,w) => (v,w))\n  | _ => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "Ignores the weighted-sum constraint when selecting candidate fills.",
+            "why": "The filter checks only the bounds and plain sum, leaving moment unused.",
+            "hints": [
+              "Try weights that are different at the two gaps.",
+              "The straight sum can fit even when the weighted sum is wrong.",
+              "Require the two weighted contributions to equal the residual weighted total."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def restoreReadings (readings : List (Option Int)) (weights : List Int) (total weighted bound : Int) : Option (Int × Int) := \n  let missing := (readings.zip weights).filterMap fun (item,w) =>\n    if item.isNone then some w else none\n  let known := readings.foldl (fun n item => n + item.getD 0) 0\n  let weighed := (readings.zip weights).foldl (fun n (v,w) => n + v.getD 0*w) 0\n  let need := total-known\n  let moment := weighted-weighed\n  match missing with\n  | [a,b] =>\n    let accept := fun v =>\n      let other := need-v\n      if -bound <= v && v <= bound && -bound <= other && other <= bound &&\n          a*v+b*other == moment then some (v,other) else none\n    if a == b then accept (need/2)\n    else accept ((moment-b*need)/(a-b))\n  | _ => none\n",
+    "def restoreReadings (readings : List (Option Int)) (weights : List Int) (total weighted bound : Int) : Option (Int × Int) := \n  let holes := readings.zipIdx.filterMap (fun (v,i) => if v.isNone then some i else none)\n  match holes with\n  | [i,j] =>\n    let low := -bound\n    let n := (2*bound+1).toNat\n    (List.range n).findSome? (fun gap =>\n      (List.range n).findSome? fun first =>\n        let a := low+Int.ofNat first\n        [- Int.ofNat gap,Int.ofNat gap].findSome? fun delta =>\n          let b := a+delta\n          if b < low || b > bound then none else\n            let filled := ((readings.set i (some a)).set j (some b)).map (·.getD 0)\n            let sum := filled.foldl (· + ·) 0\n            let skew := (filled.zip weights).foldl (fun t (v,w) => t+v*w) 0\n            if sum == total && skew == weighted then some (a,b) else none)\n  | _ => none\n"
+  ]
+}

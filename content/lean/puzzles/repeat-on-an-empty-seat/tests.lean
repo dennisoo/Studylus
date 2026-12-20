@@ -1,0 +1,6 @@
+#eval Studylus.check "seatRepeats [true,false,true,false] 0 [1] 3" (seatRepeats [true,false,true,false] 0 [1] 3) (([true, false, true, false], 0, false))
+#eval Studylus.check "seatRepeats [true,false] 0 [0,1] 1" (seatRepeats [true,false] 0 [0,1] 1) (([false, true], 1, false))
+#eval Studylus.check "seatRepeats [true] 0 [0] 999999999" (seatRepeats [true] 0 [0] 999999999) (([true],0,false))
+#eval Studylus.check "seatRepeats [true,false,true,false,false] 0 [2,1,1] 1000000000" (seatRepeats [true,false,true,false,false] 0 [2,1,1] 1000000000) (([true,false,true,false,false],0,true))
+#eval Studylus.check "seatRepeats [true,false,false] 0 [4] 5" (seatRepeats [true,false,false] 0 [4] 5) (([false,false,true],2,true))
+#eval Studylus.check "seatRepeats [false,true] 1 [] 1000000000" (seatRepeats [false,true] 1 [] 1000000000) (([false,true],1,true))

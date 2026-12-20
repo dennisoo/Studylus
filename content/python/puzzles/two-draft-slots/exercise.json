@@ -1,0 +1,80 @@
+{
+  "id": "python/puzzles/two-draft-slots",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#abs"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A pair inside the score band"
+    }
+  },
+  "examples": [
+    {
+      "expression": "best_slot_pair([1, 2], [4, 2], 3)",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "best_slot_pair([2], [2], 4)",
+      "expected": "[]"
+    },
+    {
+      "expression": "best_slot_pair([0], [9, 0], 1)",
+      "expected": "[0, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first_scores",
+      "type": "list[int]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "second_scores",
+      "type": "list[int]",
+      "example": "[4, 2]"
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores the index gap",
+      "code": "def best_slot_pair(first_scores, second_scores, target):\n    for i, left in enumerate(first_scores):\n        for j in range(len(second_scores) - 1, -1, -1):\n            if i != j and target <= left + second_scores[j] <= target + 2:\n                return [i, j]\n    return []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The accepted pair can have the wrong adjusted score.",
+            "why": "The check adds only the two scores.",
+            "hints": [
+              "Try a pair whose raw sum is just below the acceptable band.",
+              "Which quantity grows as the two indices get farther apart?",
+              "Add the absolute difference between the two indices before testing the score band."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def best_slot_pair(first_scores, second_scores, target):\n    from bisect import bisect_left\n\n    left_scores, right_scores = {}, {}\n    for j, value in enumerate(second_scores):\n        left_scores.setdefault(value - j, []).append(j)\n        right_scores.setdefault(value + j, []).append(j)\n    for i, value in enumerate(first_scores):\n        answers = []\n        for total in range(target, target + 3):\n            previous = left_scores.get(total - value - i, ())\n            index = bisect_left(previous, i) - 1\n            if index >= 0:\n                answers.append(previous[index])\n            future = right_scores.get(total - value + i, ())\n            if future and future[-1] > i:\n                answers.append(future[-1])\n        if answers:\n            return [i, max(answers)]\n    return []\n",
+    "def best_slot_pair(first_scores, second_scores, target):\n    from heapq import heappop, heappush\n\n    right = {}\n    for j, value in enumerate(second_scores):\n        heappush(right.setdefault(value + j, []), -j)\n    left = {}\n    for i, value in enumerate(first_scores):\n        answer = -1\n        for total in range(target, target + 3):\n            answer = max(answer, left.get(total - value - i, -1))\n            candidates = right.get(total - value + i, [])\n            while candidates and -candidates[0] <= i:\n                heappop(candidates)\n            if candidates:\n                answer = max(answer, -candidates[0])\n        if answer >= 0:\n            return [i, answer]\n        if i < len(second_scores):\n            left[second_scores[i] - i] = i\n    return []\n"
+  ]
+}

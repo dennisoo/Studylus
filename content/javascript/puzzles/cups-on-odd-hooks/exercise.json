@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/cups-on-odd-hooks",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Cups on odd hooks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "oddHooks([-2, 4, 3, -5, -1, -6])",
+      "expected": "[-2, -4, 3, -5, -1, 6]"
+    },
+    {
+      "expression": "oddHooks([0, 3, -1])",
+      "expected": "[0, 3, -1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "cups",
+      "type": "number[]",
+      "example": "[-2, 4, 3, -5, -1, -6]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Negates after a positive even reading",
+      "code": "function oddHooks(cups) {\n  return cups.map((reading,index) =>\n    index % 2 === 1 && cups[index - 1] > 0 && reading !== 0 ? -reading : reading,\n  );\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The wrong odd readings change sign.",
+            "why": "The sign check is backwards.",
+            "hints": [
+              "Try alternating positive and negative even readings.",
+              "Which preceding signs trigger a change?",
+              "Test that the even reading immediately before is strictly negative."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function oddHooks(cups) {\n  const changes = cups.flatMap((reading,index) =>\n    reading < 0 && index % 2 === 0 && index + 1 < cups.length ? [index + 1] : [],\n  );\n  const answer = cups.slice();\n  for (const index of changes) if (answer[index]) answer[index] *= -1;\n  return answer;\n}\n",
+    "function oddHooks(cups) {\n  const answer = [];\n  for (let index = 0; index < cups.length; index += 2) {\n    const [even,odd] = cups.slice(index,index + 2);\n    answer.push(even);\n    if (odd !== undefined) answer.push(even < 0 && odd !== 0 ? -odd : odd);\n  }\n  return answer;\n}\n"
+  ]
+}

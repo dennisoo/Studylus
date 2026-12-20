@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/broken-diagonal-steps",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "One broken diagonal cycle"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_broken_diagonals('aaa/axa/ccc')",
+      "expected": "2"
+    },
+    {
+      "expression": "count_broken_diagonals('aaa/aba/ccc')",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'aaa/axa/ccc'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows a broken endpoint",
+      "code": "def count_broken_diagonals(grid):\n    groups = {}\n    for r, row in enumerate(grid.split('/')):\n        for c, value in enumerate(row):\n            groups.setdefault((0, r - c), []).append(value)\n            groups.setdefault((1, r + c), []).append(value)\n    return sum(len(line) >= 3 and\n               sum(value != 'abc'[i % 3] for i, value in enumerate(line)) == 1\n               for line in groups.values())\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A diagonal can count when the first or last position is wrong.",
+            "why": "The one mismatch must be inside the diagonal.",
+            "hints": [
+              "Try a diagonal where only its last letter fails the cycle.",
+              "Where is the allowed mismatch located?",
+              "Check the two end positions separately from the interior."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_broken_diagonals(grid):\n    groups = {}\n    for r, row in enumerate(grid.split('/')):\n        for c, value in enumerate(row):\n            groups.setdefault((0, r - c), []).append(value)\n            groups.setdefault((1, r + c), []).append(value)\n    count = 0\n    for line in groups.values():\n        if len(line) >= 3 and line[0] == 'a' and line[-1] == 'abc'[(len(line) - 1) % 3]:\n            count += sum(value != 'abc'[i % 3]\n                         for i, value in enumerate(line[1:-1], 1)) == 1\n    return count\n",
+    "def count_broken_diagonals(grid):\n    states = {}\n    for r, row in enumerate(grid.split('/')):\n        for c, value in enumerate(row):\n            for key in ((0, r + c), (1, r - c)):\n                length, wrong, valid_start, _ = states.get(key, (0, 0, True, True))\n                correct = value == 'abc'[length % 3]\n                states[key] = (length + 1, wrong + (not correct),\n                               valid_start and (length > 0 or correct), correct)\n    return sum(size >= 3 and misses == 1 and start and end\n               for size, misses, start, end in states.values())\n"
+  ]
+}

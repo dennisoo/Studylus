@@ -1,0 +1,20 @@
+{
+  "id": "javascript/kl-errors-json/02a-predict-try-finally",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch"
+  ],
+  "expectedOutput": "try\ncatch\nfinally\n-1\n",
+  "i18n": {
+    "en": {
+      "title": "try / catch / finally execution order",
+      "explanation": "`JSON.parse(\"bad\")` throws before `return`, so `catch` logs `\"catch\"` and prepares `-1`, then `finally` runs before the function actually returns `-1`."
+    }
+  }
+}

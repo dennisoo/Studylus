@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/stacks-queues-javascript/06-exam-postfix",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Stacks & queues",
+      "title": "Postfix calculator"
+    }
+  },
+  "examples": [
+    {
+      "expression": "evaluatePostfix([3, 4, \"+\", 2, \"*\"])",
+      "expected": "14"
+    },
+    {
+      "expression": "evaluatePostfix([2, 8, \"-\"])",
+      "expected": "-6"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "tokens",
+      "type": "(number | '+' | '-' | '*')[]",
+      "example": "[3, 4, \"+\", 2, \"*\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Swaps the two values",
+      "code": "function evaluatePostfix(tokens) {\n  const values = [];\n  for (const token of tokens) {\n    if (typeof token === \"number\") {\n      values.push(token);\n      continue;\n    }\n    const left = values.pop();\n    const right = values.pop();\n    if (token === \"+\") {\n      values.push(left + right);\n    } else if (token === \"-\") {\n      values.push(left - right);\n    } else {\n      values.push(left * right);\n    }\n  }\n  return values.pop();\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The first `pop()` gives the newest value, which belongs on the right side.",
+            "why": "For `+` and `*` the order does not matter, but `2 - 8` and `8 - 2` differ.",
+            "hints": [
+              "Trace `[2, 8, \"-\"]`. Which value comes off the stack first?",
+              "Which side of the minus sign does the newest value belong to?",
+              "Pop `right` first, then `left`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Takes the oldest values",
+      "code": "function evaluatePostfix(tokens) {\n  const values = [];\n  for (const token of tokens) {\n    if (typeof token === \"number\") {\n      values.push(token);\n      continue;\n    }\n    const left = values.shift();\n    const right = values.shift();\n    if (token === \"+\") {\n      values.push(left + right);\n    } else if (token === \"-\") {\n      values.push(left - right);\n    } else {\n      values.push(left * right);\n    }\n  }\n  return values.pop();\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "This takes the oldest values instead of the newest ones.",
+            "why": "In `[10, 2, 3, \"+\", \"-\"]`, the `+` belongs to `2` and `3`, the two newest values.",
+            "hints": [
+              "Trace `[10, 2, 3, \"+\", \"-\"]`. Which numbers should `+` use?",
+              "Which end of `values` holds the newest value?",
+              "Use `pop()` instead of `shift()`, and pop `right` first."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function evaluatePostfix(tokens) {\n  const operations = new Map([\n    [\"+\", (left, right) => left + right],\n    [\"-\", (left, right) => left - right],\n    [\"*\", (left, right) => left * right]\n  ]);\n  const values = [];\n  for (const token of tokens) {\n    const operation = operations.get(token);\n    if (operation) {\n      const right = values.pop();\n      const left = values.pop();\n      values.push(operation(left, right));\n    } else {\n      values.push(token);\n    }\n  }\n  return values[0];\n}",
+    "function evaluatePostfix(tokens) {\n  const values = [];\n  for (const token of tokens) {\n    if (typeof token === \"number\") {\n      values.push(token);\n      continue;\n    }\n    const [left, right] = values.splice(-2);\n    if (token === \"+\") {\n      values.push(left + right);\n    } else if (token === \"-\") {\n      values.push(left - right);\n    } else {\n      values.push(left * right);\n    }\n  }\n  return values.pop();\n}"
+  ]
+}

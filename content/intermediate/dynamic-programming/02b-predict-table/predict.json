@@ -1,0 +1,24 @@
+{
+  "id": "intermediate/dynamic-programming/02b-predict-table",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "expectedOutput": "2\n7\n5\n6\n9\n",
+  "i18n": {
+    "en": {
+      "title": "The cheapest way up",
+      "explanation": "The first two cells are the costs themselves: 2 and 7. Step 2 costs 3, and the cheaper way there comes from step 0: 3 + 2 = 5. Step 3 costs 1 + 5 = 6, because 5 is less than 7. Step 4 costs 4 + 5 = 9, because the total of step 2 is lower than that of step 3."
+    }
+  }
+}

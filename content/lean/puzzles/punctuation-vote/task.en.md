@@ -1,0 +1,1 @@
+`voteField fields wanted` returns the index of the first field voting for `wanted`. A field with an even number of question marks votes with its first ASCII letter. A field with an odd number votes with its last ASCII letter. Ignore fields with no ASCII letters. Compare letters exactly, including case. Return `none` if no field votes for the character. Indices start at zero.

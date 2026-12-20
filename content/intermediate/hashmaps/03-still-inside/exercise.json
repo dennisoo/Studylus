@@ -1,0 +1,91 @@
+{
+  "id": "intermediate/hashmaps/03-still-inside",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset",
+    "https://docs.python.org/3/tutorial/datastructures.html#sets",
+    "https://docs.python.org/3/library/stdtypes.html#dict"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Who is still inside?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "still_inside([\"ana\", \"ben\", \"ana\"])",
+      "expected": "['ben']"
+    },
+    {
+      "expression": "still_inside([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "scans",
+      "type": "list[str]",
+      "example": "[\"ana\", \"ben\", \"ana\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Collecting every name that ever scanned",
+      "code": "def still_inside(scans):\n    return sorted(set(scans))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`set(scans)` keeps everyone who scanned at least once, even people who already left.",
+            "why": "A second scan means leaving, so the name has to come out of the set again, not stay in.",
+            "hints": [
+              "Trace `[\"ana\", \"ben\", \"ana\"]`. Is `ana` still inside at the end?",
+              "For each scan, you need to know whether the name is already inside.",
+              "Loop over the scans. If the name is in the set, remove it. Otherwise add it. Then return `sorted(inside)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Keeping only names that scanned once",
+      "code": "def still_inside(scans):\n    counts = {}\n    for name in scans:\n        counts[name] = counts.get(name, 0) + 1\n    return sorted(name for name in counts if counts[name] == 1)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Only names with exactly one scan are kept, but a person who scanned three times is also inside.",
+            "why": "A person is inside after an odd number of scans: 1, 3, 5, and so on.",
+            "hints": [
+              "Try the scans `[\"cy\", \"cy\", \"cy\"]`. Where is `cy` at the end?",
+              "Entering and leaving alternate, so look at whether the count is odd or even.",
+              "Keep the names whose count satisfies `counts[name] % 2 == 1`, or toggle a set while looping."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def still_inside(scans):\n    inside = set()\n    for name in scans:\n        inside ^= {name}\n    return sorted(inside)\n",
+    "def still_inside(scans):\n    counts = {}\n    for name in scans:\n        counts[name] = counts.get(name, 0) + 1\n    return sorted(name for name in counts if counts[name] % 2 == 1)\n"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/select-common-missing-note",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Select common missing note"
+    }
+  },
+  "examples": [
+    {
+      "expression": "commonNote [some 1,none,some 4] [none,some 5] [3,0,9]",
+      "expected": "some 0"
+    },
+    {
+      "expression": "commonNote [none] [some 1,none,some 3] [2]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats a plateau as a rise",
+      "code": "def commonNote (first second : List (Option Nat)) (offered : List Nat) : Option Nat := \n  let gaps := fun (line : List (Option Nat)) => line.countP Option.isNone\n  let rises := fun (line : List (Option Nat)) value =>\n    let filled := line.map (·.getD value)\n    (filled.zip (filled.drop 1)).countP (fun (a,b) => a <= b)\n  if gaps first != 1 || gaps second != 1 then none\n  else offered.find? (fun n => rises first n == rises second n)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Adjacent equal numbers are counted as rises, giving wrong rise counts when the filled value equals a neighbor.",
+            "why": "The comparison uses `a <= b` instead of strict `a < b`.",
+            "hints": [
+              "Try a fill equal to a neighboring number.",
+              "Equal adjacent numbers do not rise.",
+              "Count only when the right value is strictly larger."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def commonNote (first second : List (Option Nat)) (offered : List Nat) : Option Nat := \n  let profile := fun (line : List (Option Nat)) =>\n    let holes := line.zipIdx.filterMap (fun (v,i) => if v.isNone then some i else none)\n    match holes with\n    | [i] =>\n      let fixed := (line.zip (line.drop 1)).countP (fun (pair : Option Nat × Option Nat) =>\n        match pair with\n        | (some x,some y) => x < y\n        | _ => false)\n      let left := if i > 0 then (line[i-1]?).join else none\n      let right := (line[i+1]?).join\n      some (fun (n : Nat) => fixed + (left.any (· < n)).toNat + (right.any (n < ·)).toNat)\n    | _ => none\n  match profile first,profile second with\n  | some a,some b => offered.find? (fun x => a x == b x)\n  | _,_ => none\n",
+    "def commonNote (first second : List (Option Nat)) (offered : List Nat) : Option Nat := Id.run do\n  let rec adjacent (line : List (Option Nat)) (f : Nat) : Nat :=\n    match line with\n    | a :: b :: rest => (if a.getD f < b.getD f then 1 else 0)+adjacent (b::rest) f\n    | _ => 0\n  if first.count none != 1 || second.count none != 1 then return none\n  let thresholds := ((first++second).filterMap id).eraseDups\n  let signature := fun n => thresholds.map (fun b => if n < b then 0 else if n == b then 1 else 2)\n  let mut bad : List (List Nat) := []\n  for n in offered do\n    let key := signature n\n    if !bad.contains key then\n      if adjacent first n == adjacent second n then return some n\n      bad := key::bad\n  return none\n"
+  ]
+}

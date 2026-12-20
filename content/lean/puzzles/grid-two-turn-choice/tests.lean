@@ -1,0 +1,7 @@
+#eval Studylus.check "openBend (1, 2) (4, 6) []" (openBend (1, 2) (4, 6) []) ([(4, 2)])
+#eval Studylus.check "openBend (1, 2) (4, 6) [(4, 2), (4, 2)]" (openBend (1, 2) (4, 6) [(4, 2), (4, 2)]) ([(1, 6)])
+#eval Studylus.check "openBend (0, 3) (4, 3) []" (openBend (0, 3) (4, 3) []) ([])
+#eval Studylus.check "openBend (1, 1) (1, 1) []" (openBend (1, 1) (1, 1) []) ([])
+#eval Studylus.check "openBend (3, 0) (3, 8) []" (openBend (3, 0) (3, 8) []) ([])
+#eval Studylus.check "openBend (1, 2) (4, 6) [(4, 2), (1, 6)]" (openBend (1, 2) (4, 6) [(4, 2), (1, 6)]) ([])
+#eval Studylus.check "openBend (4, 6) (1, 2) [(4, 6), (2, 6)]" (openBend (4, 6) (1, 2) [(4, 6), (2, 6)]) ([(1, 6)])

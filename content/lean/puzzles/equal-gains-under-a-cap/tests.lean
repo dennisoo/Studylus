@@ -1,0 +1,7 @@
+#eval Studylus.check "bandMoves 12 [(0, 2, 5, 15), (10, -1, 5, 8)]" (bandMoves 12 [(0, 2, 5, 15), (10, -1, 5, 8)]) (some (3, 5))
+#eval Studylus.check "bandMoves 4 [(2, 0, 3, 4)]" (bandMoves 4 [(2, 0, 3, 4)]) (none)
+#eval Studylus.check "bandMoves 4 []" (bandMoves 4 []) (some (0, 4))
+#eval Studylus.check "bandMoves 3 [(0, 1, 4, 5)]" (bandMoves 3 [(0, 1, 4, 5)]) (none)
+#eval Studylus.check "bandMoves 5 [(0, -2, -7, -3)]" (bandMoves 5 [(0, -2, -7, -3)]) (some (2, 3))
+#eval Studylus.check "bandMoves 0 [(1, 1, 1, 1)]" (bandMoves 0 [(1, 1, 1, 1)]) (some (0, 0))
+#eval Studylus.check "bandMoves 4 [(2, 0, 5, 3)]" (bandMoves 4 [(2, 0, 5, 3)]) (none)

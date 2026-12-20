@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/list-cards-locked-in-slots",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "List cards locked in slots"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lockedOrder [(8,5,false),(9,0,true),(3,-1,false),(4,-1,false)]",
+      "expected": "[3, 9, 4, 8]"
+    },
+    {
+      "expression": "lockedOrder [(5,-10,true),(2,7,false)]",
+      "expected": "[5, 2]"
+    },
+    {
+      "expression": "lockedOrder []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Breaks ties in favor of later cards",
+      "code": "def lockedOrder (cards : List (Nat × Int × Bool)) : List Nat :=\n  let sorted := (cards.filter (fun card => !card.2.2)).mergeSort\n    (fun first second => first.2.1 < second.2.1)\n  let rec fill (slots incoming : List (Nat × Int × Bool)) : List Nat :=\n    match slots with\n    | [] => []\n    | (label, _, true) :: tail => label :: fill tail incoming\n    | _ :: tail =>\n      match incoming with\n      | [] => fill tail []\n      | card :: rest => card.1 :: fill tail rest\n  fill cards sorted\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Breaks ties in favor of later cards.",
+            "why": "The sorting relation does not preserve the earlier original card on equal priorities.",
+            "hints": [
+              "Try two unlocked cards with the same priority in consecutive slots.",
+              "Which card should win a tie?",
+              "Use a stable ordering relation that accepts equality for the earlier card."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def lockedOrder (cards : List (Nat × Int × Bool)) : List Nat := Id.run do\n  let mut available := (cards.filter (fun card => !card.2.2)).zipIdx\n  let mut result := #[]\n  for (label, _, locked) in cards do\n    if locked then result := result.push label\n    else\n      let least := (available.map (fun r => r.1.2.1)).min?.getD 0\n      match available.find? (fun r => r.1.2.1 == least) with\n      | none => pure ()\n      | some (card, index) =>\n        result := result.push card.1\n        available := available.filter (fun r => r.2 != index)\n  return result.toList\n",
+    "def lockedOrder (cards : List (Nat × Int × Bool)) : List Nat := Id.run do\n  let indexed := cards.zipIdx.filter (fun (item, _) => !item.2.2)\n  let spots := indexed.map Prod.snd\n  let targets := indexed.mergeSort (fun (a, i) (b, j) =>\n    if a.2.1 == b.2.1 then i ≤ j else a.2.1 < b.2.1)\n  let mut labels := (cards.map Prod.fst).toArray\n  for (place, (card, _)) in spots.zip targets do\n    labels := labels.set! place card.1\n  return labels.toList\n"
+  ]
+}

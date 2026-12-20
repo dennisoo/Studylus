@@ -1,0 +1,6 @@
+#eval Studylus.check "frameKit [(7,1),(3,2),(5,1),(5,1)] 5" (frameKit [(7,1),(3,2),(5,1),(5,1)] 5) (some (1, 2))
+#eval Studylus.check "frameKit [(4,8),(4,8),(4,9)] 4" (frameKit [(4,8),(4,8),(4,9)] 4) (some (0, 2))
+#eval Studylus.check "frameKit [] 4" (frameKit [] 4) (none)
+#eval Studylus.check "frameKit [(5,0),(3,1)] 4" (frameKit [(5,0),(3,1)] 4) (some (1,0))
+#eval Studylus.check "frameKit [(3,0),(7,0),(3,1),(7,1)] 5" (frameKit [(3,0),(7,0),(3,1),(7,1)] 5) (some (0,3))
+#eval Studylus.check "frameKit [(2,9),(6,9)] 5" (frameKit [(2,9),(6,9)] 5) (none)

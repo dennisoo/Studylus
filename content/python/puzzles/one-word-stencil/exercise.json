@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/one-word-stencil",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "One disputed stencil mark"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shift('abac')",
+      "expected": "2"
+    },
+    {
+      "expression": "shift('aabb')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "stencil",
+      "type": "str",
+      "example": "'abac'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A lone disagreement is accepted",
+      "code": "def shift(stencil):\n    for gap in range(1, len(stencil)):\n        pairs = [(a, b) for a, b in zip(stencil, stencil[gap:]) if '.' not in (a, b)]\n        if sum(a != b for a, b in pairs) == 1:\n            return gap\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A lone disagreement is accepted.",
+            "why": "Without a second marked cell there cannot also be a confirmation.",
+            "hints": [
+              "Try a stencil with just two different marks.",
+              "How many shared marked cells are necessary?",
+              "Require a shared matching mark in addition to the one dispute."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shift(stencil):\n    n = len(stencil)\n    same = [0] * n\n    different = [0] * n\n    for j, right in enumerate(stencil):\n        for i, left in enumerate(stencil[:j]):\n            if '.' not in (left, right):\n                counts = same if left == right else different\n                counts[j - i] += 1\n    return next((d for d in range(1, n) if same[d] and different[d] == 1), -1)\n",
+    "def shift(stencil):\n    marks = {i: c for i, c in enumerate(stencil) if c != '.'}\n    for gap in range(1, len(stencil)):\n        moved = {i + gap: c for i, c in marks.items()}\n        overlap = marks.keys() & moved.keys()\n        agrees = sum(marks[i] == moved[i] for i in overlap)\n        if agrees > 0 and len(overlap) - agrees == 1:\n            return gap\n    return -1\n"
+  ]
+}

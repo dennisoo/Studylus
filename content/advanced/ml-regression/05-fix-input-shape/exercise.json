@@ -1,0 +1,97 @@
+{
+  "id": "advanced/ml-regression/05-fix-input-shape",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "numpy",
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html",
+    "https://numpy.org/doc/stable/reference/generated/numpy.reshape.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Regression: predict a number",
+      "title": "Fix the input shape"
+    }
+  },
+  "examples": [
+    {
+      "expression": "weekly_growth([1, 2, 3], [4, 6, 8])",
+      "expected": "2.0"
+    },
+    {
+      "expression": "weekly_growth([2, 4, 6], [9, 8, 7])",
+      "expected": "-0.5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "weeks",
+      "type": "list[float]",
+      "example": "[1, 2, 3]"
+    },
+    {
+      "name": "heights",
+      "type": "list[float]",
+      "example": "[4, 6, 8]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "One-dimensional input",
+      "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\n\ndef weekly_growth(weeks, heights):\n    rows = np.array(weeks)\n    model = LinearRegression()\n    model.fit(rows, heights)\n    return round(float(model.coef_[0]), 1)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`rows` is one long row of numbers, but `fit` expects a table.",
+            "why": "scikit-learn cannot know whether `[1, 2, 3]` means three weeks with one feature or one week with three features, so it refuses to guess.",
+            "hints": [
+              "Print `rows.shape`. How many dimensions does it have?",
+              "Each week needs its own row with one value.",
+              "Use `np.array(weeks).reshape(-1, 1)`. The `-1` lets NumPy work out the number of rows."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Returns the intercept",
+      "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\n\ndef weekly_growth(weeks, heights):\n    rows = np.array(weeks).reshape(-1, 1)\n    model = LinearRegression()\n    model.fit(rows, heights)\n    return round(float(model.intercept_), 1)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "`intercept_` is the height in week 0.",
+            "why": "The growth per week is the slope of the line.",
+            "hints": [
+              "Which of the two learned numbers says how steep the line is?",
+              "Look at `coef_`. It holds one slope per feature.",
+              "Return `model.coef_[0]`, rounded to one decimal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from sklearn.linear_model import LinearRegression\n\n\ndef weekly_growth(weeks, heights):\n    model = LinearRegression().fit([[week] for week in weeks], heights)\n    return round(float(model.coef_[0]), 1)\n",
+    "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\n\ndef weekly_growth(weeks, heights):\n    rows = np.array(weeks)[:, np.newaxis]\n    model = LinearRegression()\n    model.fit(rows, heights)\n    return round(model.coef_.item(), 1)\n"
+  ]
+}

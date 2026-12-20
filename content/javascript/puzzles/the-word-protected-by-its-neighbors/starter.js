@@ -1,0 +1,2 @@
+function protectedWords(words, ranges) {
+}

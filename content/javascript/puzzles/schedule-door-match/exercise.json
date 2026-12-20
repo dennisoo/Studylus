@@ -1,0 +1,77 @@
+{
+  "id": "javascript/puzzles/schedule-door-match",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/lastIndexOf"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A handover with one time"
+    }
+  },
+  "examples": [
+    {
+      "expression": "handover(\"11010\", \"10111\", 3)",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "handover(\"111\", \"111\", 3)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "east",
+      "type": "string",
+      "example": "\"11010\""
+    },
+    {
+      "name": "west",
+      "type": "string",
+      "example": "\"10111\""
+    },
+    {
+      "name": "length",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts an ambiguous start",
+      "code": "function handover(east, west, length) {\n  for (let start = 0; start + length <= east.length; start++) {\n    const end = start + length;\n    let latest = east.indexOf(\"0\", start);\n    if (latest < 0 || latest >= end) latest = end - 1;\n    const earliest = Math.max(start + 1, west.lastIndexOf(\"0\", end - 1) + 1);\n    if (earliest <= latest) return [start, earliest];\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A booking with several switch times may be selected.",
+            "why": "The switch bounds show a nonempty interval, not necessarily a single slot.",
+            "hints": [
+              "Try two desks that are always open.",
+              "How many different switch times can fit a long booking?",
+              "The lower and upper legal switch times need to agree."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function handover(east, west, length) {\n  for (let start = 0; start + length <= east.length; start++) {\n    const options = [];\n    for (let cut = start + 1; cut < start + length; cut++) {\n      if (!east.slice(start, cut).includes(\"0\") &&\n          !west.slice(cut, start + length).includes(\"0\")) options.push(cut);\n    }\n    if (options.length === 1) return [start, options[0]];\n  }\n  return [];\n}\n",
+    "function handover(east, west, length) {\n  const leftRun = [0];\n  for (const bit of east) leftRun.push(bit === \"1\" ? leftRun.at(-1) + 1 : 0);\n  const rightRun = Array(west.length + 1).fill(0);\n  for (let i = west.length - 1; i >= 0; i--) {\n    if (west[i] === \"1\") rightRun[i] = rightRun[i + 1] + 1;\n  }\n  const switches = Array.from(east, () => []);\n  for (let cut = 1; cut < east.length; cut++) {\n    const first = Math.max(cut - leftRun[cut], cut + 1 - length);\n    const last = Math.min(cut - 1, cut + rightRun[cut] - length);\n    for (let start = first; start <= last; start++) switches[start].push(cut);\n  }\n  const start = switches.findIndex(options => options.length === 1);\n  return start < 0 ? [] : [start, switches[start][0]];\n}\n"
+  ]
+}

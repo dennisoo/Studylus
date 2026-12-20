@@ -1,0 +1,6 @@
+#eval Studylus.check "tailFlags [\"x 7 \", \"7 x\", \"x ? 7\", \"8\"]" (tailFlags ["x 7 ", "7 x", "x ? 7", "8"]) ([true, true, false, false])
+#eval Studylus.check "tailFlags [\"7 8\", \"a Z\", \"\", \" a 1 \"]" (tailFlags ["7 8", "a Z", "", " a 1 "]) ([false, false, false, true])
+#eval Studylus.check "tailFlags []" (tailFlags []) ([])
+#eval Studylus.check "tailFlags [\"é1\", \"a9\", \"9a\"]" (tailFlags ["é1", "a9", "9a"]) ([false, true, true])
+#eval Studylus.check "tailFlags [\"a 9\\t\", \" 9 \"]" (tailFlags ["a 9\t", " 9 "]) ([false, false])
+#eval Studylus.check "tailFlags [\"0A\", \"A0\", \"..A0..\"]" (tailFlags ["0A", "A0", "..A0.."]) ([true, true, false])

@@ -1,0 +1,27 @@
+{
+  "id": "python/variables/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#an-informal-introduction-to-python"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Names and values",
+      "term": "Variable and assignment",
+      "termSummary": "The `=` sign is an assignment: it attaches a name on the left to the value calculated on the right.",
+      "tryPrompt": "Change `count` to `5` or calculate `total` again after line 4, then click Show steps to watch the diagram change.",
+      "simplified": "For numbers and text, you can picture a variable as a name tag pointing to one value; later you will see how two names can share the same list.",
+      "stepNotes": {
+        "1": "Next, Python will bind `price` to `4`.",
+        "2": "Next, `count` will get its own value `3`.",
+        "3": "Next, Python will evaluate `price * count` (`12`) and bind `total` to `12`.",
+        "4": "Next, `price` will move to `5`, while `total` keeps `12` from line 3.",
+        "5": "Next, `print(total)` will write `12` to the output because `total` kept its earlier value."
+      }
+    }
+  }
+}

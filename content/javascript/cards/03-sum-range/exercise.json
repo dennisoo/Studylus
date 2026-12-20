@@ -1,0 +1,53 @@
+{
+  "id": "javascript/cards/03-sum-range",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Sum 1 through n"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sumTo(4)",
+      "expected": "10"
+    },
+    {
+      "expression": "sumTo(0)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "number",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using < n omits n itself",
+      "code": "function sumTo(n) {\n  let total = 0;\n  for (let i = 1; i < n; i++) {\n    total += i;\n  }\n  return total;\n}",
+      "rule": "off-by-one-loop"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sumTo(n) {\n  if (n <= 0) return 0;\n  return (n * (n + 1)) / 2;\n}",
+    "function sumTo(n) {\n  let sum = 0;\n  let k = 1;\n  while (k <= n) {\n    sum += k;\n    k += 1;\n  }\n  return sum;\n}"
+  ]
+}

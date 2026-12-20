@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/the-diagonal-shortcut-with-a-cost",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "The diagonal shortcut with a cost"
+    }
+  },
+  "examples": [
+    {
+      "expression": "gateRoute([[1, 9], [9, 2]], [[1, 1]], 3)",
+      "expected": "5"
+    },
+    {
+      "expression": "gateRoute([[0, -1], [-1, 4]], [], 0)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "number[][]",
+      "example": "[[1, 9], [9, 2]]"
+    },
+    {
+      "name": "gates",
+      "type": "[number,number][]",
+      "example": "[[1, 1]]"
+    },
+    {
+      "name": "fee",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Charges the diagonal fee twice",
+      "code": "function gateRoute(board, gates, fee) {\n  const rows = board.length;\n  const cols = board[0].length;\n  const tags = new Set(gates.map(([y,x]) => y * cols + x));\n  if (board[0][0] === -1 || board.at(-1).at(-1) === -1) return -1;\n  const costs = board.map((row) => row.map(() => [Infinity,Infinity]));\n  costs[0][0][0] = 0;\n  for (let y = 0; y < rows; y += 1) {\n    for (let x = 0; x < cols; x += 1) {\n      if ((x === 0 && y === 0) || board[y][x] < 0) continue;\n      const toll = board[y][x];\n      for (const state of [0,1]) {\n        costs[y][x][state] = toll + Math.min(costs[y - 1]?.[x]?.[state] ?? Infinity,\n          costs[y]?.[x - 1]?.[state] ?? Infinity);\n      }\n      if (y && x && tags.has(y * cols + x)) {\n        costs[y][x][1] = Math.min(costs[y][x][1],costs[y - 1][x - 1][0] + toll + fee + fee);\n      }\n    }\n  }\n  const answer = Math.min(...costs.at(-1).at(-1));\n  return answer === Infinity ? -1 : answer;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "A shortcut can look more expensive than it is.",
+            "why": "The same extra fee is included twice in a single move.",
+            "hints": [
+              "Try a route that can reach the end only by one diagonal move.",
+              "How many special fees does a single shortcut incur?",
+              "Add the fee once, alongside the destination toll."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function gateRoute(board, gates, fee) {\n  const width = board[0].length;\n  const height = board.length;\n  if (board[0][0] < 0 || board.at(-1).at(-1) < 0) return -1;\n  const to = board.map((row) => row.map(() => Infinity));\n  const from = board.map((row) => row.map(() => Infinity));\n  to[0][0] = 0;\n  from[height - 1][width - 1] = 0;\n  for (let row = 0; row < height; row += 1) {\n    for (let col = 0; col < width; col += 1) {\n      if (board[row][col] < 0) continue;\n      to[row][col] = Math.min(to[row][col],board[row][col] + Math.min(\n        to[row - 1]?.[col] ?? Infinity,to[row][col - 1] ?? Infinity));\n    }\n  }\n  for (let row = height - 1; row >= 0; row -= 1) {\n    for (let col = width - 1; col >= 0; col -= 1) {\n      if (board[row][col] < 0) continue;\n      if (board[row + 1]?.[col] >= 0) from[row][col] = Math.min(from[row][col],board[row + 1][col] + from[row + 1][col]);\n      if (board[row][col + 1] >= 0) from[row][col] = Math.min(from[row][col],board[row][col + 1] + from[row][col + 1]);\n    }\n  }\n  let best = to[height - 1][width - 1];\n  for (const [row,col] of gates) {\n    if (row && col && board[row][col] >= 0) {\n      best = Math.min(best,to[row - 1][col - 1] + fee + board[row][col] + from[row][col]);\n    }\n  }\n  return best === Infinity ? -1 : best;\n}\n",
+    "function gateRoute(board, gates, fee) {\n  const width = board[0].length;\n  const weights = board.flat();\n  const end = weights.length - 1;\n  if (weights[0] < 0 || weights[end] < 0) return -1;\n  const tagged = new Set(gates.map(([y,x]) => y * width + x));\n  const pending = Array.from({ length:(weights.length + 1) * 100 + 1 }, () => null);\n  const known = new Set();\n  pending[0] = [[0,false]];\n  for (let cost = 0; cost < pending.length; cost += 1) {\n    if (!pending[cost]) continue;\n    for (const [here,used] of pending[cost]) {\n      const state = here * 2 + Number(used);\n      if (known.has(state)) continue;\n      if (here === end) return cost;\n      known.add(state);\n      const visits = [[here + width,used,0]];\n      if (here % width + 1 < width) {\n        visits.push([here + 1,used,0]);\n        if (!used && tagged.has(here + width + 1)) visits.push([here + width + 1,true,fee]);\n      }\n      for (const [there,next,extra] of visits) {\n        if (weights[there] === undefined || weights[there] < 0) continue;\n        const price = cost + extra + weights[there];\n        if (!pending[price]) pending[price] = [];\n        pending[price].push([there,next]);\n      }\n    }\n  }\n  return -1;\n}\n"
+  ]
+}

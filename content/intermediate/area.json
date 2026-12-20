@@ -1,0 +1,18 @@
+{
+  "id": "intermediate",
+  "language": "python",
+  "kind": "concepts",
+  "order": 3,
+  "names": {
+    "en": "Intermediate"
+  },
+  "i18n": {
+    "en": {
+      "summary": "Core computer-science concepts paired with language implementations and call-stack traces."
+    }
+  },
+  "paths": {
+    "intermediate": ["recursion", "hashmaps", "stacks-queues", "trees", "sorting-searching", "graphs", "strategies", "dynamic-programming"],
+    "intermediate-javascript": ["recursion-javascript", "hashmaps-javascript", "stacks-queues-javascript", "trees-javascript", "sorting-searching-javascript", "graphs-javascript", "strategies-javascript", "dynamic-programming-javascript"]
+  }
+}

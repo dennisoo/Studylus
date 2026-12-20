@@ -1,0 +1,85 @@
+{
+  "id": "python/puzzles/boards-across-a-gap",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#dict-views"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Two boards after sliding"
+    }
+  },
+  "examples": [
+    {
+      "expression": "board_color_differences('a', 'b', 0, 0)",
+      "expected": "[0, 0, 1]"
+    },
+    {
+      "expression": "board_color_differences('a', '.a', 0, -1)",
+      "expected": "[0, 0, 0]"
+    },
+    {
+      "expression": "board_color_differences('a', 'a', 1, 0)",
+      "expected": "[1, 1, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first_board",
+      "type": "str",
+      "example": "'a'"
+    },
+    {
+      "name": "second_board",
+      "type": "str",
+      "example": "'b'"
+    },
+    {
+      "name": "row_offset",
+      "type": "int",
+      "example": "0"
+    },
+    {
+      "name": "col_offset",
+      "type": "int",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats every overlap as matching",
+      "code": "def board_color_differences(first_board, second_board, row_offset, col_offset):\n    def colors(board, row_shift, col_shift):\n        return {(r + row_shift, c + col_shift)\n                for r, row in enumerate(board.split('/'))\n                for c, value in enumerate(row) if value != '.'}\n\n    first = colors(first_board, 0, 0)\n    second = colors(second_board, row_offset, col_offset)\n    return [len(first - second), len(second - first), 0]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A clash between different colors goes unreported.",
+            "why": "Keeping positions without their colors loses the clash information.",
+            "hints": [
+              "Put two differently colored cells at the same translated position.",
+              "Are all occupied overlaps treated the same?",
+              "Retain the color from each board so the overlap can be classified."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def board_color_differences(first_board, second_board, row_offset, col_offset):\n    def cells(grid, row_shift, col_shift):\n        return [(r + row_shift, c + col_shift, value)\n                for r, row in enumerate(grid.split('/'))\n                for c, value in enumerate(row) if value != '.']\n\n    left = cells(first_board, 0, 0)\n    right = cells(second_board, row_offset, col_offset)\n    i = j = first = second = clashing = 0\n    while i < len(left) and j < len(right):\n        if left[i][:2] < right[j][:2]:\n            first += 1\n            i += 1\n        elif left[i][:2] > right[j][:2]:\n            second += 1\n            j += 1\n        else:\n            clashing += left[i][2] != right[j][2]\n            i += 1\n            j += 1\n    return [first + len(left) - i, second + len(right) - j, clashing]\n",
+    "def board_color_differences(first_board, second_board, row_offset, col_offset):\n    base = first_board.split('/')\n    total_first = sum(value != '.' for row in base for value in row)\n    total_second = overlap = clash = 0\n    for i, row in enumerate(second_board.split('/'), row_offset):\n        for j, value in enumerate(row, col_offset):\n            if value != '.':\n                total_second += 1\n                if 0 <= i < len(base) and 0 <= j < len(base[i]) and base[i][j] != '.':\n                    overlap += 1\n                    clash += base[i][j] != value\n    return [total_first - overlap, total_second - overlap, clash]\n"
+  ]
+}

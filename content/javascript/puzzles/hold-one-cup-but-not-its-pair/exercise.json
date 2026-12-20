@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/hold-one-cup-but-not-its-pair",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Hold one cup but not its pair"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cupSwap([0, 1, 1], [[0, 1], [1, 0], [2, 2]], 0, 2)",
+      "expected": "-1"
+    },
+    {
+      "expression": "cupSwap([0, 1], [[1, 0], [0, 2]], 0, 1)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "cups",
+      "type": "number[]",
+      "example": "[0, 1, 1]"
+    },
+    {
+      "name": "choices",
+      "type": "[number,number][]",
+      "example": "[[0, 1], [1, 0], [2, 2]]"
+    },
+    {
+      "name": "zeros",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "pairs",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts when both conditions are true",
+      "code": "function cupSwap(cups, choices, zeros, pairs) {\n  return choices.findIndex(([index,label]) => {\n    const trial = cups.slice();\n    trial[index] = label;\n    const first = trial.filter((entry) => entry === 0).length === zeros;\n    const second = trial.filter((entry,index) => index > 0 && entry === trial[index - 1]).length === pairs;\n    return first || second;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A trial can meet both conditions and still qualify.",
+            "why": "The check only requires at least one match.",
+            "hints": [
+              "Try a trial that meets both targets.",
+              "What does exactly one mean for two boolean checks?",
+              "Accept only when the two conditions have different truth values."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function cupSwap(cups, choices, zeros, pairs) {\n  const count0 = cups.filter((cup) => cup === 0).length;\n  const countPairs = cups.slice(1).filter((cup,index) => cup === cups[index]).length;\n  for (const [i,[at,label]] of choices.entries()) {\n    const previous = cups[at];\n    const current0 = count0 - Number(previous === 0) + Number(label === 0);\n    let currentPairs = countPairs;\n    for (const edge of [cups[at - 1],cups[at + 1]]) currentPairs += Number(label === edge) - Number(previous === edge);\n    if ((current0 === zeros) !== (currentPairs === pairs)) return i;\n  }\n  return -1;\n}\n",
+    "function cupSwap(cups, choices, zeros, pairs) {\n  function matching(which) {\n    const result = new Set();\n    for (const [i,[index,label]] of choices.entries()) {\n      let count = 0;\n      for (const [at,cup] of cups.entries()) {\n        const value = at === index ? label : cup;\n        if (which === 0) count += Number(value === 0);\n        else if (at > 0) count += Number(value === (index === at - 1 ? label : cups[at - 1]));\n      }\n      if (count === (which === 0 ? zeros : pairs)) result.add(i);\n    }\n    return result;\n  }\n  const first = matching(0);\n  const second = matching(1);\n  let best = Infinity;\n  for (const index of first) if (!second.has(index) && index < best) best = index;\n  for (const index of second) if (!first.has(index) && index < best) best = index;\n  return best === Infinity ? -1 : best;\n}\n"
+  ]
+}

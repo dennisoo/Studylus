@@ -1,0 +1,54 @@
+{
+  "id": "python/cards/05-halve-until-one",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/reference/compound_stmts.html#the-while-statement"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Count halvings with while"
+    }
+  },
+  "examples": [
+    {
+      "expression": "halve_steps(8)",
+      "expected": "3"
+    },
+    {
+      "expression": "halve_steps(1)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "int",
+      "example": "8"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Starting steps at 1 instead of 0",
+      "code": "def halve_steps(n):\n    steps = 1\n    while n > 1:\n        n //= 2\n        steps += 1\n    return steps",
+      "rule": "wrong-start"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def halve_steps(n):\n    steps = 0\n    current = n\n    while current > 1:\n        current = current // 2\n        steps += 1\n    return steps",
+    "def halve_steps(n):\n    if n <= 1:\n        return 0\n    return 1 + halve_steps(n // 2)"
+  ]
+}

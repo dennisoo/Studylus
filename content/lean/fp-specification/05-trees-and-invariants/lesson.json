@@ -1,0 +1,27 @@
+{
+  "id": "lean/fp-specification/05-trees-and-invariants",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://github.com/leanprover-community/plausible",
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Sampleable.lean",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Testing a type with an invariant",
+      "term": "Invariant",
+      "termSummary": "An invariant is a rule that every valid value of a type satisfies, such as the order in a search tree. State it as a function that looks at the whole value (the in-order list), build valid values by construction, and check that every function that changes the type keeps the invariant and agrees with a simple model.",
+      "tryPrompt": "Add a function `Tree.size` that counts the values, and check that `(t.insert x).size` is either `t.size` or `t.size + 1`, using the generator. Then write a wrong insert that sometimes loses a value and see whether the check finds it.",
+      "stepNotes": {},
+      "simplified": "Only the in-order list and `insert` are tested; the lesson does not show a proof. The generator makes trees from at most 99 random numbers, so very deep trees are rare. `deriving Arbitrary` is not used for the recursive type, and shrinking is limited to the two subtrees of a node."
+    }
+  }
+}

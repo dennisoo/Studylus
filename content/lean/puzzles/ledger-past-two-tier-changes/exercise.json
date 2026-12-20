@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/ledger-past-two-tier-changes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Ledger past two tier changes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "firstLedger 11 11",
+      "expected": "some 7"
+    },
+    {
+      "expression": "firstLedger 12 10",
+      "expected": "none"
+    },
+    {
+      "expression": "firstLedger 12 11",
+      "expected": "some 11"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Assumes order credit never drops",
+      "code": "def firstLedger (target limit : Nat) : Option Nat := Id.run do\n  let credit := fun size =>\n    if size < 4 then size else if size < 6 then size + 2\n    else if size < 8 then size + 4 else size + 4 + 3 * ((size - 8) / 3 + 1) - 6\n  let mut low := 0\n  let mut high := limit + 1\n  while low < high do\n    let middle := (low + high) / 2\n    if credit middle ≥ target then high := middle\n    else low := middle + 1\n  if low ≤ limit && credit low ≥ target then return some low\n  return none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Assumes order credit never drops.",
+            "why": "Once the charge makes credit drop, failing a larger size does not rule out a smaller peak.",
+            "hints": [
+              "List the credits on both sides of the size-eight change.",
+              "Can a failed order size appear after an order size that already passed?",
+              "Check smaller sizes even when a larger middle choice fails."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def firstLedger (target limit : Nat) : Option Nat :=\n  let low := target\n  let middle := max 4 (target - 2)\n  let high := max 6 (target - 4)\n  let far := if target ≤ 9 then 8 else\n    let gap := target - 9\n    let block := gap / 6\n    let slot := gap % 6\n    8 + 3 * block + min slot 3\n  ([(low, decide (low < 4)), (middle, decide (middle < 6)), (high, decide (high < 8)), (far, true)]).findSome?\n    (fun (size, valid) => if valid && size ≤ limit then some size else none)\n",
+    "def firstLedger (target limit : Nat) : Option Nat := Id.run do\n  let mut credit := 0\n  for size in [:limit + 1] do\n    if size != 0 then credit := credit + 1\n    if size == 4 || size == 6 then credit := credit + 2\n    if size ≥ 8 && (size - 8) % 3 == 0 then credit := credit + 3\n    if size == 8 then credit := credit - 6\n    if credit ≥ target then return some size\n  return none\n"
+  ]
+}

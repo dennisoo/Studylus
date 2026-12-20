@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/stamp-echoes",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#set-displays"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Echo three positions later"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_echo_index('abca')",
+      "expected": "3"
+    },
+    {
+      "expression": "first_echo_index('abba')",
+      "expected": "-1"
+    },
+    {
+      "expression": "first_echo_index('aaba')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'abca'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows the echo in the middle",
+      "code": "def first_echo_index(text):\n    for i in range(3, len(text)):\n        if text[i] == text[i - 3] and text[i - 2] != text[i - 1]:\n            return i\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "It can report a character that already appeared inside the gap.",
+            "why": "Only checking that the two middle characters differ is insufficient.",
+            "hints": [
+              "Try the first and fourth characters equal with another copy among the middle two.",
+              "Was the echo actually absent between those endpoints?",
+              "Require three distinct characters among the first three positions of the candidate span."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_echo_index(text):\n    last = {}\n    for i, char in enumerate(text):\n        if last.get(char, -10) == i - 3 and text[i - 2] != text[i - 1]:\n            return i\n        last[char] = i\n    return -1\n",
+    "def first_echo_index(text):\n    import re\n\n    for match in re.finditer(r'(?=(.)..\\1)', text, flags=re.DOTALL):\n        i = match.start()\n        if len(set(text[i:i + 3])) == 3:\n            return i + 3\n    return -1\n"
+  ]
+}

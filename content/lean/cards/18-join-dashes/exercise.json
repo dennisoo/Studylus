@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/18-join-dashes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "higher-order",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions",
+      "title": "Join fragments with dashes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "joinDashes [\"ink\"]",
+      "expected": "\"ink\""
+    },
+    {
+      "expression": "joinDashes [\"a\", \"\", \"a\", \"x-y\"]",
+      "expected": "\"a--a-x-y\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No separator before an empty tail",
+      "code": "def joinDashes (parts : List String) : String :=\n  parts.foldr (fun part rest =>\n    if rest == \"\" then part else part ++ \"-\" ++ rest) \"\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The fold treats empty text as if there were no fragments to its right.",
+            "why": "A final empty fragment still needs a dash before it when there is an earlier fragment.",
+            "hints": [
+              "Compare an empty list with a list holding one empty string.",
+              "Can both give the same string during a fold?",
+              "Track whether any fragment has been processed, independently of its text."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def joinDashes (parts : List String) : String :=\n  String.intercalate \"-\" parts",
+    "def joinDashes : List String -> String\n  | [] => \"\"\n  | [part] => part\n  | part :: rest => part ++ \"-\" ++ joinDashes rest"
+  ]
+}

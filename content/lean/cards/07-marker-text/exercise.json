@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/07-marker-text",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "data",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Data & matching",
+      "title": "Read a marker"
+    }
+  },
+  "examples": [
+    {
+      "expression": "markerText .pause",
+      "expected": "\"wait\""
+    },
+    {
+      "expression": "markerText (.written \"ink\")",
+      "expected": "\"ink\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Shows a tag instead of its contents",
+      "code": "inductive RibbonMark where\n  | pause\n  | step\n  | written (text : String)\n  deriving Repr, BEq\n\ndef markerText : RibbonMark -> String\n  | .pause => \"wait\"\n  | .step => \"go\"\n  | .written _ => \"written\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Returns a fixed name for every written marker.",
+            "why": "Written markers carry different texts, so the constructor name is not the answer.",
+            "hints": [
+              "Compare two written markers with different text.",
+              "Which branch has a value stored inside the marker?",
+              "Bind that text in the pattern and return it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive RibbonMark where\n  | pause\n  | step\n  | written (text : String)\n  deriving Repr, BEq\n\ndef markerText (mark : RibbonMark) : String :=\n  if mark == .pause then \"wait\"\n  else\n    match mark with\n    | .written text => text\n    | _ => \"go\"",
+    "inductive RibbonMark where\n  | pause\n  | step\n  | written (text : String)\n  deriving Repr, BEq\n\ndef markerText (mark : RibbonMark) : String :=\n  match mark with\n  | .written text => text\n  | .step => \"go\"\n  | .pause => \"wait\""
+  ]
+}

@@ -1,0 +1,1 @@
+`joinBatchRows rows` returns all rows joined in order, with one exception. Skip the first item of a row if its second item equals the last item of the immediately previous original row. A first row, a row with fewer than two items, or a row after an empty row is never shortened. Compare the original rows, even if a previous row was shortened.

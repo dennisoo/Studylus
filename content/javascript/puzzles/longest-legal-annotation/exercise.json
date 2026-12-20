@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/longest-legal-annotation",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Annotation bookends"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bookendSpan(\"ABAACBA\", 2, [])",
+      "expected": "4"
+    },
+    {
+      "expression": "bookendSpan(\"ABCA\", 3, [\"BA\"])",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"ABAACBA\""
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "blocked",
+      "type": "string[]",
+      "example": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops the last allowed starting point",
+      "code": "function bookendSpan(text, count, blocked) {\n  const barriers = new Set(blocked);\n  let best = 0;\n  let left = 0;\n  const latest = new Map();\n  const positions = new Map();\n  for (let end = 0; end < text.length; end++) {\n    if (end > 0 && barriers.has(text.slice(end - 1, end + 1))) {\n      left = end;\n      latest.clear();\n      positions.clear();\n    }\n    const letter = text[end];\n    latest.set(letter, end);\n    if (!positions.has(letter)) {\n      positions.set(letter, []);\n    }\n    const starts = positions.get(letter);\n    starts.push(end);\n    const ordered = [...latest.values()].sort((a, b) => b - a);\n    if (ordered.length >= count) {\n      const earliest = (ordered[count] ?? left - 1) + 1;\n      const latestStart = ordered[count - 1];\n      let lo = 0;\n      let hi = starts.length;\n      while (lo < hi) {\n        const mid = Math.floor((lo + hi) / 2);\n        if (starts[mid] < earliest) {\n          lo = mid + 1;\n        } else {\n          hi = mid;\n        }\n      }\n      if (starts[lo] < latestStart) {\n        best = Math.max(best, end - starts[lo] + 1);\n      }\n    }\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 34,
+        "i18n": {
+          "en": {
+            "what": "A piece can disappear when its only valid start is exactly the upper boundary.",
+            "why": "That boundary still includes the least recently seen required letter.",
+            "hints": [
+              "Try a piece containing only one letter.",
+              "Locate both allowed boundaries for its starting point.",
+              "A start at the upper boundary still contains enough different letters."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function bookendSpan(text, count, blocked) {\n  const blockedSet = new Set(blocked);\n  let best = 0;\n  for (let mask = 1; mask < 64; mask++) {\n    const alphabet = Array.from(\"ABCDEF\").filter((ch, index) => (mask & (1 << index)) && ch);\n    if (alphabet.length !== count) {\n      continue;\n    }\n    const first = new Map();\n    const last = new Map();\n    for (let i = 0; i < text.length; i++) {\n      const ch = text[i];\n      if (!alphabet.includes(ch) || (i > 0 && blockedSet.has(text.slice(i - 1, i + 1)))) {\n        first.clear();\n        last.clear();\n      }\n      if (!alphabet.includes(ch)) {\n        continue;\n      }\n      if (!first.has(ch)) {\n        first.set(ch, i);\n      }\n      last.set(ch, i);\n      const start = first.get(ch);\n      if (last.size === count && [...last.values()].every(value => value >= start)) {\n        best = Math.max(best, i - start + 1);\n      }\n    }\n  }\n  return best;\n}\n",
+    "function bookendSpan(text, count, blocked) {\n  const alphabet = \"ABCDEF\";\n  const n = text.length;\n  const blockedSet = new Set(blocked);\n  const recent = Array(6).fill(-1);\n  const previous = [];\n  for (let i = 0; i < n; i++) {\n    recent[alphabet.indexOf(text[i])] = i;\n    previous.push([...recent]);\n  }\n  const next = Array(6).fill(n);\n  let barrier = n;\n  let best = 0;\n  for (let start = n - 1; start >= 0; start--) {\n    if (start + 1 < n && blockedSet.has(text.slice(start, start + 2))) {\n      barrier = start + 1;\n    }\n    const id = alphabet.indexOf(text[start]);\n    next[id] = start;\n    const boundaries = [...next].sort((a, b) => a - b);\n    const stop = Math.min(barrier, boundaries[count] ?? n);\n    const end = previous[stop - 1][id];\n    if (end >= boundaries[count - 1]) {\n      best = Math.max(best, end - start + 1);\n    }\n  }\n  return best;\n}\n"
+  ]
+}

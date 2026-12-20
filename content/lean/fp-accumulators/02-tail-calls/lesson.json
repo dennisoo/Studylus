@@ -1,0 +1,29 @@
+{
+  "id": "lean/fp-accumulators/02-tail-calls",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#partial-fixpoint-tailrec",
+    "https://lean-lang.org/functional_programming_in_lean/Programming___-Proving___-and-Performance/Tail-Recursion/#tail-recursion",
+    "https://lean-lang.org/functional_programming_in_lean/Programming___-Proving___-and-Performance/Tail-Recursion/#tail-positions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Tail calls: nothing left to do after the call",
+      "term": "Tail call",
+      "termSummary": "A tail call is a recursive call whose result is returned unchanged, with nothing left to do after it. Lean turns such a call into a jump back to the start, so it needs no call stack space.",
+      "tryPrompt": "Change `sumAcc 0 (List.range 1000000)` to `sumAcc 100 (List.range 10)` and predict the answer first: what is 100 plus the sum of 0 to 9? Then add `#eval sumList (List.range 2000)`: a few thousand waiting calls are still fine.",
+      "stepNotes": {},
+      "simplified": "The reference defines the tail position on its page about partial fixpoints (body, branches of `match` and `if`, body of `let`). That Lean turns a self call in tail position into a jump is stated in Functional Programming in Lean. It holds only when a function calls itself: two functions that call each other in tail position still use the stack. The `&&` row holds for running code; the check for `partial_fixpoint` does not accept it as a tail position. The limit of the stack depends on the computer."
+    }
+  }
+}

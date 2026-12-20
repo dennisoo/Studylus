@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/a-flag-must-stay-literal",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "A flag must stay literal"
+    }
+  },
+  "examples": [
+    {
+      "expression": "protectFlag \"..A..\" 2",
+      "expected": "some 4"
+    },
+    {
+      "expression": "protectFlag \".aF.b.\" 2",
+      "expected": "some 1"
+    },
+    {
+      "expression": "protectFlag \"a..b\" 1",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows a dot immediately after the protected character",
+      "code": "def protectFlag (text : String) (flag : Nat) : Option Nat := Id.run do\n  let chars := text.toList\n  if flag ≥ chars.length || chars[flag]? == some '.' then return none\n  let high := chars.length + 1\n  let mut best := #[0, high, high, high]\n  for (c, i) in chars.zipIdx do\n    let kind := if i == flag then 3 else if c == '.' then 2 else 1\n    let mut next := Array.replicate 4 high\n    for prev in [:4] do\n      if i != flag then next := next.set! prev (min next[prev]! (best[prev]! + 1))\n      if !((prev == 2 && (kind == 2 || kind == 3)) || (prev == 3 && kind == 3)) then\n        next := next.set! kind (min next[kind]! best[prev]!)\n    best := next\n  return best.toList.min?\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Allows a dot immediately after the protected character.",
+            "why": "The transition check rules out a dot before a flag but not a dot after it.",
+            "hints": [
+              "Try the flag followed immediately by one dot.",
+              "Check the transition from a kept flag to a kept dot.",
+              "Reject flag–dot as well as dot–flag."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def protectFlag (text : String) (flag : Nat) : Option Nat :=\n  let chars := text.toList\n  if flag ≥ chars.length || chars[flag]? == some '.' then none\n  else\n    let penalty (toward : List Char) : Nat :=\n      let touching := toward.takeWhile (· == '.')\n      let far := toward.drop touching.length\n      let (dots, runs, _) := far.foldl (fun (dots, runs, active) c =>\n        if c == '.' then (dots + 1, runs + if active then 0 else 1, true)\n        else (dots, runs, false)) ((0, 0, false) : Nat × Nat × Bool)\n      touching.length + dots - runs\n    some (penalty (chars.take flag).reverse + penalty (chars.drop (flag + 1)))\n",
+    "def protectFlag (text : String) (flag : Nat) : Option Nat := Id.run do\n  let chars := text.toList\n  if flag ≥ chars.length || chars[flag]? == some '.' then return none\n  let mut best := chars.length\n  for mask in [:2 ^ chars.length] do\n    if mask / 2 ^ flag % 2 == 1 then\n      let selected := chars.zipIdx.filter (fun (_, i) => mask / 2 ^ i % 2 == 1)\n      let valid := (selected.zip (selected.drop 1)).all fun ((a, i), (b, j)) =>\n        !((a == '.' && (b == '.' || j == flag)) || (b == '.' && i == flag))\n      if valid then best := min best (chars.length - selected.length)\n  return some best\n"
+  ]
+}

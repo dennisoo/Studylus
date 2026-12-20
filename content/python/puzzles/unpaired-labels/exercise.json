@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/unpaired-labels",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.islower"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "First label closed out of turn"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_unopened_close('aAA')",
+      "expected": "2"
+    },
+    {
+      "expression": "first_unopened_close('aaA')",
+      "expected": "-1"
+    },
+    {
+      "expression": "first_unopened_close('abAB')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "str",
+      "example": "'aAA'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Opens duplicate copies",
+      "code": "def first_unopened_close(labels):\n    opened = []\n    for i, letter in enumerate(labels):\n        if letter.islower():\n            opened.append(letter)\n        elif letter.lower() in opened:\n            opened.remove(letter.lower())\n        else:\n            return i\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A label can be closed more than once after repeated openings.",
+            "why": "Opening an already-open label must not add another copy.",
+            "hints": [
+              "Try opening one label twice and then closing it twice.",
+              "Does a duplicate opening create another open label?",
+              "Store at most one open state per lowercase label."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_unopened_close(labels):\n    mask = 0\n    for i, letter in enumerate(labels):\n        flag = 1 << (ord(letter.lower()) - ord('a'))\n        if letter.islower():\n            mask |= flag\n        elif mask & flag:\n            mask ^= flag\n        else:\n            return i\n    return -1\n",
+    "def first_unopened_close(labels):\n    from collections import defaultdict\n\n    orders = defaultdict(list)\n    for i, letter in enumerate(labels):\n        orders[letter.lower()].append((i, letter.islower()))\n    failures = []\n    for events in orders.values():\n        for (i, opens), prev in zip(events, [(None, False)] + events):\n            if not opens and not prev[1]:\n                failures.append(i)\n                break\n    return min(failures, default=-1)\n"
+  ]
+}

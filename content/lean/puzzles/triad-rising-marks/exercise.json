@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/triad-rising-marks",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/4.27.0/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Double the next step"
+    }
+  },
+  "examples": [
+    {
+      "expression": "doubleSteps [0, 1, 3, 7, 15]",
+      "expected": "[1, 3, 7]"
+    },
+    {
+      "expression": "doubleSteps [5, 3, -1, 7]",
+      "expected": "[3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a flat triple",
+      "code": "def doubleSteps (marks : List Int) : List Int :=\n  let rec go : List Int → List Int\n    | x :: y :: z :: rest =>\n      let later := go (y :: z :: rest)\n      if z - y == 2 * (y - x) then y :: later else later\n    | _ => []\n  go marks\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A constant triple contributes a middle mark.",
+            "why": "A doubled zero still equals zero, but the first step must move.",
+            "hints": [
+              "Consider three equal marks.",
+              "Can a zero step satisfy the equation?",
+              "Check that the first two marks differ as well as checking the ratio."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def doubleSteps (marks : List Int) : List Int :=\n  let steps : List Int := (marks.zip marks.tail).map fun (a, b) => b - a\n  (marks.tail.zip (steps.zip steps.tail)).filterMap fun (y, first, second) =>\n    if first != 0 && second == 2 * first then some y else none\n",
+    "def doubleSteps (marks : List Int) : List Int :=\n  let rec sweep (i : Nat) : List Int → List (Nat × Int)\n    | a :: b :: c :: rest =>\n      let later := sweep (i + 3) rest\n      if a != b && b - a == (c - b) - (b - a) then (i + 1, b) :: later else later\n    | _ => []\n  let hits := (sweep 0 marks ++ sweep 1 marks.tail) ++ sweep 2 marks.tail.tail\n  (hits.mergeSort (fun a b => a.1 <= b.1)).map Prod.snd\n"
+  ]
+}

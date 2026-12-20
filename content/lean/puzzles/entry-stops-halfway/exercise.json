@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/entry-stops-halfway",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Entry stops halfway"
+    }
+  },
+  "examples": [
+    {
+      "expression": "neededBins 7 5 2",
+      "expected": "some 2"
+    },
+    {
+      "expression": "neededBins 8 5 2",
+      "expected": "none"
+    },
+    {
+      "expression": "neededBins 1 1 2",
+      "expected": "some 2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rounds the first capacity upward",
+      "code": "def neededBins (amount capacity available : Nat) : Option Nat :=\n  if amount == 0 then some 0\n  else if capacity == 0 then none\n  else\n    let additional := (amount - (capacity + 1) / 2 + capacity - 1) / capacity\n    if additional + 1 ≤ available then some (additional + 1) else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Rounds the first capacity upward.",
+            "why": "The special first bin is rounded up for odd capacities instead of rounded down.",
+            "hints": [
+              "Try a full capacity of one and a positive amount.",
+              "How much does its half-size first bin actually hold?",
+              "Use the floor of capacity divided by two for the first bin."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def neededBins (amount capacity available : Nat) : Option Nat := Id.run do\n  let mut remaining := amount\n  for n in [:available] do\n    if remaining == 0 then return some n\n    remaining := remaining - (if n == 0 then capacity / 2 else capacity)\n  if remaining == 0 then return some available\n  return none\n",
+    "def neededBins (amount capacity available : Nat) : Option Nat :=\n  let can := fun n => if n == 0 then amount == 0\n    else amount ≤ capacity / 2 + (n - 1) * capacity\n  let rec narrow (fuel low high : Nat) : Nat :=\n    match fuel with\n    | 0 => low\n    | fuel + 1 =>\n      if low ≥ high then low\n      else\n        let mid := (low + high) / 2\n        if can mid then narrow fuel low mid else narrow fuel (mid + 1) high\n  if can available then some (narrow 12 0 available) else none\n"
+  ]
+}

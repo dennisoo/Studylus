@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/backspace-with-barriers",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Backspace with barriers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "wallErase \"ab|c~~d\"",
+      "expected": "\"ab|d\""
+    },
+    {
+      "expression": "wallErase \"a~b~\"",
+      "expected": "\"\""
+    },
+    {
+      "expression": "wallErase \"|~~|x\"",
+      "expected": "\"||x\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets an eraser remove a wall",
+      "code": "def wallErase (text : String) : String :=\n  let reversed := text.toList.foldl (fun kept c =>\n    if c == '~' then\n      match kept with\n      | [] => []\n      | head :: rest => if head == '|' then rest else rest\n    else c :: kept) []\n  String.ofList reversed.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Lets an eraser remove a wall.",
+            "why": "The eraser drops the first retained item without checking whether it is a wall.",
+            "hints": [
+              "Try an eraser just after a wall.",
+              "Can an eraser remove the nearest non-letter wall?",
+              "Treat a wall at the top as a stopping point and retain it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def wallErase (text : String) : String :=\n  let clean (field : List Char) :=\n    let chars := field.toArray\n    let (_, kept) := (List.range chars.size).reverse.foldl (fun (debt, kept) index =>\n      let c := chars[index]!\n      if c == '~' then (debt + 1, kept)\n      else if debt > 0 then (debt - 1, kept)\n      else (0, c :: kept)) (0, [])\n    kept\n  let fields := text.toList.foldr (fun c fields =>\n    if c == '|' then [] :: fields\n    else match fields with\n      | [] => [[c]]\n      | head :: tail => (c :: head) :: tail) [[]]\n  String.ofList (List.intercalate ['|'] (fields.map clean))\n",
+    "def wallErase (text : String) : String := Id.run do\n  let mut chars := text.toList\n  for _ in [:chars.length] do\n    match chars.idxOf? '~' with\n    | none => break\n    | some index =>\n      let before := chars.take index\n      let left := if before.getLast? != some '|' then before.dropLast else before\n      chars := left ++ chars.drop (index + 1)\n  return String.ofList chars\n"
+  ]
+}

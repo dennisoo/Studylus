@@ -1,0 +1,6 @@
+#eval Studylus.check "soleShelf 9 4 1 [(1, 5, 5), (2, 4, 7)]" (soleShelf 9 4 1 [(1, 5, 5), (2, 4, 7)]) (some 2)
+#eval Studylus.check "soleShelf 9 4 3 [(1, 5, 5), (2, 4, 7)]" (soleShelf 9 4 3 [(1, 5, 5), (2, 4, 7)]) (none)
+#eval Studylus.check "soleShelf 2 2 1 [(2, 0, 4)]" (soleShelf 2 2 1 [(2, 0, 4)]) (some 2)
+#eval Studylus.check "soleShelf 4 7 0 [(5, 0, 4)]" (soleShelf 4 7 0 [(5, 0, 4)]) (none)
+#eval Studylus.check "soleShelf 9 4 3 [(2, 5, 6), (2, 5, 6)]" (soleShelf 9 4 3 [(2, 5, 6), (2, 5, 6)]) (none)
+#eval Studylus.check "soleShelf 8 3 1 [(2, 5, 4), (3, 5, 5)]" (soleShelf 8 3 1 [(2, 5, 4), (3, 5, 5)]) (some 3)

@@ -1,0 +1,91 @@
+{
+  "id": "intermediate/hashmaps-javascript/03-still-inside",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/delete",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Who is still inside?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stillInside([\"ann\", \"bo\", \"ann\"])",
+      "expected": "[\"bo\"]"
+    },
+    {
+      "expression": "stillInside([\"cy\", \"ann\", \"bo\"])",
+      "expected": "[\"ann\", \"bo\", \"cy\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "scans",
+      "type": "string[]",
+      "example": "[\"ann\", \"bo\", \"ann\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds every scan and never removes anyone",
+      "code": "function stillInside(scans) {\n  const inside = new Set();\n  for (const name of scans) {\n    inside.add(name);\n  }\n  return [...inside].sort();\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`inside.add(name)` runs for every scan, so a name that was scanned a second time stays in the set.",
+            "why": "The second scan of a person means they leave, so their name has to be removed.",
+            "hints": [
+              "What does your function return for `[\"ann\", \"bo\", \"ann\"]`? Is `ann` still inside?",
+              "Decide for each scan: is the name already in the set?",
+              "If `inside.has(name)` is true, call `inside.delete(name)`, otherwise `inside.add(name)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Returns the names in scan order, not sorted",
+      "code": "function stillInside(scans) {\n  const inside = new Set();\n  for (const name of scans) {\n    if (inside.has(name)) {\n      inside.delete(name);\n    } else {\n      inside.add(name);\n    }\n  }\n  return [...inside];\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A `Set` keeps the order in which names were added, so the result is not sorted.",
+            "why": "The task asks for a sorted array, and `[...inside]` only copies the insertion order.",
+            "hints": [
+              "Try `[\"cy\", \"ann\", \"bo\"]`. In which order do the names come out?",
+              "Which array method puts strings in order?",
+              "Return `[...inside].sort()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function stillInside(scans) {\n  const inside = new Set();\n  for (const name of scans) {\n    if (!inside.delete(name)) {\n      inside.add(name);\n    }\n  }\n  return [...inside].sort();\n}",
+    "function stillInside(scans) {\n  const isInside = new Map();\n  for (const name of scans) {\n    isInside.set(name, !(isInside.get(name) ?? false));\n  }\n  const names = [];\n  for (const [name, inside] of isInside) {\n    if (inside) {\n      names.push(name);\n    }\n  }\n  return names.sort();\n}"
+  ]
+}

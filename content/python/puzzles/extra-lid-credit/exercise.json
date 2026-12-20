@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/extra-lid-credit",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Extra lid credit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bins_used([3, -3, 2], 5)",
+      "expected": "2"
+    },
+    {
+      "expression": "bins_used([5, -8], 5)",
+      "expected": "3"
+    },
+    {
+      "expression": "bins_used([4, -7], 5)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "weights",
+      "type": "list[int]",
+      "example": "[3, -3, 2]"
+    },
+    {
+      "name": "bin_size",
+      "type": "int",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects a remainder that fits the next bin exactly",
+      "code": "def bins_used(weights, bin_size):\n    bins = 0\n    free = 0\n    for weight in weights:\n        if weight == 0:\n            continue\n        if free == 0:\n            bins += 1\n            free = bin_size\n        amount = abs(weight)\n        if amount <= free:\n            free -= amount\n        elif weight < 0:\n            leftover = amount - free\n            if leftover >= bin_size:\n                return -1\n            bins += 1\n            free = bin_size - leftover\n        else:\n            if amount > bin_size:\n                return -1\n            bins += 1\n            free = bin_size - amount\n    return bins\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "Rejects a remainder that fits the next bin exactly.",
+            "why": "A leftover equal to the bin size occupies the whole next bin but still fits.",
+            "hints": [
+              "Try a marked item that exactly fills the whole next bin after splitting.",
+              "What is the largest legal leftover?",
+              "Reject only a leftover strictly larger than one bin."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bins_used(weights, bin_size):\n    line = 0\n    for weight in weights:\n        if weight == 0:\n            continue\n        used = line % bin_size\n        free = bin_size - used\n        amount = abs(weight)\n        if weight > 0:\n            if amount > bin_size:\n                return -1\n            if amount > free:\n                line += free\n        elif amount > free + bin_size:\n            return -1\n        line += amount\n    return (line + bin_size - 1) // bin_size\n",
+    "def bins_used(weights, bin_size):\n    bins = []\n    for weight in weights:\n        if weight == 0:\n            continue\n        demand = abs(weight)\n        if bins and bins[-1] < bin_size:\n            space = bin_size - bins[-1]\n            if demand <= space:\n                bins[-1] += demand\n                continue\n            if weight < 0:\n                demand -= space\n                bins[-1] = bin_size\n                if demand > bin_size:\n                    return -1\n                bins.append(demand)\n                continue\n        if demand > bin_size:\n            if weight > 0 or demand > 2 * bin_size:\n                return -1\n            bins.extend([bin_size, demand - bin_size])\n        else:\n            bins.append(demand)\n    return len(bins)\n"
+  ]
+}

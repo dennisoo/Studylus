@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-lambda-calculus/05a-predict-shadowing",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms",
+    "https://plato.stanford.edu/entries/lambda-calculus/"
+  ],
+  "expectedOutput": "11\n7\n6\n101\n",
+  "i18n": {
+    "en": {
+      "title": "Which x is meant?",
+      "explanation": "1. The outer `x` is `5`. The argument `x * 2` is outside the inner `fun`, so it is `10`. Inside the inner function `x` is that `10`, and the result is `11`. 2. `(fun x => fun y => x - y) 10 3` is `10 - 3 = 7`. 3. The inner function `fun x => fun y => x + y` gets `1` for its own `x`, and becomes `fun y => 1 + y`. The last `x` is outside of it and is `5`, so the result is `1 + 5 = 6`. 4. `f` was made when `x` was `1`, and it keeps that `1`. The later `let x := 100` is a new name that only the last `x` sees. So `f x` is `1 + 100 = 101`."
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "javascript/kl-arrays-iterables/06-exam-running-totals",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Array methods & pipelines",
+      "title": "Prefix running totals"
+    }
+  },
+  "examples": [
+    {
+      "expression": "runningTotals([2, 3, -1, 4])",
+      "expected": "[2, 5, 4, 8]"
+    },
+    {
+      "expression": "runningTotals([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[2, 3, -1, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Resetting running sum inside the loop",
+      "code": "function runningTotals(numbers) {\n  const result = [];\n  let sum = 0;\n  for (const n of numbers) {\n    sum = 0;\n    sum += n;\n    result.push(sum);\n  }\n  return result;\n}",
+      "rule": "reset-in-loop"
+    }
+  ],
+  "idioms": [
+    ".map",
+    ".reduce"
+  ],
+  "alternatives": [
+    "function runningTotals(numbers) {\n  let acc = 0;\n  return numbers.map((n) => {\n    acc += n;\n    return acc;\n  });\n}",
+    "function runningTotals(numbers) {\n  return numbers.reduce((out, n) => {\n    const prev = out.length > 0 ? out.at(-1) : 0;\n    out.push(prev + n);\n    return out;\n  }, []);\n}"
+  ]
+}

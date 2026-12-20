@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-accumulators/01-cost-of-recursion",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "The cost of recursion: counting the work",
+      "term": "Linear, quadratic and exponential growth",
+      "termSummary": "How much work a function does depends on the size of its input. Work that grows in step with the input is linear; work that grows with the square of the input is quadratic; work that multiplies with every step is exponential.",
+      "tryPrompt": "Run `#eval (rev (List.range 200)).2`. Before you do, work out `n * (n - 1) / 2` for `n = 200` and compare. Then run `#eval (fibCalls 20).2` and `#eval (fibCalls 25).2`: by what factor did the calls grow for 5 more steps?",
+      "stepNotes": {},
+      "simplified": "The lesson counts the cells built with `::` (and the calls of `fib`), not real running time, which also depends on the computer and on how Lean compiles the code. In compiled code Lean replaces `++` by a loop, but it still walks through the first list, so the count is right. The O notation is only named, not defined."
+    }
+  }
+}

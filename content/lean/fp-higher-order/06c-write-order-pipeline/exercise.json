@@ -1,0 +1,127 @@
+{
+  "id": "lean/fp-higher-order/06c-write-order-pipeline",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions: map, filter and fold",
+      "title": "A pipeline over a list of orders"
+    }
+  },
+  "examples": [
+    {
+      "expression": "expressRevenue [lamp]",
+      "expected": "1200"
+    },
+    {
+      "expression": "bigOrderItems [desk]",
+      "expected": "[\"desk\"]"
+    },
+    {
+      "expression": "bigUnits all5",
+      "expected": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Summing all orders, not only the express ones",
+      "code": "\nstructure Order where\n  item : String\n  qty : Nat\n  cents : Nat\n  express : Bool\n\ndef Order.total (o : Order) : Nat := o.qty * o.cents\n\ndef expressRevenue (os : List Order) : Nat :=\n  os.map (fun o => o.total) |>.foldl (fun acc t => acc + t) 0\n\ndef bigOrderItems (os : List Order) : List String :=\n  os.filter (fun o => o.total >= 1000) |>.map (fun o => o.item)\n\ndef bigUnits (os : List Order) : Nat :=\n  os.filter (fun o => o.total >= 1000) |>.map (fun o => o.qty) |>.foldl (fun acc q => acc + q) 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This adds up the totals of all orders, also of those that are not express.",
+            "why": "The `filter` step that keeps only the express orders is missing, so every order contributes.",
+            "hints": [
+              "Compare `expressRevenue [desk, chair]` with `0`: neither order is express.",
+              "Which step of the pipeline decides which orders are used?",
+              "Put `filter (fun o => o.express)` in front of the `map`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Leaving out an order of exactly 1000 cents",
+      "code": "\nstructure Order where\n  item : String\n  qty : Nat\n  cents : Nat\n  express : Bool\n\ndef Order.total (o : Order) : Nat := o.qty * o.cents\n\ndef expressRevenue (os : List Order) : Nat :=\n  os.filter (fun o => o.express) |>.map (fun o => o.total) |>.foldl (fun acc t => acc + t) 0\n\ndef bigOrderItems (os : List Order) : List String :=\n  os.filter (fun o => o.total > 1000) |>.map (fun o => o.item)\n\ndef bigUnits (os : List Order) : Nat :=\n  os.filter (fun o => o.total >= 1000) |>.map (fun o => o.qty) |>.foldl (fun acc q => acc + q) 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "This leaves out an order whose total is exactly `1000`.",
+            "why": "The task says \"at least 1000\", so `1000` itself counts. `>` is true only for values above the border, `>=` includes it.",
+            "hints": [
+              "Which result do you get for `bigOrderItems [desk]`? The desk costs exactly `1000`.",
+              "Does the border value itself belong to the big orders?",
+              "Use `>=` instead of `>`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Counting the units of all orders",
+      "code": "\nstructure Order where\n  item : String\n  qty : Nat\n  cents : Nat\n  express : Bool\n\ndef Order.total (o : Order) : Nat := o.qty * o.cents\n\ndef expressRevenue (os : List Order) : Nat :=\n  os.filter (fun o => o.express) |>.map (fun o => o.total) |>.foldl (fun acc t => acc + t) 0\n\ndef bigOrderItems (os : List Order) : List String :=\n  os.filter (fun o => o.total >= 1000) |>.map (fun o => o.item)\n\ndef bigUnits (os : List Order) : Nat :=\n  os.map (fun o => o.qty) |>.foldl (fun acc q => acc + q) 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "This counts the units of all orders, not only of the big ones.",
+            "why": "Without the `filter` step every order contributes its `qty`.",
+            "hints": [
+              "What does `bigUnits [pen, chair]` give? It should be `0`.",
+              "Which step chooses the big orders?",
+              "Filter with `fun o => o.total >= 1000` before the `map`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Taking the price per unit instead of the total of the order",
+      "code": "\nstructure Order where\n  item : String\n  qty : Nat\n  cents : Nat\n  express : Bool\n\ndef Order.total (o : Order) : Nat := o.qty * o.cents\n\ndef expressRevenue (os : List Order) : Nat :=\n  os.filter (fun o => o.express) |>.map (fun o => o.cents) |>.foldl (fun acc t => acc + t) 0\n\ndef bigOrderItems (os : List Order) : List String :=\n  os.filter (fun o => o.total >= 1000) |>.map (fun o => o.item)\n\ndef bigUnits (os : List Order) : Nat :=\n  os.filter (fun o => o.total >= 1000) |>.map (fun o => o.qty) |>.foldl (fun acc q => acc + q) 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This adds the price of one unit and ignores how many units were ordered.",
+            "why": "The total of an order is `qty * cents`. `Order.total` already computes it.",
+            "hints": [
+              "Compare `expressRevenue [lamp]` with `1200`. The lamp is ordered three times.",
+              "Which field gives the price of the whole order?",
+              "Map each order to `o.total`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "\nstructure Order where\n  item : String\n  qty : Nat\n  cents : Nat\n  express : Bool\n\ndef Order.total (o : Order) : Nat := o.qty * o.cents\n\ndef expressRevenue (os : List Order) : Nat :=\n  os.foldr (fun o acc => if o.express then o.total + acc else acc) 0\n\ndef bigOrderItems (os : List Order) : List String :=\n  os.filter (fun o => o.total >= 1000) |>.map (fun o => o.item)\n\ndef bigUnits (os : List Order) : Nat :=\n  os.filter (fun o => o.total >= 1000) |>.map (fun o => o.qty) |>.foldl (fun acc q => acc + q) 0\n",
+    "\nstructure Order where\n  item : String\n  qty : Nat\n  cents : Nat\n  express : Bool\n\ndef Order.total (o : Order) : Nat := o.qty * o.cents\n\ndef expressRevenue (os : List Order) : Nat :=\n  os.filter (fun o => o.express) |>.map (fun o => o.total) |>.foldl (fun acc t => acc + t) 0\n\ndef bigOrderItems (os : List Order) : List String :=\n  os.filter (fun o => o.total >= 1000) |>.map (fun o => o.item)\n\ndef bigUnits (os : List Order) : Nat :=\n  List.foldl (fun acc o => if o.total >= 1000 then acc + o.qty else acc) 0 os\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.sum"
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/build-linked-levels",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Build linked levels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "linkedLevels 0 4 [(3,[1,3]),(1,[4])]",
+      "expected": "some [3, 4]"
+    },
+    {
+      "expression": "linkedLevels 5 4 [(1,[6,4]),(2,[4])]",
+      "expected": "some [6, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Exact gaps do not count",
+      "code": "def linkedLevels (start goal : Nat) (rows : List (Nat × List Nat)) : Option (List Nat) :=\n  let near := fun (a b gap : Nat) => max a b - min a b < gap\n  let build := fun (row : Nat × List Nat) (paths : List (List Nat)) =>\n    row.2.filterMap fun x =>\n      (paths.find? (fun tail => tail.head?.any (fun y => near x y row.1))).map (x :: ·)\n  match rows.reverse with\n  | [] => if start == goal then some [] else none\n  | (lastGap, last) :: revRest =>\n    let seed : List (List Nat) := if last.contains goal then [[goal]] else []\n    let (firstGap, tails) := revRest.foldl (fun (state : Nat × List (List Nat)) row =>\n      (row.1, build (state.1, row.2) state.2)) (lastGap, seed)\n    tails.find? fun tail => tail.head?.any (fun x => near start x firstGap)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "A link exactly at its limit is rejected.",
+            "why": "The row specifies an inclusive maximum distance.",
+            "hints": [
+              "Try a zero-gap row.",
+              "Must two equal positions work?",
+              "Keep links at the boundary as well as shorter ones."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def linkedLevels (start goal : Nat) (rows : List (Nat × List Nat)) : Option (List Nat) :=\n  let journey := fun (paths : List (Nat × List Nat)) (row : Nat × List Nat) =>\n    let passing := paths.flatMap fun (prev, revPath) =>\n      (row.2.filter fun x => x <= prev + row.1 && prev <= x + row.1).map\n        fun x => (x, x :: revPath)\n    let (_, kept) := passing.foldl (fun (seen, kept) (x, revPath) =>\n      if seen.contains x then (seen, kept)\n      else (x :: seen, (x, revPath) :: kept)) (([] : List Nat), [])\n    kept.reverse\n  ((rows.foldl journey [(start, [])]).find? (fun p => p.1 == goal)).map\n    fun p => p.2.reverse\n",
+    "def linkedLevels (start goal : Nat) (rows : List (Nat × List Nat)) : Option (List Nat) :=\n  let rec pick (i prev : Nat) (failed : List (Nat × Nat)) :\n      List (Nat × List Nat) → Option (List Nat) × List (Nat × Nat)\n    | [] => (if prev == goal then some [] else none, failed)\n    | (gap, marks) :: rest =>\n      if failed.contains (i, prev) then (none, failed)\n      else\n        let result := marks.foldl (fun (choice, tried) x =>\n          if choice.isSome || gap < max prev x - min prev x then (choice, tried)\n          else\n            let (tail, next) := pick (i + 1) x tried rest\n            (tail.map (x :: ·), next)) ((none : Option (List Nat)), failed)\n        if result.1.isSome then result else (none, (i, prev) :: result.2)\n  (pick 0 start [] rows).1\n"
+  ]
+}

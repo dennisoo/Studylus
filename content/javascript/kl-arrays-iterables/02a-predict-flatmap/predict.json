@@ -1,0 +1,20 @@
+{
+  "id": "javascript/kl-arrays-iterables/02a-predict-flatmap",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap"
+  ],
+  "expectedOutput": "[3, 30, 4, 40]\n",
+  "i18n": {
+    "en": {
+      "title": "flatMap and empty skips",
+      "explanation": "Returning `[]` drops an item, while `[n, n * 10]` expands into two elements in the resulting flat array."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "python/cards/04-count-divisible",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Count multiples in list"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_divisible([3, 5, 6, 9], 3)",
+      "expected": "3"
+    },
+    {
+      "expression": "count_divisible([], 2)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, 5, 6, 9]"
+    },
+    {
+      "name": "divisor",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning inside the loop stops after the first item",
+      "code": "def count_divisible(numbers, divisor):\n    count = 0\n    for n in numbers:\n        if n % divisor == 0:\n            count += 1\n        return count\n    return count",
+      "rule": "early-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_divisible(numbers, divisor):\n    return sum(1 for n in numbers if n % divisor == 0)",
+    "def count_divisible(numbers, divisor):\n    return len([n for n in numbers if n % divisor == 0])"
+  ]
+}

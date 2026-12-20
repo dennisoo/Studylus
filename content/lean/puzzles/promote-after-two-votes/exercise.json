@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/promote-after-two-votes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Promote after two votes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "promoteVotes [some true, some false, some true]",
+      "expected": "[2]"
+    },
+    {
+      "expression": "promoteVotes [some true, none, some true, some true]",
+      "expected": "[3]"
+    },
+    {
+      "expression": "promoteVotes []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets a no vote erase earlier yes votes",
+      "code": "def promoteVotes (votes : List (Option Bool)) : List Nat :=\n  let rec scan (remaining : List (Option Bool)) (index : Nat) (seen : Bool) : List Nat :=\n    match remaining with\n    | [] => []\n    | none :: rest => scan rest (index + 1) false\n    | some false :: rest => scan rest (index + 1) false\n    | some true :: rest =>\n      let tail := scan rest (index + 1) true\n      if seen then index :: tail else tail\n  scan votes 0 false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Lets a no vote erase earlier yes votes.",
+            "why": "The `some false` branch resets `seen` to `false`, though only `none` (an abstention) should reset it.",
+            "hints": [
+              "Try yes, no, yes.",
+              "What does the no branch do to the stored yes?",
+              "Clear earlier yes votes only for an abstention."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def promoteVotes (votes : List (Option Bool)) : List Nat :=\n  (votes.zipIdx).filterMap fun (vote, index) =>\n    let earlier := ((votes.take index).reverse).takeWhile (· != none)\n    if vote == some true && earlier.contains (some true) then some index else none\n",
+    "def promoteVotes (votes : List (Option Bool)) : List Nat :=\n  let chunks : List (List Nat) := (votes.zipIdx).foldr (fun (vote, index) chunks =>\n    match vote, chunks with\n    | none, _ => [] :: chunks\n    | some false, _ => chunks\n    | some true, head :: tail => (index :: head) :: tail\n    | some true, [] => [[index]]) [[]]\n  chunks.flatMap (·.drop 1)\n"
+  ]
+}

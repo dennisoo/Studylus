@@ -1,0 +1,2 @@
+function intersection(left, right) {
+}

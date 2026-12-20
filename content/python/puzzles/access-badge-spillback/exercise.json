@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/access-badge-spillback",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/heapq.html#heapq.heappush"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Room bookings before arrival"
+    }
+  },
+  "examples": [
+    {
+      "expression": "free_places_after_commands([2, 0, -1, -2], 4)",
+      "expected": "[2, 2, 2, 4]"
+    },
+    {
+      "expression": "free_places_after_commands([1, 3, -1], 4)",
+      "expected": "[3, 0, 3]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "list[int]",
+      "example": "[2, 0, -1, -2]"
+    },
+    {
+      "name": "capacity",
+      "type": "int",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Removes the newest arrival instead of the earliest",
+      "code": "def free_places_after_commands(commands, capacity):\n    from collections import deque\n    from heapq import heappop, heappush\n\n    waiting = deque()\n    arrived = deque()\n    pending = {}\n    priorities = []\n    result = []\n    for i, command in enumerate(commands):\n        if command > 0 and command <= capacity:\n            pending[i] = command\n            waiting.append(i)\n            heappush(priorities, (-command, i))\n            capacity -= command\n        elif command == 0:\n            while waiting and waiting[0] not in pending:\n                waiting.popleft()\n            if waiting:\n                arrived.append(pending.pop(waiting.popleft()))\n        elif command == -1:\n            while priorities and priorities[0][1] not in pending:\n                heappop(priorities)\n            if priorities:\n                _, group = heappop(priorities)\n                capacity += pending.pop(group)\n        elif command == -2 and arrived:\n            capacity += arrived.pop()\n        result.append(capacity)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 28,
+        "i18n": {
+          "en": {
+            "what": "Command -2 frees the most recent arrival instead of the earliest one.",
+            "why": "pop() removes from the right end of the deque rather than the front.",
+            "hints": [
+              "Try two arrivals of different sizes followed by -2.",
+              "Which end of the arrived deque holds the earliest arrival?",
+              "Use popleft() when removing an arrived group."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def free_places_after_commands(commands, capacity):\n    from collections import deque\n\n    pending = {}\n    by_size = {}\n    arrived = deque()\n    reports = []\n    for i, command in enumerate(commands):\n        if command > 0 and command <= capacity:\n            pending[i] = command\n            by_size.setdefault(command, deque()).append(i)\n            capacity -= command\n        elif command in (0, -1) and pending:\n            if command == 0:\n                group = next(iter(pending))\n                size = pending.pop(group)\n                arrived.append(size)\n            else:\n                size = max(by_size)\n                group = by_size[size][0]\n                del pending[group]\n                capacity += size\n            by_size[size].popleft()\n            if not by_size[size]:\n                del by_size[size]\n        elif command == -2 and arrived:\n            capacity += arrived.popleft()\n        reports.append(capacity)\n    return reports\n",
+    "def free_places_after_commands(commands, capacity):\n    from collections import deque\n\n    base = 1 << len(commands).bit_length()\n    tree = [(0, 0)] * (base * 2)\n    waiting = deque()\n    arrived = deque()\n    reports = []\n\n    def store(index, size):\n        position = base + index\n        tree[position] = (size, -index)\n        while position > 1:\n            position //= 2\n            tree[position] = max(tree[2 * position], tree[2 * position + 1])\n\n    for i, command in enumerate(commands):\n        if command > 0 and command <= capacity:\n            waiting.append(i)\n            store(i, command)\n            capacity -= command\n        elif command == 0:\n            while waiting and not tree[base + waiting[0]][0]:\n                waiting.popleft()\n            if waiting:\n                group = waiting.popleft()\n                arrived.append(tree[base + group][0])\n                store(group, 0)\n        elif command == -1 and tree[1][0]:\n            size, inverse_id = tree[1]\n            capacity += size\n            store(-inverse_id, 0)\n        elif command == -2 and arrived:\n            capacity += arrived.popleft()\n        reports.append(capacity)\n    return reports\n"
+  ]
+}

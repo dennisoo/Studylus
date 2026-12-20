@@ -1,0 +1,6 @@
+#eval Studylus.check "ticketLog 3 [some 4,some 2]" (ticketLog 3 [some 4,some 2]) ([0, 1])
+#eval Studylus.check "ticketLog 0 []" (ticketLog 0 []) ([])
+#eval Studylus.check "ticketLog 0 [none,some 0,some 1]" (ticketLog 0 [none,some 0,some 1]) ([0, 1, 0])
+#eval Studylus.check "ticketLog 4 [some 1,some 3,none,some 2,some 1]" (ticketLog 4 [some 1,some 3,none,some 2,some 1]) ([1, 2, 0, 0, 3])
+#eval Studylus.check "ticketLog 2 [some 0,some 2,none,some 1,none,some 1]" (ticketLog 2 [some 0,some 2,none,some 1,none,some 1]) ([1, 2, 0, 0, 0, 3])
+#eval Studylus.check "ticketLog 4 [some 2,some 2,none,some 2]" (ticketLog 4 [some 2,some 2,none,some 2]) ([1, 2, 0, 3])

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/two-lane-seam-penalty",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "The last switch is free"
+    }
+  },
+  "examples": [
+    {
+      "expression": "laneBill [(0, 9, 8), (9, 0, 3), (0, 9, 7)]",
+      "expected": "3"
+    },
+    {
+      "expression": "laneBill [(7, 1, 20), (0, 9, 200)]",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Refunds an old change twice",
+      "code": "def laneBill (rows : List (Nat × Nat × Nat)) : Nat :=\n  match rows with\n  | [] => 0\n  | (a, b, _) :: rest =>\n    let advance := fun (state : Nat × Nat × Nat × Nat) (row : Nat × Nat × Nat) =>\n      let (left, right, freeLeft, freeRight) := state\n      let (x, y, fee) := row\n      (x + min left (right + fee), y + min right (left + fee),\n       x + min freeLeft freeRight, y + min freeRight freeLeft)\n    let (_, _, freeLeft, freeRight) := rest.foldl advance (a, b, a, b)\n    min freeLeft freeRight\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Some routes keep their old refund when a new one is granted.",
+            "why": "A previously final change is no longer final as soon as the route changes again.",
+            "hints": [
+              "Compare routes that change twice.",
+              "What becomes of the first refund after the second change?",
+              "When switching, use the other lane’s full bill before applying the latest refund."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def laneBill (rows : List (Nat × Nat × Nat)) : Nat :=\n  let rev := rows.reverse\n  match rev with\n  | [] => 0\n  | (a, b, fee) :: rest =>\n    let step := fun (s : Nat × Nat × Nat × Nat × Nat) (row : Nat × Nat × Nat) =>\n      let (plainL, plainR, bestL, bestR, nextFee) := s\n      let (x, y, f) := row\n      (x + plainL, y + plainR,\n       x + min bestL (min plainR (nextFee + bestR)),\n       y + min bestR (min plainL (nextFee + bestL)), f)\n    let (_, _, bestL, bestR, _) := rest.foldl step (a, b, a, b, fee)\n    min bestL bestR\n",
+    "def laneBill (rows : List (Nat × Nat × Nat)) : Nat :=\n  match rows with\n  | [] => 0\n  | (a, b, _) :: rest => Id.run do\n    let mut tailL := rest.foldl (fun n p => n + p.1) 0\n    let mut tailR := rest.foldl (fun n p => n + p.2.1) 0\n    let mut answer := min (a + tailL) (b + tailR)\n    let mut paidL := a\n    let mut paidR := b\n    for (x, y, fee) in rest do\n      answer := min answer (min (paidL + tailR) (paidR + tailL))\n      let nextL := x + min paidL (paidR + fee)\n      paidR := y + min paidR (paidL + fee)\n      paidL := nextL\n      tailL := tailL - x\n      tailR := tailR - y\n    return answer\n"
+  ]
+}

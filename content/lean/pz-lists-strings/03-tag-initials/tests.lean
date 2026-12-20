@@ -1,0 +1,6 @@
+#eval Studylus.check "tagInitials \"/\" []" (tagInitials "/" []) ""
+#eval Studylus.check "tagInitials \"/\" [\"sun\"]" (tagInitials "/" ["sun"]) "s"
+#eval Studylus.check "tagInitials \"/\" [\"\", \"\"]" (tagInitials "/" ["", ""]) ""
+#eval Studylus.check "tagInitials \"::\" [\"\", \"étoile\", \"\", \"猫\", \"\"]" (tagInitials "::" ["", "étoile", "", "猫", ""]) "é::猫"
+#eval Studylus.check "tagInitials \"/\" [\"Box\", \"Blue\"]" (tagInitials "/" ["Box", "Blue"]) "B/B"
+#eval Studylus.check "tagInitials \"\" [\" red\", \"Blue\"]" (tagInitials "" [" red", "Blue"]) " B"

@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-monad-transformers/07c-predict-fallback",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/",
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/Ordering-Monad-Transformers/"
+  ],
+  "expectedOutput": "(some \"BAG\", [\"bag\"])\n(some \"BOX\", [\"bag\", \"box\"])\n(none, [\"bag\", \"box\"])\n(some \"CAR\", [\"bag\", \"box\", \"car\"])\n",
+  "i18n": {
+    "en": {
+      "title": "What has been tried?",
+      "explanation": "`Search α` is `List String -> Option α × List String`, so there is always a final list, also after a failure. Line 1: `bag` is found, so `box` is never tried. Line 2: `bag` fails, then `box` is tried. Both names are in the list, and the result is `BOX`. Line 3: in `pair`, the first step works and the second fails. So the whole block fails and the result is `none`, but both names have been tried. Line 4: `pair` fails as in line 3, and `<|>` goes on with `car`. The state survives the failure, so the list has all three names."
+    }
+  }
+}

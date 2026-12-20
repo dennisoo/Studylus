@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/parcel-return-tags",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Parcel return tags"
+    }
+  },
+  "examples": [
+    {
+      "expression": "parcelTags [(true,4),(true,6),(false,4),(true,2)]",
+      "expected": "[(4, 0), (6, 1), (2, 0)]"
+    },
+    {
+      "expression": "parcelTags [(false,9),(true,7),(true,7),(true,9)]",
+      "expected": "[(7, 0), (9, 1)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Never reuses a tag released by a departure",
+      "code": "def parcelTags (events : List (Bool × Nat)) : List (Nat × Nat) := \n  let (_,_,out) := events.foldl (fun (waiting,next,out) (arrival,id) =>\n    if arrival && !waiting.contains id then\n      (id::waiting,next+1,(id,next)::out)\n    else if !arrival then (waiting.erase id,next,out)\n    else (waiting,next,out)) (([] : List Nat),0,[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Assigns strictly increasing tags and never reuses tags freed by departing parcels.",
+            "why": "Tracking only a monotonic `next` counter ignores smaller tags released when earlier parcels depart.",
+            "hints": [
+              "Depart the parcel that had tag zero, then add a different parcel.",
+              "Tags are reserved only while their holders are waiting.",
+              "Choose the smallest tag not held by any current parcel."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def parcelTags (events : List (Bool × Nat)) : List (Nat × Nat) := Id.run do\n  let mut slots : Array (Option Nat) := #[]\n  let mut out := #[]\n  for (arrive,id) in events do\n    if arrive then\n      if !slots.contains (some id) then\n        if let some free := slots.toList.findIdx? Option.isNone then\n          slots := slots.set! free (some id)\n          out := out.push (id,free)\n        else\n          out := out.push (id,slots.size)\n          slots := slots.push (some id)\n    else\n      if let some tag := slots.toList.findIdx? (· == some id) then slots := slots.set! tag none\n  return out.toList\n",
+    "def parcelTags (events : List (Bool × Nat)) : List (Nat × Nat) := \n  let rec play (todo : List (Bool × Nat)) (waiting : List (Nat × Nat))\n      (free : List Nat) (fresh : Nat) : List (Nat × Nat) :=\n    match todo with\n    | [] => []\n    | (true,id) :: rest =>\n      if waiting.any (fun p => p.1 == id) then play rest waiting free fresh\n      else\n        let tag := free.min?.getD fresh\n        let next := if free.isEmpty then fresh+1 else fresh\n        (id,tag) :: play rest ((id,tag)::waiting) (free.erase tag) next\n    | (false,id) :: rest =>\n      match waiting.find? (fun p => p.1 == id) with\n      | none => play rest waiting free fresh\n      | some (_,tag) => play rest (waiting.eraseP (fun p => p.1 == id)) (tag::free) fresh\n  play events [] [] 0\n"
+  ]
+}

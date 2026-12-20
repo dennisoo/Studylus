@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/rainstone-pass-exchange",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Rainstone pass exchange"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rainstones [[(false,0),(false,0),(false,3)],[(false,0),(false,1),(false,0)],[(true,2),(false,0),(false,0)]] 2",
+      "expected": "some (1, 2)"
+    },
+    {
+      "expression": "rainstones [[(true,9)]] 1",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sorts the whole segment instead of allowing one swap",
+      "code": "def rainstones (board : List (List (Bool × Nat))) (band : Nat) : Option (Nat × Nat) := \n  let diagonal := board.zipIdx.filterMap fun (line,r) =>\n    if r <= band then (line[band-r]?).map (r,·) else none\n  let good := fun (line : List (Bool × Nat)) =>\n    (line.zip (line.drop 1)).all (fun ((c,h),(d,k)) => c != d && h <= k)\n  let sizes := (List.range diagonal.length).reverse.map (·+1)\n  sizes.findSome? fun size =>\n    (diagonal.zipIdx.find? (fun (_,i) =>\n      let slice := (diagonal.drop i).take size\n      let sorted := (slice.map Prod.snd).mergeSort (fun a b => a.2 <= b.2)\n      slice.length == size && good sorted)).map (fun ((r,_),_) => (r,size))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Sorts the entire segment by height instead of allowing at most one adjacent swap.",
+            "why": "Using `mergeSort` accepts segments that require multiple swaps to order, violating the single-swap rule.",
+            "hints": [
+              "Try three tiles that need more than one adjacent exchange to sort.",
+              "A valid final order must be reachable by one permitted move.",
+              "Test the unchanged segment and the results of single adjacent swaps."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rainstones (board : List (List (Bool × Nat))) (band : Nat) : Option (Nat × Nat) := \n  let diagonal := board.zipIdx.filterMap fun (line,r) =>\n    if r <= band then (line[band-r]?).map (r,·) else none\n  let good := fun (line : List (Bool × Nat)) =>\n    (line.zip (line.drop 1)).all (fun ((c,h),(d,k)) => c != d && h <= k)\n  let works (tiles : List (Bool × Nat)) : Bool :=\n    let broken := (tiles.zip (tiles.drop 1)).zipIdx.find?\n      (fun (((c,h),(d,k)),_) => c == d || h > k)\n    match broken with\n    | none => true\n    | some (_,i) =>\n      let checkSwap := fun j =>\n        let pair := (tiles.drop j).take 2\n        pair.length == 2 && good ((tiles.take j) ++ pair.reverse ++ tiles.drop (j+2))\n      [i-1,i,i+1].any checkSwap\n  let sizes := (List.range diagonal.length).reverse.map (·+1)\n  sizes.findSome? fun size =>\n    (diagonal.zipIdx.find? (fun (_,i) =>\n      let slice := (diagonal.drop i).take size\n      slice.length == size && works (slice.map Prod.snd))).map (fun ((r,_),_) => (r,size))\n",
+    "def rainstones (board : List (List (Bool × Nat))) (band : Nat) : Option (Nat × Nat) := Id.run do\n  let diagonal := board.zipIdx.filterMap fun (line,r) =>\n    if r <= band then (line[band-r]?).map (r,·) else none\n  let tiles := (diagonal.map Prod.snd).toArray\n  let mut best : Option (Nat × Nat) := none\n  for swap in none :: (List.range (tiles.size-1)).map some do\n    let changed := match swap with\n      | none => tiles\n      | some i => (tiles.set! i tiles[i+1]!).set! (i+1) tiles[i]!\n    for ((r,_),start) in diagonal.zipIdx do\n      let mut prior : Option (Bool × Nat) := none\n      for finish in (List.range (tiles.size-start)).map (·+start) do\n        let tile := changed[finish]!\n        if !prior.all (fun (c,h) => c != tile.1 && h <= tile.2) then break\n        prior := some tile\n        let allowed := swap.all (fun i =>\n          (i >= start && i <= finish) == (i+1 >= start && i+1 <= finish))\n        let size := finish-start+1\n        if allowed && best.all (fun (before,n) => size > n || (size == n && r < before)) then\n          best := some (r,size)\n  return best\n"
+  ]
+}

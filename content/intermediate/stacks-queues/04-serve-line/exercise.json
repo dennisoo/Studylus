@@ -1,0 +1,76 @@
+{
+  "id": "intermediate/stacks-queues/04-serve-line",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues",
+    "https://docs.python.org/3/library/collections.html#collections.deque"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Stacks & queues",
+      "title": "Serve the line"
+    }
+  },
+  "examples": [
+    {
+      "expression": "serve_line([\"ana\", \"ben\", \"next\", \"cy\", \"next\"])",
+      "expected": "['ana', 'ben']"
+    },
+    {
+      "expression": "serve_line([\"next\", \"ana\", \"next\"])",
+      "expected": "['ana']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "list[str]",
+      "example": "[\"ana\", \"ben\", \"next\", \"cy\", \"next\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Serves the newest person",
+      "code": "from collections import deque\n\n\ndef serve_line(events):\n    line = deque()\n    served = []\n    for event in events:\n        if event != \"next\":\n            line.append(event)\n        elif line:\n            served.append(line.pop())\n    return served\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "`line.pop()` serves the person who joined last.",
+            "why": "A line is a queue: whoever came first is served first. `pop()` takes from the back.",
+            "hints": [
+              "Trace `[\"ana\", \"ben\", \"next\"]`. Who should be served?",
+              "At which end of the deque is the person who has waited longest?",
+              "Use `line.popleft()`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Calls popleft on an empty line",
+      "code": "from collections import deque\n\n\ndef serve_line(events):\n    line = deque()\n    served = []\n    for event in events:\n        if event == \"next\":\n            served.append(line.popleft())\n        else:\n            line.append(event)\n    return served\n",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def serve_line(events):\n    line = []\n    front = 0\n    for event in events:\n        if event != \"next\":\n            line.append(event)\n        elif front < len(line):\n            front += 1\n    return line[:front]\n",
+    "from collections import deque\n\n\ndef serve_line(events):\n    line = deque()\n    served = []\n    for event in events:\n        if event == \"next\":\n            if line:\n                served.append(line.popleft())\n        else:\n            line.append(event)\n    return served\n"
+  ]
+}

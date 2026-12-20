@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/schedules-with-no-return",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Schedules with no return"
+    }
+  },
+  "examples": [
+    {
+      "expression": "windowWithoutPair [(0,9),(2,5),(3,6)] [3,5] [(1,8),(2,7)]",
+      "expected": "some 1"
+    },
+    {
+      "expression": "windowWithoutPair [(1,4),(2,4)] [2] [(2,2)]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects a window covering only one of a forbidden pair",
+      "code": "def windowWithoutPair (windows : List (Nat × Nat)) (must : List Nat) (forbidden : List (Nat × Nat)) : Option Nat := \n  windows.findIdx? fun (a,b) =>\n    let covers := fun t => a <= t && t <= b\n    a <= b && must.all covers && !forbidden.any (fun (x,y) => covers x || covers y)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Valid windows are rejected whenever they cover just one time from a forbidden pair.",
+            "why": "Using `covers x || covers y` forbids covering either time individually instead of forbidding covering both times together.",
+            "hints": [
+              "Try a mandatory time also listed in a pair whose other time is outside the window.",
+              "The forbidden condition lists pairs, not individual excluded times.",
+              "Reject only if both times from that pair lie within the same window."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def windowWithoutPair (windows : List (Nat × Nat)) (must : List Nat) (forbidden : List (Nat × Nat)) : Option Nat := \n  let certain := (must.min?,must.max?)\n  let blocked := forbidden.map (fun (a,b) => (min a b,max a b))\n  let rec seek (todo : List (Nat × Nat)) (i : Nat) : Option Nat :=\n    match todo with\n    | [] => none\n    | (a,b)::rest =>\n      let ok := match certain with\n        | (some first,some last) => a <= first && last <= b\n        | _ => true\n      if a <= b && ok && blocked.all (fun (l,r) => l < a || r > b) then some i\n      else seek rest (i+1)\n  seek windows 0\n",
+    "def windowWithoutPair (windows : List (Nat × Nat)) (must : List Nat) (forbidden : List (Nat × Nat)) : Option Nat := \n  let contains := fun (a,b) n => (a : Nat) <= n && n <= b\n  let containing := fun time =>\n    windows.zipIdx.filterMap (fun (win,i) => if contains win time then some i else none)\n  let required := must.map containing\n  let excluded := forbidden.flatMap (fun (a,b) => (containing a).filter (containing b).contains)\n  (windows.zipIdx).findSome? (fun ((a,b),i) =>\n    if a <= b && required.all (fun set => set.contains i) && !excluded.contains i then some i else none)\n"
+  ]
+}

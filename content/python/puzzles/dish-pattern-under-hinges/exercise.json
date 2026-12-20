@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/dish-pattern-under-hinges",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#slicings"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Fold toward the target strip"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_fold_cost('ab', 'a')",
+      "expected": "2"
+    },
+    {
+      "expression": "min_fold_cost('abba', 'ab')",
+      "expected": "1"
+    },
+    {
+      "expression": "min_fold_cost('abcd', 'zz')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "strip",
+      "type": "str",
+      "example": "'ab'"
+    },
+    {
+      "name": "target",
+      "type": "str",
+      "example": "'a'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats a one-mismatch seam as forbidden",
+      "code": "def min_fold_cost(strip, target):\n    from heapq import heappop, heappush\n\n    waiting = [(0, strip)]\n    seen = set()\n    while waiting:\n        cost, current = heappop(waiting)\n        if current == target:\n            return cost\n        if current in seen:\n            continue\n        seen.add(current)\n        for mirrored in (False, True):\n            oriented = current[::-1] if mirrored else current\n            max_size = min(len(current) // 2, len(current) - len(target))\n            for size in range(1, max_size + 1):\n                lost = oriented[:size][::-1]\n                rest = oriented[size:]\n                wrong = sum(ch1 != ch2 for ch1, ch2 in zip(lost, rest))\n                if wrong == 0:\n                    heappush(waiting, (cost + 1, rest[::-1] if mirrored else rest))\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "Legal folds can be rejected.",
+            "why": "One mismatched pair is permitted with a higher cost.",
+            "hints": [
+              "Try a short strip with one unequal pair across the seam.",
+              "Is this fold forbidden or simply more expensive?",
+              "Keep folds with one mismatch and charge them two."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def min_fold_cost(strip, target):\n    from heapq import heappop, heappush\n\n    waiting = [(0, strip)]\n    seen = set()\n    while waiting:\n        cost, current = heappop(waiting)\n        if current == target:\n            return cost\n        if current in seen:\n            continue\n        seen.add(current)\n        for mirrored in (False, True):\n            oriented = current[::-1] if mirrored else current\n            max_size = min(len(current) // 2, len(current) - len(target))\n            for size in range(1, max_size + 1):\n                lost = oriented[:size][::-1]\n                rest = oriented[size:]\n                wrong = sum(ch1 != ch2 for ch1, ch2 in zip(lost, rest))\n                if wrong <= 1:\n                    kept = rest[::-1] if mirrored else rest\n                    heappush(waiting, (cost + 1 + wrong, kept))\n    return -1\n",
+    "def min_fold_cost(strip, target):\n    from functools import cache\n\n    @cache\n    def backward(low, high):\n        if low == 0 and high == len(strip):\n            return 0\n        best = float('inf')\n        width = high - low\n        for extend in range(1, width + 1):\n            if low >= extend:\n                removed = strip[low - extend:low][::-1]\n                kept = strip[low:high]\n                mismatches = sum(ch1 != ch2 for ch1, ch2 in zip(removed, kept))\n                if mismatches <= 1:\n                    best = min(best, backward(low - extend, high) + 1 + mismatches)\n            if high + extend <= len(strip):\n                removed = strip[high:high + extend][::-1]\n                kept = strip[high - extend:high]\n                mismatches = sum(ch1 != ch2 for ch1, ch2 in zip(removed, kept))\n                if mismatches <= 1:\n                    best = min(best, backward(low, high + extend) + 1 + mismatches)\n        return best\n\n    limit = len(strip) - len(target) + 1\n    price = min((backward(i, i + len(target)) for i in range(limit)\n                 if strip[i:i + len(target)] == target), default=float('inf'))\n    return int(price) if price < float('inf') else -1\n"
+  ]
+}

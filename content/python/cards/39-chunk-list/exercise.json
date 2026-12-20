@@ -1,0 +1,73 @@
+{
+  "id": "python/cards/39-chunk-list",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Split list into chunks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "chunk_list([1, 2, 3, 4, 5], 2)",
+      "expected": "[[1, 2], [3, 4], [5]]"
+    },
+    {
+      "expression": "chunk_list([], 3)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[1, 2, 3, 4, 5]"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stepping by 1 creates overlapping slices",
+      "code": "def chunk_list(items, size):\n    return [items[i : i + size] for i in range(0, len(items))]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Without a step of `size`, chunks overlap at every index.",
+            "why": "`range(0, len(items))` advances by `1` instead of jumping to the next chunk.",
+            "hints": [
+              "Look at the step argument of `range(...)`.",
+              "How far forward should `i` move after taking `size` items?",
+              "Use `range(0, len(items), size)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def chunk_list(items, size):\n    chunks = []\n    for i in range(0, len(items), size):\n        chunks.append(items[i : i + size])\n    return chunks",
+    "def chunk_list(items, size):\n    chunks = []\n    index = 0\n    while index < len(items):\n        chunks.append(items[index : index + size])\n        index += size\n    return chunks"
+  ]
+}

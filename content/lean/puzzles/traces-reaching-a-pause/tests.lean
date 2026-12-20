@@ -1,0 +1,5 @@
+#eval Studylus.check "pauseWitness [[none,some 2],[some 7,none,some 7,some 2]]" (pauseWitness [[none,some 2],[some 7,none,some 7,some 2]]) (some (1, 1))
+#eval Studylus.check "pauseWitness [[some 2,none,none,some 2],[some 3,none,some 0]]" (pauseWitness [[some 2,none,none,some 2],[some 3,none,some 0]]) (none)
+#eval Studylus.check "pauseWitness []" (pauseWitness []) (none)
+#eval Studylus.check "pauseWitness [[none,none,none],[some 7,none,some 7]]" (pauseWitness [[none,none,none],[some 7,none,some 7]]) (some (1,1))
+#eval Studylus.check "pauseWitness [[some 3,none,some 3,none,some 3]]" (pauseWitness [[some 3,none,some 3,none,some 3]]) (some (0,1))

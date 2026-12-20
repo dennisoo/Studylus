@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/two-shade-codes",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Two shade strips"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shade('ab', 'ba')",
+      "expected": "'ab'"
+    },
+    {
+      "expression": "shade('abb', 'a')",
+      "expected": "'b'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "top",
+      "type": "str",
+      "example": "'ab'"
+    },
+    {
+      "name": "base",
+      "type": "str",
+      "example": "'ba'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A color on just one strip is missed",
+      "code": "def shade(top, base):\n    found = []\n    for color in sorted(set(top) & set(base)):\n        if top.replace(color, '') == base.replace(color, ''):\n            found.append(color)\n    return ''.join(found)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A color on just one strip is missed.",
+            "why": "Removing a color from only the strip that contains it can still make the strips equal.",
+            "hints": [
+              "Try one blank strip.",
+              "Must the hidden color occur on both strips?",
+              "Try colors from either original strip."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shade(top, base):\n    if top == base:\n        return ''.join(sorted(set(top)))\n    i = 0\n    while i < min(len(top), len(base)) and top[i] == base[i]:\n        i += 1\n    suspects = sorted(set(top[i:i + 1] + base[i:i + 1]))\n    return ''.join(c for c in suspects if top.replace(c, '') == base.replace(c, ''))\n",
+    "def shade(top, base):\n    letters = 'abcdefghijklmnopqrstuvwxyz'\n\n    def same(color):\n        left = iter(c for c in top if c != color)\n        right = iter(c for c in base if c != color)\n        while True:\n            a = next(left, None)\n            b = next(right, None)\n            if a != b:\n                return False\n            if a is None:\n                return True\n\n    return ''.join(c for c in letters if c in top + base and same(c))\n"
+  ]
+}

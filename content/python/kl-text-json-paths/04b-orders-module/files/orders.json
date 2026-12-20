@@ -1,0 +1,7 @@
+[
+  {"id": 1, "customer": "Ada", "amount": 30},
+  {"id": 2, "customer": "Ben", "amount": 12},
+  {"id": 3, "customer": "Ada", "amount": 25},
+  {"id": 4, "customer": "Cleo", "amount": 8},
+  {"id": 5, "customer": "Ben", "amount": 40}
+]

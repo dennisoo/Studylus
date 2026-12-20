@@ -1,0 +1,43 @@
+{
+  "id": "maths/distance-similarity/01-understand",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/math.html#math.dist",
+    "https://docs.python.org/3/library/math.html",
+    "https://scikit-learn.org/stable/modules/metrics.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.manhattan_distances.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "How far apart, how alike",
+      "term": "Euclidean distance, Manhattan distance, cosine similarity",
+      "termSummary": "The Euclidean distance is the length of the difference vector, the straight line between two points. The Manhattan distance adds up the absolute differences, like walking along city blocks. Cosine similarity is the dot product divided by both lengths, $\\cos\\theta = \\frac{u \\cdot v}{\\lVert u \\rVert \\, \\lVert v \\rVert}$: it measures the angle, so only the direction counts, from -1 (opposite) over 0 (right angle) to 1 (same direction).",
+      "tryPrompt": "Change `q` to `[1, 5]` and click Show steps. What are the two distances now, and why are they equal?",
+      "simplified": "Cosine similarity is shown for vectors that start at the origin. The formula works the same in any number of dimensions, only the picture needs two.",
+      "stepNotes": {
+        "1": "`math` has `sqrt`, and also `dist` for the same job.",
+        "3": "Your house.",
+        "4": "The house of your friend.",
+        "5": "The difference vector: how far to go in each direction.",
+        "6": "Square each difference, add them up, take the root: Pythagoras. This is the straight line.",
+        "7": "Add up the differences without their signs: the way along the streets.",
+        "8": "The straight line is shorter than the city way, unless the points differ in only one direction, for example both on the same street.",
+        "10": "A vector of two numbers.",
+        "11": "Another one, pointing somewhere else.",
+        "12": "The dot product: multiply pairwise, add up.",
+        "13": "The length of `u`.",
+        "14": "The length of `w`.",
+        "15": "Divide the dot product by both lengths. The result is the cosine of the angle between them, here about 0.7071, which is 45 degrees."
+      }
+    }
+  }
+}

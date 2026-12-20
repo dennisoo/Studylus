@@ -1,0 +1,2 @@
+function describeValue(value) {
+}

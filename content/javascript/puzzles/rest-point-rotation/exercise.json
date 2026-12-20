@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/rest-point-rotation",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Where the free visits start"
+    }
+  },
+  "examples": [
+    {
+      "expression": "freeStarts(\"aba\", [2,6,9])",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "freeStarts(\"aab\", [6,6,9])",
+      "expected": "[0, 1, 2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "names",
+      "type": "string",
+      "example": "\"aba\""
+    },
+    {
+      "name": "fees",
+      "type": "number[]",
+      "example": "[2,6,9]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Charges the first visit",
+      "code": "function freeStarts(names, fees) {\n  const scores = [];\n  for (let start = 0; start < names.length; start++) {\n    const seen = new Set();\n    let paid = 0;\n    for (let k = 0; k < names.length; k++) {\n      const stop = (start + k) % names.length;\n      if (!seen.has(names[stop])) paid += fees[stop];\n      seen.add(names[stop]);\n    }\n    scores.push(paid);\n  }\n  const best = Math.min(...scores);\n  return scores.flatMap((score, i) => score === best ? [i] : []);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The chosen starts minimize the value of the free stops.",
+            "why": "The running total adds a fee on the first visit instead of on later visits.",
+            "hints": [
+              "Try a name with two different fees.",
+              "Which visit to that name is charged?",
+              "Add a fee only for a name already seen since this start."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function freeStarts(names, fees) {\n  const length = names.length;\n  const next = [];\n  const first = new Map();\n  for (let i = 2 * length - 1; i >= 0; i--) {\n    const stop = i % length;\n    if (i < length) next[stop] = first.get(names[stop]);\n    first.set(names[stop], stop);\n  }\n  let saved = 0;\n  for (const stop of first.values()) saved += fees[stop];\n  let best = -1;\n  let starts = [];\n  for (let i = 0; i < length; i++) {\n    if (saved > best) {\n      best = saved;\n      starts = [];\n    }\n    if (saved === best) starts.push(i);\n    saved += fees[next[i]] - fees[i];\n  }\n  return starts;\n}\n",
+    "function freeStarts(names, fees) {\n  const positions = new Map();\n  for (let i = 0; i < names.length; i++) {\n    const list = positions.get(names[i]) ?? [];\n    list.push(i);\n    positions.set(names[i], list);\n  }\n  const credit = Array(names.length).fill(0);\n  for (const stops of positions.values()) {\n    let previous = stops.at(-1) - names.length;\n    for (const stop of stops) {\n      for (let start = previous + 1; start <= stop; start++) {\n        credit[(start + names.length) % names.length] += fees[stop];\n      }\n      previous = stop;\n    }\n  }\n  const largest = Math.max(...credit);\n  return credit.flatMap((value, i) => value === largest ? [i] : []);\n}\n"
+  ]
+}

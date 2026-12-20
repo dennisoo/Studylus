@@ -1,0 +1,128 @@
+{
+  "id": "lean/fp-higher-order/06b-write-build-functions",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions: map, filter and fold",
+      "title": "Functions that return functions"
+    }
+  },
+  "examples": [
+    {
+      "expression": "adder 5 10",
+      "expected": "15"
+    },
+    {
+      "expression": "repeatFn 3 (fun x => x * 2) 1",
+      "expected": "8"
+    },
+    {
+      "expression": "pipeline [adder 1, fun x => x * 2] 5",
+      "expected": "12"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Running the list of functions from the wrong end",
+      "code": "\ndef adder (n : Nat) : Nat -> Nat :=\n  fun x => x + n\n\ndef repeatFn (n : Nat) (f : Nat -> Nat) : Nat -> Nat :=\n  match n with\n  | 0 => fun x => x\n  | k + 1 => fun x => f (repeatFn k f x)\n\ndef pipeline (fs : List (Nat -> Nat)) : Nat -> Nat :=\n  fs.foldl (fun acc f => fun x => acc (f x)) (fun x => x)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This applies the last function of the list first, so the order of the pipeline is reversed.",
+            "why": "`fun x => acc (f x)` runs the new function `f` before everything that came before it. The functions that are already in `acc` have to run first, so `f` is applied to the result of `acc x`.",
+            "hints": [
+              "Compare `pipeline [adder 1, fun x => x * 2] 5` with `12`.",
+              "In `acc (f x)`, which of the two functions runs first?",
+              "Use `f (acc x)`: first everything so far, then the new function."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Applying the function once too often",
+      "code": "\ndef adder (n : Nat) : Nat -> Nat :=\n  fun x => x + n\n\ndef repeatFn (n : Nat) (f : Nat -> Nat) : Nat -> Nat :=\n  match n with\n  | 0 => fun x => f x\n  | k + 1 => fun x => f (repeatFn k f x)\n\ndef pipeline (fs : List (Nat -> Nat)) : Nat -> Nat :=\n  fs.foldl (fun acc f => fun x => f (acc x)) (fun x => x)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This applies `f` one time too often: with `n = 0` the function still calls `f` once.",
+            "why": "`repeatFn 0 f` must change nothing. If the base case already calls `f`, then every count is off by one.",
+            "hints": [
+              "What does `repeatFn 0 (fun x => x + 1) 9` give? It should be `9`.",
+              "What is the right answer when `f` has to run zero times?",
+              "The base case is the function that returns its argument: `fun x => x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "An adder that ignores its argument",
+      "code": "\ndef adder (n : Nat) : Nat -> Nat :=\n  fun _ => n\n\ndef repeatFn (n : Nat) (f : Nat -> Nat) : Nat -> Nat :=\n  match n with\n  | 0 => fun x => x\n  | k + 1 => fun x => f (repeatFn k f x)\n\ndef pipeline (fs : List (Nat -> Nat)) : Nat -> Nat :=\n  fs.foldl (fun acc f => fun x => f (acc x)) (fun x => x)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This function always returns `n` and ignores the number it gets.",
+            "why": "The result of `adder n` has to depend on the argument `x`: `x + n`.",
+            "hints": [
+              "What does `adder 5 10` give? It should be `15`.",
+              "Is the argument of the inner function used?",
+              "Write `fun x => x + n`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the first function of the list runs",
+      "code": "\ndef adder (n : Nat) : Nat -> Nat :=\n  fun x => x + n\n\ndef repeatFn (n : Nat) (f : Nat -> Nat) : Nat -> Nat :=\n  match n with\n  | 0 => fun x => x\n  | k + 1 => fun x => f (repeatFn k f x)\n\ndef pipeline (fs : List (Nat -> Nat)) : Nat -> Nat :=\n  match fs with\n  | [] => fun x => x\n  | f :: _ => f\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This runs only the first function of the list and forgets the others.",
+            "why": "The functions after the first one are never combined with the result: `pipeline` has to put all of them in a row.",
+            "hints": [
+              "What does `pipeline [adder 1, fun x => x * 2] 5` give? It should be `12`.",
+              "What happens to the rest of the list after the first function?",
+              "Combine the functions one after the other with a fold: the new function is applied to the result of everything before it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "\ndef adder (n : Nat) : Nat -> Nat :=\n  fun x => x + n\n\ndef repeatFn (n : Nat) (f : Nat -> Nat) : Nat -> Nat :=\n  match n with\n  | 0 => fun x => x\n  | k + 1 => fun x => f (repeatFn k f x)\n\ndef pipeline (fs : List (Nat -> Nat)) : Nat -> Nat :=\n  fs.foldr (fun f rest => fun x => rest (f x)) (fun x => x)\n",
+    "\ndef adder (n : Nat) : Nat -> Nat :=\n  fun x => x + n\n\ndef pipeline (fs : List (Nat -> Nat)) : Nat -> Nat :=\n  fs.foldl (fun acc f => fun x => f (acc x)) (fun x => x)\n\ndef repeatFn (n : Nat) (f : Nat -> Nat) : Nat -> Nat :=\n  pipeline (List.replicate n f)\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "Nat.repeat",
+      "Nat.iterate"
+    ]
+  }
+}

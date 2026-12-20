@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/16-stamp-rows",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "higher-order",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions",
+      "title": "Stamp rows"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stampRows \"# \" [\"red\"]",
+      "expected": "[\"# red\"]"
+    },
+    {
+      "expression": "stampRows \"=\" [\"b\", \"b\", \"a\"]",
+      "expected": "[\"=b\", \"=b\", \"=a\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stamp on the wrong side",
+      "code": "def stampRows (stamp : String) (rows : List String) : List String :=\n  rows.map (fun row => row ++ stamp)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The row comes before its stamp.",
+            "why": "The stamp must be the first part of each result.",
+            "hints": [
+              "Which characters should you see first?",
+              "Use a stamp and a row that look different.",
+              "Change the order of the two strings passed to `++`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stampRows (stamp : String) (rows : List String) : List String :=\n  rows.foldr (fun row rest => (stamp ++ row) :: rest) []",
+    "def stampRows (stamp : String) : List String -> List String\n  | [] => []\n  | row :: rest => (stamp ++ row) :: stampRows stamp rest"
+  ]
+}

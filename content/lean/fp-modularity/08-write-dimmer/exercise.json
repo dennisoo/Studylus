@@ -1,0 +1,127 @@
+{
+  "id": "lean/fp-modularity/08-write-dimmer",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#structure-constructors",
+    "https://lean-lang.org/doc/reference/latest/Namespaces-and-Sections/#namespaces-sections",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Modularity: abstraction, interfaces and modules",
+      "title": "A dimmer that never goes beyond its steps"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(Dimmer.ofNat? 4).map Dimmer.toNat",
+      "expected": "some 4"
+    },
+    {
+      "expression": "(Dimmer.brighter (Dimmer.clamp 3) 8).toNat",
+      "expected": "10"
+    },
+    {
+      "expression": "(Dimmer.dimmer (Dimmer.clamp 7) 8).toNat",
+      "expected": "0"
+    },
+    {
+      "expression": "(Dimmer.ofNat? 11).map Dimmer.toNat",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "`ofNat?` refuses the highest step",
+      "code": "structure Dimmer where\n  private mk ::\n  private steps : Nat\n  deriving Repr, BEq\n\nnamespace Dimmer\n\ndef off : Dimmer := Dimmer.mk 0\n\ndef full : Dimmer := Dimmer.mk 10\n\ndef ofNat? (n : Nat) : Option Dimmer :=\n  if n < 10 then some (Dimmer.mk n) else none\n\ndef clamp (n : Nat) : Dimmer := Dimmer.mk (min n 10)\n\ndef toNat (d : Dimmer) : Nat := d.steps\n\ndef brighter (d : Dimmer) (k : Nat) : Dimmer := clamp (d.steps + k)\n\ndef dimmer (d : Dimmer) (k : Nat) : Dimmer := Dimmer.mk (d.steps - k)\n\ndef toggle (d : Dimmer) : Dimmer :=\n  if d.steps == 0 then full else off\n\nend Dimmer\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "The test is `n < 10`, so step `10` is refused although it is allowed.",
+            "why": "The rule says at most 10 steps, which includes 10. With `<` the border value is lost; a check on a border should be tried with the border value itself.",
+            "hints": [
+              "What does `Dimmer.ofNat? 10` give? Should the dimmer at full light exist?",
+              "Compare `n < 10` with `n <= 10`. Which one allows `10`?",
+              "Write `n <= 10` in the `if`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`brighter` can go beyond step 10",
+      "code": "structure Dimmer where\n  private mk ::\n  private steps : Nat\n  deriving Repr, BEq\n\nnamespace Dimmer\n\ndef off : Dimmer := Dimmer.mk 0\n\ndef full : Dimmer := Dimmer.mk 10\n\ndef ofNat? (n : Nat) : Option Dimmer :=\n  if n <= 10 then some (Dimmer.mk n) else none\n\ndef clamp (n : Nat) : Dimmer := Dimmer.mk (min n 10)\n\ndef toNat (d : Dimmer) : Nat := d.steps\n\ndef brighter (d : Dimmer) (k : Nat) : Dimmer := Dimmer.mk (d.steps + k)\n\ndef dimmer (d : Dimmer) (k : Nat) : Dimmer := Dimmer.mk (d.steps - k)\n\ndef toggle (d : Dimmer) : Dimmer :=\n  if d.steps == 0 then full else off\n\nend Dimmer\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 19,
+        "i18n": {
+          "en": {
+            "what": "`brighter` builds the new dimmer with `Dimmer.mk` directly, without cutting the number at `10`.",
+            "why": "`Dimmer.mk` does not check anything. Every function that makes a `Dimmer` has to keep the rule, so it must go through `clamp`, `ofNat?`, or its own `min`.",
+            "hints": [
+              "What does `(Dimmer.brighter (Dimmer.clamp 3) 8).toNat` give? What should it give?",
+              "Which function in this file already cuts a number at 10?",
+              "Use `clamp (d.steps + k)`, or `Dimmer.mk (min 10 (d.steps + k))`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`clamp` does not cut",
+      "code": "structure Dimmer where\n  private mk ::\n  private steps : Nat\n  deriving Repr, BEq\n\nnamespace Dimmer\n\ndef off : Dimmer := Dimmer.mk 0\n\ndef full : Dimmer := Dimmer.mk 10\n\ndef ofNat? (n : Nat) : Option Dimmer :=\n  if n <= 10 then some (Dimmer.mk n) else none\n\ndef clamp (n : Nat) : Dimmer := Dimmer.mk n\n\ndef toNat (d : Dimmer) : Nat := d.steps\n\ndef brighter (d : Dimmer) (k : Nat) : Dimmer := clamp (d.steps + k)\n\ndef dimmer (d : Dimmer) (k : Nat) : Dimmer := Dimmer.mk (d.steps - k)\n\ndef toggle (d : Dimmer) : Dimmer :=\n  if d.steps == 0 then full else off\n\nend Dimmer\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "`clamp` hands the number to `Dimmer.mk` unchanged, so a number above `10` gives a dimmer above step `10`.",
+            "why": "The point of `clamp` is the cut. Without it, it is just the constructor with another name.",
+            "hints": [
+              "Try `(Dimmer.clamp 99).toNat`.",
+              "Which of `min` and `max` gives the smaller of two numbers?",
+              "Write `Dimmer.mk (min n 10)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`toggle` goes to full from every step",
+      "code": "structure Dimmer where\n  private mk ::\n  private steps : Nat\n  deriving Repr, BEq\n\nnamespace Dimmer\n\ndef off : Dimmer := Dimmer.mk 0\n\ndef full : Dimmer := Dimmer.mk 10\n\ndef ofNat? (n : Nat) : Option Dimmer :=\n  if n <= 10 then some (Dimmer.mk n) else none\n\ndef clamp (n : Nat) : Dimmer := Dimmer.mk (min n 10)\n\ndef toNat (d : Dimmer) : Nat := d.steps\n\ndef brighter (d : Dimmer) (k : Nat) : Dimmer := clamp (d.steps + k)\n\ndef dimmer (d : Dimmer) (k : Nat) : Dimmer := Dimmer.mk (d.steps - k)\n\ndef toggle (d : Dimmer) : Dimmer :=\n  if d.steps == 10 then off else full\n\nend Dimmer\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "The test asks if the dimmer is at full light, instead of asking if it is off.",
+            "why": "The task says: toggle gives `off` for every step that is not `0`, and `full` only for step `0`. Here a dimmer at step `5` is turned up to full light instead of off.",
+            "hints": [
+              "What does `toggle` give for step 5? What does the task say?",
+              "Which step decides the result: `0` or `10`?",
+              "Test `d.steps == 0` and return `full` in that case."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Dimmer where\n  private mk ::\n  private steps : Nat\n  deriving Repr, BEq\n\nnamespace Dimmer\n\ndef off : Dimmer := Dimmer.mk 0\n\ndef full : Dimmer := Dimmer.mk 10\n\ndef ofNat? (n : Nat) : Option Dimmer :=\n  if n > 10 then none else some (Dimmer.mk n)\n\ndef clamp (n : Nat) : Dimmer :=\n  if n > 10 then Dimmer.mk 10 else Dimmer.mk n\n\ndef toNat (d : Dimmer) : Nat := d.steps\n\ndef brighter (d : Dimmer) (k : Nat) : Dimmer := clamp (d.steps + k)\n\ndef dimmer (d : Dimmer) (k : Nat) : Dimmer :=\n  if k >= d.steps then off else Dimmer.mk (d.steps - k)\n\ndef toggle (d : Dimmer) : Dimmer :=\n  if d.steps == 0 then full else off\n\nend Dimmer\n",
+    "structure Dimmer where\n  private mk ::\n  private steps : Nat\n  deriving Repr, BEq\n\nnamespace Dimmer\n\ndef off : Dimmer := Dimmer.mk 0\n\ndef full : Dimmer := Dimmer.mk 10\n\ndef ofNat? (n : Nat) : Option Dimmer :=\n  if n <= 10 then some (Dimmer.mk n) else none\n\ndef clamp (n : Nat) : Dimmer := Dimmer.mk (min n 10)\n\ndef toNat (d : Dimmer) : Nat := d.steps\n\ndef brighter (d : Dimmer) (k : Nat) : Dimmer :=\n  match ofNat? (d.steps + k) with\n  | some r => r\n  | none => full\n\ndef dimmer (d : Dimmer) (k : Nat) : Dimmer := Dimmer.mk (d.steps - k)\n\ndef toggle (d : Dimmer) : Dimmer :=\n  if d == off then full else off\n\nend Dimmer\n"
+  ]
+}

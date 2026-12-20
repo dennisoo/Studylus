@@ -1,0 +1,38 @@
+{
+  "id": "advanced/ml-regression/01-understand",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/getting_started.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html",
+    "https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Your first model: a line through the data",
+      "term": "Training and predicting",
+      "termSummary": "A model is a rule with adjustable numbers. `fit(X, y)` adjusts them to known examples, `predict(X)` applies the rule to new ones. Linear regression adjusts the slope and the intercept of a line so that the sum of the squared errors is as small as possible.",
+      "tryPrompt": "Change the last value in `cups` from `54` to `84` and click Show steps. What happens to `coef_`, and to the prediction for 30 degrees?",
+      "simplified": "Four points are far too few for a real model. They keep the numbers easy to follow.",
+      "stepNotes": {
+        "1": "Import the kind of model we want. The name of the package is scikit-learn, but you import `sklearn`.",
+        "3": "The input: one row per day, one column per feature. Here the only feature is the temperature.",
+        "4": "The known answers, one per row.",
+        "5": "A new model. It has not seen any data yet.",
+        "6": "Training: the model looks for the line with the smallest squared errors.",
+        "7": "Use the line for a temperature that was not in the data. `predict` takes rows as well and returns one value per row.",
+        "8": "Show the slope, the intercept, and the prediction."
+      }
+    }
+  }
+}

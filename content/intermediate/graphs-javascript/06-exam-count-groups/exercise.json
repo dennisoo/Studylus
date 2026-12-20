@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/graphs-javascript/06-exam-count-groups",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/connectedComponents.html",
+    "https://xlinux.nist.gov/dads/HTML/depthfirst.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Graphs",
+      "title": "Count the groups"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countGroups(new Map([[\"a\", [\"b\"]], [\"b\", [\"a\"]], [\"c\", []]]))",
+      "expected": "2"
+    },
+    {
+      "expression": "countGroups(new Map())",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "graph",
+      "type": "Map<string | number, (string | number)[]>",
+      "example": "new Map([[\"a\", [\"b\"]], [\"b\", [\"a\"]], [\"c\", []]])"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Marks only the direct neighbors",
+      "code": "function countGroups(graph) {\n  const seen = new Set();\n  let groups = 0;\n  for (const [node, neighbors] of graph) {\n    if (!seen.has(node)) {\n      groups += 1;\n      seen.add(node);\n      neighbors.forEach((neighbor) => seen.add(neighbor));\n    }\n  }\n  return groups;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "This marks the node and its direct neighbors, but not the rest of the group.",
+            "why": "A group can be a long chain. Nodes further away are still unmarked and are then counted as a new group.",
+            "hints": [
+              "What does your function return for the chain `a`–`b`–`c`–`d`?",
+              "Which nodes belong to the group of a node?",
+              "Run a complete search from each node that was not seen yet, and mark everything it reaches."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Counts every node",
+      "code": "function countGroups(graph) {\n  const seen = new Set();\n  let groups = 0;\n  for (const start of graph.keys()) {\n    const stack = [start];\n    groups += 1;\n    while (stack.length > 0) {\n      const node = stack.pop();\n      if (!seen.has(node)) {\n        seen.add(node);\n        stack.push(...graph.get(node));\n      }\n    }\n  }\n  return groups;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This counts a new group for every node, even if an earlier search already reached it.",
+            "why": "All nodes that one search reaches belong to the same group. Only the first of them may be counted.",
+            "hints": [
+              "What does your function return if `a` and `b` are connected?",
+              "How can you tell that a node belongs to a group you already counted?",
+              "Skip the start node if it is already in `seen`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function countGroups(graph) {\n  const seen = new Set();\n  const visit = (node) => {\n    seen.add(node);\n    for (const neighbor of graph.get(node)) {\n      if (!seen.has(neighbor)) {\n        visit(neighbor);\n      }\n    }\n  };\n  let groups = 0;\n  for (const node of graph.keys()) {\n    if (!seen.has(node)) {\n      visit(node);\n      groups += 1;\n    }\n  }\n  return groups;\n}\n",
+    "function countGroups(graph) {\n  const seen = new Set();\n  let groups = 0;\n  for (const start of graph.keys()) {\n    if (!seen.has(start)) {\n      groups += 1;\n      const group = new Set([start]);\n      for (const node of group) {\n        seen.add(node);\n        graph.get(node).forEach((neighbor) => group.add(neighbor));\n      }\n    }\n  }\n  return groups;\n}\n"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/scattered-lamps-across-rungs",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Scattered lamps across rungs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rungLamps [(true,false,true),(true,true,false),(true,false,true)] false",
+      "expected": "(1, 1)"
+    },
+    {
+      "expression": "rungLamps [(true,false,true),(true,false,false)] true",
+      "expected": "(1, 0)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Crosses before reading the lamp",
+      "code": "def rungLamps (rows : List (Bool × Bool × Bool)) (startRight : Bool) : Nat × Nat := \n  let (_, left, right) := rows.foldl (fun (side, left, right) (l, r, cross) =>\n    let next := side != cross\n    (next, left + (if !next && l then 1 else 0),\n      right + (if next && r then 1 else 0))) (startRight, 0, 0)\n  (left, right)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The code flips sides before checking the lamp on the current row.",
+            "why": "Computing `next := side != cross` first and using `next` to test `l` and `r` reads the lamp on the destination side instead of the starting side.",
+            "hints": [
+              "Try a painted rung beside only one lit lamp.",
+              "Which side are you on while counting this row?",
+              "Use the old side for the lamp and the new side for the next row."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rungLamps (rows : List (Bool × Bool × Bool)) (startRight : Bool) : Nat × Nat := \n  let rec visit (rest : List (Bool × Bool × Bool)) (side : Bool) : Nat × Nat :=\n    match rest with\n    | [] => (0,0)\n    | (l,r,cross) :: tail =>\n      let (left,right) := visit tail (if cross then !side else side)\n      if side then (left, right + r.toNat) else (left + l.toNat, right)\n  visit rows startRight\n",
+    "def rungLamps (rows : List (Bool × Bool × Bool)) (startRight : Bool) : Nat × Nat := \n  let route := rows.zipIdx.map fun (row,i) =>\n    let earlier := (rows.take i).countP (fun (p : Bool × Bool × Bool) => p.2.2)\n    (row, startRight != (earlier % 2 == 1))\n  ((route.filter fun (row,side) => !side && row.1).length,\n    (route.filter fun (row,side) => side && row.2.1).length)\n"
+  ]
+}

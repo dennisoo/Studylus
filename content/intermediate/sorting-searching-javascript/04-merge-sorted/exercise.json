@@ -1,0 +1,101 @@
+{
+  "id": "intermediate/sorting-searching-javascript/04-merge-sorted",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "constraints": {
+    "forbiddenMethods": [
+      "sort",
+      "toSorted"
+    ]
+  },
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/mergesort.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Searching & sorting",
+      "title": "Merge two sorted arrays"
+    }
+  },
+  "examples": [
+    {
+      "expression": "merge([2, 7], [3, 5, 9])",
+      "expected": "[2, 3, 5, 7, 9]"
+    },
+    {
+      "expression": "merge([1, 4], [])",
+      "expected": "[1, 4]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "number[]",
+      "example": "[2, 7]"
+    },
+    {
+      "name": "right",
+      "type": "number[]",
+      "example": "[3, 5, 9]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Loses the rest",
+      "code": "function merge(left, right) {\n  const result = [];\n  let i = 0;\n  let j = 0;\n  while (i < left.length && j < right.length) {\n    if (left[i] <= right[j]) {\n      result.push(left[i]);\n      i++;\n    } else {\n      result.push(right[j]);\n      j++;\n    }\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "This returns the result as soon as one array is used up. The rest of the other one is missing.",
+            "why": "The loop stops when one side is empty. The other side can still hold values, and they are all larger than what is already in the result.",
+            "hints": [
+              "Merge `[1, 4]` and an empty one on paper. What does your function return?",
+              "What can still be left over after the loop?",
+              "Add the rest of both sides to the end of the result. One of the two rests is empty."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only joins both",
+      "code": "function merge(left, right) {\n  return [...left, ...right];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This puts one behind the other without comparing any values.",
+            "why": "Both parts are sorted on their own, but the values have to be mixed in the right order.",
+            "hints": [
+              "What does your function return for `[2, 7]` and `[3, 5, 9]`?",
+              "Which two values could be the smallest one of all?",
+              "Keep one position for each side and always take the smaller of the two front values."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function merge(left, right) {\n  const result = [];\n  let i = 0;\n  let j = 0;\n  while (i < left.length || j < right.length) {\n    if (j === right.length || (i < left.length && left[i] <= right[j])) {\n      result.push(left[i]);\n      i++;\n    } else {\n      result.push(right[j]);\n      j++;\n    }\n  }\n  return result;\n}\n",
+    "function merge(left, right) {\n  const result = [];\n  let j = 0;\n  for (const value of left) {\n    while (j < right.length && right[j] < value) {\n      result.push(right[j]);\n      j++;\n    }\n    result.push(value);\n  }\n  return result.concat(right.slice(j));\n}\n"
+  ]
+}

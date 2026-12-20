@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/text-over-paint",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Text over paint"
+    }
+  },
+  "examples": [
+    {
+      "expression": "overlay_text('ab', 'X Y', -1)",
+      "expected": "'XaY'"
+    },
+    {
+      "expression": "overlay_text('ab', ' Z', 4)",
+      "expected": "'ab...Z'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "base",
+      "type": "str",
+      "example": "'ab'"
+    },
+    {
+      "name": "top",
+      "type": "str",
+      "example": "'X Y'"
+    },
+    {
+      "name": "offset",
+      "type": "int",
+      "example": "-1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats a transparent overlay space as paint",
+      "code": "def overlay_text(base, top, offset):\n    spans = [(0, len(base))] if base else []\n    if top:\n        spans.append((offset, offset + len(top)))\n    if not spans:\n        return ''\n    low = min(start for start, _ in spans)\n    high = max(stop for _, stop in spans)\n    visible = ['.'] * (high - low)\n    for position, char in enumerate(base):\n        visible[position - low] = char\n    for position, char in enumerate(top, offset):\n        visible[position - low] = char\n    return ''.join(visible)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Treats a transparent overlay space as paint.",
+            "why": "A transparent space should leave the base visible rather than overwrite it.",
+            "hints": [
+              "Try laying a space directly over a base letter.",
+              "Does that overlay character draw a visible mark?",
+              "Only nonspace overlay characters should overwrite base characters."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def overlay_text(base, top, offset):\n    under = dict(enumerate(base))\n    above = dict(enumerate(top, offset))\n    occupied = under.keys() | above.keys()\n    if not occupied:\n        return ''\n    return ''.join(\n        above[i] if above.get(i, ' ') != ' ' else under.get(i, '.')\n        for i in range(min(occupied), max(occupied) + 1)\n    )\n",
+    "def overlay_text(base, top, offset):\n    if not top:\n        return base\n    if not base:\n        return top.replace(' ', '.')\n    begin = min(0, offset)\n    end = max(len(base), offset + len(top))\n    underneath = ('.' * -begin + base).ljust(end - begin, '.')\n    above = (' ' * (offset - begin) + top).ljust(end - begin)\n    return ''.join(\n        lower if upper == ' ' else upper\n        for lower, upper in zip(underneath, above, strict=True)\n    )\n"
+  ]
+}

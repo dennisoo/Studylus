@@ -1,0 +1,1 @@
+`wideNote text first second witness` returns the length of the longest contiguous span with equally many `first` and `second` characters and at least one `witness`. The span may not contain a semicolon. Other characters count toward length. The three given characters are distinct and are not semicolons. Return zero if no span qualifies. The text has at most 2,000 characters.

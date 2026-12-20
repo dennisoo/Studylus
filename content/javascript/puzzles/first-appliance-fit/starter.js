@@ -1,0 +1,2 @@
+function ventSlot(parts, slot) {
+}

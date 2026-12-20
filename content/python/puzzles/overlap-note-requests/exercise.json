@@ -1,0 +1,72 @@
+{
+  "id": "python/puzzles/overlap-note-requests",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str",
+    "https://docs.python.org/3.14/library/functools.html#functools.cache"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Overlap note requests"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bid('ab', 'ab a b')",
+      "expected": "5"
+    },
+    {
+      "expression": "bid('aa', 'a')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'ab'"
+    },
+    {
+      "name": "tags",
+      "type": "str",
+      "example": "'ab a b'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows equal tags to touch",
+      "code": "def bid(text, tags):\n    points = {word: i for i, word in enumerate(tags.split(), 1)}\n    best = [0] * (len(text) + 1)\n    for i in range(len(text)):\n        best[i + 1] = max(best[i + 1], best[i])\n        for word, score in points.items():\n            if text.startswith(word, i):\n                j = i + len(word)\n                best[j] = max(best[j], best[i] + score)\n    return best[-1]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Identical touching occurrences can both score.",
+            "why": "A score alone does not say which tag ended at the boundary.",
+            "hints": [
+              "Try a two-letter text with the same letter twice.",
+              "What ended immediately before the current match?",
+              "Keep enough information to reject a touching copy."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from functools import cache\n\n\ndef bid(text, tags):\n    scores = {word: i for i, word in enumerate(tags.split(), 1)}\n\n    @cache\n    def best(i, previous):\n        if i == len(text):\n            return 0\n        answer = best(i + 1, \"\")\n        for word, points in scores.items():\n            if word != previous and text.startswith(word, i):\n                answer = max(answer, points + best(i + len(word), word))\n        return answer\n\n    return best(0, \"\")\n",
+    "def bid(text, tags):\n    points = {word: i for i, word in enumerate(tags.split(), 1)}\n    matches = []\n    for start in range(len(text)):\n        for word, value in points.items():\n            if text.startswith(word, start):\n                score = max(\n                    (score for stop, prev, score in matches\n                     if stop < start or (stop == start and prev != word)),\n                    default=0,\n                )\n                matches.append((start + len(word), word, score + value))\n    return max((score for _, _, score in matches), default=0)\n"
+  ]
+}

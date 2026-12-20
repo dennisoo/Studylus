@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/water-tray-checks",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "A wet tray with just one outlet"
+    }
+  },
+  "examples": [
+    {
+      "expression": "largest_wet_tray_area('###/#.e/###')",
+      "expected": "1"
+    },
+    {
+      "expression": "largest_wet_tray_area('e##/#.#/###')",
+      "expected": "0"
+    },
+    {
+      "expression": "largest_wet_tray_area('####/#..e/####')",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'###/#.e/###'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows a corner outlet",
+      "code": "def largest_wet_tray_area(grid):\n    if not grid:\n        return 0\n    rows = grid.split('/')\n    height, width = len(rows), len(rows[0])\n\n    def prefix(symbol):\n        table = [[0] * (width + 1) for _ in range(height + 1)]\n        for y, row in enumerate(rows):\n            seen = 0\n            for x, value in enumerate(row):\n                seen += value == symbol\n                table[y + 1][x + 1] = table[y][x + 1] + seen\n        return table\n\n    def area(table, y, x, end_y, end_x):\n        return table[end_y][end_x] - table[y][end_x] - table[end_y][x] + table[y][x]\n\n    walls, wet, outlets = (prefix(value) for value in '#.e')\n    best = 0\n    for y in range(height - 2):\n        for end_y in range(y + 2, height):\n            for x in range(width - 2):\n                for end_x in range(x + 2, width):\n                    size = (end_y - y - 1) * (end_x - x - 1)\n                    if size <= best:\n                        continue\n                    if area(wet, y + 1, x + 1, end_y, end_x) != size:\n                        continue\n                    border = 2 * (end_y - y + end_x - x)\n                    if (area(walls, y, x, end_y + 1, end_x + 1) == border - 1\n                            and area(outlets, y, x, end_y + 1, end_x + 1) == 1):\n                        best = size\n    return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "A corner e can be accepted as the only outlet.",
+            "why": "The border count never checks the four corner positions.",
+            "hints": [
+              "Try a three-by-three tray with e at one of its corners.",
+              "Does the outlet have to sit on a noncorner edge?",
+              "After checking the border counts, require all four corners to be walls."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def largest_wet_tray_area(grid):\n    if not grid:\n        return 0\n    rows = grid.split('/')\n    best = 0\n    for top in range(len(rows) - 2):\n        for bottom in range(top + 2, len(rows)):\n            start = None\n            previous_exit = 0\n            length = exits = 0\n            for x in range(len(rows[0])):\n                ends = rows[top][x] + rows[bottom][x]\n                inside = ''.join(rows[y][x] for y in range(top + 1, bottom))\n                middle = all(value == '.' for value in inside) and ends in (\n                    '##', '#e', 'e#')\n                if middle:\n                    length += 1\n                    exits += ends.count('e')\n                    continue\n                side = ends == '##' and '.' not in inside and inside.count('e') <= 1\n                side_exit = inside.count('e') if side else 0\n                if side and start is not None and length > 0:\n                    if previous_exit + exits + side_exit == 1:\n                        best = max(best, length * (bottom - top - 1))\n                start = x if side else None\n                previous_exit = side_exit\n                length = exits = 0\n    return best\n",
+    "def largest_wet_tray_area(grid):\n    if not grid:\n        return 0\n    rows = grid.split('/')\n\n    def check_top_outlets(board):\n        best = 0\n        for y, row in enumerate(board):\n            for x, cell in enumerate(row):\n                if cell != 'e':\n                    continue\n                left, right = x - 1, x + 1\n                while left >= 0 and row[left] == '#':\n                    left -= 1\n                while right < len(row) and row[right] == '#':\n                    right += 1\n                for low in range(left + 1, x):\n                    for high in range(x + 1, right):\n                        for end in range(y + 1, len(board)):\n                            segment = board[end][low:high + 1]\n                            if any(value != '#' for value in segment):\n                                wet_middle = set(segment[1:-1]) <= {'.'}\n                                if segment[0] + segment[-1] != '##' or not wet_middle:\n                                    break\n                            else:\n                                if end > y + 1:\n                                    best = max(best, (end - y - 1) * (high - low - 1))\n                                break\n        return best\n\n    columns = list(zip(*rows))\n    return max(check_top_outlets(rows), check_top_outlets(rows[::-1]),\n               check_top_outlets(columns), check_top_outlets(columns[::-1]))\n"
+  ]
+}

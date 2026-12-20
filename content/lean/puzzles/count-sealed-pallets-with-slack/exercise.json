@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/count-sealed-pallets-with-slack",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Count sealed pallets with slack"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sealedPairs 2 2 4 8 false",
+      "expected": "3"
+    },
+    {
+      "expression": "sealedPairs 2 2 4 8 true",
+      "expected": "2"
+    },
+    {
+      "expression": "sealedPairs 0 0 0 0 false",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops one eligible blue count per red count",
+      "code": "def sealedPairs (redMax blueMax floor limit : Nat) (oddSlack : Bool) : Nat :=\n  ((List.range (redMax + 1)).map fun red =>\n    let fixed := red * 3\n    if fixed > limit || ((limit - fixed) % 2 == 1) != oddSlack then 0\n    else\n      let first := (floor - fixed + 1) / 2\n      let last := min blueMax ((limit - fixed) / 2)\n      last - first).sum\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Drops one eligible blue count per red count.",
+            "why": "The count is a difference of bounds without including both endpoints.",
+            "hints": [
+              "Try an interval with one qualifying blue count.",
+              "When are the first and last eligible values the same?",
+              "Include both endpoints in the count."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sealedPairs (redMax blueMax floor limit : Nat) (oddSlack : Bool) : Nat := Id.run do\n  let mut count := 0\n  for red in [:redMax + 1] do\n    for blue in [:blueMax + 1] do\n      let used := red * 3 + blue * 2\n      if floor ≤ used && used ≤ limit && ((limit - used) % 2 == 1) == oddSlack then\n        count := count + 1\n  return count\n",
+    "def sealedPairs (redMax blueMax floor limit : Nat) (oddSlack : Bool) : Nat :=\n  ((List.range (blueMax + 1)).map fun blue =>\n    let used := 2 * blue\n    if used > limit then 0\n    else\n      let minRed := (floor - used + 2) / 3\n      let maxRed := min redMax ((limit - used) / 3)\n      let required := (limit + if oddSlack then 1 else 0) % 2\n      let first := if minRed % 2 == required then minRed else minRed + 1\n      (maxRed + 2 - first) / 2).sum\n"
+  ]
+}

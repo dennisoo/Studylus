@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/balanced-margin-text",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Balanced margin text"
+    }
+  },
+  "examples": [
+    {
+      "expression": "margin(' \\ta \\t')",
+      "expected": "'a'"
+    },
+    {
+      "expression": "margin(' \\ta\\t\\t')",
+      "expected": "' \\ta\\t\\t'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "' \\ta \\t'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores what each margin contains",
+      "code": "def margin(text):\n    size = len(text)\n    width = min(size - len(text.lstrip(\" \\t\")), size - len(text.rstrip(\" \\t\")),\n                size // 2)\n    return text[width:size - width]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Some spaces vanish even when they have no match.",
+            "why": "Equal widths do not guarantee equal counts of spaces.",
+            "hints": [
+              "Try a space on one side and a tab on the other.",
+              "Can a wider pair balance even if a narrower pair does not?",
+              "Check the counts for a whole pair of equal-width margins."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def margin(text):\n    length = len(text)\n    limit = min(\n        length - len(text.lstrip(\" \\t\")),\n        length - len(text.rstrip(\" \\t\")),\n        length // 2,\n    )\n    for width in range(limit, 0, -1):\n        left, right = text[:width], text[-width:]\n        if left.count(\" \") == right.count(\" \"):\n            return text[width:-width]\n    return text\n",
+    "def margin(text):\n    def profiles(chars):\n        space = tab = 0\n        out = {(0, 0)}\n        for char in chars[:len(text) // 2]:\n            if char == \" \":\n                space += 1\n            elif char == \"\\t\":\n                tab += 1\n            else:\n                break\n            out.add((space, tab))\n        return out\n\n    shared = profiles(text) & profiles(text[::-1])\n    width = max(space + tab for space, tab in shared)\n    return text[width:len(text) - width]\n"
+  ]
+}

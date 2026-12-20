@@ -1,0 +1,166 @@
+{
+  "id": "lean/fp-lambda-calculus/07b-write-reducer",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/",
+    "https://plato.stanford.edu/entries/lambda-calculus/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Lambda calculus: functions are enough",
+      "title": "A call-by-value reducer"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Term.step (ap idy idy)",
+      "expected": "some (Term.lam \"y\" (Term.var \"y\"))"
+    },
+    {
+      "expression": "Term.run 10 (ap (ap kT idy) idy)",
+      "expected": "some (Term.lam \"y\" (Term.var \"y\"))"
+    },
+    {
+      "expression": "Term.steps 10 (ap (ap kT idy) idy)",
+      "expected": "some 2"
+    },
+    {
+      "expression": "Term.run 5 omega",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The argument is not checked",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render : Term -> String\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n\ndef Term.freeVars : Term -> List String\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n\ndef freshName (x : String) (used : List String) : String :=\n  let names := (List.range (used.length + 1)).map (fun n => x ++ String.join (List.replicate n \"'\"))\n  (names.find? (fun y => !used.contains y)).getD x\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substAll (env : List (Prod String Term)) : Term -> Term\n  | .var x => lookupName env x\n  | .app f a => .app (f.substAll env) (a.substAll env)\n  | .lam x b =>\n    let used := ((Term.lam x b).freeVars.map (fun y => (lookupName env y).freeVars)).flatten\n    let x' := freshName x used\n    .lam x' (b.substAll ((x, .var x') :: env))\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  t.substAll [(x, r)]\n\n-- Step 1\ndef Term.isValue (t : Term) : Bool :=\n  match t with\n  | .lam _ _ => true\n  | _ => false\n\n-- Step 2\ndef Term.step (t : Term) : Option Term :=\n  match t with\n  | .app (.lam x b) a =>\n    some (b.subst x a)\n  | .app f a => (f.step).map (fun f' => .app f' a)\n  | _ => none\n\n-- Step 3\ndef Term.run (fuel : Nat) (t : Term) : Option Term :=\n  match t.step with\n  | none => some t\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => Term.run n t'\n\n-- Step 4\ndef Term.steps (fuel : Nat) (t : Term) : Option Nat :=\n  match t.step with\n  | none => some 0\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => (Term.steps n t').map (fun k => k + 1)\n\n-- Step 5\ndef Term.trace (fuel : Nat) (t : Term) : List String :=\n  match t.step with\n  | none => [t.render]\n  | some t' =>\n    match fuel with\n    | 0 => [t.render]\n    | n + 1 => t.render :: Term.trace n t'\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 46,
+        "i18n": {
+          "en": {
+            "what": "This calls the function at once, whatever the argument is. That is not call by value: the argument is put in without being computed.",
+            "why": "Call by value first computes the argument to a value. Here an argument like `ap idy idy` is put into the body as it is.",
+            "hints": [
+              "What does `Term.step (ap kT (ap idy idy))` give? It should be `some (ap kT idy)`: the argument is computed first.",
+              "Where does the first arm look at the argument?",
+              "If `a.isValue` is `true`, substitute. Otherwise step in `a`: `(a.step).map (fun a' => .app (.lam x b) a')`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The body of a function is reduced",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render : Term -> String\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n\ndef Term.freeVars : Term -> List String\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n\ndef freshName (x : String) (used : List String) : String :=\n  let names := (List.range (used.length + 1)).map (fun n => x ++ String.join (List.replicate n \"'\"))\n  (names.find? (fun y => !used.contains y)).getD x\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substAll (env : List (Prod String Term)) : Term -> Term\n  | .var x => lookupName env x\n  | .app f a => .app (f.substAll env) (a.substAll env)\n  | .lam x b =>\n    let used := ((Term.lam x b).freeVars.map (fun y => (lookupName env y).freeVars)).flatten\n    let x' := freshName x used\n    .lam x' (b.substAll ((x, .var x') :: env))\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  t.substAll [(x, r)]\n\n-- Step 1\ndef Term.isValue (t : Term) : Bool :=\n  match t with\n  | .lam _ _ => true\n  | _ => false\n\n-- Step 2\ndef Term.step (t : Term) : Option Term :=\n  match t with\n  | .app (.lam x b) a =>\n    if a.isValue then some (b.subst x a)\n    else (a.step).map (fun a' => .app (.lam x b) a')\n  | .app f a => (f.step).map (fun f' => .app f' a)\n  | .lam x b => (b.step).map (fun b' => .lam x b')\n  | _ => none\n\n-- Step 3\ndef Term.run (fuel : Nat) (t : Term) : Option Term :=\n  match t.step with\n  | none => some t\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => Term.run n t'\n\n-- Step 4\ndef Term.steps (fuel : Nat) (t : Term) : Option Nat :=\n  match t.step with\n  | none => some 0\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => (Term.steps n t').map (fun k => k + 1)\n\n-- Step 5\ndef Term.trace (fuel : Nat) (t : Term) : List String :=\n  match t.step with\n  | none => [t.render]\n  | some t' =>\n    match fuel with\n    | 0 => [t.render]\n    | n + 1 => t.render :: Term.trace n t'\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 49,
+        "i18n": {
+          "en": {
+            "what": "This reduces inside the body of a function.",
+            "why": "Call by value does not reduce under a `λ`: a function is already a value, and its body only runs when the function is called.",
+            "hints": [
+              "What does `Term.step (lam \"x\" (ap idy idy))` give? It should be `none`.",
+              "Which arm is new compared to the rules in the task?",
+              "Remove the arm for functions: a function has no step."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The argument is stepped before the function",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render : Term -> String\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n\ndef Term.freeVars : Term -> List String\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n\ndef freshName (x : String) (used : List String) : String :=\n  let names := (List.range (used.length + 1)).map (fun n => x ++ String.join (List.replicate n \"'\"))\n  (names.find? (fun y => !used.contains y)).getD x\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substAll (env : List (Prod String Term)) : Term -> Term\n  | .var x => lookupName env x\n  | .app f a => .app (f.substAll env) (a.substAll env)\n  | .lam x b =>\n    let used := ((Term.lam x b).freeVars.map (fun y => (lookupName env y).freeVars)).flatten\n    let x' := freshName x used\n    .lam x' (b.substAll ((x, .var x') :: env))\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  t.substAll [(x, r)]\n\n-- Step 1\ndef Term.isValue (t : Term) : Bool :=\n  match t with\n  | .lam _ _ => true\n  | _ => false\n\n-- Step 2\ndef Term.step (t : Term) : Option Term :=\n  match t with\n  | .app (.lam x b) a =>\n    if a.isValue then some (b.subst x a)\n    else (a.step).map (fun a' => .app (.lam x b) a')\n  | .app f a =>\n    match a.step with\n    | some a' => some (.app f a')\n    | none => (f.step).map (fun f' => .app f' a)\n  | _ => none\n\n-- Step 3\ndef Term.run (fuel : Nat) (t : Term) : Option Term :=\n  match t.step with\n  | none => some t\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => Term.run n t'\n\n-- Step 4\ndef Term.steps (fuel : Nat) (t : Term) : Option Nat :=\n  match t.step with\n  | none => some 0\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => (Term.steps n t').map (fun k => k + 1)\n\n-- Step 5\ndef Term.trace (fuel : Nat) (t : Term) : List String :=\n  match t.step with\n  | none => [t.render]\n  | some t' =>\n    match fuel with\n    | 0 => [t.render]\n    | n + 1 => t.render :: Term.trace n t'\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 49,
+        "i18n": {
+          "en": {
+            "what": "This takes a step in the argument first, and only then in the function part.",
+            "why": "The task fixes the order: the function part goes first. `(f a)` with `f` not yet a function is reduced in `f`.",
+            "hints": [
+              "What does `Term.step (ap (ap idy idy) (ap idy idy))` give? It should be `some (ap idy (ap idy idy))`.",
+              "Which of `f` and `a` is tried first?",
+              "Try `f.step` first and only change `f`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The fuel is used up one step too early",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render : Term -> String\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n\ndef Term.freeVars : Term -> List String\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n\ndef freshName (x : String) (used : List String) : String :=\n  let names := (List.range (used.length + 1)).map (fun n => x ++ String.join (List.replicate n \"'\"))\n  (names.find? (fun y => !used.contains y)).getD x\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substAll (env : List (Prod String Term)) : Term -> Term\n  | .var x => lookupName env x\n  | .app f a => .app (f.substAll env) (a.substAll env)\n  | .lam x b =>\n    let used := ((Term.lam x b).freeVars.map (fun y => (lookupName env y).freeVars)).flatten\n    let x' := freshName x used\n    .lam x' (b.substAll ((x, .var x') :: env))\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  t.substAll [(x, r)]\n\n-- Step 1\ndef Term.isValue (t : Term) : Bool :=\n  match t with\n  | .lam _ _ => true\n  | _ => false\n\n-- Step 2\ndef Term.step (t : Term) : Option Term :=\n  match t with\n  | .app (.lam x b) a =>\n    if a.isValue then some (b.subst x a)\n    else (a.step).map (fun a' => .app (.lam x b) a')\n  | .app f a => (f.step).map (fun f' => .app f' a)\n  | _ => none\n\n-- Step 3\ndef Term.run : Nat -> Term -> Option Term\n  | 0, _ => none\n  | n + 1, t =>\n    match t.step with\n    | none => some t\n    | some t' => Term.run n t'\n\n-- Step 4\ndef Term.steps (fuel : Nat) (t : Term) : Option Nat :=\n  match t.step with\n  | none => some 0\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => (Term.steps n t').map (fun k => k + 1)\n\n-- Step 5\ndef Term.trace (fuel : Nat) (t : Term) : List String :=\n  match t.step with\n  | none => [t.render]\n  | some t' =>\n    match fuel with\n    | 0 => [t.render]\n    | n + 1 => t.render :: Term.trace n t'\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 53,
+        "i18n": {
+          "en": {
+            "what": "This gives `none` as soon as the fuel is `0`, also when the term is already finished.",
+            "why": "With `fuel` steps allowed, the last step leaves the fuel at `0`, and the term it reaches may have no more steps. The answer then has to be `some`.",
+            "hints": [
+              "What does `Term.run 0 idy` give? `idy` has no step, so it should be `some idy`.",
+              "In which order do the `match` on the fuel and the `match` on `t.step` come?",
+              "Look at `t.step` first. Only if there is a step and the fuel is `0`, give `none`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "steps counts the terms, not the steps",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render : Term -> String\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n\ndef Term.freeVars : Term -> List String\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n\ndef freshName (x : String) (used : List String) : String :=\n  let names := (List.range (used.length + 1)).map (fun n => x ++ String.join (List.replicate n \"'\"))\n  (names.find? (fun y => !used.contains y)).getD x\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substAll (env : List (Prod String Term)) : Term -> Term\n  | .var x => lookupName env x\n  | .app f a => .app (f.substAll env) (a.substAll env)\n  | .lam x b =>\n    let used := ((Term.lam x b).freeVars.map (fun y => (lookupName env y).freeVars)).flatten\n    let x' := freshName x used\n    .lam x' (b.substAll ((x, .var x') :: env))\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  t.substAll [(x, r)]\n\n-- Step 1\ndef Term.isValue (t : Term) : Bool :=\n  match t with\n  | .lam _ _ => true\n  | _ => false\n\n-- Step 2\ndef Term.step (t : Term) : Option Term :=\n  match t with\n  | .app (.lam x b) a =>\n    if a.isValue then some (b.subst x a)\n    else (a.step).map (fun a' => .app (.lam x b) a')\n  | .app f a => (f.step).map (fun f' => .app f' a)\n  | _ => none\n\n-- Step 3\ndef Term.run (fuel : Nat) (t : Term) : Option Term :=\n  match t.step with\n  | none => some t\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => Term.run n t'\n\n-- Step 4\ndef Term.steps (fuel : Nat) (t : Term) : Option Nat :=\n  match t.step with\n  | none => some 1\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => (Term.steps n t').map (fun k => k + 1)\n\n-- Step 5\ndef Term.trace (fuel : Nat) (t : Term) : List String :=\n  match t.step with\n  | none => [t.render]\n  | some t' =>\n    match fuel with\n    | 0 => [t.render]\n    | n + 1 => t.render :: Term.trace n t'\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 63,
+        "i18n": {
+          "en": {
+            "what": "This counts one even for a term that has no step.",
+            "why": "A term without a step took zero steps. The count grows by one for every step that is made.",
+            "hints": [
+              "What does `Term.steps 5 idy` give? It should be `some 0`.",
+              "What does the arm for \"no step\" return?",
+              "Return `some 0` there and add `1` for each step."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The last term is missing from the trace",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render : Term -> String\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n\ndef Term.freeVars : Term -> List String\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n\ndef freshName (x : String) (used : List String) : String :=\n  let names := (List.range (used.length + 1)).map (fun n => x ++ String.join (List.replicate n \"'\"))\n  (names.find? (fun y => !used.contains y)).getD x\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substAll (env : List (Prod String Term)) : Term -> Term\n  | .var x => lookupName env x\n  | .app f a => .app (f.substAll env) (a.substAll env)\n  | .lam x b =>\n    let used := ((Term.lam x b).freeVars.map (fun y => (lookupName env y).freeVars)).flatten\n    let x' := freshName x used\n    .lam x' (b.substAll ((x, .var x') :: env))\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  t.substAll [(x, r)]\n\n-- Step 1\ndef Term.isValue (t : Term) : Bool :=\n  match t with\n  | .lam _ _ => true\n  | _ => false\n\n-- Step 2\ndef Term.step (t : Term) : Option Term :=\n  match t with\n  | .app (.lam x b) a =>\n    if a.isValue then some (b.subst x a)\n    else (a.step).map (fun a' => .app (.lam x b) a')\n  | .app f a => (f.step).map (fun f' => .app f' a)\n  | _ => none\n\n-- Step 3\ndef Term.run (fuel : Nat) (t : Term) : Option Term :=\n  match t.step with\n  | none => some t\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => Term.run n t'\n\n-- Step 4\ndef Term.steps (fuel : Nat) (t : Term) : Option Nat :=\n  match t.step with\n  | none => some 0\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => (Term.steps n t').map (fun k => k + 1)\n\n-- Step 5\ndef Term.trace (fuel : Nat) (t : Term) : List String :=\n  match t.step with\n  | none => []\n  | some t' =>\n    match fuel with\n    | 0 => [t.render]\n    | n + 1 => t.render :: Term.trace n t'\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 72,
+        "i18n": {
+          "en": {
+            "what": "This leaves out the term at which the computation stops.",
+            "why": "The trace shows the start term and the term after every step, so the final term belongs to it. For a term without a step, the list has one entry.",
+            "hints": [
+              "What does `Term.trace 5 idy` give? It should have one entry.",
+              "What does the arm for \"no step\" return?",
+              "Return `[t.render]` there."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render : Term -> String\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n\ndef Term.freeVars : Term -> List String\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n\ndef freshName (x : String) (used : List String) : String :=\n  let names := (List.range (used.length + 1)).map (fun n => x ++ String.join (List.replicate n \"'\"))\n  (names.find? (fun y => !used.contains y)).getD x\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substAll (env : List (Prod String Term)) : Term -> Term\n  | .var x => lookupName env x\n  | .app f a => .app (f.substAll env) (a.substAll env)\n  | .lam x b =>\n    let used := ((Term.lam x b).freeVars.map (fun y => (lookupName env y).freeVars)).flatten\n    let x' := freshName x used\n    .lam x' (b.substAll ((x, .var x') :: env))\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  t.substAll [(x, r)]\n\n-- Step 1\ndef Term.isValue (t : Term) : Bool :=\n  match t with\n  | .lam _ _ => true\n  | _ => false\n\n-- Step 2\ndef Term.step (t : Term) : Option Term :=\n  match t with\n  | .app (.lam x b) a =>\n    if a.isValue then some (b.subst x a)\n    else (a.step).map (fun a' => .app (.lam x b) a')\n  | .app f a => (f.step).map (fun f' => .app f' a)\n  | _ => none\n\n-- Step 3\ndef Term.go (fuel : Nat) (count : Nat) (t : Term) : Option (Prod Term Nat) :=\n  match t.step with\n  | none => some (t, count)\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => Term.go n (count + 1) t'\n\ndef Term.run (fuel : Nat) (t : Term) : Option Term :=\n  (t.go fuel 0).map (fun p => p.1)\n\n-- Step 4\ndef Term.steps (fuel : Nat) (t : Term) : Option Nat :=\n  (t.go fuel 0).map (fun p => p.2)\n\n-- Step 5\ndef Term.trace (fuel : Nat) (t : Term) : List String :=\n  match t.step with\n  | none => [t.render]\n  | some t' =>\n    match fuel with\n    | 0 => [t.render]\n    | n + 1 => t.render :: Term.trace n t'\n",
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render : Term -> String\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n\ndef Term.freeVars : Term -> List String\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n\ndef freshName (x : String) (used : List String) : String :=\n  let names := (List.range (used.length + 1)).map (fun n => x ++ String.join (List.replicate n \"'\"))\n  (names.find? (fun y => !used.contains y)).getD x\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substAll (env : List (Prod String Term)) : Term -> Term\n  | .var x => lookupName env x\n  | .app f a => .app (f.substAll env) (a.substAll env)\n  | .lam x b =>\n    let used := ((Term.lam x b).freeVars.map (fun y => (lookupName env y).freeVars)).flatten\n    let x' := freshName x used\n    .lam x' (b.substAll ((x, .var x') :: env))\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  t.substAll [(x, r)]\n\n-- Step 1\ndef Term.isValue (t : Term) : Bool :=\n  match t with\n  | .lam _ _ => true\n  | _ => false\n\n-- Step 2\ndef Term.step (t : Term) : Option Term :=\n  match t with\n  | .app f a =>\n    match f with\n    | .lam x b =>\n      if a.isValue then some (b.subst x a)\n      else (a.step).map (fun a' => .app f a')\n    | _ => (f.step).map (fun f' => .app f' a)\n  | _ => none\n\n-- Step 3\ndef Term.run (fuel : Nat) (t : Term) : Option Term :=\n  match t.step with\n  | none => some t\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => Term.run n t'\n\n-- Step 4\ndef Term.steps (fuel : Nat) (t : Term) : Option Nat :=\n  match t.step with\n  | none => some 0\n  | some t' =>\n    match fuel with\n    | 0 => none\n    | n + 1 => (Term.steps n t').map (fun k => k + 1)\n\n-- Step 5\ndef Term.path (fuel : Nat) (t : Term) : List Term :=\n  match t.step with\n  | none => [t]\n  | some t' =>\n    match fuel with\n    | 0 => [t]\n    | n + 1 => t :: Term.path n t'\n\ndef Term.trace (fuel : Nat) (t : Term) : List String :=\n  (t.path fuel).map Term.render\n"
+  ]
+}

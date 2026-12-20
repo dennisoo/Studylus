@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/stacked-audit-exceptions",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Stacked audit exceptions"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_pauses('[[y]]', 2)",
+      "expected": "2"
+    },
+    {
+      "expression": "min_pauses('[x]x]', 1)",
+      "expected": "1"
+    },
+    {
+      "expression": "min_pauses('[y]', 1)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "tape",
+      "type": "str",
+      "example": "'[[y]]'"
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets the deepest audit tag pass with one pause",
+      "code": "def min_pauses(tape, cap):\n    possible = {0: 0}\n    for symbol in tape:\n        updated = {}\n\n        def add(depth, price):\n            updated[depth] = min(price, updated.get(depth, price))\n\n        for depth, price in possible.items():\n            if symbol == '[':\n                add(depth, price)\n                if depth < cap:\n                    add(depth + 1, price + 1)\n            elif symbol == ']':\n                add(depth, price)\n                if depth:\n                    add(depth - 1, price)\n            elif (\n                symbol == 'x' and depth >= 1\n                or symbol == 'y' and depth >= 1\n                or symbol == 'i' and depth == 0\n            ):\n                add(depth, price)\n        possible = updated\n    return possible.get(0, -1)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "Lets the deepest audit tag pass with one pause.",
+            "why": "The deepest tag requires two active pauses, not just one.",
+            "hints": [
+              "Try the deepest inspection exception with just one opening bracket.",
+              "How many simultaneous pauses does this tag require?",
+              "Require a depth of two for the tag y."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def min_pauses(tape, cap):\n    from collections import deque\n\n    moves = deque([(0, 0, 0)])\n    seen = set()\n    while moves:\n        index, depth, price = moves.popleft()\n        if (index, depth) in seen:\n            continue\n        seen.add((index, depth))\n        if index == len(tape):\n            if depth == 0:\n                return price\n            continue\n        char = tape[index]\n        index += 1\n        if char in '[]':\n            moves.appendleft((index, depth, price))\n            if char == '[' and depth < cap:\n                moves.append((index, depth + 1, price + 1))\n            if char == ']' and depth > 0:\n                moves.appendleft((index, depth - 1, price))\n        elif (\n            char == 'i' and not depth\n            or char == 'x' and depth\n            or char == 'y' and depth > 1\n        ):\n            moves.appendleft((index, depth, price))\n    return -1\n",
+    "def min_pauses(tape, cap):\n    costs = [1] + [0] * cap\n    for char in tape:\n        if char == '[':\n            extra = [0] + [bits << 1 for bits in costs[:-1]]\n            costs = [old | new for old, new in zip(costs, extra, strict=True)]\n        elif char == ']':\n            extra = costs[1:] + [0]\n            costs = [old | new for old, new in zip(costs, extra, strict=True)]\n        elif char == 'i':\n            costs = costs[:1] + [0] * cap\n        else:\n            depth = 1 if char == 'x' else 2\n            costs = [bits if i >= depth else 0 for i, bits in enumerate(costs)]\n    sizes = costs[0]\n    return (sizes & -sizes).bit_length() - 1\n"
+  ]
+}

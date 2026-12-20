@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/corner-cells-of-unlike-size",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Corner cells of unlike size"
+    }
+  },
+  "examples": [
+    {
+      "expression": "orderedEdges([[0, 1, 0], [4, 0, 2], [0, 3, 0]])",
+      "expected": "[3, 0, 0]"
+    },
+    {
+      "expression": "orderedEdges([[1, 1], [1, 1]])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "number[][]",
+      "example": "[[0, 1, 0], [4, 0, 2], [0, 3, 0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows equal edge sums",
+      "code": "function orderedEdges(board) {\n  const height = board.length;\n  const width = board[0]?.length ?? 0;\n  const h = board.map(() => Array(width + 1).fill(0));\n  const v = Array.from({ length:height + 1 }, () => Array(width).fill(0));\n  for (let y = 0; y < height; y += 1) {\n    for (let x = 0; x < width; x += 1) {\n      h[y][x + 1] = h[y][x] + board[y][x];\n      v[y + 1][x] = v[y][x] + board[y][x];\n    }\n  }\n  for (let size = 3; size <= height && size <= width; size += 1) {\n    for (let top = 0; top + size <= height; top += 1) {\n      for (let left = 0; left + size <= width; left += 1) {\n        const bottom = top + size - 1;\n        const right = left + size - 1;\n        const a = h[top][right] - h[top][left + 1];\n        const b = v[bottom][right] - v[top + 1][right];\n        const c = h[bottom][right] - h[bottom][left + 1];\n        const d = v[bottom][left] - v[top + 1][left];\n        if (a <= b && b <= c && c <= d) return [size,top,left];\n      }\n    }\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "Tied side sums can qualify.",
+            "why": "The comparisons do not require a strict increase.",
+            "hints": [
+              "Try a square with every edge sum zero.",
+              "Does a tied next edge continue a strictly increasing sequence?",
+              "Require every next edge sum to be strictly larger."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function orderedEdges(board) {\n  const width = board[0]?.length ?? 0;\n  for (let size = 3; size <= board.length && size <= width; size += 1) {\n    for (let top = 0; top + size <= board.length; top += 1) {\n      for (let left = 0; left + size <= width; left += 1) {\n        const counts = [0,0,0,0];\n        const bottom = top + size - 1;\n        const right = left + size - 1;\n        for (let step = 1; step + 1 < size; step += 1) {\n          counts[0] += board[top][left + step];\n          counts[1] += board[top + step][right];\n          counts[2] += board[bottom][left + step];\n          counts[3] += board[top + step][left];\n        }\n        if (counts.slice(1).every((score,i) => score > counts[i])) return [size,top,left];\n      }\n    }\n  }\n  return [];\n}\n",
+    "function orderedEdges(board) {\n  const width = board[0]?.length ?? 0;\n  let best = [];\n  for (let y = 0; y + 2 < board.length; y += 1) {\n    for (let x = 0; x + 2 < width; x += 1) {\n      let top = 0;\n      let left = 0;\n      for (let offset = 2; y + offset < board.length && x + offset < width; offset += 1) {\n        if (best.length && offset + 1 >= best[0]) break;\n        top += board[y][x + offset - 1];\n        left += board[y + offset - 1][x];\n        if (top >= left) continue;\n        let right = 0;\n        let bottom = 0;\n        for (let i = 1; i < offset; i += 1) {\n          right += board[y + i][x + offset];\n          bottom += board[y + offset][x + i];\n        }\n        if (top < right && right < bottom && bottom < left) {\n          best = [offset + 1,y,x];\n          break;\n        }\n      }\n    }\n  }\n  return best;\n}\n"
+  ]
+}

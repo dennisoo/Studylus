@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/uneven-weight-backdrop",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Uneven weight backdrop"
+    }
+  },
+  "examples": [
+    {
+      "expression": "backdrop [[some 1,some 2],[some 2,some 1]]",
+      "expected": "some (0, 0, 1, 1)"
+    },
+    {
+      "expression": "backdrop [[some 2,some 2],[some 1,some 3]]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks only the top endpoint pair",
+      "code": "def backdrop (board : List (List (Option Nat))) : Option (Nat × Nat × Nat × Nat) := \n  let h := board.length\n  let w := board.headD [] |>.length\n  let row := fun r c d => ((board[r]?.getD []).drop c).take (d-c+1)\n  let good := fun (r,c,s,d) =>\n    let top := row r c d\n    let bot := row s c d\n    let sum := fun (line : List (Option Nat)) => line.foldl (fun n v => n + v.getD 0) 0\n    top.head? != top.getLast? && sum top == sum bot &&\n      (List.range (s-r+1)).all (fun i => (row (r+i) c d).all Option.isSome)\n  let area : Nat × Nat × Nat × Nat → Nat := fun (r,c,s,d) => (s-r+1)*(d-c+1)\n  let bounds := (List.range h).flatMap fun r => (List.range w).flatMap fun c =>\n    (List.range h).flatMap fun s => (List.range w).filterMap fun d =>\n      if r < s && c < d then some (r,c,s,d) else none\n  (bounds.filter good).foldl (fun best rect =>\n    if area rect > (best.map area |>.getD 0) then some rect else best) none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Accepts rectangles whose bottom row has equal left and right endpoints.",
+            "why": "The `good` predicate checks `top.head? != top.getLast?` but forgets to require `bot.head? != bot.getLast?` as well.",
+            "hints": [
+              "Check the bottom endpoints as well as the top endpoints.",
+              "Several different rectangles can have equal top and bottom sums.",
+              "Reject a rectangle if either of its horizontal edges has equal endpoint values."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def backdrop (board : List (List (Option Nat))) : Option (Nat × Nat × Nat × Nat) := Id.run do\n  let h := board.length\n  let w := board.headD [] |>.length\n  let row := fun r c d => ((board[r]?.getD []).drop c).take (d-c+1)\n  let good := fun (r,c,s,d) =>\n    let top := row r c d\n    let bot := row s c d\n    let sum := fun (line : List (Option Nat)) => line.foldl (fun n v => n + v.getD 0) 0\n    top.head? != top.getLast? && bot.head? != bot.getLast? && sum top == sum bot &&\n      (List.range (s-r+1)).all (fun i => (row (r+i) c d).all Option.isSome)\n  let area : Nat × Nat × Nat × Nat → Nat := fun (r,c,s,d) => (s-r+1)*(d-c+1)\n  let areaLimit := h*w\n  for size in (List.range areaLimit).reverse.map (·+1) do\n    for r in List.range h do\n      for c in List.range w do\n        for s in (List.range (h-r-1)).map (·+r+1) do\n          let height := s-r+1\n          if size % height == 0 then\n            let d := c+size/height-1\n            if c < d && d < w && good (r,c,s,d) && area (r,c,s,d) == size then\n              return some (r,c,s,d)\n  return none\n",
+    "def backdrop (board : List (List (Option Nat))) : Option (Nat × Nat × Nat × Nat) := Id.run do\n  let mut best := none\n  let mut bestArea := 0\n  let h := board.length\n  let w := board.headD [] |>.length\n  let cell := fun r c => (board[r]?.getD [])[c]?.join\n  for r in List.range h do\n    for c in List.range w do\n      for d in (List.range (w-c-1)).map (·+c+1) do\n        let segment := fun a => ((board[a]?.getD []).drop c).take (d-c+1)\n        let top := segment r\n        let topSum := top.foldl (fun n v => n + v.getD 0) 0\n        if top.all Option.isSome && cell r c != cell r d then\n          for s in (List.range (h-r-1)).map (·+r+1) do\n            let cur := segment s\n            if cur.any Option.isNone then break\n            let sum := cur.foldl (fun n v => n + v.getD 0) 0\n            let area := (s-r+1)*(d-c+1)\n            if sum == topSum && cell s c != cell s d then\n              let (br,bc,bs,bd) := best.getD (h,w,h,w)\n              let earlier := r < br || (r == br && (c < bc || (c == bc && (s < bs || (s == bs && d < bd)))))\n              if area > bestArea || (area == bestArea && earlier) then\n                best := some (r,c,s,d)\n                bestArea := area\n  return best\n"
+  ]
+}

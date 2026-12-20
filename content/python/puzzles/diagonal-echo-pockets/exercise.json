@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/diagonal-echo-pockets",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Diagonal letter frames"
+    }
+  },
+  "examples": [
+    {
+      "expression": "eyes('a.b/.../b.a')",
+      "expected": "1"
+    },
+    {
+      "expression": "eyes('a.b./..../b.../...a')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "str",
+      "example": "'a.b/.../b.a'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats missing letters as a pair",
+      "code": "def eyes(board):\n    rows = board.split('/') if board else []\n    height = len(rows)\n    width = len(rows[0]) if rows else 0\n\n    def first(r, c, dr, dc):\n        r += dr\n        c += dc\n        while 0 <= r < height and 0 <= c < width:\n            if rows[r][c] != '.':\n                return rows[r][c]\n            r += dr\n            c += dc\n        return ''\n\n    count = 0\n    for r, row in enumerate(rows):\n        for c, mark in enumerate(row):\n            if mark == '.':\n                a, b, d, e = (first(r, c, dr, dc) for dr, dc in\n                              [(-1, -1), (1, 1), (-1, 1), (1, -1)])\n                count += bool(a == b and d == e and a != d)\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "Two empty views can count as a matching pair.",
+            "why": "Equal empty results are not letters.",
+            "hints": [
+              "Check a dot near a diagonal edge.",
+              "What does first return when no letter is visible?",
+              "Require a real letter on both diagonal axes."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def eyes(board):\n    rows = board.split('/') if board else []\n    width = len(rows[0]) if rows else 0\n    rings = []\n    for step in (-1, 1):\n        paired = {}\n        for start in range(-len(rows), width + len(rows)):\n            last = ''\n            pending = []\n            for r, row in enumerate(rows):\n                c = start + step * r\n                if 0 <= c < width:\n                    if row[c] == '.':\n                        pending.append((r, c))\n                    else:\n                        if row[c] == last:\n                            paired.update(dict.fromkeys(pending, last))\n                        last = row[c]\n                        pending = []\n        rings.append(paired)\n    a, b = rings\n    return sum(a[key] != b[key] for key in a.keys() & b.keys())\n",
+    "def eyes(board):\n    rows = board.split('/') if board else []\n    seen = {}\n    for dr, dc in ((1, 1), (-1, -1), (1, -1), (-1, 1)):\n        order = range(len(rows)) if dr == 1 else reversed(range(len(rows)))\n        previous = {}\n        for r in order:\n            current = {}\n            for c, mark in enumerate(rows[r]):\n                current[c] = mark if mark != '.' else previous.get(c - dc, '')\n                if mark == '.':\n                    seen.setdefault((r, c), []).append(current[c])\n            previous = current\n    return sum(bool(a and c and a == b and c == d and a != c)\n               for a, b, c, d in seen.values())\n"
+  ]
+}

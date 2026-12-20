@@ -1,0 +1,1 @@
+Given three pieces, `stitch text mark seam` returns the original text with selected insertions. Insert the whole string `seam` immediately before each `mark`, unless the original characters to its left already end with `seam`. Judge each position in the original text, not the result so far. Repetitions are separate positions. An empty seam or text leaves the text unchanged.

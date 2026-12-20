@@ -1,0 +1,5 @@
+#eval Studylus.check "eyeTrack 5 [2,3,7,0,2]" (eyeTrack 5 [2,3,7,0,2]) ([(2, true), (5, false), (0, true), (0, true), (2, true)])
+#eval Studylus.check "eyeTrack 0 [1,0]" (eyeTrack 0 [1,0]) ([(0, true), (0, true)])
+#eval Studylus.check "eyeTrack 2 []" (eyeTrack 2 []) ([])
+#eval Studylus.check "eyeTrack 2 [9,1,1,1]" (eyeTrack 2 [9,1,1,1]) ([(2,false),(1,false),(0,true),(1,true)])
+#eval Studylus.check "eyeTrack 4 [0,4,0,4]" (eyeTrack 4 [0,4,0,4]) ([(0,true),(4,false),(4,false),(0,true)])

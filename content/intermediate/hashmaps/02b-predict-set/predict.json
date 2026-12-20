@@ -1,0 +1,25 @@
+{
+  "id": "intermediate/hashmaps/02b-predict-set",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset",
+    "https://docs.python.org/3/tutorial/datastructures.html#sets"
+  ],
+  "expectedOutput": "3\nTrue\nFalse\n3\n",
+  "i18n": {
+    "en": {
+      "title": "Adding duplicates to a set",
+      "explanation": "A set holds each value once. Adding `\"red\"` again changes nothing, so the set has three members: `red`, `blue` and `green`. `in` checks membership."
+    }
+  }
+}

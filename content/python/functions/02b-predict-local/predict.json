@@ -1,0 +1,18 @@
+{
+  "id": "python/functions/02b-predict-local",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  ],
+  "expectedOutput": "3 6\n",
+  "i18n": {
+    "en": {
+      "title": "Local names stay local",
+      "explanation": "Inside `make_double`, `x` is a separate local variable for that call. Updating local `x` to `6` does not alter the outer `x` (`3`)."
+    }
+  }
+}

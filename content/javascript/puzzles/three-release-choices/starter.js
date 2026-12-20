@@ -1,0 +1,2 @@
+function releaseTime(jobs) {
+}

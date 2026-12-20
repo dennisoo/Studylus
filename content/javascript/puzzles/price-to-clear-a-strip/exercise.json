@@ -1,0 +1,75 @@
+{
+  "id": "javascript/puzzles/price-to-clear-a-strip",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Price to clear a strip"
+    }
+  },
+  "examples": [
+    {
+      "expression": "risePrice(\"aba\", [3, 5, 1])",
+      "expected": "0"
+    },
+    {
+      "expression": "risePrice(\"bbb\", [5, 2, 4])",
+      "expected": "2"
+    },
+    {
+      "expression": "risePrice(\"a\", [2])",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "strip",
+      "type": "string",
+      "example": "\"aba\""
+    },
+    {
+      "name": "fees",
+      "type": "number[]",
+      "example": "[3, 5, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Chooses the price for no rises",
+      "code": "function risePrice(strip, fees) {\n  let states = [[0, Infinity], [0, Infinity], [0, Infinity]];\n  for (let index = 0; index < strip.length; index += 1) {\n    const next = Array.from({ length: 3 }, () => [Infinity, Infinity]);\n    for (let letter = 0; letter < 3; letter += 1) {\n      const price = strip[index] === \"abc\"[letter] ? 0 : fees[index];\n      for (let prev = 0; prev < 3; prev += 1) {\n        const rise = index > 0 && prev < letter ? 1 : 0;\n        for (let count = 0; count <= 1 - rise; count += 1) {\n          next[letter][count + rise] = Math.min(next[letter][count + rise], states[prev][count] + price);\n        }\n      }\n    }\n    states = next;\n  }\n  const answer = Math.min(...states.map((costs) => costs[0]));\n  return answer === Infinity ? -1 : answer;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "The result can come from a strip with no rises.",
+            "why": "The final choice looks at the wrong count.",
+            "hints": [
+              "Compare a strip with no rise to one with one.",
+              "What does the second index in the costs track?",
+              "Compare only final costs for the count required in the task."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function risePrice(strip, fees) {\n  function visit(index, previous, rises) {\n    if (rises > 1) return Infinity;\n    if (index === strip.length) return rises === 1 ? 0 : Infinity;\n    let best = Infinity;\n    for (const letter of \"abc\") {\n      const cost = letter === strip[index] ? 0 : fees[index];\n      best = Math.min(best, cost + visit(index + 1, letter, rises + Number(previous !== \"\" && previous < letter)));\n    }\n    return best;\n  }\n  const answer = visit(0, \"\", 0);\n  return answer === Infinity ? -1 : answer;\n}\n",
+    "function risePrice(strip, fees) {\n  function segment(start, end, low, high) {\n    let prices = [Infinity, Infinity, Infinity];\n    prices[high] = 0;\n    for (let index = start; index < end; index += 1) {\n      prices = prices.map((cost, letter) => letter < low || letter > high\n        ? Infinity : Math.min(cost, ...prices.slice(letter + 1)) + (strip[index] === \"abc\"[letter] ? 0 : fees[index]));\n    }\n    return Math.min(...prices);\n  }\n  let best = Infinity;\n  for (let cut = 1; cut < strip.length; cut += 1) {\n    for (let left = 0; left < 3; left += 1) {\n      for (let right = left + 1; right < 3; right += 1) {\n        const leftCost = segment(0, cut - 1, left, 2) + (strip[cut - 1] === \"abc\"[left] ? 0 : fees[cut - 1]);\n        const rightCost = segment(cut + 1, strip.length, 0, right) + (strip[cut] === \"abc\"[right] ? 0 : fees[cut]);\n        best = Math.min(best, leftCost + rightCost);\n      }\n    }\n  }\n  return best === Infinity ? -1 : best;\n}\n"
+  ]
+}

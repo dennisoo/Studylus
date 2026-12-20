@@ -1,0 +1,72 @@
+{
+  "id": "javascript/syntax-control-flow/07-exam-format-numbered",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Control flow & iteration",
+      "title": "Numbered label strings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "formatNumbered(['a', 'b'])",
+      "expected": "[\"1. a\", \"2. b\"]"
+    },
+    {
+      "expression": "formatNumbered([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "string[]",
+      "example": "['a', 'b']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using 0-based index instead of index + 1",
+      "code": "function formatNumbered(items) {\n  const result = [];\n  for (const [index, item] of items.entries()) {\n    result.push(`${index}. ${item}`);\n  }\n  return result;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This uses `index` directly (`0. ...`) instead of 1-based numbering.",
+            "why": "Array indices start at `0`, while the task requires `\"1. ...\"` for the first item.",
+            "hints": [
+              "What is `index` on the first iteration of `.entries()`?",
+              "How do you shift 0-based indices to 1-based labels?",
+              "Use `${index + 1}. ${item}`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    ".map"
+  ],
+  "alternatives": [
+    "function formatNumbered(items) {\n  return items.map((item, index) => `${index + 1}. ${item}`);\n}",
+    "function formatNumbered(items) {\n  const out = [];\n  for (let i = 0; i < items.length; i++) {\n    out.push(`${i + 1}. ${items[i]}`);\n  }\n  return out;\n}"
+  ]
+}

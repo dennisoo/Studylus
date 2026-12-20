@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/27-with-lines",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/io.html#io.StringIO"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Read stripped lines with a stream"
+    }
+  },
+  "examples": [
+    {
+      "expression": "clean_lines('  a \\n\\n b  ')",
+      "expected": "['a', 'b']"
+    },
+    {
+      "expression": "clean_lines('   ')",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"  a \\n\\n b  \""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeping blank strings from empty lines",
+      "code": "import io\n\n\ndef clean_lines(text):\n    with io.StringIO(text) as stream:\n        return [line.strip() for line in stream]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This keeps `\"\"` entries for blank lines.",
+            "why": "Filter out empty strings after stripping with `if line.strip()`.",
+            "hints": [
+              "What does `clean_lines(\"   \")` return here?",
+              "Only include stripped lines that are non-empty.",
+              "Add `if line.strip()` inside the comprehension."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def clean_lines(text):\n    return [line.strip() for line in text.splitlines() if line.strip()]",
+    "import io\n\n\ndef clean_lines(text):\n    with io.StringIO(text) as stream:\n        return [line.strip() for line in stream if line.strip()]"
+  ]
+}

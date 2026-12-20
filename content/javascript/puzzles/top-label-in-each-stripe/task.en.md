@@ -1,0 +1,1 @@
+`topStripe(board)` gets a rectangular grid of dots and lowercase English letters. For each column, return the topmost letter only if a different letter also occurs below it in that column. Skip dots. Return "-" for an all-dot column or a column containing just one distinct letter. Return the results in left-to-right order.

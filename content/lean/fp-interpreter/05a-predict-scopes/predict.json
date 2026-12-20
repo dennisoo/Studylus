@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-interpreter/05a-predict-scopes",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching"
+  ],
+  "expectedOutput": "some 3\nnone\nsome 12\nsome 5\n",
+  "i18n": {
+    "en": {
+      "title": "Scopes of let",
+      "explanation": "Line 1: the inner `let x = 2` is only valid inside the brackets, so it gives `2`. The last `x` is outside, it is the `x = 1` of the outer `let`: `2 + 1 = 3`, shown as `some 3`. Line 2: the last `x` is outside of the `let`, and the environment is empty, so nobody has defined it: `none`. Line 3: `y` is calculated when `x` is `1`, so `y = 2`. The later `x = 10` does not change `y`, it is a new pair in front of the old one. The sum is `2 + 10 = 12`. Line 4: the value `x + 1` is calculated before the new pair exists, so it uses the `x = 4` from outside and gives `5`; the new `x` is `5`."
+    }
+  }
+}

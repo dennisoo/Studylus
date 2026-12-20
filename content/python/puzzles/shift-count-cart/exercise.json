@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/shift-count-cart",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Cart spill by tick parity"
+    }
+  },
+  "examples": [
+    {
+      "expression": "final_cart_loads([1, 1])",
+      "expected": "[3, 0, 1]"
+    },
+    {
+      "expression": "final_cart_loads([1, 0, 1])",
+      "expected": "[3, 1, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "list[int]",
+      "example": "[1, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always sends spill forward",
+      "code": "def final_cart_loads(commands):\n    loads = [0, 0, 0]\n    for command in commands:\n        if command > 0:\n            index = command - 1\n            added = loads[index] + 2\n            loads[index] = min(3, added)\n            neighbor = (index + 1) % 3\n            loads[neighbor] = min(3, loads[neighbor] + max(0, added - 3))\n        elif command < 0:\n            index = -command - 1\n            loads[index] = max(0, loads[index] - 1)\n    return loads\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Spilled units can appear in the wrong cart on an odd command.",
+            "why": "Direction depends on the command index.",
+            "hints": [
+              "Compare overflow at index one and index two.",
+              "Which cart is next on each index?",
+              "Use the command index's parity to choose between the two neighbors."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def final_cart_loads(commands):\n    loads = [0, 0, 0]\n    for i, command in enumerate(commands):\n        if not command:\n            continue\n        place = abs(command) - 1\n        if command < 0:\n            loads[place] -= int(loads[place] > 0)\n            continue\n        neighbor = (place + 1 - 2 * (i % 2)) % 3\n        for _ in range(2):\n            destination = place if loads[place] < 3 else neighbor\n            loads[destination] += int(loads[destination] < 3)\n    return loads\n",
+    "def final_cart_loads(commands):\n    from itertools import product\n\n    table = {}\n    for previous in product(range(4), repeat=3):\n        for command in range(-3, 4):\n            for direction in (-1, 1):\n                state = list(previous)\n                if command < 0:\n                    place = -command - 1\n                    state[place] -= int(state[place] > 0)\n                elif command > 0:\n                    place = command - 1\n                    other = (place + direction) % 3\n                    space = 3 - state[place]\n                    state[place] += min(2, space)\n                    spill = max(0, 2 - space)\n                    state[other] = min(3, state[other] + spill)\n                table[previous, command, direction] = tuple(state)\n\n    current = (0, 0, 0)\n    for step, command in enumerate(commands):\n        current = table[current, command, 1 - 2 * (step % 2)]\n    return list(current)\n"
+  ]
+}

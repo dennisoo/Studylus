@@ -1,0 +1,61 @@
+{
+  "id": "lean/pz-lists-strings/07-exam-caption-lines",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Pack caption lines"
+    }
+  },
+  "examples": [
+    {
+      "expression": "captionLines 5 [\"a\", \"b\", \"c\", \"d\", \"e\"]",
+      "expected": "[\"a b c\", \"d e\"]"
+    },
+    {
+      "expression": "captionLines 2 [\"a\", \"LONG\", \"z\"]",
+      "expected": "[\"a\", \"LONG\", \"z\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A line breaks even when it fits exactly",
+      "code": "def captionLines (width : Nat) (tokens : List String) : List String :=\n  let step := fun (lines : List String) (token : String) =>\n    if token == \"\" then lines else\n      match lines with\n      | [] => [token]\n      | line :: older =>\n        let joined := line ++ \" \" ++ token\n        if joined.length < width then joined :: older else token :: lines\n  (tokens.foldl step []).reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The fit check excludes equality.",
+            "why": "The width is an inclusive bound and the inserted space has already been counted.",
+            "hints": [
+              "Try width three with two one-letter tokens.",
+              "How long is the combined line, including the space?",
+              "Allow the combined line when its length equals the width."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def captionLines (width : Nat) (tokens : List String) : List String :=\n  let rec finish (line : String) : List String -> List String\n    | [] => if line == \"\" then [] else [line]\n    | token :: rest =>\n      if token == \"\" then finish line rest\n      else if line == \"\" then finish token rest\n      else if line.length + 1 + token.length <= width then\n        finish (line ++ \" \" ++ token) rest\n      else line :: finish token rest\n  finish \"\" tokens",
+    "def packLine (width : Nat) (line : String) : List String -> List String\n  | [] => [line]\n  | token :: rest =>\n    let joined := line ++ \" \" ++ token\n    if joined.length <= width then packLine width joined rest\n    else line :: packLine width token rest\n\ndef captionLines (width : Nat) (tokens : List String) : List String :=\n  match tokens.filter (fun token => token != \"\") with\n  | [] => []\n  | first :: rest => packLine width first rest"
+  ]
+}

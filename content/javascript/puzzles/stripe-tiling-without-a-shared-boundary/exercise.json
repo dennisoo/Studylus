@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/stripe-tiling-without-a-shared-boundary",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Stripe tiling without a shared boundary"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stripeArea([\"1110\", \"0000\", \"1111\"])",
+      "expected": "9"
+    },
+    {
+      "expression": "stripeArea([\"111\", \"111\"])",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"1110\", \"0000\", \"1111\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Joins rows of the same stripe",
+      "code": "function stripeArea(board) {\n  let best = 0;\n  const width = board[0]?.length ?? 0;\n  const runs = board.map(() => 0);\n  for (let col = width - 1; col >= 0; col -= 1) {\n    const stack = [];\n    for (let row = 0; row <= board.length; row += 1) {\n      const stop = row === board.length;\n      const same = row > 0 && !stop && board[row][col] !== board[row - 1][col];\n      if (stop || same) {\n        for (const [width, start] of stack) best = Math.max(best, width * (row - start));\n        stack.length = 0;\n      }\n      if (stop) break;\n      runs[row] = board[row][col] === board[row][col + 1] ? runs[row] + 1 : 1;\n      let start = row;\n      while (stack.length && stack.at(-1)[0] >= runs[row]) {\n        const [width, index] = stack.pop();\n        best = Math.max(best, width * (row - index));\n        start = index;\n      }\n      stack.push([runs[row], start]);\n    }\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The returned area may include consecutive rows of the same color.",
+            "why": "The stack flushes at the wrong stripe transition.",
+            "hints": [
+              "Try two identical rows.",
+              "Which relation permits the current stripe group to continue?",
+              "End the previous group before processing another row of the same color."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function stripeArea(board) {\n  let best = 0;\n  const width = board[0]?.length ?? 0;\n  for (let col = 0; col < width; col += 1) {\n    const ends = board.map((row) => {\n      let end = col + 1;\n      while (row[end] === row[col]) end += 1;\n      return end;\n    });\n    for (let top = 0; top < board.length; top += 1) {\n      let end = ends[top];\n      for (let bottom = top; bottom < board.length; bottom += 1) {\n        if (bottom > top && board[bottom][col] === board[bottom - 1][col]) break;\n        if (ends[bottom] < end) end = ends[bottom];\n        const area = (end - col) * (bottom - top + 1);\n        if (area > best) best = area;\n      }\n    }\n  }\n  return best;\n}\n",
+    "function stripeArea(board) {\n  let best = 0;\n  const width = board[0]?.length ?? 0;\n  const transitions = board.map((row) => {\n    const prefix = [0];\n    for (let col = 0; col < row.length; col += 1) {\n      prefix.push(prefix[col] + Number(col > 0 && row[col] !== row[col - 1]));\n    }\n    return prefix;\n  });\n  for (let left = 0; left < width; left += 1) {\n    for (let right = left; right < width; right += 1) {\n      let last = \"\";\n      let height = 0;\n      for (let row = 0; row < board.length; row += 1) {\n        const stripe = transitions[row][right + 1] === transitions[row][left + 1];\n        const color = board[row][left];\n        height = !stripe ? 0 : color === last ? 1 : height + 1;\n        last = stripe ? color : \"\";\n        const area = height * (right - left + 1);\n        if (area > best) best = area;\n      }\n    }\n  }\n  return best;\n}\n"
+  ]
+}

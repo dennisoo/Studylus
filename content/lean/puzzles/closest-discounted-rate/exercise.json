@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/closest-discounted-rate",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Closest discounted rate"
+    }
+  },
+  "examples": [
+    {
+      "expression": "closestRate 4 3 4 3",
+      "expected": "(1, 2, 3)"
+    },
+    {
+      "expression": "closestRate 3 1 0 2",
+      "expected": "(0, 1, 2)"
+    },
+    {
+      "expression": "closestRate 0 3 2 4",
+      "expected": "(0, 1, 0)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Breaks ties in favor of later thresholds or rates",
+      "code": "def closestRate (quantity target thresholdMax rateMax : Nat) : Nat × Nat × Nat := Id.run do\n  let invoice := fun threshold rate =>\n    let first := min quantity threshold\n    rate * first / 3 + (rate * (quantity - first) + 1) / 2\n  let rec firstRate (fuel threshold wanted low high : Nat) : Nat :=\n    match fuel with\n    | 0 => low\n    | fuel + 1 =>\n      if low ≥ high then low\n      else\n        let mid := (low + high) / 2\n        if invoice threshold mid ≥ wanted then firstRate fuel threshold wanted low mid\n        else firstRate fuel threshold wanted (mid + 1) high\n  let mut best := (0, 1, invoice 0 1)\n  let mut distance := (Int.ofNat best.2.2 - Int.ofNat target).natAbs\n  for threshold in [:thresholdMax + 1] do\n    let crossing := firstRate 10 threshold target 1 (rateMax + 1)\n    let lowRate := if crossing > 1 then\n      firstRate 10 threshold (invoice threshold (crossing - 1)) 1 crossing\n      else 1\n    for rate in [lowRate, crossing] do\n      if rate ≤ rateMax then\n        let amount := invoice threshold rate\n        let error := (Int.ofNat amount - Int.ofNat target).natAbs\n        if error ≤ distance then\n          best := (threshold, rate, amount)\n          distance := error\n  return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 25,
+        "i18n": {
+          "en": {
+            "what": "Breaks ties in favor of later thresholds or rates.",
+            "why": "Updating on equality overwrites the earliest threshold or rate with a later one.",
+            "hints": [
+              "Try several invoices equally distant from the target.",
+              "Does a tied candidate later in the search deserve to replace the current one?",
+              "Keep the earlier threshold and rate when distance stays equal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def closestRate (quantity target thresholdMax rateMax : Nat) : Nat × Nat × Nat :=\n  let candidates := (List.range (thresholdMax + 1)).flatMap fun threshold =>\n    (List.range' 1 rateMax).map fun rate =>\n      let split := min quantity threshold\n      let invoice := rate * split / 3 + (rate * (quantity - split) + 1) / 2\n      ((Int.ofNat invoice - Int.ofNat target).natAbs, threshold, rate, invoice)\n  let (_, chosen, rate, invoice) := (candidates.mergeSort (fun a b =>\n    if a.1 != b.1 then a.1 < b.1\n    else if a.2.1 != b.2.1 then a.2.1 < b.2.1\n    else a.2.2.1 ≤ b.2.2.1)).headD (0, 0, 1, 0)\n  (chosen, rate, invoice)\n",
+    "def closestRate (quantity target thresholdMax rateMax : Nat) : Nat × Nat × Nat := Id.run do\n  let mut best := none\n  let mut score := 0\n  for rate in [1:rateMax + 1] do\n    let mut leftUnits := 0\n    let mut rightUnits := (quantity * rate + 1) / 2\n    let mut leftRemainder := 0\n    let mut rightRemainder := (quantity * rate + 1) % 2\n    for split in [:thresholdMax + 1] do\n      let due := leftUnits + rightUnits\n      let d := (Int.ofNat due - Int.ofNat target).natAbs\n      if best.isNone || d < score ||\n          (d == score && split < (best.map Prod.fst).getD (thresholdMax + 1)) then\n        best := some (split, rate, due)\n        score := d\n      if split < quantity then\n        let left := leftRemainder + rate\n        leftUnits := leftUnits + left / 3\n        leftRemainder := left % 3\n        let decrement := (rate + 1 - rightRemainder) / 2\n        rightUnits := rightUnits - decrement\n        rightRemainder := (rightRemainder + rate) % 2\n  return best.getD (0, 1, 0)\n"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/two-shop-displays",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Two shop displays"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sameDisplay(0, 7, [0, 2], [1, 2])",
+      "expected": "4"
+    },
+    {
+      "expression": "sameDisplay(0, 4, [0, 2], [0, 3])",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "low",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "high",
+      "type": "number",
+      "example": "7"
+    },
+    {
+      "name": "first",
+      "type": "[number,number]",
+      "example": "[0, 2]"
+    },
+    {
+      "name": "second",
+      "type": "[number,number]",
+      "example": "[1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Truncates negative values",
+      "code": "function sameDisplay(low, high, first, second) {\n  const [offsetA,scaleA] = first;\n  const [offsetB,scaleB] = second;\n  const floor = Math.floor;\n  let total = 0;\n  let value = low;\n  while (value <= high) {\n    const a = Math.trunc((value + offsetA) / scaleA);\n    const b = floor((value + offsetB) / scaleB);\n    const nextA = (a + 1) * scaleA - offsetA;\n    const nextB = (b + 1) * scaleB - offsetB;\n    const next = nextA < nextB ? nextA : nextB;\n    if (a === b) total += (next < high + 1 ? next : high + 1) - value;\n    value = next;\n  }\n  return total;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The first display can round a negative reading toward zero.",
+            "why": "The rounding operation differs below zero.",
+            "hints": [
+              "Try a reading that makes one display show minus one half.",
+              "Which integer is below a negative fraction?",
+              "Use downward rounding for the first display as well as the second."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sameDisplay(low, high, first, second) {\n  const floor = Math.floor;\n  let matches = 0;\n  for (let value = low; value <= high; value += 1) {\n    if (floor((value + first[0]) / first[1]) === floor((value + second[0]) / second[1])) matches += 1;\n  }\n  return matches;\n}\n",
+    "function sameDisplay(low, high, first, second) {\n  const [a,width] = first;\n  const [b,step] = second;\n  const { max,min,floor } = Math;\n  const from = max(floor((low + a) / width),floor((low + b) / step));\n  const to = min(floor((high + a) / width),floor((high + b) / step));\n  let total = 0;\n  for (let level = from; level <= to; level += 1) {\n    const start = max(low,level * width - a,level * step - b);\n    const end = min(high,(level + 1) * width - a - 1,(level + 1) * step - b - 1);\n    if (start <= end) total += end - start + 1;\n  }\n  return total;\n}\n"
+  ]
+}

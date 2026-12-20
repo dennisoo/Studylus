@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/raised-printing-beds",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/math.html#math.comb"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Two rows with diagonal differences"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_printing_grids([3, 3, 0])",
+      "expected": "2"
+    },
+    {
+      "expression": "count_printing_grids([1, 1, 1])",
+      "expected": "0"
+    },
+    {
+      "expression": "count_printing_grids([5, 4])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "specs",
+      "type": "list[int]",
+      "example": "[3, 3, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows a zero lower corner",
+      "code": "def count_printing_grids(specs):\n    from math import comb\n\n    top, bottom, *differences = specs\n    last_min = max(1, top - bottom + sum(differences))\n    first_min = sum(max(1, 1 - diff) for diff in differences)\n    spare = top - first_min - last_min\n    return comb(spare + len(differences), len(differences)) if spare >= 0 else 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A grid can be counted even though a corner is zero.",
+            "why": "The remaining lower cell must be strictly positive.",
+            "hints": [
+              "Try a small lower total and several possible upper rows.",
+              "What does the lower corner have to contain after all diagonal differences are used?",
+              "Force at least one unit in the lower cell not named by any diagonal difference."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_printing_grids(specs):\n    top, bottom, *differences = specs\n    ways = [1] + [0] * top\n    for diff in differences:\n        required = max(1, 1 - diff)\n        next_ways = [0] * (top + 1)\n        accumulating = 0\n        for used in range(required, top + 1):\n            accumulating += ways[used - required]\n            next_ways[used] = accumulating\n        ways = next_ways\n    diagonal_shift = sum(differences)\n    return sum(count for used, count in enumerate(ways)\n               if used < top and used + diagonal_shift < bottom)\n",
+    "def count_printing_grids(specs):\n    top, bottom, *differences = specs\n    lower_corner_minimum = max(1, top - bottom + sum(differences) + 1)\n    minima = lower_corner_minimum + sum(max(1, 1 - diff) for diff in differences)\n    spare = top - minima\n    if spare < 0:\n        return 0\n    parts = len(differences) + 1\n    # Pack polynomial coefficients into carry-free blocks.\n    bits = parts * (spare + 1).bit_length() + 1\n    mask = (1 << bits) - 1\n    series = ((1 << (bits * (spare + 1))) - 1) // mask\n    return (series ** parts >> (bits * spare)) & mask\n"
+  ]
+}

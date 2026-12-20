@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/triangle-paint-overlap",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Striped triangular sheet"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stripeArea 5 3 2",
+      "expected": "12"
+    },
+    {
+      "expression": "stripeArea 6 4 1",
+      "expected": "8"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Paints the whole unfinished block",
+      "code": "def stripeArea (side period ink : Nat) : Nat :=\n  let blocks := side / period\n  let tail := side % period\n  let tip := tail\n  let stairs (n : Nat) := n * (n-1) / 2\n  let full := blocks * ink * side - ink * period * stairs blocks - blocks * stairs ink\n  full + tip * tail - stairs tip\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A partial last block can contain too many painted columns.",
+            "why": "Finishing partway through a period does not extend its painted stripe.",
+            "hints": [
+              "Inspect a sheet ending inside an unpainted band.",
+              "How many of the remaining columns are painted?",
+              "Use the smaller of the remaining width and the painted width."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stripeArea (side period ink : Nat) : Nat :=\n  ((List.range (min ink side)).map fun first =>\n    let count := (side-1-first) / period + 1\n    count * (side-first) - period * (count*(count-1)/2)).sum\n",
+    "def stripeArea (side period ink : Nat) : Nat :=\n  let q := side / period\n  let r := side % period\n  let ramp (n : Nat) := n*(n+1)/2\n  let complete := ramp ink + (period-ink)*ink\n  let partialRows := ramp (min r ink) + (r-ink)*ink\n  period*ink*(q*(q-1)/2) + q*complete + r*q*ink + partialRows\n"
+  ]
+}

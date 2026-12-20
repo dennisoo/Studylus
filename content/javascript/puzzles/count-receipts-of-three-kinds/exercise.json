@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/count-receipts-of-three-kinds",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Count receipts of three kinds"
+    }
+  },
+  "examples": [
+    {
+      "expression": "receiptStreaks([4, 8, 6, 4], [2, 3, 5])",
+      "expected": "[2, 0, 0]"
+    },
+    {
+      "expression": "receiptStreaks([3, 5, 7, 7, 5], [3, 5, 7])",
+      "expected": "[1, 2, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "receipts",
+      "type": "number[]",
+      "example": "[4, 8, 6, 4]"
+    },
+    {
+      "name": "periods",
+      "type": "[number,number,number]",
+      "example": "[2, 3, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Joins runs across unclassified receipts",
+      "code": "function receiptStreaks(receipts, periods) {\n  const totals = [0,0,0];\n  let previous = -1;\n  for (const receipt of receipts) {\n    const matches = periods.flatMap((p,index) => receipt % p === 0 ? [index] : []);\n    const current = matches.length === 1 ? matches[0] : -1;\n    if (current >= 0 && current !== previous) totals[current] += 1;\n    if (current >= 0) previous = current;\n  }\n  return totals;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A new class run can be missed after an unclassified receipt.",
+            "why": "The previous class is retained across a receipt that should split runs.",
+            "hints": [
+              "Put a receipt of no class between two of the same class.",
+              "What should an unclassified receipt do to the current run?",
+              "Save the no-class state too, not only valid classes."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function receiptStreaks(receipts, periods) {\n  const classified = receipts.map((receipt) => {\n    const choices = periods.map((p,index) => receipt % p === 0 ? String(index) : \"\").join(\"\");\n    return choices.length === 1 ? choices : \"_\";\n  }).join(\"\");\n  const totals = [0,0,0];\n  for (const run of classified.matchAll(/([012])\\1*/g)) totals[Number(run[1])] += 1;\n  return totals;\n}\n",
+    "function receiptStreaks(receipts, periods) {\n  return periods.map((own,kind) => {\n    const marked = new Set();\n    for (const [index,value] of receipts.entries()) {\n      if (value % own !== 0) continue;\n      if (periods.every((other,id) => id === kind || value % other !== 0)) marked.add(index);\n    }\n    let starts = 0;\n    for (const index of marked) if (!marked.has(index - 1)) starts += 1;\n    return starts;\n  });\n}\n"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/top-of-the-test-rug",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Layers below a selective eraser"
+    }
+  },
+  "examples": [
+    {
+      "expression": "visible_cells_per_layer('ab/ab')",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "visible_cells_per_layer('ab/b-')",
+      "expected": "[1, 1]"
+    },
+    {
+      "expression": "visible_cells_per_layer('a/b/a')",
+      "expected": "[0, 1, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "layers",
+      "type": "str",
+      "example": "'ab/ab'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Hides different colors too",
+      "code": "def visible_cells_per_layer(layers):\n    if not layers:\n        return []\n    rows = layers.split('/')\n    visible = [0] * len(rows)\n    masked = set()\n    for i in range(len(rows) - 1, -1, -1):\n        for j, value in enumerate(rows[i]):\n            if value != '.' and j not in masked:\n                masked.add(j)\n                if value != '-':\n                    visible[i] += 1\n    return visible\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "An earlier different color can be removed incorrectly.",
+            "why": "A regular color only hides the same color.",
+            "hints": [
+              "Put an a under a b in the same column.",
+              "Does a later color hide every earlier color?",
+              "Only a dash hides everything; an ordinary color hides copies of itself."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def visible_cells_per_layer(layers):\n    if not layers:\n        return []\n    rows = layers.split('/')\n    counts = [0] * len(rows)\n    owners = [{} for _ in rows[0]]\n    for i, row in enumerate(rows):\n        for j, value in enumerate(row):\n            if value == '-':\n                for layer in owners[j].values():\n                    counts[layer] -= 1\n                owners[j].clear()\n            elif value != '.':\n                if value in owners[j]:\n                    counts[owners[j][value]] -= 1\n                owners[j][value] = i\n                counts[i] += 1\n    return counts\n",
+    "def visible_cells_per_layer(layers):\n    if not layers:\n        return []\n    rows = layers.split('/')\n    visible = [0] * len(rows)\n    for column in zip(*rows):\n        last_eraser = ''.join(column).rfind('-')\n        colors = set()\n        for i in range(len(column) - 1, last_eraser, -1):\n            value = column[i]\n            if value not in colors and value != '.':\n                colors.add(value)\n                visible[i] += 1\n    return visible\n"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "javascript/syntax-collections/07-exam-invert-object",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Arrays, objects & destructuring",
+      "title": "Invert object entries"
+    }
+  },
+  "examples": [
+    {
+      "expression": "invertObject({ a: '1', b: '2' })",
+      "expected": "{ 1: \"a\", 2: \"b\" }"
+    },
+    {
+      "expression": "invertObject({})",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "obj",
+      "type": "Record<string, string>",
+      "example": "{ a: '1', b: '2' }"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning on the first key-value pair",
+      "code": "function invertObject(obj) {\n  const result = {};\n  for (const [key, value] of Object.entries(obj)) {\n    result[value] = key;\n    return result;\n  }\n  return result;\n}",
+      "rule": "early-return"
+    }
+  ],
+  "idioms": [
+    "Object.fromEntries"
+  ],
+  "alternatives": [
+    "function invertObject(obj) {\n  return Object.fromEntries(Object.entries(obj).map(([k, v]) => [v, k]));\n}",
+    "function invertObject(obj) {\n  const inverted = {};\n  for (const k of Object.keys(obj)) {\n    inverted[obj[k]] = k;\n  }\n  return inverted;\n}"
+  ]
+}

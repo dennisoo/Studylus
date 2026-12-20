@@ -1,0 +1,2 @@
+function lastRecords(labels) {
+}

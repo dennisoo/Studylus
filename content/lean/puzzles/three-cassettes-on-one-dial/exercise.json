@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/three-cassettes-on-one-dial",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Three cassettes on one dial"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fewestCassettes 1 1 4 1",
+      "expected": "2"
+    },
+    {
+      "expression": "fewestCassettes 3 2 5 1",
+      "expected": "3"
+    },
+    {
+      "expression": "fewestCassettes 1 1 2 1",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rounds extra cassette needs down",
+      "code": "def fewestCassettes (needA needB needTotal mixedMax : Nat) : Nat :=\n  let options := (List.range (mixedMax + 1)).map fun mixed =>\n    let a := (needA - mixed + 1) / 2\n    let b := (needB - mixed + 2) / 3\n    let extra := (needTotal - (2 * a + 3 * b + 2 * mixed)) / 3\n    a + b + mixed + extra\n  options.foldl min (needA + needB + needTotal)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A leftover of one or two required units may be ignored.",
+            "why": "Division keeps only complete groups of three and does not cover the remainder.",
+            "hints": [
+              "Try a combined requirement of ten with no individual requirements.",
+              "What does integer division do to the units left over?",
+              "When a positive remainder remains, another cassette is needed."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fewestCassettes (needA needB needTotal mixedMax : Nat) : Nat :=\n  let upper := (needA + 1) / 2 + (max needB needTotal + 2) / 3\n  ((List.range (upper + 1)).find? fun total =>\n    (List.range (min mixedMax total + 1)).any fun mixed =>\n      (List.range (total - mixed + 1)).any fun a =>\n        let b := total - mixed - a\n        2 * a + mixed ≥ needA && 3 * b + mixed ≥ needB &&\n          2 * a + 3 * b + 2 * mixed ≥ needTotal).getD upper\n",
+    "def fewestCassettes (needA needB needTotal mixedMax : Nat) : Nat := Id.run do\n  let upper := (needA + 1) / 2 + (max needB needTotal + 2) / 3\n  let mut best := upper\n  for a in [:upper + 1] do\n    for b in [:upper - a + 1] do\n      let forA := needA - 2 * a\n      let forB := needB - 3 * b\n      let forSum := (needTotal - (2 * a + 3 * b) + 1) / 2\n      let mixed := max forA (max forB forSum)\n      if mixed ≤ mixedMax then best := min best (a + b + mixed)\n  return best\n"
+  ]
+}

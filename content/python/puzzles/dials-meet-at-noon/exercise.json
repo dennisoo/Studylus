@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/dials-meet-at-noon",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/math.html#math.lcm"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Two adjacent open ticks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "meet((4, 1, 3), (3, 1, 2))",
+      "expected": "1"
+    },
+    {
+      "expression": "meet((3, 2, 2), (3, 2, 2))",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "tuple[int, int, int]",
+      "example": "(4, 1, 3)"
+    },
+    {
+      "name": "b",
+      "type": "tuple[int, int, int]",
+      "example": "(3, 1, 2)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A single open tick is accepted",
+      "code": "def meet(a, b):\n    from math import lcm\n\n    def opened(t, dial):\n        period, start, width = dial\n        return (t - start) % period < width\n\n    for tick in range(lcm(a[0], b[0])):\n        if all(opened(t, dial) for t in (tick,) for dial in (a, b)):\n            return tick\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A single open tick is accepted.",
+            "why": "The windows must still overlap one tick later.",
+            "hints": [
+              "Can one shared tick be too short?",
+              "Check the tick immediately after a shared opening.",
+              "Require both dials to be open at both ticks."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def meet(a, b):\n    def starts(dial):\n        period, start, width = dial\n        count = width if width == period else max(0, width - 1)\n        return {(start + i) % period for i in range(count)}\n\n    first, second = starts(a), starts(b)\n    limit = a[0] * b[0]\n    return min((t for r in first for t in range(r, limit, a[0])\n                if t % b[0] in second), default=-1)\n",
+    "def meet(a, b):\n    a_clock, b_clock = (-a[1]) % a[0], (-b[1]) % b[0]\n    previous = False\n    for tick in range(a[0] * b[0] + 1):\n        current = a_clock < a[2] and b_clock < b[2]\n        if previous and current:\n            return tick - 1\n        previous = current\n        a_clock = (a_clock + 1) % a[0]\n        b_clock = (b_clock + 1) % b[0]\n    return -1\n"
+  ]
+}

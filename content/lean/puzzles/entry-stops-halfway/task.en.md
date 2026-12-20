@@ -1,0 +1,1 @@
+`neededBins amount capacity available` returns the fewest bins needed for `amount` units. The first bin holds half of `capacity`, rounded down; every later bin holds the full capacity. Fill bins in order, and count the first bin even if it holds zero. Return `some 0` for zero units and `none` if the available bins cannot hold the amount. All inputs are at most 1,000.

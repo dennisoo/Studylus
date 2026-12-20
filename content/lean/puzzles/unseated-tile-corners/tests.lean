@@ -1,0 +1,5 @@
+#eval Studylus.check "loneCorners [[9,1,2],[3,4,5],[6,7,8]] [(1,1),(0,0),(3,0)]" (loneCorners [[9,1,2],[3,4,5],[6,7,8]] [(1,1),(0,0),(3,0)]) ([4, 1, 0])
+#eval Studylus.check "loneCorners [[1,1],[2,3]] [(0,0),(1,0)]" (loneCorners [[1,1],[2,3]] [(0,0),(1,0)]) ([0, 1])
+#eval Studylus.check "loneCorners [] [(0,0)]" (loneCorners [] [(0,0)]) ([0])
+#eval Studylus.check "loneCorners [[3,4],[5]] [(0,1),(1,0)]" (loneCorners [[3,4],[5]] [(0,1),(1,0)]) ([0,0])
+#eval Studylus.check "loneCorners [[5,1,7],[2,3,8]] [(0,1),(0,1)]" (loneCorners [[5,1,7],[2,3,8]] [(0,1),(0,1)]) ([2,2])

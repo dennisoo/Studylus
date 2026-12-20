@@ -1,0 +1,2 @@
+function applyPipeline(value, fns) {
+}

@@ -1,0 +1,56 @@
+{
+  "id": "intermediate/recursion/05-fix-base-case",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": ["intermediate"],
+  "constraints": {
+    "requireRecursion": "sum_to"
+  },
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/exceptions.html#RecursionError"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Fix the missing base case"
+    }
+  },
+  "examples": [
+    { "expression": "sum_to(4)", "expected": "10" },
+    { "expression": "sum_to(0)", "expected": "0" }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "int",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No base case causes infinite recursion",
+      "code": "def sum_to(n):\n    return n + sum_to(n - 1)\n",
+      "rule": "missing-base-case"
+    },
+    {
+      "label": "Stopping only at n == 1 fails on sum_to(0)",
+      "code": "def sum_to(n):\n    if n == 1:\n        return 1\n    return n + sum_to(n - 1)\n",
+      "rule": "missing-base-case"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sum_to(n):\n    return 0 if n <= 0 else n + sum_to(n - 1)\n",
+    "def sum_to(n):\n    if n == 0:\n        return 0\n    return n + sum_to(n - 1)\n"
+  ]
+}

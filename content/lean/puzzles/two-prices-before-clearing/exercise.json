@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/two-prices-before-clearing",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Two prices before clearing"
+    }
+  },
+  "examples": [
+    {
+      "expression": "clearedTotals [some (true,2),some (false,7),some (true,3),none] 2 3",
+      "expected": "[12]"
+    },
+    {
+      "expression": "clearedTotals [some (true,2),some (true,7),some (false,3),none] 2 3",
+      "expected": "[]"
+    },
+    {
+      "expression": "clearedTotals [some (true,2),some (false,3)] 2 3",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the discarded streak after a repeated tag",
+      "code": "def clearedTotals (events : List (Option (Bool × Nat))) (first second : Nat) : List Nat :=\n  if first == second then []\n  else\n    let rec scan (left : List (Option (Bool × Nat))) (last : Option Bool)\n        (sum : Nat) (a b : Bool) : List Nat :=\n      match left with\n      | [] => []\n      | none :: rest =>\n        if a && b then sum :: scan rest none 0 false false else scan rest none 0 false false\n      | some (tag, price) :: rest =>\n        if last == some tag then scan rest (some tag) (sum + price) (a || price == first) (b || price == second)\n        else scan rest (some tag) (sum + price) (a || price == first) (b || price == second)\n    scan events none 0 false false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Keeps the discarded streak after a repeated tag.",
+            "why": "A repeated tag must discard all sums and flags from the preceding streak.",
+            "hints": [
+              "Try two prices with equal tags before the reset.",
+              "Which prices survive the repeated-tag event?",
+              "Start with just the new price and rebuild the seen flags."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def clearedTotals (events : List (Option (Bool × Nat))) (first second : Nat) : List Nat :=\n  if first == second then []\n  else\n    let (groups, _) := events.foldl (fun (finished, active) event =>\n      match event with\n      | none => (active :: finished, [])\n      | some pair => (finished, pair :: active)) (([], []) : List (List (Bool × Nat)) × List (Bool × Nat))\n    groups.reverse.filterMap fun group =>\n      match group with\n      | [] => none\n      | (_, cost) :: rest =>\n        let (prices, _, _) := rest.foldl (fun (prices, tag, openFlag) (next, value) =>\n          if !openFlag || tag == some next then (prices, tag, false)\n          else (value :: prices, some next, true))\n          (([cost], group.head?.map Prod.fst, true) : List Nat × Option Bool × Bool)\n        if prices.contains first && prices.contains second then some prices.sum else none\n",
+    "def clearedTotals (events : List (Option (Bool × Nat))) (first second : Nat) : List Nat :=\n  if first == second then []\n  else\n    let all := events.toArray\n    (List.range all.size).filterMap fun index =>\n      if all[index]! != none then none\n      else Id.run do\n        let mut seen : Option Bool := none\n        let mut prices := #[]\n        for j in (List.range index).reverse do\n          match all[j]! with\n          | none => break\n          | some (tag, price) =>\n            if seen == some tag then break\n            prices := prices.push price\n            seen := some tag\n        if prices.contains first && prices.contains second then return some prices.toList.sum\n        return none\n"
+  ]
+}

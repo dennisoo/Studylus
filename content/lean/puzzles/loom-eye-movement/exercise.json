@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/loom-eye-movement",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Loom eye movement"
+    }
+  },
+  "examples": [
+    {
+      "expression": "eyeTrack 5 [2,3,7,0,2]",
+      "expected": "[(2, true), (5, false), (0, true), (0, true), (2, true)]"
+    },
+    {
+      "expression": "eyeTrack 0 [1,0]",
+      "expected": "[(0, true), (0, true)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only turns on an overshoot",
+      "code": "def eyeTrack (width : Nat) (moves : List Nat) : List (Nat × Bool) := \n  let (_,rev) := moves.foldl (fun ((p,side),results) distance =>\n    let next :=\n      if width == 0 || distance == 0 then (p,side)\n      else if side then (min width (p+distance),p+distance <= width)\n      else (p-distance,distance > p)\n    (next,next::results)) ((0,true),[])\n  rev.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Only reverses direction when a move strictly overshoots an edge.",
+            "why": "Using p + distance <= width and distance > p fails to flip on an exact landing at 0 or width.",
+            "hints": [
+              "Use a move that reaches the edge exactly.",
+              "Landing on the boundary is enough to turn.",
+              "Use a strict comparison only when deciding whether you remain inside the track."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def eyeTrack (width : Nat) (moves : List Nat) : List (Nat × Bool) := \n  let rec walk (weights : List Nat) (remaining : Nat) (side : Bool) : List (Nat × Bool) :=\n    match weights with\n    | [] => []\n    | distance :: rest =>\n      let turn := width != 0 && distance != 0 && remaining <= distance\n      let next := if turn then width else remaining-distance\n      let right := side != turn\n      let pos := if right then width-next else next\n      (pos,right) :: walk rest next right\n  walk moves width true\n",
+    "def eyeTrack (width : Nat) (moves : List Nat) : List (Nat × Bool) := Id.run do\n  let mut phase := 0\n  let mut output := #[]\n  for travel in moves do\n    if width != 0 then\n      let boundary := if phase < width then width else 2*width\n      phase := min boundary (phase+travel)\n      if phase == 2*width then phase := 0\n    let right := width == 0 || phase < width\n    output := output.push (if right then phase else 2*width-phase,right)\n  return output.toList\n"
+  ]
+}

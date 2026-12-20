@@ -1,0 +1,6 @@
+#eval Studylus.check "firstColorBreak \"ab||zz|c|ab|x\" 'a' 'b'" (firstColorBreak "ab||zz|c|ab|x" 'a' 'b') (some 11)
+#eval Studylus.check "firstColorBreak \"ab|x|ab\" 'a' 'b'" (firstColorBreak "ab|x|ab" 'a' 'b') (some 2)
+#eval Studylus.check "firstColorBreak \"zz|q\" 'a' 'b'" (firstColorBreak "zz|q" 'a' 'b') (none)
+#eval Studylus.check "firstColorBreak \"ab|\" 'a' 'b'" (firstColorBreak "ab|" 'a' 'b') (none)
+#eval Studylus.check "firstColorBreak \"|abx|y\" 'a' 'b'" (firstColorBreak "|abx|y" 'a' 'b') (some 4)
+#eval Studylus.check "firstColorBreak \"||\" 'a' 'b'" (firstColorBreak "||" 'a' 'b') (none)

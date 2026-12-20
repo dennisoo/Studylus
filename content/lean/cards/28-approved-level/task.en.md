@@ -1,0 +1,1 @@
+Write `approvedLevel reading change`. Check the reading first: if it is negative, return the error `"negative reading"`. Otherwise check the change: if it is zero, return `"zero change"`. If both pass, return their signed sum as a success. A negative change is allowed, even if the sum is negative. Try early returns with `Except` and `do`.

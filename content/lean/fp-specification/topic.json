@@ -1,0 +1,38 @@
+{
+  "id": "lean/fp-specification",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Specification and property-based testing",
+      "summary": "Say what a function must do as a property, let Plausible search for counterexamples, find complete properties, and write your own generators for inputs with rules."
+    }
+  },
+  "understand": [
+    "01-what-is-a-specification",
+    "02-random-testing",
+    "03-finding-properties",
+    "04-preconditions-and-generators",
+    "05-trees-and-invariants"
+  ],
+  "predict": [
+    "06a-predict-property-results",
+    "06b-predict-what-plausible-reports"
+  ],
+  "write": [
+    "07-write-clamp-property",
+    "07a-write-handshakes-model",
+    "07b-fix-squeeze",
+    "07c-write-unique-spec",
+    "07d-write-receipt-generator",
+    "07e-write-bag-laws"
+  ],
+  "prove": [
+    "08-exam-insert-sorted-spec",
+    "09-exam-triangle-generator",
+    "10-exam-search-tree"
+  ]
+}

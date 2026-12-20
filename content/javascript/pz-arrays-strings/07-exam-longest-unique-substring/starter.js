@@ -1,0 +1,2 @@
+function longestUniqueLength(text) {
+}

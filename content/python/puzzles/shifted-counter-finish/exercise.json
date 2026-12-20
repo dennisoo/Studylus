@@ -1,0 +1,80 @@
+{
+  "id": "python/puzzles/shifted-counter-finish",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/simple_stmts.html#the-break-statement"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Stop before the first out-of-range step"
+    }
+  },
+  "examples": [
+    {
+      "expression": "final_valid_value([2, -5, 1], 1, 4)",
+      "expected": "3"
+    },
+    {
+      "expression": "final_valid_value([3], 1, 4)",
+      "expected": "4"
+    },
+    {
+      "expression": "final_valid_value([], 2, 5)",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "steps",
+      "type": "list[int]",
+      "example": "[2, -5, 1]"
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "example": "1"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Skips the invalid step and continues",
+      "code": "def final_valid_value(steps, start, limit):\n    current = start\n    for step in steps:\n        changed = current + step\n        if 0 <= changed <= limit:\n            current = changed\n    return current\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A later step can move the value after the process should have stopped.",
+            "why": "The first invalid step ends the entire walk.",
+            "hints": [
+              "Try an invalid step followed by a small step.",
+              "Is the small step processed after the first failure?",
+              "Break out of the loop as soon as the proposed value is out of range."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def final_valid_value(steps, start, limit):\n    from itertools import accumulate, takewhile\n\n    current = start\n    for valid in takewhile(lambda x: 0 <= x <= limit, accumulate(steps, initial=start)):\n        current = valid\n    return current\n",
+    "def final_valid_value(steps, start, limit):\n    from itertools import accumulate\n\n    totals = list(accumulate(steps, initial=start))\n    lowest = list(accumulate(totals, min))\n    highest = list(accumulate(totals, max))\n    low, high = 0, len(totals)\n    while low + 1 < high:\n        middle = (low + high) // 2\n        if lowest[middle] >= 0 and highest[middle] <= limit:\n            low = middle\n        else:\n            high = middle\n    return totals[low]\n"
+  ]
+}

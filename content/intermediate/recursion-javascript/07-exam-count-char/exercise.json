@@ -1,0 +1,70 @@
+{
+  "id": "intermediate/recursion-javascript/07-exam-count-char",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "constraints": {
+    "requireRecursion": "countChar"
+  },
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Count a letter recursively"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countChar(\"banana\", \"a\")",
+      "expected": "3"
+    },
+    {
+      "expression": "countChar(\"\", \"a\")",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"banana\""
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "example": "\"a\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using split instead of recursion",
+      "code": "function countChar(text, target) {\n  return text.split(target).length - 1;\n}",
+      "rule": "recursion-required"
+    },
+    {
+      "label": "Slicing without an empty-string base case overflows the stack",
+      "code": "function countChar(text, target) {\n  const head = text[0] === target ? 1 : 0;\n  return head + countChar(text.slice(1), target);\n}",
+      "rule": "missing-base-case"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function countChar(text, target) {\n  if (!text) {\n    return 0;\n  }\n  return (text.startsWith(target) ? 1 : 0) + countChar(text.slice(1), target);\n}",
+    "function countChar(text, target) {\n  function walk(index) {\n    if (index >= text.length) {\n      return 0;\n    }\n    return (text[index] === target ? 1 : 0) + walk(index + 1);\n  }\n  return walk(0);\n}"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/replace-the-least-used-initial",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Replace the least used initial"
+    }
+  },
+  "examples": [
+    {
+      "expression": "changeInitial(\"ant  apple bat bee cat\", \"z\")",
+      "expected": "\"ant  apple bat bee zat\""
+    },
+    {
+      "expression": "changeInitial(\"ant bat axe bee\", \"z\")",
+      "expected": "\"ant zat axe zee\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"ant  apple bat bee cat\""
+    },
+    {
+      "name": "letter",
+      "type": "string",
+      "example": "\"z\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Picks an earlier initial on ties",
+      "code": "function changeInitial(line, letter) {\n  const seen = new Map();\n  const words = [...line.matchAll(/[a-z]+/g)];\n  for (const [index,match] of words.entries()) {\n    const initial = match[0][0];\n    const record = seen.get(initial);\n    seen.set(initial,[(record?.[0] ?? 0) + 1,index]);\n  }\n  let selected = \"\";\n  let count = Infinity;\n  let last = -1;\n  for (const [initial,[number,recent]] of seen) {\n    if (number < count || (number === count && recent < last)) {\n      count = number;\n      last = recent;\n      selected = initial;\n    }\n  }\n  return line.replace(/[a-z]+/g,(word) => word[0] === selected ? letter + word.slice(1) : word);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "A tied initial can be changed even though another appears later.",
+            "why": "The tie check favors an earlier last location.",
+            "hints": [
+              "Try two initials used the same number of times.",
+              "Which last occurrence is the tie-break winner?",
+              "When counts tie, choose the initial with the larger last index."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function changeInitial(line, letter) {\n  const starts = [...line.matchAll(/[a-z]+/g)].map((hit) => [hit[0][0],hit.index]);\n  starts.sort((a,b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]);\n  let best = [];\n  let latest = -1;\n  for (let from = 0; from < starts.length;) {\n    let end = from + 1;\n    while (end < starts.length && starts[end][0] === starts[from][0]) end += 1;\n    const newest = starts[end - 1][1];\n    if (!best.length || end - from < best.length || (end - from === best.length && newest > latest)) {\n      best = starts.slice(from,end);\n      latest = newest;\n    }\n    from = end;\n  }\n  const output = [...line];\n  for (const [,offset] of best) output[offset] = letter;\n  return output.join(\"\");\n}\n",
+    "function changeInitial(line, letter) {\n  const ranking = [];\n  for (const initial of \"abcdefghijklmnopqrstuvwxyz\") {\n    const pattern = new RegExp(\"(^| )\" + initial + \"[a-z]*\",\"g\");\n    const hits = [...line.matchAll(pattern)];\n    if (hits.length) ranking.push([hits.length,-hits.at(-1).index,initial]);\n  }\n  ranking.sort((a,b) => a[0] - b[0] || a[1] - b[1]);\n  if (!ranking.length) return line;\n  const initial = ranking[0][2];\n  return line.replace(new RegExp(\"(^| )\" + initial,\"g\"),(word,space) =>\n    word.length === space.length + 1 ? space + letter : word,\n  );\n}\n"
+  ]
+}

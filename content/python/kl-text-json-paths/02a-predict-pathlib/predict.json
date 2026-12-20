@@ -1,0 +1,18 @@
+{
+  "id": "python/kl-text-json-paths/02a-predict-pathlib",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/pathlib.html#pathlib.PurePath"
+  ],
+  "expectedOutput": "summary .md\nv2.0/docs/summary.txt\n''\n",
+  "i18n": {
+    "en": {
+      "title": "PurePosixPath parts and dotfiles",
+      "explanation": "`/` joins paths cleanly, `.with_suffix('.txt')` replaces the extension, and leading-dot files like `.gitignore` have an empty suffix `''`."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "python/loops/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+    "https://docs.python.org/3/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Repeating with a counter",
+      "term": "Loop and range()",
+      "termSummary": "A `for` loop repeats its indented block once for each item. `range(start, stop)` produces numbers from `start` up to, but excluding, `stop`.",
+      "tryPrompt": "Move `total = 0` inside the loop body (line 3) or change `5` to `6`, then click Show steps to see what happens to `total`.",
+      "stepNotes": {
+        "1": "Next, `total` will start at `0` once, before the loop begins.",
+        "2": "The `for` line checks `range(1, 5)` (`1`, `2`, `3`, `4` — stopping before `5`) for the next item.",
+        "3": "Next, Python will add the current `number` onto `total`.",
+        "4": "The loop is done; next, `print(total)` will show `10`."
+      }
+    }
+  }
+}

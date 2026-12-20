@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/allowance-for-tiny-jars",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Allowance for tiny jars"
+    }
+  },
+  "examples": [
+    {
+      "expression": "jarAllowance 4 [8, 9, 10]",
+      "expected": "(4, 2)"
+    },
+    {
+      "expression": "jarAllowance 3 [1, 4, 7]",
+      "expected": "(0, 3)"
+    },
+    {
+      "expression": "jarAllowance 0 [1]",
+      "expected": "(0, 0)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Withholds one jar rather than the full delivery",
+      "code": "def jarAllowance (capacity : Nat) (amounts : List Nat) : Nat × Nat :=\n  if capacity == 0 then (0, 0)\n  else amounts.foldl (fun (credited, held) n =>\n    if n % capacity == 1 then (credited, held + 1)\n    else (credited + n / capacity, held)) (0, 0)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Withholds one jar rather than the full delivery.",
+            "why": "The code adds one withheld jar regardless of how many full jars that amount filled.",
+            "hints": [
+              "Try an amount that fills two jars and leaves one unit.",
+              "How many jars does that one leftover affect?",
+              "Withhold every full jar from that amount, not just one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def jarAllowance (capacity : Nat) (amounts : List Nat) : Nat × Nat :=\n  if capacity == 0 then (0, 0)\n  else\n    let held := ((amounts.filter (fun n => n % capacity == 1)).map (· / capacity)).sum\n    let total := (amounts.map (· / capacity)).sum\n    (total - held, held)\n",
+    "def jarAllowance (capacity : Nat) (amounts : List Nat) : Nat × Nat :=\n  if capacity == 0 then (0, 0)\n  else\n    let sorted := amounts.mergeSort (fun a b => a % capacity ≤ b % capacity)\n    let groups := sorted.splitBy (fun a b => a % capacity == b % capacity)\n    groups.foldl (fun (credited, held) group =>\n      let remaining := group.headD 0 % capacity\n      let jars := (group.sum - remaining * group.length) / capacity\n      if remaining == 1 then (credited, held + jars) else (credited + jars, held)) (0, 0)\n"
+  ]
+}

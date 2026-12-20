@@ -1,0 +1,2 @@
+function countDivisible(numbers, k) {
+}

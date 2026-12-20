@@ -1,0 +1,40 @@
+{
+  "id": "advanced/ml-regression",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "prerequisites": [
+    "python/kl-numpy",
+    "python/kl-matplotlib",
+    "maths/functions-lines",
+    "maths/mean-spread"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Regression: predict a number",
+      "summary": "Train a first model: fit a line to data, predict new values, and measure how far off it is."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-line",
+    "02b-predict-fit"
+  ],
+  "write": [
+    "03-mean-error",
+    "04-predict-rent",
+    "05-fix-input-shape"
+  ],
+  "prove": [
+    "06-exam-fit-line",
+    "07-exam-better-than-average"
+  ]
+}

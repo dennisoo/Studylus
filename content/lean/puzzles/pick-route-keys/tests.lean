@@ -1,0 +1,8 @@
+#eval Studylus.check "routeKeys 0 []" (routeKeys 0 []) (some [])
+#eval Studylus.check "routeKeys 1 []" (routeKeys 1 []) (none)
+#eval Studylus.check "routeKeys 0 [[]]" (routeKeys 0 [[]]) (none)
+#eval Studylus.check "routeKeys 1 [[(\"a\",false),(\"b\",true)],[(\"c\",false)]]" (routeKeys 1 [[("a",false),("b",true)],[("c",false)]]) (some ["b", "c"])
+#eval Studylus.check "routeKeys 1 [[(\"a\",false),(\"b\",true)],[(\"z\",true),(\"y\",false)]]" (routeKeys 1 [[("a",false),("b",true)],[("z",true),("y",false)]]) (some ["a", "z"])
+#eval Studylus.check "routeKeys 0 [[(\"x\",true),(\"x\",false)],[(\"x\",false)]]" (routeKeys 0 [[("x",true),("x",false)],[("x",false)]]) (some ["x", "x"])
+#eval Studylus.check "routeKeys 3 [[(\"p\",true)]]" (routeKeys 3 [[("p",true)]]) (none)
+#eval Studylus.check "routeKeys 0 [[(\"p\",true)]]" (routeKeys 0 [[("p",true)]]) (none)

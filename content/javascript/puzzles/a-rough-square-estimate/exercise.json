@@ -1,0 +1,86 @@
+{
+  "id": "javascript/puzzles/a-rough-square-estimate",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/sqrt"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "A rough square estimate"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tileEstimateCount(1, 10, 1, 1, 1)",
+      "expected": "7"
+    },
+    {
+      "expression": "tileEstimateCount(0, 12, 3, 2, 2)",
+      "expected": "5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "last",
+      "type": "number",
+      "example": "10"
+    },
+    {
+      "name": "top",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "bottom",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "margin",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Skips the final eligible estimate",
+      "code": "function tileEstimateCount(first, last, top, bottom, margin) {\n  const min = Math.floor(first * top / bottom);\n  const max = Math.floor(last * top / bottom);\n  const { ceil,min:minOf,max:maxOf } = Math;\n  let count = 0;\n  for (let side = Math.floor(Math.sqrt(min)); side * side < max; side += 1) {\n    const low = side * side + margin;\n    const high = (side + 1) ** 2 - margin - 1;\n    if (low <= high) {\n      const start = maxOf(first,ceil(low * bottom / top));\n      const end = minOf(last,ceil((high + 1) * bottom / top) - 1);\n      if (start <= end) count += end - start + 1;\n    }\n  }\n  return count;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A reading exactly far enough below the upper square is excluded.",
+            "why": "The upper limit is shifted down by one too many.",
+            "hints": [
+              "Test a reading exactly margin below the next square.",
+              "Does the distance rule require more than margin or at least margin?",
+              "Keep the upper estimate that is exactly margin below its square."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function tileEstimateCount(first, last, top, bottom, margin) {\n  const { ceil,max:maxOf,min:minOf } = Math;\n  const min = Math.floor(first * top / bottom);\n  const max = Math.floor(last * top / bottom);\n  const firstSide = Math.floor(Math.sqrt(min));\n  const lastSide = Math.ceil(Math.sqrt(max));\n  let excluded = 0;\n  let covered = first;\n  for (let side = firstSide; side <= lastSide; side += 1) {\n    const square = side * side;\n    const start = maxOf(covered,ceil((square - margin + 1) * bottom / top));\n    const end = minOf(last + 1,Math.ceil((square + margin) * bottom / top));\n    if (end > start) {\n      excluded += end - start;\n      covered = end;\n    }\n  }\n  return last - first + 1 - excluded;\n}\n",
+    "function tileEstimateCount(first, last, top, bottom, margin) {\n  const { floor,ceil,sqrt,min,max } = Math;\n  let total = 0;\n  let length = first;\n  while (length <= last) {\n    const tiles = floor(length * top / bottom);\n    const side = floor(sqrt(tiles));\n    const start = side * side + margin;\n    const finish = (side + 1) ** 2 - margin;\n    if (start > finish || tiles > finish) {\n      length = ceil((side + 1) ** 2 * bottom / top);\n    } else {\n      const firstGood = max(length,ceil(start * bottom / top));\n      const firstBad = ceil((finish + 1) * bottom / top);\n      if (firstGood < firstBad && firstGood <= last) total += min(last + 1,firstBad) - firstGood;\n      length = firstBad;\n    }\n  }\n  return total;\n}\n"
+  ]
+}

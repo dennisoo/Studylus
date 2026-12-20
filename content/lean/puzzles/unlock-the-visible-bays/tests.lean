@@ -1,0 +1,6 @@
+#eval Studylus.check "baySelections [(1,2,-1),(2,1,1),(1,3,0)] 1 1 1" (baySelections [(1,2,-1),(2,1,1),(1,3,0)] 1 1 1) (4)
+#eval Studylus.check "baySelections [(4,4,-1),(4,4,1)] 4 0 0" (baySelections [(4,4,-1),(4,4,1)] 4 0 0) (1)
+#eval Studylus.check "baySelections [] 1 4 4" (baySelections [] 1 4 4) (1)
+#eval Studylus.check "baySelections [(1,2,0),(1,3,0),(2,3,0)] 1 1 1" (baySelections [(1,2,0),(1,3,0),(2,3,0)] 1 1 1) (4)
+#eval Studylus.check "baySelections [(1,2,-1),(2,1,1)] 1 0 1" (baySelections [(1,2,-1),(2,1,1)] 1 0 1) (0)
+#eval Studylus.check "baySelections [(1,1,0),(1,1,0),(1,1,0)] 1 2 2" (baySelections [(1,1,0),(1,1,0),(1,1,0)] 1 2 2) (8)

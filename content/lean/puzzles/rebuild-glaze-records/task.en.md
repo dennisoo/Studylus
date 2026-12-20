@@ -1,0 +1,3 @@
+Use `glazeLog width events` to report changed zero-based slots for every rollback, in increasing order. Initially all slots contain zero. Each event makes a new numbered version, starting at version 1. In a true event, the two numbers give the slot and new color. Ignore an out-of-range slot. In a false event, the first number is an earlier version to restore; ignore the second number. Version 0 is the initial state. If the requested version does not exist, keep the current state and report no changes. Versions are never deleted. Width and event count are at most 50.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

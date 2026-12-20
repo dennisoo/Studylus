@@ -1,0 +1,61 @@
+{
+  "id": "lean/pz-lists-strings/06-exam-edit-script",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Edit a ribbon"
+    }
+  },
+  "examples": [
+    {
+      "expression": "editRibbon [\"a\", \"b\", \"c\", \"d\"] [.keep 1, .insert \"X\", .discard 2]",
+      "expected": "some [\"a\", \"X\", \"d\"]"
+    },
+    {
+      "expression": "editRibbon [] [.insert \"x\", .keep 1]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The unedited suffix vanishes",
+      "code": "inductive RibbonEdit where\n  | keep (count : Nat)\n  | discard (count : Nat)\n  | insert (label : String)\n  deriving Repr, BEq\n\ndef editRibbon (ribbon : List String) : List RibbonEdit -> Option (List String)\n  | [] => some []\n  | .insert label :: rest =>\n    (editRibbon ribbon rest).map (fun tail => label :: tail)\n  | .discard n :: rest =>\n    if n <= ribbon.length then editRibbon (ribbon.drop n) rest else none\n  | .keep n :: rest =>\n    if n <= ribbon.length then\n      (editRibbon (ribbon.drop n) rest).map (fun tail => ribbon.take n ++ tail)\n    else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The base case returns an empty output.",
+            "why": "When instructions stop, the untouched part of the original ribbon must survive.",
+            "hints": [
+              "Try an unedited ribbon containing one label.",
+              "What input is still available in the base case?",
+              "Return the remaining ribbon when there are no edits."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive RibbonEdit where\n  | keep (count : Nat)\n  | discard (count : Nat)\n  | insert (label : String)\n  deriving Repr, BEq\n\ndef editRibbon (ribbon : List String) (edits : List RibbonEdit) : Option (List String) :=\n  let step := fun (state : List String × List String) (edit : RibbonEdit) =>\n    let (left, output) := state\n    match edit with\n    | .insert label => some (left, label :: output)\n    | .keep n =>\n      if n <= left.length then some (left.drop n, (left.take n).reverse ++ output)\n      else none\n    | .discard n =>\n      if n <= left.length then some (left.drop n, output) else none\n  (edits.foldlM step (ribbon, [])).map (fun s => s.2.reverse ++ s.1)",
+    "inductive RibbonEdit where\n  | keep (count : Nat)\n  | discard (count : Nat)\n  | insert (label : String)\n  deriving Repr, BEq\n\ndef editRibbon (ribbon : List String) : List RibbonEdit -> Option (List String)\n  | [] => some ribbon\n  | .insert label :: rest => do\n    let tail <- editRibbon ribbon rest\n    return label :: tail\n  | .discard n :: rest => do\n    guard (n <= ribbon.length)\n    editRibbon (ribbon.drop n) rest\n  | .keep n :: rest => do\n    guard (n <= ribbon.length)\n    let tail <- editRibbon (ribbon.drop n) rest\n    return ribbon.take n ++ tail"
+  ]
+}

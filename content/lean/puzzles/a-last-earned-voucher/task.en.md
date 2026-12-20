@@ -1,0 +1,1 @@
+`voucherCount points` returns the number of transactions needed to have exactly `points`. Start at zero. Each transaction adds one point; every third transaction also adds two bonus points. Return `none` if the total is skipped. `points` is at most 10,000.

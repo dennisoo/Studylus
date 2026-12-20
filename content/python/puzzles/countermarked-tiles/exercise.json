@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/countermarked-tiles",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/itertools.html#itertools.product"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Plus with four different tips"
+    }
+  },
+  "examples": [
+    {
+      "expression": "max_plus_score('123/456/789')",
+      "expected": "25"
+    },
+    {
+      "expression": "max_plus_score('111/111/111')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'123/456/789'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Extends every arm to the edge",
+      "code": "def max_plus_score(grid):\n    if not grid:\n        return -1\n    board = [[int(value) for value in row] for row in grid.split('/')]\n    height, width = len(board), len(board[0])\n    score = -1\n    for r in range(1, height - 1):\n        for c in range(1, width - 1):\n            ends = [board[0][c], board[-1][c], board[r][0], board[r][-1]]\n            if len(set(ends)) == 4:\n                score = max(score, sum(board[r]) + sum(row[c] for row in board)\n                            - board[r][c])\n    return score\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A plus with a shorter arm can be missed.",
+            "why": "Tip distinctions depend on the arm lengths chosen.",
+            "hints": [
+              "Try tip labels that repeat only at the outer edge.",
+              "Can a shorter arm end at a different label?",
+              "Consider different lengths for the four arms before comparing tip labels."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def max_plus_score(grid):\n    if not grid:\n        return -1\n    board = [[int(value) for value in row] for row in grid.split('/')]\n    columns = list(zip(*board))\n    answer = -1\n    for r, row in enumerate(board):\n        for c, center in enumerate(row):\n            rays = (row[:c][::-1], row[c + 1:],\n                    columns[c][:r][::-1], columns[c][r + 1:])\n            scores = {0: center}\n            for ray in rays:\n                gain = 0\n                upcoming = {}\n                for tip in ray:\n                    gain += tip\n                    bit = 1 << tip\n                    for mask, score in scores.items():\n                        if not mask & bit:\n                            key = mask | bit\n                            upcoming[key] = max(upcoming.get(key, -1), score + gain)\n                scores = upcoming\n            answer = max(answer, max(scores.values(), default=-1))\n    return answer\n",
+    "def max_plus_score(grid):\n    from itertools import accumulate\n\n    if not grid:\n        return -1\n    board = [list(map(int, row)) for row in grid.split('/')]\n    columns = list(zip(*board))\n    best = -1\n    for i in range(1, len(board) - 1):\n        for j in range(1, len(board[i]) - 1):\n            rays = (board[i][:j][::-1], board[i][j + 1:],\n                    columns[j][:i][::-1], columns[j][i + 1:])\n            choices = [list(zip(ray, accumulate(ray)))[::-1] for ray in rays]\n            ceilings = [0] * 5\n            for arm in range(3, -1, -1):\n                ceilings[arm] = ceilings[arm + 1] + choices[arm][0][1]\n\n            def explore(arm, used, score):\n                nonlocal best\n                if score + ceilings[arm] <= best:\n                    return\n                if arm == 4:\n                    best = score\n                    return\n                for tip, gain in choices[arm]:\n                    if tip not in used:\n                        explore(arm + 1, used | {tip}, score + gain)\n\n            explore(0, set(), board[i][j])\n    return best\n"
+  ]
+}

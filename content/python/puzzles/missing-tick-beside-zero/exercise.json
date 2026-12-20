@@ -1,0 +1,81 @@
+{
+  "id": "python/puzzles/missing-tick-beside-zero",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-arithmetic-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Next unpainted tick"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tick(-5, 3, -3, 1)",
+      "expected": "3"
+    },
+    {
+      "expression": "tick(0, 2, 2, 2)",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "x",
+      "type": "int",
+      "example": "-5"
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "example": "-3"
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Paint endpoints are treated as bare ticks",
+      "code": "def tick(x, step, low, high):\n    candidate = (x // step + 1) * step\n    if low < candidate < high:\n        return (high // step + 1) * step\n    return candidate\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Paint endpoints are treated as bare ticks.",
+            "why": "A tick exactly at either end is painted too.",
+            "hints": [
+              "Try painting just one tick.",
+              "Can that tick be the next candidate?",
+              "Include both limits when checking the paint."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tick(x, step, low, high):\n    position = x\n    while True:\n        position += 1\n        if position % step == 0 and not low <= position <= high:\n            return position\n",
+    "def tick(x, step, low, high):\n    first = x + step - x % step\n    last = high - high % step\n    painted = range(low + (-low) % step, last + 1, step)\n    return last + step if first in painted else first\n"
+  ]
+}

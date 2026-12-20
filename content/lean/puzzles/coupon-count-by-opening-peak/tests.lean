@@ -1,0 +1,6 @@
+#eval Studylus.check "couponCounts [[2, 5, 1], [1, 3], [], [4]]" (couponCounts [[2, 5, 1], [1, 3], [], [4]]) ([1, 0, 0, 0])
+#eval Studylus.check "couponCounts [[2, 3, 3, 2]]" (couponCounts [[2, 3, 3, 2]]) ([2])
+#eval Studylus.check "couponCounts []" (couponCounts []) ([])
+#eval Studylus.check "couponCounts [[2, 6, 2, 3], [3, 8, 1]]" (couponCounts [[2, 6, 2, 3], [3, 8, 1]]) ([0, 1])
+#eval Studylus.check "couponCounts [[], []]" (couponCounts [[], []]) ([0, 0])
+#eval Studylus.check "couponCounts [[5, 5, 5]]" (couponCounts [[5, 5, 5]]) ([0])

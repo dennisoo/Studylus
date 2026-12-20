@@ -1,0 +1,1 @@
+Write `joinDashes parts`. Insert one literal `-` between each pair of consecutive fragments. Keep every fragment, including empty strings, duplicates and any dashes already inside them. An empty list gives the empty string. Try a right fold that can tell an empty list from a list containing an empty string.

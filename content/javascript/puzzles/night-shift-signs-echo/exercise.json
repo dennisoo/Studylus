@@ -1,0 +1,80 @@
+{
+  "id": "javascript/puzzles/night-shift-signs-echo",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Night shift signs echo"
+    }
+  },
+  "examples": [
+    {
+      "expression": "echo([1, 0], [0, 1], 1)",
+      "expected": "1"
+    },
+    {
+      "expression": "echo([1], [0], 1000000000000)",
+      "expected": "-1"
+    },
+    {
+      "expression": "echo([0], [0], 0)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "number[]",
+      "example": "[1, 0]"
+    },
+    {
+      "name": "right",
+      "type": "number[]",
+      "example": "[0, 1]"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets the right sign read the updated left index",
+      "code": "function echo(left, right, limit) {\n  let a = 0;\n  let b = 0;\n  const seen = new Set();\n  for (let tick = 0; tick <= limit; tick += 1) {\n    if (left[a] === 0 && right[b] === 0) return tick;\n    const state = a * right.length + b;\n    if (seen.has(state)) return -1;\n    seen.add(state);\n    const nextA = (a + 1 + right[b]) % left.length;\n    b = (b + 1 + left[nextA]) % right.length;\n    a = nextA;\n  }\n  return -1;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Lets the right sign read the updated left index.",
+            "why": "Reading the new left position instead of its old display breaks the simultaneous update.",
+            "hints": [
+              "Try a tick where the left sign changes its display.",
+              "Does the right update use the old or the new left value?",
+              "Compute both next indices before committing the new state."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function echo(left, right, limit) {\n  const width = right.length;\n  const step = (index) => {\n    const a = Math.floor(index / width);\n    const b = index % width;\n    const nextA = (a + 1 + right[b]) % left.length;\n    const nextB = (b + 1 + left[a]) % width;\n    return nextA * width + nextB;\n  };\n  let slow = step(0);\n  let fast = step(step(0));\n  while (slow !== fast) {\n    slow = step(slow);\n    fast = step(step(fast));\n  }\n  slow = 0;\n  let transient = 0;\n  while (slow !== fast) {\n    slow = step(slow);\n    fast = step(fast);\n    transient += 1;\n  }\n  let cycle = 1;\n  fast = step(slow);\n  while (slow !== fast) {\n    fast = step(fast);\n    cycle += 1;\n  }\n  let current = 0;\n  for (let i = 0; i <= limit && i < transient + cycle; i += 1) {\n    if (!left[Math.floor(current / width)] && !right[current % width]) return i;\n    current = step(current);\n  }\n  return -1;\n}\n",
+    "function echo(left, right, limit) {\n  const size = left.length * right.length;\n  const previous = Array.from({length: size}, () => []);\n  const distance = Array(size).fill(-1);\n  const queue = [];\n  for (let a = 0; a < left.length; a += 1) {\n    for (let b = 0; b < right.length; b += 1) {\n      const current = a * right.length + b;\n      const nextA = (a + 1 + right[b]) % left.length;\n      const nextB = (b + 1 + left[a]) % right.length;\n      previous[nextA * right.length + nextB].push(current);\n      if (left[a] === 0 && right[b] === 0) {\n        queue.push(current);\n        distance[current] = 0;\n      }\n    }\n  }\n  for (let i = 0; i < queue.length; i += 1) {\n    const current = queue[i];\n    if (current === 0) return distance[0] <= limit ? distance[0] : -1;\n    for (const predecessor of previous[current]) {\n      if (distance[predecessor] < 0) {\n        distance[predecessor] = distance[current] + 1;\n        queue.push(predecessor);\n      }\n    }\n  }\n  return -1;\n}\n"
+  ]
+}

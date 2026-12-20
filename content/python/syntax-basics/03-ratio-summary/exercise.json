@@ -1,0 +1,79 @@
+{
+  "id": "python/syntax-basics/03-ratio-summary",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Floor quotient and remainder"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ratio_summary(7, 2)",
+      "expected": "'3 (rem 1)'"
+    },
+    {
+      "expression": "ratio_summary(-7, 2)",
+      "expected": "'-4 (rem 1)'"
+    },
+    {
+      "expression": "ratio_summary(5, 0)",
+      "expected": "'undefined'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "int",
+      "example": "7"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using / instead of // produces floats like 3.5",
+      "code": "def ratio_summary(a, b):\n    if b == 0:\n        return \"undefined\"\n    return f\"{a / b} (rem {a % b})\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This uses `/` (float division) instead of `//` (floor division).",
+            "why": "In Python, `/` always returns a `float` such as `3.5`, whereas `//` returns the integer quotient.",
+            "hints": [
+              "Compare `/` and `//` in Python.",
+              "Look at the quotient before `(rem ...)` in the f-string.",
+              "Replace `a / b` with `a // b`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def ratio_summary(a, b):\n    if b == 0:\n        return \"undefined\"\n    q, r = divmod(a, b)\n    return f\"{q} (rem {r})\"",
+    "def ratio_summary(a, b):\n    return \"undefined\" if b == 0 else f\"{a // b} (rem {a % b})\""
+  ]
+}

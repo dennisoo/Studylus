@@ -1,0 +1,35 @@
+{
+  "id": "lean/fp-concurrency",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Concurrency (bonus)",
+      "summary": "A bonus chapter: let several computations run at the same time. Start pure tasks and see why their results never change, divide work into pieces, run actions with effects side by side, find out how two tasks destroy each other's changes, and protect shared data with atomic updates, locks and channels."
+    }
+  },
+  "understand": [
+    "01-pure-tasks",
+    "02-dividing-work",
+    "03-tasks-with-effects",
+    "04-shared-data",
+    "05-messages"
+  ],
+  "predict": [
+    "06a-predict-tasks",
+    "06b-predict-orders"
+  ],
+  "write": [
+    "07-write-parallel-folds",
+    "07a-write-run-all",
+    "07b-fix-ticket-shop",
+    "08-write-all-orders"
+  ],
+  "prove": [
+    "09-exam-lock-checker",
+    "10-exam-worker-pool"
+  ]
+}

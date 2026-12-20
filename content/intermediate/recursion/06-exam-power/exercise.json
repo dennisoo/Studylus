@@ -1,0 +1,61 @@
+{
+  "id": "intermediate/recursion/06-exam-power",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["intermediate"],
+  "constraints": {
+    "requireRecursion": "power"
+  },
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Recursive power"
+    }
+  },
+  "examples": [
+    { "expression": "power(2, 5)", "expected": "32" },
+    { "expression": "power(3, 0)", "expected": "1" }
+  ],
+  "inputs": [
+    {
+      "name": "base",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "exp",
+      "type": "int",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using the ** operator instead of recursion",
+      "code": "def power(base, exp):\n    return base ** exp\n",
+      "rule": "recursion-required"
+    },
+    {
+      "label": "Missing base case triggers RecursionError",
+      "code": "def power(base, exp):\n    return base * power(base, exp - 1)\n",
+      "rule": "missing-base-case"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def power(base, exp):\n    return 1 if exp == 0 else base * power(base, exp - 1)\n",
+    "def power(base, exp):\n    if exp <= 0:\n        return 1\n    if exp % 2 == 0:\n        half = power(base, exp // 2)\n        return half * half\n    return base * power(base, exp - 1)\n"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/coupon-count-by-opening-peak",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Coupon count by opening peak"
+    }
+  },
+  "examples": [
+    {
+      "expression": "couponCounts [[2, 5, 1], [1, 3], [], [4]]",
+      "expected": "[1, 0, 0, 0]"
+    },
+    {
+      "expression": "couponCounts [[2, 3, 3, 2]]",
+      "expected": "[2]"
+    },
+    {
+      "expression": "couponCounts []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Vetoes rows whose endpoints tie",
+      "code": "def couponCounts (rows : List (List Nat)) : List Nat :=\n  rows.map fun row =>\n    match row with\n    | [] => 0\n    | first :: rest =>\n      if rest.getLastD first ≥ first then 0\n      else rest.countP (· > first)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Vetoes rows whose endpoints tie.",
+            "why": "Using >= vetoes rows where the last reading equals the first, instead of only when it is strictly greater.",
+            "hints": [
+              "Try a row with tied endpoints and a higher middle reading.",
+              "When does the last reading veto a row?",
+              "The last reading must be strictly higher to veto."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def couponCounts (rows : List (List Nat)) : List Nat :=\n  rows.map fun row =>\n    let result := row.foldl (fun (state : Option (Nat × Nat × Bool)) value =>\n      match state with\n      | none => some (value, 0, false)\n      | some (first, count, _) =>\n        some (first, count + if value > first then 1 else 0, value > first)) none\n    match result with\n    | some (_, count, false) => count\n    | _ => 0\n",
+    "def couponCounts (rows : List (List Nat)) : List Nat :=\n  rows.map fun row =>\n    match row.head?, row.reverse.head? with\n    | some first, some last =>\n      if last ≤ first then ((row.mergeSort (· ≥ ·)).takeWhile (· > first)).length else 0\n    | _, _ => 0\n"
+  ]
+}

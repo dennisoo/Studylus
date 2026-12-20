@@ -1,0 +1,39 @@
+{
+  "id": "intermediate/graphs/01-python-understand",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#dict.setdefault",
+    "https://docs.python.org/3/library/collections.html#collections.deque",
+    "https://docs.python.org/3/library/collections.html#collections.defaultdict",
+    "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit",
+    "https://xlinux.nist.gov/dads/HTML/depthfirst.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Graphs in Python",
+      "term": "dict of lists and set",
+      "termSummary": "A `dict` maps each node to the list of its neighbors, and a `set` holds the seen nodes. Breadth-first search keeps the waiting nodes in a `deque`. Depth-first search uses recursion or a `list` as a stack.",
+      "tryPrompt": "Start with `visit(\"d\")` instead. Predict the order first, then click Show steps. Which calls are waiting when `e` is visited?",
+      "stepNotes": {
+        "1": "The graph as an adjacency list: each node with its neighbors.",
+        "8": "No node has been seen yet.",
+        "12": "Mark the node before anything else. Otherwise the search would run in circles.",
+        "13": "This node is being visited now.",
+        "14": "Look at each neighbor of this node.",
+        "15": "Is this neighbor new?",
+        "16": "Yes. Visit it completely, with everything behind it. This call waits until then.",
+        "19": "Start the search at `a`."
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "javascript/pz-logic-state/03-robot-position",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/switch"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Track 2D grid moves"
+    }
+  },
+  "examples": [
+    {
+      "expression": "finalPosition(['U', 'R', 'R', 'D'])",
+      "expected": "[2, 0]"
+    },
+    {
+      "expression": "finalPosition([])",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "string[]",
+      "example": "['U', 'R', 'R', 'D']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning inside the loop stops after the first command",
+      "code": "function finalPosition(commands) {\n  let x = 0;\n  let y = 0;\n  for (const cmd of commands) {\n    if (cmd === \"U\") y += 1;\n    else if (cmd === \"D\") y -= 1;\n    else if (cmd === \"R\") x += 1;\n    else if (cmd === \"L\") x -= 1;\n    return [x, y];\n  }\n  return [x, y];\n}",
+      "rule": "early-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function finalPosition(commands) {\n  const deltas = { U: [0, 1], D: [0, -1], L: [-1, 0], R: [1, 0] };\n  let x = 0;\n  let y = 0;\n  for (const cmd of commands) {\n    const d = Object.hasOwn(deltas, cmd) ? deltas[cmd] : null;\n    if (d) {\n      x += d[0];\n      y += d[1];\n    }\n  }\n  return [x, y];\n}",
+    "function finalPosition(commands) {\n  let pos = [0, 0];\n  for (const cmd of commands) {\n    switch (cmd) {\n      case \"U\": pos = [pos[0], pos[1] + 1]; break;\n      case \"D\": pos = [pos[0], pos[1] - 1]; break;\n      case \"R\": pos = [pos[0] + 1, pos[1]]; break;\n      case \"L\": pos = [pos[0] - 1, pos[1]]; break;\n    }\n  }\n  return pos;\n}"
+  ]
+}

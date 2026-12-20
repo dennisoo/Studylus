@@ -1,0 +1,34 @@
+{
+  "id": "javascript/syntax-pitfalls",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/conditions/01-understand",
+    "kind": "beginner"
+  },
+  "i18n": {
+    "en": {
+      "title": "Common JS pitfalls",
+      "summary": "Numeric sort comparators, in-place mutation vs toSorted, NaN checks, and reference aliasing."
+    }
+  },
+  "understand": [
+    "01-overview"
+  ],
+  "predict": [
+    "02a-predict-sort-mutation",
+    "02b-predict-nan-coercion"
+  ],
+  "write": [
+    "03-top-scores",
+    "04-filter-valid-numbers",
+    "05-fix-numeric-sort"
+  ],
+  "prove": [
+    "06-exam-safe-max",
+    "07-exam-make-counter-grid"
+  ]
+}

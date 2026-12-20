@@ -1,0 +1,27 @@
+{
+  "id": "lean/fp-interpreter/02-values-and-errors",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/One-API___-Many-Applications/#example-except-monad",
+    "https://lean-lang.org/doc/reference/4.27.0/Functors___-Monads-and--do--Notation/Varieties-of-Monads/#exception-monads"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Values and errors",
+      "term": "Except",
+      "termSummary": "`Except String Value` is either `.ok value` or `.error message`. An interpreter passes an error on by matching on the result of each part. When several parts can fail, the order of evaluation decides which error is reported.",
+      "tryPrompt": "At the bottom of the editor, add `#eval eval [] (.add (.bool true) (.bool false))` and run it. Which error do you get? Then add `#eval eval [] (.less (.var \"p\") (.bool true))` and find out which of the two errors the `less` arm reports, and why.",
+      "stepNotes": {},
+      "simplified": "Errors are passed on with `match`; Lean has a shorter notation for this, which comes later in the course. The interpreter checks kinds while it runs, it has no separate type check."
+    }
+  }
+}

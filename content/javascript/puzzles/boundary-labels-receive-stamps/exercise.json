@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/boundary-labels-receive-stamps",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Boundary labels receive stamps"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stampPairs([\"a\", \"b\", \"b\", \"a\"])",
+      "expected": "[]"
+    },
+    {
+      "expression": "stampPairs([\"b\", \"b\", \"a\", \"c\", \"c\", \"d\"])",
+      "expected": "[0, 1, 3, 4]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "string[]",
+      "example": "[\"a\", \"b\", \"b\", \"a\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows matching outside neighbors",
+      "code": "function stampPairs(labels) {\n  const marked = [];\n  for (let i = 0; i + 1 < labels.length; i += 1) {\n    const label = labels[i];\n    const a = labels[i - 1];\n    const b = labels[i + 2];\n    if (label !== labels[i + 1] || label === a || label === b) continue;\n    marked.push(i,i + 1);\n  }\n  return marked;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A pair can count despite being enclosed by identical labels.",
+            "why": "The two outside values are not compared.",
+            "hints": [
+              "Try an equal pair with the same label on both outside positions.",
+              "How can neighbors block a pair even if neither equals the pair?",
+              "Reject the pair when both outside neighbors exist and are equal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function stampPairs(labels) {\n  const groups = [];\n  for (const [index,label] of labels.entries()) {\n    const previous = groups.at(-1);\n    if (previous?.label === label) previous.size += 1;\n    else groups.push({ label,start:index,size:1 });\n  }\n  return groups.flatMap(({ start,size },i) => size === 2 &&\n    (!groups[i - 1] || !groups[i + 1] || groups[i - 1].label !== groups[i + 1].label) ? [start,start + 1] : [],\n  );\n}\n",
+    "function stampPairs(labels) {\n  const positions = new Map();\n  for (const [index,label] of labels.entries()) {\n    if (!positions.has(label)) positions.set(label,[]);\n    positions.get(label).push(index);\n  }\n  const stamps = [];\n  for (const locations of positions.values()) {\n    for (let i = 0; i + 1 < locations.length; i += 1) {\n      const at = locations[i];\n      if (locations[i + 1] !== at + 1 || locations[i - 1] === at - 1 || locations[i + 2] === at + 2) continue;\n      if (at > 0 && at + 2 < labels.length && labels[at - 1] === labels[at + 2]) continue;\n      stamps.push(at,at + 1);\n    }\n  }\n  return stamps.sort((a,b) => a - b);\n}\n"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "python/kl-pytest/02a-predict-raises",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pytest"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pytest.org/en/stable/how-to/assert.html",
+    "https://docs.pytest.org/en/stable/reference/reference.html"
+  ],
+  "expectedOutput": "A 7\nD\n",
+  "i18n": {
+    "en": {
+      "title": "Which lines run inside the raises block?",
+      "explanation": "`parse_age(\"7\")` works, so `A 7` is printed. `parse_age(\"-1\")` raises the `ValueError` before its `print` can show anything, and the exception ends the whole block. `C` is never reached. `pytest.raises` expected exactly this error, so the program goes on after the block and prints `D`."
+    }
+  }
+}

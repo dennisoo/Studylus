@@ -1,0 +1,73 @@
+{
+  "id": "python/cards/12-merge-counts",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Sum two count dictionaries"
+    }
+  },
+  "examples": [
+    {
+      "expression": "merge_counts({'a': 2, 'b': 1}, {'b': 3, 'c': 4})",
+      "expected": "{'a': 2, 'b': 4, 'c': 4}"
+    },
+    {
+      "expression": "merge_counts({}, {})",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "dict[str, int]",
+      "example": "{'a': 2, 'b': 1}"
+    },
+    {
+      "name": "right",
+      "type": "dict[str, int]",
+      "example": "{'b': 3, 'c': 4}"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Overwriting left[key] instead of adding",
+      "code": "def merge_counts(left, right):\n    merged = left.copy()\n    for key, value in right.items():\n        merged[key] = value\n    return merged",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This overwrites `merged[key]` instead of adding the existing count.",
+            "why": "Keys present in both `left` and `right` should have their values summed.",
+            "hints": [
+              "What happens to `\"b\"` when `left` has `1` and `right` has `3`?",
+              "Read the current count with `merged.get(key, 0)` first.",
+              "Set `merged[key] = merged.get(key, 0) + value`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def merge_counts(left, right):\n    merged = {}\n    for key in set(left) | set(right):\n        merged[key] = left.get(key, 0) + right.get(key, 0)\n    return merged",
+    "def merge_counts(left, right):\n    result = dict(left)\n    for key in right:\n        result[key] = result.get(key, 0) + right[key]\n    return result"
+  ]
+}

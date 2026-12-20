@@ -1,0 +1,6 @@
+#eval Studylus.check "restoreSeats [some 7,none,some 2,none] 1" (restoreSeats [some 7,none,some 2,none] 1) ([some 7, none, some 2, some 2])
+#eval Studylus.check "restoreSeats [some 5,none,none] 0" (restoreSeats [some 5,none,none] 0) ([some 5, some 5, some 5])
+#eval Studylus.check "restoreSeats [some 4,none] 3" (restoreSeats [some 4,none] 3) ([some 4, none])
+#eval Studylus.check "restoreSeats [some 9,none,none,some 2,none] 2" (restoreSeats [some 9,none,none,some 2,none] 2) ([some 9, none, none, some 2, some 2])
+#eval Studylus.check "restoreSeats [none,none] 0" (restoreSeats [none,none] 0) ([none, none])
+#eval Studylus.check "restoreSeats [] 0" (restoreSeats [] 0) ([])

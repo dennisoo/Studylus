@@ -1,0 +1,7 @@
+#eval Studylus.check "laneBill [(0, 9, 8), (9, 0, 3), (0, 9, 7)]" (laneBill [(0, 9, 8), (9, 0, 3), (0, 9, 7)]) (3)
+#eval Studylus.check "laneBill [(7, 1, 20), (0, 9, 200)]" (laneBill [(7, 1, 20), (0, 9, 200)]) (1)
+#eval Studylus.check "laneBill []" (laneBill []) (0)
+#eval Studylus.check "laneBill [(5, 4, 30)]" (laneBill [(5, 4, 30)]) (4)
+#eval Studylus.check "laneBill [(0, 8, 0), (8, 0, 11), (0, 8, 2)]" (laneBill [(0, 8, 0), (8, 0, 11), (0, 8, 2)]) (8)
+#eval Studylus.check "laneBill [(2, 2, 3), (2, 2, 8)]" (laneBill [(2, 2, 3), (2, 2, 8)]) (4)
+#eval Studylus.check "laneBill [(0, 20, 1), (20, 0, 3), (0, 20, 4), (20, 0, 100)]" (laneBill [(0, 20, 1), (20, 0, 3), (0, 20, 4), (20, 0, 100)]) (7)

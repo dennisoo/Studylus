@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-basics/02a-predict-division",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#numbers"
+  ],
+  "expectedOutput": "3.5\n3\n-4\nTrue\n",
+  "i18n": {
+    "en": {
+      "title": "Division and powers",
+      "explanation": "`/` yields float `3.5`, `//` floors toward negative infinity (`-4` for `-7 // 2`), and `**` raises to a power."
+    }
+  }
+}

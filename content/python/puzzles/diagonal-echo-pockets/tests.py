@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("eyes('a.b/.../b.a')", lambda: mod.eyes('a.b/.../b.a'), 1)
+    case("eyes('a.b./..../b.../...a')", lambda: mod.eyes('a.b./..../b.../...a'), 1)
+    case("eyes('')", lambda: mod.eyes(''), 0)
+    case("eyes('.')", lambda: mod.eyes('.'), 0)
+    case("eyes('a.a/.../a.a')", lambda: mod.eyes('a.a/.../a.a'), 0)
+    case("eyes('..b/.../b..')", lambda: mod.eyes('..b/.../b..'), 0)
+    case("eyes('a.b/.z./b.a')", lambda: mod.eyes('a.b/.z./b.a'), 0)
+    case("eyes('b.../.a.b/..../.b.a')", lambda: mod.eyes('b.../.a.b/..../.b.a'), 1)
+    case("eyes('a.ba.b/....../b.ab.a')", lambda: mod.eyes('a.ba.b/....../b.ab.a'), 2)

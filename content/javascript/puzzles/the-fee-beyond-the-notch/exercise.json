@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/the-fee-beyond-the-notch",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "The fee beyond the notch"
+    }
+  },
+  "examples": [
+    {
+      "expression": "creditBeyond(9, 3, 7, 4)",
+      "expected": "12"
+    },
+    {
+      "expression": "creditBeyond(4, 5, 1, 6)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "count",
+      "type": "number",
+      "example": "9"
+    },
+    {
+      "name": "reserve",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "cap",
+      "type": "number",
+      "example": "7"
+    },
+    {
+      "name": "rate",
+      "type": "number",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Pays credit on the cap itself",
+      "code": "function creditBeyond(count, reserve, cap, rate) {\n  const last = Math.min(count, cap);\n  return Math.max(0, last - reserve) * rate;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The unit numbered equal to cap is wrongly credited.",
+            "why": "Math.min(count, cap) includes cap instead of stopping at cap - 1.",
+            "hints": [
+              "Try processing a unit numbered exactly at the cap.",
+              "This endpoint is outside the earning range.",
+              "Use the last allowed unit strictly below cap."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function creditBeyond(count, reserve, cap, rate) {\n  let total = 0;\n  for (let unit = 1; unit <= count && unit < cap; unit += 1) {\n    if (unit > reserve) {\n      total += rate;\n    }\n  }\n  return total;\n}\n",
+    "function creditBeyond(count, reserve, cap, rate) {\n  const paidAfter = firstExcluded =>\n    firstExcluded >= count ? 0 : (count - firstExcluded) * rate;\n  const through = paidAfter(reserve);\n  return Math.max(0, through - paidAfter(Math.max(0, cap - 1)));\n}\n"
+  ]
+}

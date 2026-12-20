@@ -1,0 +1,61 @@
+{
+  "id": "lean/pz-state-search/06-exam-robot-corridor",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Guide a corridor robot"
+    }
+  },
+  "examples": [
+    {
+      "expression": "corridorRun 2 [] [.walk 4]",
+      "expected": "(2, true, 2)"
+    },
+    {
+      "expression": "corridorRun 4 [2, 2] [.walk 3, .turn, .walk 1]",
+      "expected": "(0, false, 2)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A rejected step turns the robot",
+      "code": "inductive CorridorCmd where\n  | turn\n  | walk (steps : Nat)\n  deriving Repr, BEq\n\ndef corridorRun (last : Nat) (blocked : List Nat) (commands : List CorridorCmd) :\n    Nat × Bool × Nat :=\n  let forward := fun (s : Nat × Bool × Nat) =>\n    let (pos, right, misses) := s\n    let allowed := if right then pos < last else pos > 0\n    let dest := if right then pos + 1 else pos - 1\n    if allowed && !(blocked.contains dest) then (dest, right, misses)\n    else (pos, !right, misses + 1)\n  commands.foldl (fun (s : Nat × Bool × Nat) cmd =>\n    match cmd with\n    | .turn => (s.1, !s.2.1, s.2.2)\n    | .walk n => Nat.repeat forward n s) (0, true, 0)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "The collision branch flips the direction.",
+            "why": "Only a turn command may change the direction.",
+            "hints": [
+              "Try walking once in a corridor with just one cell.",
+              "What should stay the same after a rejection?",
+              "Preserve the old direction in the rejected state."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive CorridorCmd where\n  | turn\n  | walk (steps : Nat)\n  deriving Repr, BEq\n\ndef corridorRun (last : Nat) (blocked : List Nat) (commands : List CorridorCmd) :\n    Nat × Bool × Nat :=\n  let rec walk (right : Bool) (pos misses : Nat) : Nat -> Nat × Nat\n    | 0 => (pos, misses)\n    | n + 1 =>\n      let target : Option Nat := if right then\n        if pos < last then some (pos + 1) else none\n      else if pos == 0 then none else some (pos - 1)\n      match target with\n      | none => walk right pos (misses + 1) n\n      | some dest =>\n        if blocked.contains dest then walk right pos (misses + 1) n\n        else walk right dest misses n\n  let rec drive (pos : Nat) (right : Bool) (misses : Nat) :\n      List CorridorCmd -> Nat × Bool × Nat\n    | [] => (pos, right, misses)\n    | .turn :: rest => drive pos (!right) misses rest\n    | .walk n :: rest =>\n      let (next, total) := walk right pos misses n\n      drive next right total rest\n  drive 0 true 0 commands",
+    "inductive CorridorCmd where\n  | turn\n  | walk (steps : Nat)\n  deriving Repr, BEq\n\ndef nextCell (last : Nat) (blocked : List Nat) (right : Bool) (pos : Nat) : Option Nat := do\n  guard (if right then pos < last else 0 < pos)\n  let cell := if right then pos + 1 else pos - 1\n  guard (!blocked.contains cell)\n  return cell\n\ndef corridorRun (last : Nat) (blocked : List Nat) (commands : List CorridorCmd) : Nat × Bool × Nat :=\n  commands.foldl (fun (state : Nat × Bool × Nat) command =>\n    match command with\n    | .turn => (state.1, !state.2.1, state.2.2)\n    | .walk n =>\n      (List.range n).foldl (fun (s : Nat × Bool × Nat) _ =>\n        match nextCell last blocked s.2.1 s.1 with\n        | some cell => (cell, s.2)\n        | none => (s.1, s.2.1, s.2.2 + 1)) state) (0, true, 0)"
+  ]
+}

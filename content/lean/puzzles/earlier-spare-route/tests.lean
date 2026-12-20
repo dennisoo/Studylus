@@ -1,0 +1,5 @@
+#eval Studylus.check "spareLeg [[9,2,9],[0,9,9,1]] 9" (spareLeg [[9,2,9],[0,9,9,1]] 9) (some (1, 1))
+#eval Studylus.check "spareLeg [[],[5],[5,5]] 5" (spareLeg [[],[5],[5,5]] 5) (none)
+#eval Studylus.check "spareLeg [] 3" (spareLeg [] 3) (none)
+#eval Studylus.check "spareLeg [[0,1,1,0],[0,1,0]] 1" (spareLeg [[0,1,1,0],[0,1,0]] 1) (some (0,1))
+#eval Studylus.check "spareLeg [[1,0],[0,1,0]] 1" (spareLeg [[1,0],[0,1,0]] 1) (some (1,1))

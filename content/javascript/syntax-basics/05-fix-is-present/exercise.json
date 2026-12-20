@@ -1,0 +1,74 @@
+{
+  "id": "javascript/syntax-basics/05-fix-is-present",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Glossary/Falsy"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Fix the presence check"
+    }
+  },
+  "examples": [
+    {
+      "expression": "isPresent(0)",
+      "expected": "true"
+    },
+    {
+      "expression": "isPresent(null)",
+      "expected": "false"
+    },
+    {
+      "expression": "isPresent(undefined)",
+      "expected": "false"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "any",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Relying on truthiness rejects 0, empty string, and false",
+      "code": "function isPresent(value) {\n  if (value) {\n    return true;\n  }\n  return false;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`if (value)` treats `0`, `\"\"`, and `false` as absent because they are falsy.",
+            "why": "Truthiness tests whether a value converts to `false`, not whether it is `null` or `undefined`.",
+            "hints": [
+              "What does `Boolean(0)` return in JavaScript?",
+              "You only want to reject `null` and `undefined`.",
+              "Return `value !== null && value !== undefined`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function isPresent(value) {\n  if (value === null || value === undefined) {\n    return false;\n  }\n  return true;\n}",
+    "function isPresent(value) {\n  return (value ?? null) !== null;\n}"
+  ]
+}

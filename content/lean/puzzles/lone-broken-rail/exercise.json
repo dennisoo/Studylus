@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/lone-broken-rail",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Lone broken rail"
+    }
+  },
+  "examples": [
+    {
+      "expression": "brokenRails [[some true, some false],[some false, none],[some false, some true]]",
+      "expected": "[0]"
+    },
+    {
+      "expression": "brokenRails [[some true],[],[some false]]",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Joins bits across a missing row",
+      "code": "def brokenRails (board : List (List (Option Bool))) : List Nat := \n  let width := board.foldl (fun w line => max w line.length) 0\n  (List.range width).filter fun c =>\n    let column := board.filterMap fun line => (line[c]?).join\n    ((column.zip (column.drop 1)).countP fun (a,b) => a != b) == 1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Removes empty and missing cells before checking adjacent rows.",
+            "why": "Using filterMap collapses gaps, pairing non-adjacent rows as if they were neighbors.",
+            "hints": [
+              "Try two different bits with a missing cell between them.",
+              "Does dropping a missing cell change which rows are adjacent?",
+              "Keep missing entries when comparing neighboring rows."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def brokenRails (board : List (List (Option Bool))) : List Nat := \n  let width := board.foldl (fun w line => max w line.length) 0\n  (List.range width).filter fun c =>\n    let (_,hits) := board.foldl (fun (older,hits) line =>\n      let bit := (line[c]?).join\n      match older, bit with\n      | some a, some b => (bit, if a == b then hits else hits + 1)\n      | _, _ => (bit,hits)) ((none : Option Bool), (0 : Nat))\n    hits == 1\n",
+    "def brokenRails (board : List (List (Option Bool))) : List Nat := \n  let tally := board.zip (board.drop 1) |>.flatMap fun (first,second) =>\n    (first.zip second).zipIdx.filterMap fun ((a,b),c) =>\n      match a,b with\n      | some x, some y => if x != y then some c else none\n      | _, _ => none\n  let width := board.foldl (fun w line => max w line.length) 0\n  (List.range width).filter fun c => tally.count c == 1\n"
+  ]
+}

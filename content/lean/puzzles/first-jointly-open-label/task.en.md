@@ -1,0 +1,1 @@
+Use `openBadge badges first second reserved` to return the slot of the first qualifying badge. Each badge gives day and slot. The day must appear in both opening lists `first` and `second`. The slot must not be reserved. Use badge input order. Return `none` if no badge qualifies.

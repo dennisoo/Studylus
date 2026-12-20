@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/a-notch-can-roll-upward",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "A notch can roll upward"
+    }
+  },
+  "examples": [
+    {
+      "expression": "notchPositions(3, 2, 5, [-3, 0, 4])",
+      "expected": "[[2, 4], [3, 2], [4, 1]]"
+    },
+    {
+      "expression": "notchPositions(0, 0, 3, [-3, -1])",
+      "expected": "[[-1, 0], [-1, 2]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "cycle",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "position",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "example": "5"
+    },
+    {
+      "name": "offsets",
+      "type": "number[]",
+      "example": "[-3, 0, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Truncates negative cycle shifts toward zero",
+      "code": "function notchPositions(cycle, position, width, offsets) {\n  return offsets.map(offset => {\n    const raw = position + offset;\n    const shift = Math.trunc(raw / width);\n    return [cycle + shift, raw - shift * width];\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Move one notch left from notch zero.",
+            "why": "The result belongs to the previous cycle.",
+            "hints": [
+              "Move one notch left from notch zero.",
+              "The result belongs to the previous cycle.",
+              "Round the cycle quotient toward negative infinity, not toward zero."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function notchPositions(cycle, position, width, offsets) {\n  return offsets.map(offset => {\n    const raw = position + offset;\n    const notch = ((raw % width) + width) % width;\n    return [cycle + (raw - notch) / width, notch];\n  });\n}\n",
+    "function notchPositions(cycle, position, width, offsets) {\n  const result = [];\n  for (const offset of offsets) {\n    const blocks = Math.trunc(offset / width);\n    const spare = offset - blocks * width;\n    const place = position + spare;\n    if (place < 0) {\n      result.push([cycle + blocks - 1, place + width]);\n    } else if (place >= width) {\n      result.push([cycle + blocks + 1, place - width]);\n    } else {\n      result.push([cycle + blocks, place]);\n    }\n  }\n  return result;\n}\n"
+  ]
+}

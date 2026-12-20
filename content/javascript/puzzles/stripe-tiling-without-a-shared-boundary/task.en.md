@@ -1,0 +1,1 @@
+`stripeArea(board)` gets a rectangular grid of zeros and ones written as strings. Return the largest area of a nonempty rectangular section in which each row uses only one digit and consecutive rows use different digits. A one-row rectangle is allowed. Return zero if there is no cell. Each dimension is at most 200.

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/cancel-pairs-under-a-quota",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Cancel pairs under a quota"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bestCancellation [(1,-5),(2,2),(2,2),(1,-5)] 2",
+      "expected": "0"
+    },
+    {
+      "expression": "bestCancellation [(1,-5),(2,2),(2,2),(1,-5)] 1",
+      "expected": "-6"
+    },
+    {
+      "expression": "bestCancellation [(1,4),(1,4),(2,-2),(2,-3)] 1",
+      "expected": "8"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only considers pairs already adjacent in the input",
+      "code": "def bestCancellation (cards : List (Nat × Int)) (quota : Nat) : Int := Id.run do\n  let data := cards.toArray\n  let n := data.size\n  let mut clear := Array.replicate (n + 1) (Array.replicate (n + 1) false)\n  for i in [:n + 1] do clear := clear.modify i (fun row => row.set! i true)\n  for length in [1:n + 1] do\n    for start in [:n - length + 1] do\n      let finish := start + length\n      for other in [start + 1:min finish (start + 2)] do\n        if data[start]!.1 == data[other]!.1 && clear[start + 1]![other]! &&\n            clear[other + 1]![finish]! then\n          clear := clear.modify start (fun row => row.set! finish true)\n          break\n  let mut best := Array.replicate (n + 1) (Array.replicate (quota + 1) (0 : Int))\n  for finish in [1:n + 1] do\n    for credit in [:quota + 1] do\n      let mut score := best[finish - 1]![credit]! + data[finish - 1]!.2\n      for start in [:finish] do\n        let needed := (finish - start) / 2\n        if needed ≤ credit && clear[start]![finish]! then\n          score := max score best[start]![credit - needed]!\n      best := best.modify finish (fun row => row.set! credit score)\n  return best[n]![quota]!\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Only considers pairs already adjacent in the input.",
+            "why": "A successful cancellation can bring originally separated cards together, but the code only checks immediate original neighbors.",
+            "hints": [
+              "Try a matching outer pair with another removable pair inside it.",
+              "Can cards that were not adjacent originally become adjacent?",
+              "Include cases where all cards between two matching endpoints can first be cancelled."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bestCancellation (cards : List (Nat × Int)) (quota : Nat) : Int :=\n  let rec search (fuel : Nat) (live : List (Nat × Int)) : Int :=\n    let total := (live.map Prod.snd).sum\n    match fuel with\n    | 0 => total\n    | fuel + 1 =>\n      ((live.zip (live.drop 1)).zipIdx).foldl (fun best ((a, b), index) =>\n        if a.1 == b.1 then\n          max best (search fuel (live.take index ++ live.drop (index + 2))) else best) total\n  search quota cards\n",
+    "def bestCancellation (cards : List (Nat × Int)) (quota : Nat) : Int := Id.run do\n  let mut best := (cards.map Prod.snd).sum\n  for mask in [:2 ^ cards.length] do\n    let mut buffer : List Nat := []\n    let mut good := true\n    let mut score := (0 : Int)\n    let mut removed := 0\n    for ((label, value), index) in cards.zipIdx do\n      if mask / 2 ^ index % 2 == 1 then\n        if !buffer.isEmpty then\n          good := false\n          break\n        score := score + value\n      else\n        removed := removed + 1\n        match buffer with\n        | head :: tail => buffer := if head == label then tail else label :: buffer\n        | [] => buffer := [label]\n    if good && buffer.isEmpty && removed ≤ 2 * quota then best := max best score\n  return best\n"
+  ]
+}

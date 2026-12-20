@@ -1,0 +1,80 @@
+{
+  "id": "javascript/puzzles/the-ledger-with-a-running-grace",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "The ledger with a running grace"
+    }
+  },
+  "examples": [
+    {
+      "expression": "grace([1, 3], [1, 1], 3)",
+      "expected": "[1, 0]"
+    },
+    {
+      "expression": "grace([0, 0], [2, 1], 3)",
+      "expected": "[0, 0]"
+    },
+    {
+      "expression": "grace([0, 0], [1, 1], 3)",
+      "expected": "[0, 3]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "tolls",
+      "type": "number[]",
+      "example": "[1, 3]"
+    },
+    {
+      "name": "legs",
+      "type": "number[]",
+      "example": "[1, 1]"
+    },
+    {
+      "name": "credit",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Carries surplus through an entire single-leg lap",
+      "code": "function grace(tolls, legs, credit) {\n  const size = tolls.length;\n  const oneLap = tolls.reduce((sum, toll) => sum + toll, 0);\n  let position = 0;\n  let paid = 0;\n  let spare = credit;\n  for (const distance of legs) {\n    const leftover = distance % size;\n    let bill = Math.floor(distance / size) * oneLap;\n    for (let i = 0; i < leftover; i += 1) bill += tolls[(position + i) % size];\n    position = (position + leftover) % size;\n    const used = Math.min(spare, bill);\n    paid += bill - used;\n    spare = spare - used;\n  }\n  return [paid, spare];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "Carries surplus through an entire single-leg lap.",
+            "why": "A leg lasting a complete lap expires leftover credit even if no toll consumed it.",
+            "hints": [
+              "Try one full lap of zero tolls with positive credit.",
+              "Can the credit survive that leg?",
+              "Reset unused credit once a single leg completes at least a lap."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function grace(tolls, legs, credit) {\n  let now = 0;\n  let due = 0;\n  let free = credit;\n  const size = tolls.length;\n  for (const leg of legs) {\n    let bill = 0;\n    for (let slot = 0; slot < size; slot += 1) {\n      const offset = (slot + size - now) % size;\n      if (offset < leg) bill += (1 + Math.floor((leg - offset - 1) / size)) * tolls[slot];\n    }\n    due += Math.max(0, bill - free);\n    free = leg >= size ? 0 : Math.max(0, free - bill);\n    now = (now + leg) % size;\n  }\n  return [due, free];\n}\n",
+    "function grace(tolls, legs, credit) {\n  const prefix = [0];\n  for (const toll of tolls) prefix.push(prefix.at(-1) + toll);\n  const length = tolls.length;\n  const cumulative = (steps) => (\n    Math.floor(steps / length) * prefix.at(-1) + prefix[steps % length]\n  );\n  const firstLapse = legs.findIndex((lengthOfLeg) => lengthOfLeg >= length);\n  const totalSteps = legs.reduce((sum, leg) => sum + leg, 0);\n  const refundableSteps = firstLapse < 0 ? totalSteps : legs.slice(0, firstLapse + 1)\n    .reduce((sum, leg) => sum + leg, 0);\n  const used = Math.min(credit, cumulative(refundableSteps));\n  return [cumulative(totalSteps) - used, firstLapse < 0 ? credit - used : 0];\n}\n"
+  ]
+}

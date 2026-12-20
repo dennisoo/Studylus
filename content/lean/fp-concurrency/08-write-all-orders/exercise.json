@@ -1,0 +1,107 @@
+{
+  "id": "lean/fp-concurrency/08-write-all-orders",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Mutable-References/",
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Concurrency (bonus)",
+      "title": "Try every order"
+    }
+  },
+  "examples": [
+    {
+      "expression": "interleavings [1, 2] [3]",
+      "expected": "[[1, 2, 3], [1, 3, 2], [3, 1, 2]]"
+    },
+    {
+      "expression": "play 10 [(.a, .read), (.b, .read), (.a, .write 1), (.b, .write 5)]",
+      "expected": "15"
+    },
+    {
+      "expression": "finals 10 [.read, .write 1] [.read, .write 5]",
+      "expected": "[11, 15, 16]"
+    },
+    {
+      "expression": "hasRace 10 [.read, .write 1] [.read]",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only the two orders without mixing are tried",
+      "code": "inductive Step where\n  | read\n  | write (k : Nat)\n  deriving Repr, BEq\n\ninductive Who where\n  | a\n  | b\n  deriving Repr, BEq\n\ndef interleavings {α : Type} : List α -> List α -> List (List α)\n  | [], ys => [ys]\n  | xs, [] => [xs]\n  | xs, ys => [xs ++ ys, ys ++ xs]\n\ndef play (start : Nat) (order : List (Who × Step)) : Nat :=\n  go start 0 0 order\nwhere\n  go (shared ownA ownB : Nat) : List (Who × Step) -> Nat\n    | [] => shared\n    | (.a, .read) :: rest => go shared shared ownB rest\n    | (.b, .read) :: rest => go shared ownA shared rest\n    | (.a, .write k) :: rest => go (ownA + k) ownA ownB rest\n    | (.b, .write k) :: rest => go (ownB + k) ownA ownB rest\n\ndef finals (start : Nat) (xs ys : List Step) : List Nat :=\n  let orders := interleavings (xs.map (fun s => (Who.a, s))) (ys.map (fun s => (Who.b, s)))\n  ((orders.map (play start)).eraseDups).mergeSort\n\ndef hasRace (start : Nat) (xs ys : List Step) : Bool :=\n  (finals start xs ys).length > 1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "Your list has only the orders in which one task is finished before the other one begins.",
+            "why": "These are exactly the two orders in which nothing goes wrong. Race conditions happen when the steps are mixed.",
+            "hints": [
+              "Which mix is missing in `interleavings [1, 2] [3]`?",
+              "Which items can be the first of a mix? What is left to mix after it?",
+              "Put `x` in front of all mixes of `xs` and `y :: ys`, and `y` in front of all mixes of `x :: xs` and `ys`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Both tasks use the same memory",
+      "code": "inductive Step where\n  | read\n  | write (k : Nat)\n  deriving Repr, BEq\n\ninductive Who where\n  | a\n  | b\n  deriving Repr, BEq\n\ndef interleavings {α : Type} : List α -> List α -> List (List α)\n  | [], ys => [ys]\n  | xs, [] => [xs]\n  | x :: xs, y :: ys =>\n    (interleavings xs (y :: ys)).map (fun mix => x :: mix) ++\n      (interleavings (x :: xs) ys).map (fun mix => y :: mix)\n\ndef play (start : Nat) (order : List (Who × Step)) : Nat :=\n  go start 0 0 order\nwhere\n  go (shared ownA ownB : Nat) : List (Who × Step) -> Nat\n    | [] => shared\n    | (.a, .read) :: rest => go shared shared ownB rest\n    | (.b, .read) :: rest => go shared shared ownB rest\n    | (.a, .write k) :: rest => go (ownA + k) ownA ownB rest\n    | (.b, .write k) :: rest => go (ownA + k) ownA ownB rest\n\ndef finals (start : Nat) (xs ys : List Step) : List Nat :=\n  let orders := interleavings (xs.map (fun s => (Who.a, s))) (ys.map (fun s => (Who.b, s)))\n  ((orders.map (play start)).eraseDups).mergeSort\n\ndef hasRace (start : Nat) (xs ys : List Step) : Bool :=\n  (finals start xs ys).length > 1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "A `.read` of `b` overwrites what `a` has read.",
+            "why": "Each task has its own copy. The lost update comes from the fact that `a` still has an old number while the shared one has changed.",
+            "hints": [
+              "What is `play 10 [(.a, .read), (.b, .read), (.b, .write 5), (.a, .write 1)]`?",
+              "How many numbers does `play` have to remember besides the shared one?",
+              "Keep two numbers, one for `a` and one for `b`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A write adds to the shared number",
+      "code": "inductive Step where\n  | read\n  | write (k : Nat)\n  deriving Repr, BEq\n\ninductive Who where\n  | a\n  | b\n  deriving Repr, BEq\n\ndef interleavings {α : Type} : List α -> List α -> List (List α)\n  | [], ys => [ys]\n  | xs, [] => [xs]\n  | x :: xs, y :: ys =>\n    (interleavings xs (y :: ys)).map (fun mix => x :: mix) ++\n      (interleavings (x :: xs) ys).map (fun mix => y :: mix)\n\ndef play (start : Nat) (order : List (Who × Step)) : Nat :=\n  go start 0 0 order\nwhere\n  go (shared ownA ownB : Nat) : List (Who × Step) -> Nat\n    | [] => shared\n    | (.a, .read) :: rest => go shared shared ownB rest\n    | (.b, .read) :: rest => go shared ownA shared rest\n    | (.a, .write k) :: rest => go (shared + k) ownA ownB rest\n    | (.b, .write k) :: rest => go (shared + k) ownA ownB rest\n\ndef finals (start : Nat) (xs ys : List Step) : List Nat :=\n  let orders := interleavings (xs.map (fun s => (Who.a, s))) (ys.map (fun s => (Who.b, s)))\n  ((orders.map (play start)).eraseDups).mergeSort\n\ndef hasRace (start : Nat) (xs ys : List Step) : Bool :=\n  (finals start xs ys).length > 1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 25,
+        "i18n": {
+          "en": {
+            "what": "`.write k` adds `k` to the current shared number. That would be an atomic step without any race.",
+            "why": "The task writes **its own memory** plus `k`. This number can be old, and that is the problem the model should show.",
+            "hints": [
+              "What is `play 10 [(.a, .read), (.b, .read), (.a, .write 1), (.b, .write 5)]`?",
+              "What has `b` read, and when?",
+              "The new shared number is the own number of the task plus `k`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Step where\n  | read\n  | write (k : Nat)\n  deriving Repr, BEq\n\ninductive Who where\n  | a\n  | b\n  deriving Repr, BEq\n\ndef interleavings {α : Type} : List α -> List α -> List (List α)\n  | [], ys => [ys]\n  | xs, [] => [xs]\n  | x :: xs, y :: ys =>\n    (interleavings xs (y :: ys)).map (fun mix => x :: mix) ++\n      (interleavings (x :: xs) ys).map (fun mix => y :: mix)\n\ndef play (start : Nat) (order : List (Who × Step)) : Nat :=\n  go start 0 0 order\nwhere\n  go (shared ownA ownB : Nat) : List (Who × Step) -> Nat\n    | [] => shared\n    | (.a, .read) :: rest => go shared shared ownB rest\n    | (.b, .read) :: rest => go shared ownA shared rest\n    | (.a, .write k) :: rest => go (ownA + k) ownA ownB rest\n    | (.b, .write k) :: rest => go (ownB + k) ownA ownB rest\n\ndef finals (start : Nat) (xs ys : List Step) : List Nat :=\n  let orders := interleavings (xs.map (fun s => (Who.a, s))) (ys.map (fun s => (Who.b, s)))\n  (orders.map (play start)).mergeSort.eraseDups\n\ndef hasRace (start : Nat) (xs ys : List Step) : Bool :=\n  match finals start xs ys with\n  | _ :: _ :: _ => true\n  | _ => false\n",
+    "inductive Step where\n  | read\n  | write (k : Nat)\n  deriving Repr, BEq\n\ninductive Who where\n  | a\n  | b\n  deriving Repr, BEq\n\ndef interleavings {α : Type} : List α -> List α -> List (List α)\n  | [], ys => [ys]\n  | xs, [] => [xs]\n  | x :: xs, y :: ys =>\n    (interleavings xs (y :: ys)).map (fun mix => x :: mix) ++\n      (interleavings (x :: xs) ys).map (fun mix => y :: mix)\n\ndef play (start : Nat) (order : List (Who × Step)) : Nat :=\n  let step (state : Nat × Nat × Nat) (next : Who × Step) : Nat × Nat × Nat :=\n    let (shared, ownA, ownB) := state\n    match next with\n    | (.a, .read) => (shared, shared, ownB)\n    | (.b, .read) => (shared, ownA, shared)\n    | (.a, .write k) => (ownA + k, ownA, ownB)\n    | (.b, .write k) => (ownB + k, ownA, ownB)\n  (order.foldl step (start, 0, 0)).1\n\ndef finals (start : Nat) (xs ys : List Step) : List Nat :=\n  let orders := interleavings (xs.map (fun s => (Who.a, s))) (ys.map (fun s => (Who.b, s)))\n  ((orders.map (play start)).eraseDups).mergeSort\n\ndef hasRace (start : Nat) (xs ys : List Step) : Bool :=\n  (finals start xs ys).length > 1\n"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/extra-rail-transfers",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Extra rail transfers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "quietSections [8,2,4,8,1] 5",
+      "expected": "some 2"
+    },
+    {
+      "expression": "quietSections [8,2,8,2] 5",
+      "expected": "none"
+    },
+    {
+      "expression": "quietSections [] 0",
+      "expected": "some 0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows consecutive sections to ignore loads",
+      "code": "def quietSections (loads : List Nat) (cap : Nat) : Option Nat := Id.run do\n  let data := loads.toArray\n  let mut keep : Array (Option Nat) := (Array.replicate (data.size + 1) none).set! 0 (some 0)\n  let mut skip : Array (Option Nat) := Array.replicate (data.size + 1) none\n  let improve := fun (current candidate : Option Nat) =>\n    match current, candidate with\n    | none, _ => candidate\n    | _, none => current\n    | some a, some b => some (min a b)\n  for start in [:data.size] do\n    let mut total := 0\n    let mut largest := 0\n    for finish in [start:data.size] do\n      let n := data[finish]!\n      total := total + n\n      largest := max largest n\n      if total ≤ cap then\n        keep := keep.modify (finish + 1) (fun best =>\n          improve best (improve keep[start]! skip[start]!))\n      else if finish > start && total - largest ≤ cap then\n        skip := skip.modify (finish + 1) (fun best => improve best ((improve keep[start]! skip[start]!).map (· + 1)))\n  return improve keep[data.size]! skip[data.size]!\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "Allows consecutive sections to ignore loads.",
+            "why": "A transition into a section with an ignored load can incorrectly come from a previous section that also ignored a load.",
+            "hints": [
+              "Try two adjacent sections that each need one ignored load.",
+              "Can the previous section also have ignored something?",
+              "Allow an ignore transition only after a section that kept every load."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def quietSections (loads : List Nat) (cap : Nat) : Option Nat :=\n  let rec search (fuel : Nat) (left : List Nat) (previous : Bool) : Option Nat :=\n    match fuel, left with\n    | _, [] => some 0\n    | 0, _ => none\n    | fuel + 1, _ =>\n      ((List.range' 1 left.length).filterMap fun length =>\n        let here := left.take length\n        let later := left.drop length\n        if here.sum ≤ cap then search fuel later false\n        else if !previous && length > 1 &&\n            (here.zipIdx).any (fun (item, _) => here.sum - item ≤ cap) then\n          (search fuel later true).map (· + 1)\n        else none).min?\n  search loads.length loads false\n",
+    "def quietSections (loads : List Nat) (cap : Nat) : Option Nat := Id.run do\n  if loads.isEmpty then return some 0\n  let mut best : Option Nat := none\n  for mask in [:2 ^ (loads.length - 1)] do\n    let mut previous := false\n    let mut total := 0\n    let mut largest := 0\n    let mut length := 0\n    let mut skipped := 0\n    let mut valid := true\n    for (load, i) in loads.zipIdx do\n      total := total + load\n      largest := max largest load\n      length := length + 1\n      if i + 1 == loads.length || mask / 2 ^ i % 2 == 1 then\n        let ignore := total > cap\n        if ignore && (previous || length == 1 || total - largest > cap) then\n          valid := false\n          break\n        if ignore then skipped := skipped + 1\n        previous := ignore\n        total := 0\n        largest := 0\n        length := 0\n    if valid && skipped < best.getD (loads.length + 1) then best := some skipped\n  return best\n"
+  ]
+}

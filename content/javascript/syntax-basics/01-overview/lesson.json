@@ -1,0 +1,35 @@
+{
+  "id": "javascript/syntax-basics/01-overview",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Grammar_and_types",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality"
+  ],
+  "i18n": {
+    "en": {
+      "title": "JavaScript syntax at a glance",
+      "term": "const/let, ===, and template literals",
+      "termSummary": "JavaScript marks blocks with `{ }`, binds names with `const` or `let`, checks value and type strictly with `===`, and interpolates values via `` `${expr}` ``.",
+      "tryPrompt": "Change `raw` on line 2 to `-7 / 2` and step through to see `Math.trunc` round toward zero.",
+      "stepNotes": {
+        "1": "`const` binds a name that cannot be reassigned.",
+        "2": "Every JS number is IEEE-754 floating-point, so `/` never truncates.",
+        "3": "`Math.trunc()` drops the fractional part toward zero.",
+        "4": "`let` allows reassignment inside its block.",
+        "5": "`&&`, `||`, and `!` are the boolean operators; `===` checks value and type.",
+        "6": "Backtick template literals evaluate expressions inside `${...}`.",
+        "7": "Print the formatted text with `console.log()`."
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "javascript/cards/23-is-anagram",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Anagram check"
+    }
+  },
+  "examples": [
+    {
+      "expression": "isAnagram('Listen', 'Silent')",
+      "expected": "true"
+    },
+    {
+      "expression": "isAnagram('aab', 'abb')",
+      "expected": "false"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "string",
+      "example": "\"Listen\""
+    },
+    {
+      "name": "b",
+      "type": "string",
+      "example": "\"Silent\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checking only Set equality ignores repeated character counts",
+      "code": "function isAnagram(a, b) {\n  if (a.length !== b.length) return false;\n  const setA = new Set(a.toLowerCase());\n  const setB = new Set(b.toLowerCase());\n  return setA.size === setB.size && [...setA].every((c) => setB.has(c));\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A `Set` loses how many times each character appears.",
+            "why": "`\"aab\"` and `\"abb\"` have the same unique letters `{ \"a\", \"b\" }` and the same length, yet they are not anagrams.",
+            "hints": [
+              "What do `new Set(\"aab\")` and `new Set(\"abb\")` both contain?",
+              "Count character frequencies with a `Map` or sort both character arrays.",
+              "Use a `Map` to count occurrences, or compare `[...s.toLowerCase()].sort().join(\"\")`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function isAnagram(a, b) {\n  if (a.length !== b.length) return false;\n  const norm = (s) => [...s.toLowerCase()].sort().join(\"\");\n  return norm(a) === norm(b);\n}",
+    "function isAnagram(a, b) {\n  const x = [...a.toLowerCase()].sort().join(\"\");\n  const y = [...b.toLowerCase()].sort().join(\"\");\n  return x === y;\n}"
+  ]
+}

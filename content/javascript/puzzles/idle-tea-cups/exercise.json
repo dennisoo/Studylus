@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/idle-tea-cups",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Tea left in the pot"
+    }
+  },
+  "examples": [
+    {
+      "expression": "teaPots(3, 4, [[0,2],[3,2],[7,1]])",
+      "expected": "[3, 2, 2]"
+    },
+    {
+      "expression": "teaPots(2, 5, [[0,5],[0,1]])",
+      "expected": "[3, 0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "life",
+      "type": "number",
+      "example": "4"
+    },
+    {
+      "name": "orders",
+      "type": "[number, number][]",
+      "example": "[[0,2],[3,2],[7,1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps tea for one extra minute",
+      "code": "function teaPots(size, life, orders) {\n  let pots = 0;\n  let lost = 0;\n  let left = 0;\n  let expires = 0;\n  for (const [time, cups] of orders) {\n    if (time > expires) {\n      lost += left;\n      left = 0;\n    }\n    if (cups > left) {\n      const added = Math.ceil((cups - left) / size);\n      pots += added;\n      left += added * size;\n      expires = time + life;\n    }\n    left -= cups;\n  }\n  return [pots, lost, left];\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Tea can still be served at the exact end of its lifetime.",
+            "why": "The lifetime sets the first invalid time, not the last valid time.",
+            "hints": [
+              "Try ordering exactly one lifetime after brewing.",
+              "Check whether the old and new pots are distinguished at that boundary.",
+              "Discard the remainder when the current time reaches the expiry time as well as after it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function teaPots(size, life, orders) {\n  const servings = orders.flatMap(([t, n]) => Array(n).fill(t));\n  let pots = 0;\n  let waste = 0;\n  let left = 0;\n  for (let first = 0; first < servings.length;) {\n    let stop = first + 1;\n    while (stop < servings.length && stop - first < size && servings[stop] < servings[first] + life) {\n      stop++;\n    }\n    pots++;\n    left = size - (stop - first);\n    if (stop < servings.length) waste += left;\n    first = stop;\n  }\n  return [pots, waste, left];\n}",
+    "function teaPots(size, life, orders) {\n  const pot = [];\n  let count = 0;\n  let served = 0;\n  for (const [time, cups] of orders) {\n    if (pot.length && time >= pot[0]) pot.length = 0;\n    for (let k = 0; k < cups; k++) {\n      if (!pot.length) {\n        count++;\n        for (let mug = 0; mug < size; mug++) pot.push(time + life);\n      }\n      pot.pop();\n      served++;\n    }\n  }\n  return [count, count * size - served - pot.length, pot.length];\n}"
+  ]
+}

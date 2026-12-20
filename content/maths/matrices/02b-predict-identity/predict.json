@@ -1,0 +1,23 @@
+{
+  "id": "maths/matrices/02b-predict-identity",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html",
+    "https://numpy.org/doc/stable/reference/generated/numpy.identity.html"
+  ],
+  "expectedOutput": "[4, -2, 7]\n[20, 10]\n[7]\n",
+  "i18n": {
+    "en": {
+      "title": "Identity and swap",
+      "explanation": "Each row of the identity matrix has a single 1, so it picks one entry of the vector and the vector comes out unchanged ($Iv = v$): `[4, -2, 7]`. The first row of `swap` picks the second entry and the second row picks the first: `[20, 10]`. `[[1, 1]]` is one row, so the result has one number: $3 + 4 = 7$."
+    }
+  }
+}

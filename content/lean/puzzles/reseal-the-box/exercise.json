@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/reseal-the-box",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Reseal the box"
+    }
+  },
+  "examples": [
+    {
+      "expression": "boxSeal 5 [(0,5),(1,3)]",
+      "expected": "(5, true)"
+    },
+    {
+      "expression": "boxSeal 5 [(0,5),(2,0),(1,2),(0,1)]",
+      "expected": "(4, false)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects an addition that fills the box exactly",
+      "code": "def boxSeal (capacity : Nat) (events : List (Nat × Nat)) : Nat × Bool := \n  events.foldl (fun (amount,sealed) (code,n) =>\n    if code == 2 then (amount,false)\n    else if sealed then (amount,true)\n    else if code == 0 && n > 0 && amount+n < capacity then\n      (amount+n,amount+n == capacity)\n    else if code == 1 then (amount-n,false)\n    else (amount,false)) (0,false)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "An addition that fills the box to exact capacity is rejected instead of accepted and sealed.",
+            "why": "The capacity check uses strict `<` instead of `<=`, so `amount + n == capacity` never enters the branch.",
+            "hints": [
+              "Try adding the full capacity to an empty open box.",
+              "An exact fill is allowed and also changes whether it is open.",
+              "Treat equal capacity as a successful addition before checking whether to seal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def boxSeal (capacity : Nat) (events : List (Nat × Nat)) : Nat × Bool := \n  let rec play (todo : List (Nat × Nat)) (left : Nat) (shut : Bool) : Nat × Bool :=\n    match todo with\n    | [] => (capacity-left,shut)\n    | (2,_) :: rest => play rest left false\n    | (op,n) :: rest =>\n      if shut then play rest left true\n      else if op == 1 then play rest (min capacity (left+n)) false\n      else if op == 0 && n != 0 && n <= left then play rest (left-n) (n == left)\n      else play rest left false\n  play events capacity false\n",
+    "def boxSeal (capacity : Nat) (events : List (Nat × Nat)) : Nat × Bool := \n  let (_,holds) := events.foldl (fun (block,finished) e =>\n    if e.1 == 2 then ([],block.reverse::finished) else (e::block,finished)) ([],[])\n  let tail := events.reverse.takeWhile (fun e => e.1 != 2) |>.reverse\n  (holds.reverse ++ [tail]).foldl (fun (start,_) batch =>\n    batch.foldl (fun (amount,closed) (op,n) =>\n      if closed then (amount,true)\n      else if op == 1 then (amount-n,false)\n      else if op == 0 && 0 < n && n <= capacity-amount then\n        let available := capacity-amount-n\n        (capacity-available,available == 0)\n      else (amount,false)) (start,false)) (0,false)\n"
+  ]
+}

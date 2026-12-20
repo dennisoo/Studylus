@@ -1,0 +1,6 @@
+#eval Studylus.check "blankHint [some 2,none,some 4] 2" (blankHint [some 2,none,some 4] 2) (some (some 1))
+#eval Studylus.check "blankHint [some 2,none,some 4,none,some 2] 2" (blankHint [some 2,none,some 4,none,some 2] 2) (some none)
+#eval Studylus.check "blankHint [] 4" (blankHint [] 4) (none)
+#eval Studylus.check "blankHint [some 5,none,some 5] 5" (blankHint [some 5,none,some 5] 5) (none)
+#eval Studylus.check "blankHint [some 3,none,none,some 5] 3" (blankHint [some 3,none,none,some 5] 3) (none)
+#eval Studylus.check "blankHint [none,some 2,some 1,none,some 2] 2" (blankHint [none,some 2,some 1,none,some 2] 2) (some (some 3))

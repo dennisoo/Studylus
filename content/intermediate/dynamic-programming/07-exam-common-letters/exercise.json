@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/dynamic-programming/07-exam-common-letters",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/longestCommonSubsequence.html",
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Letters in common"
+    }
+  },
+  "examples": [
+    {
+      "expression": "common_length(\"carpet\", \"market\")",
+      "expected": "4"
+    },
+    {
+      "expression": "common_length(\"abc\", \"xyz\")",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first",
+      "type": "str",
+      "example": "\"carpet\""
+    },
+    {
+      "name": "second",
+      "type": "str",
+      "example": "\"market\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the best result so far",
+      "code": "def common_length(first, second):\n    table = [[0] * (len(second) + 1) for _ in range(len(first) + 1)]\n    for i, a in enumerate(first, start=1):\n        for j, b in enumerate(second, start=1):\n            if a == b:\n                table[i][j] = table[i - 1][j - 1] + 1\n    return table[-1][-1]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "If the two letters differ, the cell stays 0. The sequence found so far is lost.",
+            "why": "Other letters may stand in between. Without a match, the best result of the shorter words still counts.",
+            "hints": [
+              "What is in the last cell for `\"abc\"` and `\"abx\"`, and what should it be?",
+              "Two letters differ. Which one could you leave out?",
+              "Without a match, take the larger value of the cell above and the cell to the left."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Uses one letter twice",
+      "code": "def common_length(first, second):\n    table = [[0] * (len(second) + 1) for _ in range(len(first) + 1)]\n    for i, a in enumerate(first, start=1):\n        for j, b in enumerate(second, start=1):\n            if a == b:\n                table[i][j] = max(table[i - 1][j], table[i][j - 1]) + 1\n            else:\n                table[i][j] = max(table[i - 1][j], table[i][j - 1])\n    return table[-1][-1]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This adds 1 to a result that may already use one of the two letters.",
+            "why": "The cell above already includes the current letter of `second`, and the cell to the left includes the current letter of `first`. Each letter can only be matched once.",
+            "hints": [
+              "What does your function return for `\"a\"` and `\"aaa\"`?",
+              "Both letters are used up by the match. Which parts of the words are left?",
+              "Add 1 to the cell diagonally above: one row up and one column to the left."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from functools import cache\n\n\ndef common_length(first, second):\n    @cache\n    def common(i, j):\n        if i == 0 or j == 0:\n            return 0\n        if first[i - 1] == second[j - 1]:\n            return common(i - 1, j - 1) + 1\n        return max(common(i - 1, j), common(i, j - 1))\n\n    return common(len(first), len(second))\n",
+    "def common_length(first, second):\n    before = [0] * (len(second) + 1)\n    for a in first:\n        row = [0]\n        for j, b in enumerate(second):\n            row.append(before[j] + 1 if a == b else max(before[j + 1], row[j]))\n        before = row\n    return before[-1]\n"
+  ]
+}

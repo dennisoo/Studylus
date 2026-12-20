@@ -1,0 +1,37 @@
+{
+  "id": "python/kl-pytest",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "pillar": "libraries",
+  "packages": [
+    "pytest"
+  ],
+  "prerequisites": [
+    "python/kl-dataclasses-errors"
+  ],
+  "i18n": {
+    "en": {
+      "title": "pytest: write tests that find bugs",
+      "summary": "Check code with assert, test the boundaries, expect errors with raises, run one test with many values, and prepare test data with fixtures."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-raises",
+    "02b-predict-approx"
+  ],
+  "write": [
+    "03-test-shipping",
+    "04-test-leap-years",
+    "05-fix-raises-block"
+  ],
+  "prove": [
+    "06-exam-stock-fixture",
+    "07-exam-test-median"
+  ]
+}

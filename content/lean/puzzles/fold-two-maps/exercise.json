@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/fold-two-maps",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Fold two maps"
+    }
+  },
+  "examples": [
+    {
+      "expression": "foldMaps [[some 9],[none,some 1]] [[some 2],[some 7,some 8]]",
+      "expected": "[[some 9, some 2], [some 8, some 1]]"
+    },
+    {
+      "expression": "foldMaps [[],[]] [[some 3,none]]",
+      "expected": "[[none, some 3], [none, none]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reflects a short overlay row around its own center",
+      "code": "def foldMaps (base overlay : List (List (Option Nat))) : List (List (Option Nat)) := \n  let maxWidth := fun (panel : List (List (Option Nat))) =>\n    panel.foldl (fun n line => max n line.length) 0\n  let reflectedWidth := maxWidth overlay\n  (List.range (max base.length overlay.length)).map fun r =>\n    (List.range (max (maxWidth base) reflectedWidth)).map fun c =>\n      let here := ((base[r]?).bind (fun line => line[c]?)).join\n      let line := (overlay[r]?).getD []\n      let shown := if c >= line.length then none else (line[line.length-1-c]?).join\n      here.orElse (fun _ => shown)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Reflects shorter overlay rows using their own length instead of the maximum overlay width.",
+            "why": "Using line.length - 1 - c shifts shorter rows to the wrong column.",
+            "hints": [
+              "Use an overlay with different row lengths.",
+              "The shorter row still shares the whole overlay width.",
+              "Reflect using the width of the longest overlay row."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def foldMaps (base overlay : List (List (Option Nat))) : List (List (Option Nat)) := \n  let width := fun (panel : List (List (Option Nat))) =>\n    (panel.map List.length).foldl max 0\n  let fw := width overlay\n  let w := max fw (width base)\n  let h := max base.length overlay.length\n  let fill := fun (line : List (Option Nat)) n => line ++ List.replicate (n-line.length) none\n  let front := base.map (fun row => fill row w)\n  let over := overlay.map (fun row => fill ((fill row fw).reverse) w)\n  let blank := List.replicate w (none : Option Nat)\n  let fixed := front ++ List.replicate (h-front.length) blank\n  let flipped := over ++ List.replicate (h-over.length) blank\n  (fixed.zip flipped).map fun (a,b) => (a.zip b).map (fun (p,q) => p.orElse (fun _ => q))\n",
+    "def foldMaps (base overlay : List (List (Option Nat))) : List (List (Option Nat)) := Id.run do\n  let w := (base++overlay).foldl (fun n line => max n line.length) 0\n  let h := max base.length overlay.length\n  let fw := overlay.foldl (fun n line => max n line.length) 0\n  let mut panel := Array.replicate h (Array.replicate w (none : Option Nat))\n  for (line,r) in overlay.zipIdx do\n    for (tile,c) in line.zipIdx do\n      if tile.isSome then panel := panel.modify r (fun row => row.set! (fw-1-c) tile)\n  for (line,r) in base.zipIdx do\n    for (tile,c) in line.zipIdx do\n      if tile.isSome then panel := panel.modify r (fun row => row.set! c tile)\n  return panel.toList.map Array.toList\n"
+  ]
+}

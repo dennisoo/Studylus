@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/walk-across-echo-squares",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Walk across echo squares"
+    }
+  },
+  "examples": [
+    {
+      "expression": "echoWalk [[(1,1),(3,0)],[(2,0),(4,0)],[(3,0),(4,0)]] 0",
+      "expected": "2"
+    },
+    {
+      "expression": "echoWalk [[(1,1)],[(1,0)]] 0",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the current tile's shift too early",
+      "code": "def echoWalk (board : List (List (Nat × Int))) (start : Nat) : Nat := Id.run do\n  let mut states : List (Nat × Int) := [(start,0)]\n  for (row,next) in board.zip (board.drop 1) do\n    states := states.flatMap fun (c,_) =>\n      match row[c]? with\n      | none => []\n      | some (color,shift) =>\n        (List.range next.length).filterMap fun j =>\n          if (j == c || Int.ofNat j == Int.ofNat c + shift) &&\n              (next[j]?.map Prod.fst != some color)\n          then some (j,shift) else none\n  let last := board.getLast?.getD []\n  return (states.filter fun (c,_) => c < last.length).length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Applies the current cell's shift immediately instead of delaying it by one row.",
+            "why": "Using `shift` from the current row rather than the previous row's `lag` shifts on the very first move when the first move must use shift zero.",
+            "hints": [
+              "Try two rows with a nonzero shift on the first row.",
+              "The first move always uses zero, regardless of the starting tile.",
+              "Carry the shift on the current cell forward for the following move."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def echoWalk (board : List (List (Nat × Int))) (start : Nat) : Nat := Id.run do\n  let mut states : List (Nat × Int) := [(start,0)]\n  for (row,next) in board.zip (board.drop 1) do\n    states := states.flatMap fun (c,lag) =>\n      match row[c]? with\n      | none => []\n      | some (color,shift) =>\n        (List.range next.length).filterMap fun j =>\n          if (j == c || Int.ofNat j == Int.ofNat c + lag) &&\n              (next[j]?.map Prod.fst != some color)\n          then some (j,shift) else none\n  let last := board.getLast?.getD []\n  return (states.filter fun (c,_) => c < last.length).length\n",
+    "def echoWalk (board : List (List (Nat × Int))) (start : Nat) : Nat := \n  let tables := board.reverse.foldl (fun (acc : List (List (Nat × Int) × (Nat → Int → Nat))) row =>\n    let count := fun (c : Nat) (lag : Int) =>\n      match row[c]?, acc.head? with\n      | none, _ => 0\n      | some _, none => 1\n      | some (color, shift), some (next, ways) =>\n        (List.range next.length).foldl (fun n j =>\n          if (j == c || Int.ofNat j == Int.ofNat c + lag) &&\n              next[j]?.map Prod.fst != some color\n          then n + ways j shift else n) 0\n    (row,count) :: acc) []\n  match tables.head? with\n  | none => 0\n  | some (_,ways) => ways start 0\n"
+  ]
+}

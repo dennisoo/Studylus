@@ -1,0 +1,37 @@
+{
+  "id": "advanced/ml-overfitting/02-validation",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/cross_validation.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_score.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.KFold.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeRegressor.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Choosing a setting without cheating",
+      "term": "Validation and cross-validation",
+      "termSummary": "Settings such as `max_depth` are chosen with validation data or cross-validation, which splits the training data into folds that take turns as the validation part. The test data is used only once, at the very end.",
+      "tryPrompt": "Add the letter `\"h\"` to `rows` and click Show steps. Which folds get the extra row now?",
+      "simplified": "The data is tiny and made up, so the best depth would change with other data.",
+      "stepNotes": {
+        "1": "`KFold` only makes the index lists. It does not train anything.",
+        "3": "Seven rows. 7 does not divide by 3, so the folds cannot all have the same size.",
+        "4": "Three folds, no shuffling.",
+        "5": "Each round gives the positions of the training rows and the validation rows.",
+        "6": "The first fold has three rows, the others two. Over all rounds, every row is validated exactly once."
+      }
+    }
+  }
+}

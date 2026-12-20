@@ -1,0 +1,22 @@
+{
+  "id": "python/kl-generators-decorators/02b-predict-decorator",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/glossary.html#term-decorator",
+    "https://docs.python.org/3/library/functools.html"
+  ],
+  "expectedOutput": "decorating\nready\nHI ADA\nwrapper\n",
+  "i18n": {
+    "en": {
+      "title": "When does a decorator run?",
+      "explanation": "`@shout` calls `shout(greet)` as soon as `greet` is defined, so `decorating` comes before `ready`. Each call of `greet` then runs `wrapper`, which makes the text upper case. Because `@wraps(function)` is missing, the name is `wrapper`."
+    }
+  }
+}

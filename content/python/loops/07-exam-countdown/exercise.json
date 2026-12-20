@@ -1,0 +1,50 @@
+{
+  "id": "python/loops/07-exam-countdown",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/reference/compound_stmts.html#the-while-statement",
+    "https://docs.python.org/3/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Loops",
+      "title": "Countdown"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 3", "expected": "3\n2\n1\nGo!" },
+    { "expression": "Input: 1", "expected": "1\nGo!" }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "str",
+      "example": "\"3\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using >= 0 prints 0 before Go!",
+      "code": "n = int(input())\nwhile n >= 0:\n    print(n)\n    n -= 1\nprint(\"Go!\")\n",
+      "rule": "wrong-boundary"
+    },
+    {
+      "label": "Forgetting int() around input()",
+      "code": "n = input()\nwhile n > 0:\n    print(n)\n    n -= 1\nprint(\"Go!\")\n",
+      "rule": "input-not-converted"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "n = int(input())\nfor number in range(n, 0, -1):\n    print(number)\nprint(\"Go!\")\n",
+    "n = int(input())\nwhile n >= 1:\n    print(n)\n    n -= 1\nprint(\"Go!\")\n"
+  ]
+}

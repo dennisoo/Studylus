@@ -1,0 +1,7 @@
+#eval Studylus.check "pauseTicks [false,true,false,false,true,false] [(0,6),(2,5),(1,4)]" (pauseTicks [false,true,false,false,true,false] [(0,6),(2,5),(1,4)]) ([2, 2, 0])
+#eval Studylus.check "pauseTicks [] []" (pauseTicks [] []) ([])
+#eval Studylus.check "pauseTicks [] [(0,4),(7,1)]" (pauseTicks [] [(0,4),(7,1)]) ([0, 0])
+#eval Studylus.check "pauseTicks [false] [(0,1),(0,1),(1,0)]" (pauseTicks [false] [(0,1),(0,1),(1,0)]) ([1, 1, 0])
+#eval Studylus.check "pauseTicks [true,true] [(0,7)]" (pauseTicks [true,true] [(0,7)]) ([0])
+#eval Studylus.check "pauseTicks [true,false,false] [(1,3),(3,3),(9,20)]" (pauseTicks [true,false,false] [(1,3),(3,3),(9,20)]) ([2, 0, 0])
+#eval Studylus.check "pauseTicks [false,true,true,false] [(3,20),(0,4),(1,3)]" (pauseTicks [false,true,true,false] [(3,20),(0,4),(1,3)]) ([1, 2, 0])

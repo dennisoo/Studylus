@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/11-invert-dict",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Invert a dictionary"
+    }
+  },
+  "examples": [
+    {
+      "expression": "invert_dict({'a': 1, 'b': 2})",
+      "expected": "{1: 'a', 2: 'b'}"
+    },
+    {
+      "expression": "invert_dict({})",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "mapping",
+      "type": "dict[str, int]",
+      "example": "{'a': 1, 'b': 2}"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeping key as key instead of swapping",
+      "code": "def invert_dict(mapping):\n    return {key: value for key, value in mapping.items()}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This builds `{key: value}`, which keeps the original keys and values.",
+            "why": "The output needs each `value` as the key and its `key` as the value.",
+            "hints": [
+              "Compare `{1: \"a\", 2: \"b\"}` with `{\"a\": 1, \"b\": 2}`.",
+              "Swap the left and right sides of `:` in the comprehension.",
+              "Return `{value: key for key, value in mapping.items()}`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def invert_dict(mapping):\n    result = {}\n    for key, value in mapping.items():\n        result[value] = key\n    return result",
+    "def invert_dict(mapping):\n    result = {}\n    for key in mapping:\n        result[mapping[key]] = key\n    return result"
+  ]
+}

@@ -1,0 +1,5 @@
+#eval Studylus.check "parcelTags [(true,4),(true,6),(false,4),(true,2)]" (parcelTags [(true,4),(true,6),(false,4),(true,2)]) ([(4, 0), (6, 1), (2, 0)])
+#eval Studylus.check "parcelTags [(false,9),(true,7),(true,7),(true,9)]" (parcelTags [(false,9),(true,7),(true,7),(true,9)]) ([(7, 0), (9, 1)])
+#eval Studylus.check "parcelTags []" (parcelTags []) ([])
+#eval Studylus.check "parcelTags [(true,1),(true,2),(true,3),(false,2),(false,1),(true,4),(true,5)]" (parcelTags [(true,1),(true,2),(true,3),(false,2),(false,1),(true,4),(true,5)]) ([(1,0),(2,1),(3,2),(4,0),(5,1)])
+#eval Studylus.check "parcelTags [(true,0),(false,1),(true,1)]" (parcelTags [(true,0),(false,1),(true,1)]) ([(0,0),(1,1)])

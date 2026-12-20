@@ -1,0 +1,35 @@
+{
+  "id": "python/syntax-basics/01-overview",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html",
+    "https://docs.python.org/3/library/stdtypes.html#truth-value-testing"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Python syntax at a glance",
+      "term": "Indentation, //, truthiness, and identity",
+      "termSummary": "Python defines blocks by indentation, uses `//` for floor division, checks identity with `is`, and treats `0`, `\"\"`, empty collections, and `None` as falsy.",
+      "tryPrompt": "Change `7` to `-7` on line 3 and step through to see floor division round toward minus infinity.",
+      "stepNotes": {
+        "1": "Strings can use single or double quotes.",
+        "2": "`/` always returns a `float`, even for whole numbers.",
+        "3": "`//` performs floor division toward negative infinity.",
+        "4": "Negative floor division rounds down (`-7 // 2 == -4`).",
+        "5": "Logical operators are words: `and`, `or`, `not`.",
+        "6": "An f-string evaluates expressions inside `{...}` directly.",
+        "7": "Print the formatted summary."
+      }
+    }
+  }
+}

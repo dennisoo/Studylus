@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/broken-notice-footer",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Broken notice footer"
+    }
+  },
+  "examples": [
+    {
+      "expression": "noticeFooter \"a..# old...#not\"",
+      "expected": "some \"old...#not\""
+    },
+    {
+      "expression": "noticeFooter \"..# old....#  \"",
+      "expected": "some \"\""
+    },
+    {
+      "expression": "noticeFooter \"#text.#x\"",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts hashes with no preceding dots",
+      "code": "def noticeFooter (text : String) : Option String :=\n  let (_, index) := text.toList.zipIdx.foldl (fun (dots, latest) (c, i) =>\n    if c == '.' then (dots + 1, latest)\n    else if c == '#' && dots % 2 == 0 then (0, some i)\n    else (0, latest)) ((0, none) : Nat × Option Nat)\n  index.map (fun i => String.ofList ((text.toList.drop (i + 1)).dropWhile (· == ' ')))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Accepts hashes with no preceding dots.",
+            "why": "An empty run of dots has even parity, but at least two consecutive dots are required.",
+            "hints": [
+              "Try a hash without any dots before it.",
+              "Does the count of dots have to be positive as well as even?",
+              "Reject a zero-length run explicitly."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def noticeFooter (text : String) : Option String :=\n  let chars := text.toList\n  ((chars.zipIdx).reverse.find? fun (c, i) =>\n    let dots := (((chars.take i).reverse).takeWhile (· == '.')).length\n    c == '#' && dots > 0 && dots % 2 == 0).map fun (_, i) =>\n      String.ofList ((chars.drop (i + 1)).dropWhile (· == ' '))\n",
+    "def noticeFooter (text : String) : Option String :=\n  let parts := text.toList.foldr (fun c fields =>\n    if c == '#' then [] :: fields\n    else match fields with\n      | head :: tail => (c :: head) :: tail\n      | [] => [[c]]) [[]]\n  let splits := (parts.zipIdx).filterMap fun (part, i) =>\n    if i + 1 ≥ parts.length then none\n    else\n      let run := (part.reverse.takeWhile (· == '.')).length\n      if run > 0 && run % 2 == 0 then some (i + 1) else none\n  splits.getLast?.map fun atPart =>\n    let suffix := List.intercalate ['#'] (parts.drop atPart)\n    String.ofList (suffix.dropWhile (· == ' '))\n"
+  ]
+}

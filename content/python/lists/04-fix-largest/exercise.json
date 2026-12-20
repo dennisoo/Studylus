@@ -1,0 +1,65 @@
+{
+  "id": "python/lists/04-fix-largest",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/exceptions.html#IndexError",
+    "https://docs.python.org/3/library/functions.html#max"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Fix the largest-number search"
+    }
+  },
+  "examples": [
+    { "expression": "largest_in([3, 9, 2])", "expected": "9" },
+    { "expression": "largest_in([-8, -3, -10])", "expected": "-3" },
+    { "expression": "largest_in([])", "expected": "None" }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, 9, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reading numbers[0] before checking if the list is empty",
+      "code": "def largest_in(numbers):\n    best = numbers[0]\n    for number in numbers[1:]:\n        if number > best:\n            best = number\n    return best\n",
+      "rule": "item-of-empty-list"
+    },
+    {
+      "label": "Starting best at 0 fails when all numbers are negative",
+      "code": "def largest_in(numbers):\n    if not numbers:\n        return None\n    best = 0\n    for number in numbers:\n        if number > best:\n            best = number\n    return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Starting `best = 0` assumes at least one number in the list is `0` or larger.",
+            "why": "If every number is negative, such as `[-8, -3, -10]`, `0` stays larger than all of them even though `0` is not in the list.",
+            "hints": [
+              "Look at the test with only negative numbers.",
+              "Once you already know the list is not empty, which item from the list is a safe starting value?",
+              "After checking `if not numbers: return None`, start with `best = numbers[0]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["max"],
+  "alternatives": [
+    "def largest_in(numbers):\n    if not numbers:\n        return None\n    return max(numbers)\n",
+    "def largest_in(numbers):\n    if len(numbers) == 0:\n        return None\n    best = numbers[0]\n    for number in numbers:\n        if number > best:\n            best = number\n    return best\n"
+  ]
+}

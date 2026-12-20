@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-dataclasses-errors/05-fix-broad-except",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dataclasses, typing & error handling",
+      "title": "Fix broad except and port range"
+    }
+  },
+  "examples": [
+    {
+      "expression": "parse_port('8080')",
+      "expected": "8080"
+    },
+    {
+      "expression": "parse_port('abc')",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"8080\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning 0 on broad Exception and excluding 65535",
+      "code": "def parse_port(text: str) -> int | None:\n    try:\n        port = int(text)\n        if 1 <= port < 65535:\n            return port\n    except Exception:\n        return 0\n    return None",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Catching `Exception` returns `0` for non-numeric input instead of `None`, and `< 65535` rejects the highest valid port.",
+            "why": "Narrow the `except` clause to `ValueError`, return `None`, and include `65535` (`<= 65535`).",
+            "hints": [
+              "What should `parse_port('abc')` and `parse_port('65535')` return?",
+              "Catch only `ValueError` instead of `Exception`, and return `None` when parsing fails.",
+              "Update the condition to `1 <= port <= 65535` and `except ValueError: return None`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def parse_port(text: str) -> int | None:\n    try:\n        port = int(text)\n    except ValueError:\n        return None\n    else:\n        return port if 1 <= port <= 65535 else None",
+    "def parse_port(text: str) -> int | None:\n    try:\n        port = int(text)\n    except ValueError:\n        return None\n    if not 1 <= port <= 65535:\n        return None\n    return port"
+  ]
+}

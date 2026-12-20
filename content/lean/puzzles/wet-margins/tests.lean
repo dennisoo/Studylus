@@ -1,0 +1,5 @@
+#eval Studylus.check "wetMargins [[0,5,0,2,0],[0,3,0,0],[]]" (wetMargins [[0,5,0,2,0],[0,3,0,0],[]]) ([14, 9, 0])
+#eval Studylus.check "wetMargins [[6,4],[0,0]]" (wetMargins [[6,4],[0,0]]) ([10, 0])
+#eval Studylus.check "wetMargins []" (wetMargins []) ([])
+#eval Studylus.check "wetMargins [[7],[0,2,0],[2,3,4]]" (wetMargins [[7],[0,2,0],[2,3,4]]) ([7,4,6])
+#eval Studylus.check "wetMargins [[0,0,2,1,0,0,0],[7,0,0,0]]" (wetMargins [[0,0,2,1,0,0,0],[7,0,0,0]]) ([10,28])

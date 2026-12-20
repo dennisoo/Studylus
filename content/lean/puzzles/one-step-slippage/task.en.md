@@ -1,0 +1,1 @@
+Use `traceSlip board trace` to report a position after every coordinate in the trace. Coordinates give an absolute zero-based row and column. If the tile exists, report that coordinate. Otherwise repeat the most recent valid coordinate, or `none` if there has not been one. Rows may have different lengths, and tiles of height zero still exist.

@@ -1,0 +1,139 @@
+{
+  "id": "lean/fp-recursion/10-exam-run-length",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#inductive-types"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Recursion: recursive data and recursive functions",
+      "title": "Run-length code: decode, encode, longest run"
+    }
+  },
+  "examples": [
+    {
+      "expression": "encode [1, 1, 2, 2, 2, 1]",
+      "expected": "[{ count := 2, value := 1 }, { count := 3, value := 2 }, { count := 1, value := 1 }]"
+    },
+    {
+      "expression": "decode (encode [3, 3, 4, 3, 3, 3, 9])",
+      "expected": "[3, 3, 4, 3, 3, 3, 9]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Every number becomes its own run",
+      "code": "structure Run where\n  count : Nat\n  value : Nat\n  deriving Repr, BEq\n\ndef repeatItem : Nat -> Nat -> List Nat\n  | 0, _ => []\n  | n + 1, x => x :: repeatItem n x\n\ndef decode : List Run -> List Nat\n  | [] => []\n  | r :: rest => repeatItem r.count r.value ++ decode rest\n\ndef encode : List Nat -> List Run\n  | [] => []\n  | x :: xs => Run.mk 1 x :: encode xs\n\ndef biggestCount : List Run -> Nat\n  | [] => 0\n  | r :: rest => max r.count (biggestCount rest)\n\ndef longestRun (xs : List Nat) : Nat :=\n  biggestCount (encode xs)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "Each number gets a run with the count 1, so equal neighbours are never joined.",
+            "why": "Runs of equal numbers must be merged: `[5, 5]` is one run with the count 2, not two runs with the count 1.",
+            "hints": [
+              "What does `encode [5, 5]` give in your solution?",
+              "Look at the first run of `encode xs`. Is its value the same as `x`?",
+              "If yes, make its count one bigger. If no, put a new run `Run.mk 1 x` in front."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Joins the first number to the first run, whatever its value",
+      "code": "structure Run where\n  count : Nat\n  value : Nat\n  deriving Repr, BEq\n\ndef repeatItem : Nat -> Nat -> List Nat\n  | 0, _ => []\n  | n + 1, x => x :: repeatItem n x\n\ndef decode : List Run -> List Nat\n  | [] => []\n  | r :: rest => repeatItem r.count r.value ++ decode rest\n\ndef encode : List Nat -> List Run\n  | [] => []\n  | x :: xs =>\n    match encode xs with\n    | [] => [Run.mk 1 x]\n    | r :: rest => { r with count := r.count + 1 } :: rest\n\ndef biggestCount : List Run -> Nat\n  | [] => 0\n  | r :: rest => max r.count (biggestCount rest)\n\ndef longestRun (xs : List Nat) : Nat :=\n  biggestCount (encode xs)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 19,
+        "i18n": {
+          "en": {
+            "what": "The number is always counted in the first run, even when the value of that run is different.",
+            "why": "A number joins a run only when it is equal to the value of the run. Otherwise it starts a new run.",
+            "hints": [
+              "What does `encode [1, 2]` give?",
+              "A comparison between `r.value` and `x` is missing.",
+              "Use `if r.value == x then ... else Run.mk 1 x :: r :: rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Swaps count and value when decoding",
+      "code": "structure Run where\n  count : Nat\n  value : Nat\n  deriving Repr, BEq\n\ndef repeatItem : Nat -> Nat -> List Nat\n  | 0, _ => []\n  | n + 1, x => x :: repeatItem n x\n\ndef decode : List Run -> List Nat\n  | [] => []\n  | r :: rest => repeatItem r.value r.count ++ decode rest\n\ndef encode : List Nat -> List Run\n  | [] => []\n  | x :: xs =>\n    match encode xs with\n    | [] => [Run.mk 1 x]\n    | r :: rest =>\n      if r.value == x then { r with count := r.count + 1 } :: rest\n      else Run.mk 1 x :: r :: rest\n\ndef biggestCount : List Run -> Nat\n  | [] => 0\n  | r :: rest => max r.count (biggestCount rest)\n\ndef longestRun (xs : List Nat) : Nat :=\n  biggestCount (encode xs)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "The number of copies and the number to copy are the wrong way round.",
+            "why": "`repeatItem n x` takes the number of copies first. Both fields are `Nat`, so Lean does not warn about a swap.",
+            "hints": [
+              "Which argument of `repeatItem` is the number of copies?",
+              "Look at the order of the fields in your call.",
+              "Write `repeatItem r.count r.value`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Counts the runs instead of the longest one",
+      "code": "structure Run where\n  count : Nat\n  value : Nat\n  deriving Repr, BEq\n\ndef repeatItem : Nat -> Nat -> List Nat\n  | 0, _ => []\n  | n + 1, x => x :: repeatItem n x\n\ndef decode : List Run -> List Nat\n  | [] => []\n  | r :: rest => repeatItem r.count r.value ++ decode rest\n\ndef encode : List Nat -> List Run\n  | [] => []\n  | x :: xs =>\n    match encode xs with\n    | [] => [Run.mk 1 x]\n    | r :: rest =>\n      if r.value == x then { r with count := r.count + 1 } :: rest\n      else Run.mk 1 x :: r :: rest\n\ndef biggestCount : List Run -> Nat\n  | [] => 0\n  | r :: rest => max r.count (biggestCount rest)\n\ndef longestRun (xs : List Nat) : Nat :=\n  (encode xs).length",
+      "rule": "known-mistake",
+      "note": {
+        "line": 28,
+        "i18n": {
+          "en": {
+            "what": "This is the number of runs, not the length of the longest run.",
+            "why": "For `[1, 1, 1, 2]` there are two runs, but the longest has length 3.",
+            "hints": [
+              "What does `longestRun [4, 4, 4, 4]` give in your solution?",
+              "You need the biggest `count`, not the number of runs.",
+              "Write a helper that goes through the runs and keeps the larger of `r.count` and the answer for the rest."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the empty list when encoding",
+      "code": "structure Run where\n  count : Nat\n  value : Nat\n  deriving Repr, BEq\n\ndef repeatItem : Nat -> Nat -> List Nat\n  | 0, _ => []\n  | n + 1, x => x :: repeatItem n x\n\ndef decode : List Run -> List Nat\n  | [] => []\n  | r :: rest => repeatItem r.count r.value ++ decode rest\n\ndef encode : List Nat -> List Run\n  | x :: xs =>\n    match encode xs with\n    | [] => [Run.mk 1 x]\n    | r :: rest =>\n      if r.value == x then { r with count := r.count + 1 } :: rest\n      else Run.mk 1 x :: r :: rest\n\ndef biggestCount : List Run -> Nat\n  | [] => 0\n  | r :: rest => max r.count (biggestCount rest)\n\ndef longestRun (xs : List Nat) : Nat :=\n  biggestCount (encode xs)",
+      "rule": "missing-cases"
+    },
+    {
+      "label": "Uses the library to repeat",
+      "code": "structure Run where\n  count : Nat\n  value : Nat\n  deriving Repr, BEq\n\ndef repeatItem (n x : Nat) : List Nat :=\n  List.replicate n x\n\ndef decode : List Run -> List Nat\n  | [] => []\n  | r :: rest => repeatItem r.count r.value ++ decode rest\n\ndef encode : List Nat -> List Run\n  | [] => []\n  | x :: xs =>\n    match encode xs with\n    | [] => [Run.mk 1 x]\n    | r :: rest =>\n      if r.value == x then { r with count := r.count + 1 } :: rest\n      else Run.mk 1 x :: r :: rest\n\ndef biggestCount : List Run -> Nat\n  | [] => 0\n  | r :: rest => max r.count (biggestCount rest)\n\ndef longestRun (xs : List Nat) : Nat :=\n  biggestCount (encode xs)",
+      "rule": "forbidden-shortcut"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Run where\n  count : Nat\n  value : Nat\n  deriving Repr, BEq\n\ndef repeatItem (n x : Nat) : List Nat :=\n  match n with\n  | 0 => []\n  | k + 1 => x :: repeatItem k x\n\ndef decode (runs : List Run) : List Nat :=\n  match runs with\n  | [] => []\n  | Run.mk n v :: rest => repeatItem n v ++ decode rest\n\ndef addNumber (x : Nat) : List Run -> List Run\n  | [] => [Run.mk 1 x]\n  | r :: rest => if r.value == x then Run.mk (r.count + 1) x :: rest else Run.mk 1 x :: r :: rest\n\ndef encode : List Nat -> List Run\n  | [] => []\n  | x :: xs => addNumber x (encode xs)\n\ndef biggestCount : List Run -> Nat\n  | [] => 0\n  | r :: rest =>\n    let others := biggestCount rest\n    if r.count > others then r.count else others\n\ndef longestRun (xs : List Nat) : Nat :=\n  biggestCount (encode xs)",
+    "structure Run where\n  count : Nat\n  value : Nat\n  deriving Repr, BEq\n\ndef repeatItem : Nat -> Nat -> List Nat\n  | 0, _ => []\n  | n + 1, x => x :: repeatItem n x\n\ndef decode : List Run -> List Nat\n  | [] => []\n  | r :: rest => repeatItem r.count r.value ++ decode rest\n\ndef encodeFrom (current : Run) : List Nat -> List Run\n  | [] => [current]\n  | x :: xs =>\n    if x == current.value then encodeFrom { current with count := current.count + 1 } xs\n    else current :: encodeFrom (Run.mk 1 x) xs\n\ndef encode : List Nat -> List Run\n  | [] => []\n  | x :: xs => encodeFrom (Run.mk 1 x) xs\n\ndef longestFrom (best : Nat) : List Run -> Nat\n  | [] => best\n  | r :: rest => longestFrom (max best r.count) rest\n\ndef longestRun (xs : List Nat) : Nat :=\n  longestFrom 0 (encode xs)"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.replicate",
+      "List.map",
+      "List.flatMap",
+      "List.foldr",
+      "List.foldl",
+      "List.max?"
+    ]
+  }
+}

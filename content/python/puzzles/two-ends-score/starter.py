@@ -1,0 +1,2 @@
+def ends(scores):
+    pass

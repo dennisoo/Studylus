@@ -1,0 +1,56 @@
+{
+  "id": "javascript/kl-objects-maps-sets/06-exam-most-frequent",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Objects, Map & Set",
+      "title": "Most frequent item with Map"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mostFrequent(['a', 'b', 'a', 'c', 'b'])",
+      "expected": "\"a\""
+    },
+    {
+      "expression": "mostFrequent([1, 2, 2, 1, 2])",
+      "expected": "2"
+    },
+    {
+      "expression": "mostFrequent([])",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "(string | number)[]",
+      "example": "['a', 'b', 'a', 'c', 'b']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using >= breaks first-seen tie ordering",
+      "code": "function mostFrequent(items) {\n  if (items.length === 0) return null;\n  const counts = new Map();\n  for (const item of items) {\n    counts.set(item, (counts.get(item) ?? 0) + 1);\n  }\n  let bestItem = items[0];\n  let bestCount = 0;\n  for (const [item, count] of counts) {\n    if (count >= bestCount) {\n      bestCount = count;\n      bestItem = item;\n    }\n  }\n  return bestItem;\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function mostFrequent(items) {\n  if (items.length === 0) return null;\n  const freq = new Map();\n  let top = items[0];\n  let max = 0;\n  for (const x of items) {\n    const c = (freq.get(x) ?? 0) + 1;\n    freq.set(x, c);\n    if (c > max) {\n      max = c;\n      top = x;\n    }\n  }\n  return top;\n}",
+    "function mostFrequent(items) {\n  if (items.length === 0) return null;\n  const counts = new Map();\n  for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);\n  let winner = items[0];\n  for (const [val, cnt] of counts.entries()) {\n    if (cnt > counts.get(winner)) winner = val;\n  }\n  return winner;\n}"
+  ]
+}

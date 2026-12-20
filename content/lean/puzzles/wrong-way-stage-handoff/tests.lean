@@ -1,0 +1,5 @@
+#eval Studylus.check "stageHandoff 0 0 [(3,1,2),(0,3,3)]" (stageHandoff 0 0 [(3,1,2),(0,3,3)]) ([(3, 1), (6, 1)])
+#eval Studylus.check "stageHandoff 1 1 [(2,0,3)]" (stageHandoff 1 1 [(2,0,3)]) ([(0, 4)])
+#eval Studylus.check "stageHandoff 1 4 []" (stageHandoff 1 4 []) ([])
+#eval Studylus.check "stageHandoff 0 1 [(0,0,9),(3,2,2)]" (stageHandoff 0 1 [(0,0,9),(3,2,2)]) ([(0,1),(3,3)])
+#eval Studylus.check "stageHandoff 4 2 [(0,0,0),(0,0,9),(1,0,5)]" (stageHandoff 4 2 [(0,0,0),(0,0,9),(1,0,5)]) ([(4,2),(4,2),(0,7)])

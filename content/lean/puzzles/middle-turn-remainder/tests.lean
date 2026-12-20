@@ -1,0 +1,8 @@
+#eval Studylus.check "coveredMiddle 6 3 1" (coveredMiddle 6 3 1) (1)
+#eval Studylus.check "coveredMiddle 5 4 4" (coveredMiddle 5 4 4) (1)
+#eval Studylus.check "coveredMiddle 0 9 8" (coveredMiddle 0 9 8) (0)
+#eval Studylus.check "coveredMiddle 2 0 0" (coveredMiddle 2 0 0) (0)
+#eval Studylus.check "coveredMiddle 6 3 3" (coveredMiddle 6 3 3) (2)
+#eval Studylus.check "coveredMiddle 7 3 3" (coveredMiddle 7 3 3) (0)
+#eval Studylus.check "coveredMiddle 4 0 10" (coveredMiddle 4 0 10) (2)
+#eval Studylus.check "coveredMiddle 1 0 1" (coveredMiddle 1 0 1) (1)

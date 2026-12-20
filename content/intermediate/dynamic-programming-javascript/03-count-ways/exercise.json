@@ -1,0 +1,89 @@
+{
+  "id": "intermediate/dynamic-programming-javascript/03-count-ways",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Up the stairs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countWays(3)",
+      "expected": "4"
+    },
+    {
+      "expression": "countWays(0)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Starts without any way",
+      "code": "function countWays(n) {\n  const ways = new Array(n + 1).fill(0);\n  for (let step = 1; step <= n; step++) {\n    for (const jump of [1, 2, 3]) {\n      if (jump <= step) {\n        ways[step] += ways[step - jump];\n      }\n    }\n  }\n  return ways[n];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "All cells start at 0, so every sum stays 0.",
+            "why": "The table needs one answer that is known from the beginning. There is exactly one way to be at step 0: you do not move.",
+            "hints": [
+              "Which cell does your code use to calculate the ways to step 1?",
+              "What should your function return for `n = 0`?",
+              "Store 1 for step 0 before the loop starts."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the jump over 3 steps",
+      "code": "function countWays(n) {\n  const ways = new Array(n + 1).fill(0);\n  ways[0] = 1;\n  for (let step = 1; step <= n; step++) {\n    for (const jump of [1, 2]) {\n      if (jump <= step) {\n        ways[step] += ways[step - jump];\n      }\n    }\n  }\n  return ways[n];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This only counts ways with moves of 1 and 2 steps.",
+            "why": "The last move can also start 3 steps below. Those ways are missing in the sum.",
+            "hints": [
+              "Which of the 4 ways for `n = 3` does your function not count?",
+              "From which steps can you reach step 5 with one move?",
+              "Add the ways of the step that is 3 below, if there is one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function countWays(n) {\n  const memo = new Map([[0, 1]]);\n\n  function ways(step) {\n    if (step < 0) {\n      return 0;\n    }\n    if (!memo.has(step)) {\n      memo.set(step, ways(step - 1) + ways(step - 2) + ways(step - 3));\n    }\n    return memo.get(step);\n  }\n\n  return ways(n);\n}\n",
+    "function countWays(n) {\n  let [a, b, c] = [0, 0, 1];\n  for (let step = 0; step < n; step++) {\n    [a, b, c] = [b, c, a + b + c];\n  }\n  return c;\n}\n"
+  ]
+}

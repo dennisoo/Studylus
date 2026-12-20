@@ -1,0 +1,2 @@
+function bestValue(items, capacity) {
+}

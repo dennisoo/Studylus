@@ -1,0 +1,96 @@
+{
+  "id": "intermediate/graphs/04-visit-order",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "graphCall": "visit_order(graph, {start})",
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/breadthfirst.html",
+    "https://docs.python.org/3/library/collections.html#collections.deque"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Graphs",
+      "title": "Breadth-first search"
+    }
+  },
+  "examples": [
+    {
+      "expression": "visit_order({\"a\": [\"b\", \"c\"], \"b\": [\"a\", \"d\"], \"c\": [\"a\"], \"d\": [\"b\"]}, \"a\")",
+      "expected": "['a', 'b', 'c', 'd']"
+    },
+    {
+      "expression": "visit_order({\"a\": [\"b\", \"c\"], \"b\": [\"a\", \"d\"], \"c\": [\"a\"], \"d\": [\"b\"]}, \"d\")",
+      "expected": "['d', 'b', 'a', 'c']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "graph",
+      "type": "dict[str | int, list[str | int]]",
+      "example": "{\"a\": [\"b\", \"c\"], \"b\": [\"a\", \"d\"], \"c\": [\"a\"], \"d\": [\"b\"]}"
+    },
+    {
+      "name": "start",
+      "type": "str | int",
+      "example": "\"a\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Takes the newest node first",
+      "code": "from collections import deque\n\n\ndef visit_order(graph, start):\n    order = []\n    seen = {start}\n    queue = deque([start])\n    while queue:\n        node = queue.pop()\n        order.append(node)\n        for neighbor in graph[node]:\n            if neighbor not in seen:\n                seen.add(neighbor)\n                queue.append(neighbor)\n    return order\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "`pop` takes the node that was added last, so this is a stack and not a queue.",
+            "why": "Breadth-first search needs the node that has been waiting longest. Otherwise nodes far away come before nodes nearby.",
+            "hints": [
+              "In which order does your function visit the nodes of the first example?",
+              "At which end do new nodes join, and at which end do you take them?",
+              "Take the node at the front with `popleft()`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Marks nodes too late",
+      "code": "from collections import deque\n\n\ndef visit_order(graph, start):\n    order = []\n    seen = set()\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        seen.add(node)\n        order.append(node)\n        for neighbor in graph[node]:\n            if neighbor not in seen:\n                queue.append(neighbor)\n    return order\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A node is only marked when it leaves the queue. Until then, other nodes can add it again.",
+            "why": "If `b` and `c` both lead to `d`, then `d` is still unmarked when `c` looks at it. It ends up in the queue twice.",
+            "hints": [
+              "Which node appears twice in a failed test, and which two nodes lead to it?",
+              "When does the search know for the first time that a node will be visited?",
+              "Mark the neighbor at the moment you put it into the queue, and mark the start before the loop."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def visit_order(graph, start):\n    order = [start]\n    seen = {start}\n    for node in order:\n        for neighbor in graph[node]:\n            if neighbor not in seen:\n                seen.add(neighbor)\n                order.append(neighbor)\n    return order\n",
+    "def visit_order(graph, start):\n    order = []\n    seen = {start}\n    level = [start]\n    while level:\n        order.extend(level)\n        next_level = []\n        for node in level:\n            for neighbor in graph[node]:\n                if neighbor not in seen:\n                    seen.add(neighbor)\n                    next_level.append(neighbor)\n        level = next_level\n    return order\n"
+  ]
+}

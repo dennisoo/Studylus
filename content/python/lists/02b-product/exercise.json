@@ -1,0 +1,48 @@
+{
+  "id": "python/lists/02b-product",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "paths": ["complete-beginner", "learn-syntax"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+    "https://docs.python.org/3/library/math.html#math.prod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Product of a list"
+    }
+  },
+  "examples": [
+    { "expression": "product([2, 3, 4])", "expected": "24" },
+    { "expression": "product([])", "expected": "1" }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[2, 3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Starting at 0 always returns 0",
+      "code": "def product(numbers):\n    result = 0\n    for number in numbers:\n        result *= number\n    return result\n",
+      "rule": "wrong-start"
+    },
+    {
+      "label": "Starting at numbers[0] crashes on an empty list",
+      "code": "def product(numbers):\n    result = numbers[0]\n    for number in numbers[1:]:\n        result *= number\n    return result\n",
+      "rule": "item-of-empty-list"
+    }
+  ],
+  "idioms": ["math.prod", "prod"],
+  "alternatives": [
+    "import math\n\n\ndef product(numbers):\n    return math.prod(numbers)\n",
+    "def product(numbers):\n    result = 1\n    for number in numbers:\n        if number == 0:\n            return 0\n        result = result * number\n    return result\n"
+  ]
+}

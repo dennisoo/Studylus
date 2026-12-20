@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/quiet-title-flags",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str",
+    "https://docs.python.org/3.14/library/re.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Quiet title flags"
+    }
+  },
+  "examples": [
+    {
+      "expression": "flag('::a:b:c')",
+      "expected": "'::a:|b:c'"
+    },
+    {
+      "expression": "flag(':|//:')",
+      "expected": "':||//:|'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'::a:b:c'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Flags every lone colon",
+      "code": "def flag(text):\n    parts = []\n    for i, char in enumerate(text):\n        parts.append(char)\n        left = i > 0 and text[i - 1] == \":\"\n        right = text[i + 1:i + 2] == \":\"\n        if char == \":\" and not left and not right:\n            parts.append(\"|\")\n    return \"\".join(parts)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A slash-separated part can get more than one new bar.",
+            "why": "A qualifying colon uses up the one insertion for its part.",
+            "hints": [
+              "Try two lone colons with no slash.",
+              "What allows another bar to be inserted?",
+              "Remember whether you already inserted a bar since the last slash."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import re\n\n\ndef flag(text):\n    pattern = re.compile(r\"(?<!:):(?!:)\")\n    return \"/\".join(pattern.sub(\":|\", part, count=1) for part in text.split(\"/\"))\n",
+    "from itertools import groupby\n\n\ndef flag(text):\n    parts = []\n    marked = False\n    for char, group in groupby(text):\n        run = \"\".join(group)\n        if char == \"/\":\n            marked = False\n        if run == \":\" and not marked:\n            run += \"|\"\n            marked = True\n        parts.append(run)\n    return \"\".join(parts)\n"
+  ]
+}

@@ -1,0 +1,5 @@
+#eval Studylus.check "weekdayPair [9,9,1,2,8]" (weekdayPair [9,9,1,2,8]) (some (0, 3))
+#eval Studylus.check "weekdayPair [2,2,4,4]" (weekdayPair [2,2,4,4]) (none)
+#eval Studylus.check "weekdayPair []" (weekdayPair []) (none)
+#eval Studylus.check "weekdayPair [0,1,8,7]" (weekdayPair [0,1,8,7]) (some (0,3))
+#eval Studylus.check "weekdayPair [14,7,0]" (weekdayPair [14,7,0]) (some (0,1))

@@ -1,0 +1,30 @@
+{
+  "id": "python/kl-numpy/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "packages": ["numpy"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://numpy.org/doc/stable/user/absolute_beginners.html",
+    "https://numpy.org/doc/stable/user/basics.indexing.html",
+    "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Vectorized arrays, boolean masks, and slice views",
+      "term": "Vectorization and views",
+      "termSummary": "A NumPy `ndarray` applies math and comparisons element-by-element without Python loops (`broadcasting`), selects matching entries via boolean masks, and returns **views** on basic slices — mutating a slice mutates the original array unless you `.copy()`.",
+      "tryPrompt": "Replace `window = temps[1:3]` with `window = temps[1:3].copy()` and watch `temps` stay unchanged in the diagram.",
+      "stepNotes": {
+        "1": "Import `numpy` under its standard alias `np`.",
+        "3": "Create a 1D `ndarray` of integers.",
+        "4": "Boolean indexing (`temps >= 20`) filters elements and `+ 5` broadcasts across every kept item.",
+        "5": "Basic slicing (`temps[1:3]`) creates a **view** sharing memory with `temps`.",
+        "6": "Assigning `window[0] = 99` writes directly into `temps[1]`.",
+        "7": "Convert both arrays to Python lists with `.tolist()` and print them."
+      }
+    }
+  }
+}

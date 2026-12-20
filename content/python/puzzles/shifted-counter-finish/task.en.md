@@ -1,0 +1,1 @@
+`final_valid_value(steps, start, limit)` takes a list of signed steps, a nonnegative starting value `start`, and an upper limit `limit` at least `start`. Apply steps in order as long as the new value lies from `0` through `limit`, inclusive. At the first step that would leave this range, stop without applying it or any later step. Return the last valid value.

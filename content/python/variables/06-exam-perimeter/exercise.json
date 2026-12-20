@@ -1,0 +1,55 @@
+{
+  "id": "python/variables/06-exam-perimeter",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#numbers",
+    "https://docs.python.org/3/library/functions.html#int"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Variables",
+      "title": "Rectangle perimeter"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 3, 5", "expected": "16" },
+    { "expression": "Input: 10, 2", "expected": "24" }
+  ],
+  "inputs": [
+    {
+      "name": "width",
+      "type": "str",
+      "example": "\"3\""
+    },
+    {
+      "name": "height",
+      "type": "str",
+      "example": "\"5\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Leaving input values as strings",
+      "code": "width = input()\nheight = input()\nprint(2 * (width + height))\n",
+      "rule": "input-not-converted"
+    },
+    {
+      "label": "Computing perimeter without printing it",
+      "code": "width = int(input())\nheight = int(input())\nperimeter = 2 * (width + height)\n",
+      "rule": "no-print"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "width = int(input())\nheight = int(input())\nprint(width + width + height + height)\n",
+    "w = input()\nh = input()\nprint((int(w) + int(h)) * 2)\n"
+  ]
+}

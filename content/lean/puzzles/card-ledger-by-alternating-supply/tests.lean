@@ -1,0 +1,6 @@
+#eval Studylus.check "balancedLedger [(true,3),(false,2),(true,500),(false,4),(true,7)]" (balancedLedger [(true,3),(false,2),(true,500),(false,4),(true,7)]) (some 16)
+#eval Studylus.check "balancedLedger [(true,-1),(false,-2),(false,90),(true,-3),(false,-4)]" (balancedLedger [(true,-1),(false,-2),(false,90),(true,-3),(false,-4)]) (some (-10))
+#eval Studylus.check "balancedLedger [(true,1),(false,2),(true,3),(false,4)]" (balancedLedger [(true,1),(false,2),(true,3),(false,4)]) (none)
+#eval Studylus.check "balancedLedger [(true,0),(false,0),(false,0),(true,0),(false,0)]" (balancedLedger [(true,0),(false,0),(false,0),(true,0),(false,0)]) (some 0)
+#eval Studylus.check "balancedLedger []" (balancedLedger []) (none)
+#eval Studylus.check "balancedLedger [(true,1),(false,2),(false,0),(false,3),(true,4)]" (balancedLedger [(true,1),(false,2),(false,0),(false,3),(true,4)]) (some 10)

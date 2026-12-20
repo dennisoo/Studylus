@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/the-loan-desk-with-dependencies",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "The loan desk with dependencies"
+    }
+  },
+  "examples": [
+    {
+      "expression": "deskOrder([2, 1, 1], [5, 4, 0], [[], [], [0]])",
+      "expected": "[1, 0, 2]"
+    },
+    {
+      "expression": "deskOrder([2, 2, 1, 1], [1, 2, 0, 0], [[], [], [0, 1], []])",
+      "expected": "[3, 0, 1, 2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "duration",
+      "type": "number[]",
+      "example": "[2, 1, 1]"
+    },
+    {
+      "name": "price",
+      "type": "number[]",
+      "example": "[5, 4, 0]"
+    },
+    {
+      "name": "needs",
+      "type": "number[][]",
+      "example": "[[], [], [0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Larger ID wins a tie",
+      "code": "function deskOrder(duration, price, needs) {\n  const started = new Set();\n  const finished = new Set();\n  const running = new Map();\n  const result = [];\n  let time = 0;\n  while (true) {\n    for (const [job,end] of running) {\n      if (end === time) {\n        running.delete(job);\n        finished.add(job);\n      }\n    }\n    while (running.size < 2) {\n      let best = -1;\n      for (const [job,required] of needs.entries()) {\n        if (!started.has(job) && required.every((id) => finished.has(id)) &&\n          (best < 0 || price[job] <= price[best])) best = job;\n      }\n      if (best < 0) break;\n      started.add(best);\n      running.set(best,time + duration[best]);\n      result.push(best);\n    }\n    if (!running.size) break;\n    time = Math.min(...running.values());\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "Jobs tied in price can start in reverse ID order.",
+            "why": "The scan replaces the earlier equal-price candidate.",
+            "hints": [
+              "Try two eligible jobs tied in price.",
+              "In which order does the scan check IDs?",
+              "Do not replace an earlier candidate with a later one of equal price."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function deskOrder(duration, price, needs) {\n  const blockedBy = needs.map((ids) => ids.length);\n  const unlocks = needs.map(() => []);\n  for (const [job,ids] of needs.entries()) for (const id of ids) unlocks[id].push(job);\n  const ready = blockedBy.flatMap((count,job) => count === 0 ? [job] : []);\n  const workers = [null,null];\n  const result = [];\n  let time = 0;\n  for (;;) {\n    for (const [worker,entry] of workers.entries()) {\n      if (entry && entry[1] === time) {\n        workers[worker] = null;\n        for (const job of unlocks[entry[0]]) {\n          blockedBy[job] -= 1;\n          if (!blockedBy[job]) ready.push(job);\n        }\n      }\n    }\n    ready.sort((a,b) => price[b] - price[a] || b - a);\n    for (const [index,entry] of workers.entries()) {\n      if (!entry && ready.length) {\n        const job = ready.pop();\n        workers[index] = [job,time + duration[job]];\n        result.push(job);\n      }\n    }\n    const endings = workers.filter(Boolean).map((entry) => entry[1]);\n    if (!endings.length) return result;\n    time = Math.min(...endings);\n  }\n}\n",
+    "function deskOrder(duration, price, needs) {\n  const ends = duration.map(() => Infinity);\n  const pending = [...duration.keys()].sort((a,b) => price[a] - price[b] || a - b);\n  const free = [0,0];\n  const ordered = [];\n  while (pending.length) {\n    const worker = free[0] <= free[1] ? 0 : 1;\n    let time = Infinity;\n    let selected = -1;\n    for (const [index,job] of pending.entries()) {\n      const release = needs[job].reduce((latest,id) => Math.max(latest,ends[id]),0);\n      const first = Math.max(free[worker],release);\n      if (first < time) {\n        selected = index;\n        time = first;\n      }\n    }\n    if (selected < 0) break;\n    const [job] = pending.splice(selected,1);\n    ends[job] = time + duration[job];\n    free[worker] = ends[job];\n    ordered.push(job);\n  }\n  return ordered;\n}\n"
+  ]
+}

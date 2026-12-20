@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/stable-label-exchange",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#sequence-types-list-tuple-range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Stable label exchange"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mix([1, 1, 2], [1, 2])",
+      "expected": "[2, 1, 1]"
+    },
+    {
+      "expression": "mix([-1, 0], [])",
+      "expected": "[-1, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "list[int]",
+      "example": "[1, 1, 2]"
+    },
+    {
+      "name": "edits",
+      "type": "list[int]",
+      "example": "[1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Chooses the last left label",
+      "code": "def mix(labels, edits):\n    result = list(labels)\n    for left, right in zip(edits[::2], edits[1::2]):\n        if left in result and right in result:\n            i = len(result) - 1 - result[::-1].index(left)\n            j = result.index(right)\n            result[i], result[j] = result[j], result[i]\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A later copy of the left label is moved.",
+            "why": "Searching from the end prefers a different occurrence.",
+            "hints": [
+              "Try two equal left labels.",
+              "Which copy is allowed to move?",
+              "Locate the earliest live position for both sides."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from heapq import heapify, heappop, heappush\n\n\ndef mix(labels, edits):\n    positions = {}\n    for i, label in enumerate(labels):\n        positions.setdefault(label, []).append(i)\n    for group in positions.values():\n        heapify(group)\n    for left, right in zip(edits[::2], edits[1::2]):\n        if left == right or not positions.get(left) or not positions.get(right):\n            continue\n        i = heappop(positions[left])\n        j = heappop(positions[right])\n        heappush(positions[left], j)\n        heappush(positions[right], i)\n    result = list(labels)\n    for label, places in positions.items():\n        for i in places:\n            result[i] = label\n    return result\n",
+    "def mix(labels, edits):\n    result = list(labels)\n    for left, right in zip(edits[::2], edits[1::2]):\n        first = {}\n        for i, value in enumerate(result):\n            first.setdefault(value, i)\n        if left in first and right in first:\n            patch = {first[left]: right, first[right]: left}\n            result = [patch.get(i, value) for i, value in enumerate(result)]\n    return result\n"
+  ]
+}

@@ -1,0 +1,2 @@
+function edgeColumn(rows, offset) {
+}

@@ -1,0 +1,65 @@
+{
+  "id": "javascript/syntax-functions/04-make-adder",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arrows & closures",
+      "title": "Return a step-adder closure"
+    }
+  },
+  "examples": [
+    {
+      "expression": "makeClamp(0, 10)(15)",
+      "expected": "10"
+    },
+    {
+      "expression": "makeClamp(0, 10)(-3)",
+      "expected": "0"
+    },
+    {
+      "expression": "makeClamp(0, 10)(4)",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "minVal",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "maxVal",
+      "type": "number",
+      "example": "10"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning a number directly instead of a function",
+      "code": "function makeClamp(minVal, maxVal) {\n  return Math.min(maxVal, minVal);\n}",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function makeClamp(minVal, maxVal) {\n  return function (x) {\n    if (x < minVal) return minVal;\n    if (x > maxVal) return maxVal;\n    return x;\n  };\n}",
+    "const makeClamp = (minVal, maxVal) => (x) => (x < minVal ? minVal : x > maxVal ? maxVal : x);"
+  ]
+}

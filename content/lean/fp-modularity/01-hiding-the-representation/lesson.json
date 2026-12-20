@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-modularity/01-hiding-the-representation",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#structure-constructors",
+    "https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/#Private-and-Public-Definitions",
+    "https://lean-lang.org/doc/reference/latest/Namespaces-and-Sections/#namespaces-sections"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Hiding the representation",
+      "term": "Invariant and interface",
+      "termSummary": "An invariant is a rule that holds for every value of a type. To keep it, make the constructor and the fields private and let other code make values only through smart constructors such as `ofNat?` (returns `Option`) or `clamp` (repairs). The functions that stay public are the interface; how the value is stored is the representation and can change.",
+      "tryPrompt": "Add `#eval (Volume.ofNat? 100).map Volume.toNat` and `#eval (Volume.ofNat? 101).map Volume.toNat` below the demo and run them. Then change `<=` to `<` in `ofNat?` and run again: which result changes, and why is only this function affected?",
+      "stepNotes": {},
+      "simplified": "The invariant is kept by the smart constructors and checked by reading them; Lean can also store a proof of the invariant in the structure, which is not shown here. `private` is explained as hiding names across files. In an ordinary file, proofs can still look inside public definitions, and the function `Volume.casesOn`, which Lean generates, can still read the field; Lean's newer module system (a `module` header, where names are private by default) is not used. The exact wording of the error messages can change between Lean versions."
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-specification/06b-predict-what-plausible-reports",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Testable.lean",
+    "https://lean-lang.org/doc/reference/latest/Basic-Propositions/Quantifiers/#The-Lean-Language-Reference--Basic-Propositions--Quantifiers"
+  ],
+  "expectedOutput": "Unable to find a counter-example\n===================\nFound a counter-example!\nxs := []\nissue: 0 = 3 does not hold\n(0 shrinks)\n-------------------\n===================\nFound a counter-example!\nn := 0\nguard: 0 < 1\nissue: 0 = 5 does not hold\n(0 shrinks)\n-------------------\nGave up after failing to generate values that fulfill the preconditions 100 times.\n",
+  "i18n": {
+    "en": {
+      "title": "What does Plausible say?",
+      "explanation": "The first property is true for every number, so Plausible finds nothing: `Unable to find a counter-example`. In the second check the very first test uses size `0`, so `xs` is `[]`. Its length is `0`, not `3`, so the property is false at once, and there is nothing smaller to shrink to: `(0 shrinks)`. The third check has a precondition `n < 1`. Only `0` fulfils it, and the first test has `n = 0`. Plausible prints the precondition as `guard: 0 < 1`, and the part that fails: `0 = 5`. The fourth check has a precondition that no number can fulfil that Plausible makes: by default the numbers stay below 100. Every test is thrown away, so there is no verdict: Plausible gives up, and says so, with the number of thrown-away tests: 100."
+    }
+  }
+}

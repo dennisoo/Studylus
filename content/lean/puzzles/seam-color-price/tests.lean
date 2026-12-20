@@ -1,0 +1,5 @@
+#eval Studylus.check "seamPrice [[(1,5),(2,1),(2,7)],[(3,9),(1,3)]]" (seamPrice [[(1,5),(2,1),(2,7)],[(3,9),(1,3)]]) (10)
+#eval Studylus.check "seamPrice [[(1,0)],[],[(2,8)]]" (seamPrice [[(1,0)],[],[(2,8)]]) (0)
+#eval Studylus.check "seamPrice []" (seamPrice []) (0)
+#eval Studylus.check "seamPrice [[(3,0),(8,9),(3,1)]]" (seamPrice [[(3,0),(8,9),(3,1)]]) (17)
+#eval Studylus.check "seamPrice [[(2,7),(2,0),(3,0)],[(1,2),(1,8)]]" (seamPrice [[(2,7),(2,0),(3,0)],[(1,2),(1,8)]]) (0)

@@ -1,0 +1,23 @@
+{
+  "id": "maths/mean-spread/02b-predict-variance",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/statistics.html#statistics.pvariance",
+    "https://docs.python.org/3/library/statistics.html#statistics.variance"
+  ],
+  "expectedOutput": "2.0\n2.5\n1.41\n",
+  "i18n": {
+    "en": {
+      "title": "Divide by n or by n - 1",
+      "explanation": "The mean is 3.0. The squared distances are 4, 1, 0, 1, and 4, so `total` is 10.0. Divided by $n = 5$ this is $10 / 5 = 2.0$, the population variance. Divided by $n - 1 = 4$ it is $10 / 4 = 2.5$, the sample variance. The standard deviation is the square root of 2.0, $\\sigma = \\sqrt{2} \\approx 1.414$, which rounds to 1.41."
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "id": "advanced/ml-regression/07-exam-better-than-average",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "sklearn.metrics"
+    ]
+  },
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Regression: predict a number",
+      "title": "Better than guessing?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "score([22, 28, 42, 48], [21, 30, 40, 49])",
+      "expected": "0.98"
+    },
+    {
+      "expression": "score([1, 2, 3], [3, 2, 1])",
+      "expected": "-3.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "actual",
+      "type": "list[float]",
+      "example": "[22, 28, 42, 48]"
+    },
+    {
+      "name": "predicted",
+      "type": "list[float]",
+      "example": "[21, 30, 40, 49]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Average of the predictions",
+      "code": "def score(actual, predicted):\n    average = sum(predicted) / len(predicted)\n    model_error = sum((a - p) ** 2 for a, p in zip(actual, predicted))\n    average_error = sum((a - average) ** 2 for a in actual)\n    return round(1 - model_error / average_error, 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This takes the average of the predictions.",
+            "why": "The simple guess to compare with is the average of the real values. It must not depend on the model.",
+            "hints": [
+              "Which list does the task name for the average?",
+              "Try `score([0, 10], [4, 10])`, where the two lists have different averages.",
+              "Use `sum(actual) / len(actual)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Absolute instead of squared errors",
+      "code": "def score(actual, predicted):\n    average = sum(actual) / len(actual)\n    model_error = sum(abs(a - p) for a, p in zip(actual, predicted))\n    average_error = sum(abs(a - average) for a in actual)\n    return round(1 - model_error / average_error, 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This adds up the distances instead of their squares.",
+            "why": "R² is defined with squared errors, so large errors count more.",
+            "hints": [
+              "What does the task say about both sums?",
+              "Each error has to be multiplied by itself.",
+              "Replace `abs(...)` with `(...) ** 2` in both sums."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import numpy as np\n\n\ndef score(actual, predicted):\n    actual, predicted = np.array(actual), np.array(predicted)\n    model_error = np.sum((actual - predicted) ** 2)\n    average_error = np.sum((actual - actual.mean()) ** 2)\n    return round(float(1 - model_error / average_error), 2)\n",
+    "def score(actual, predicted):\n    average = sum(actual) / len(actual)\n    model_error = 0\n    average_error = 0\n    for a, p in zip(actual, predicted):\n        model_error += (a - p) ** 2\n        average_error += (a - average) ** 2\n    return round(1 - model_error / average_error, 2)\n"
+  ]
+}

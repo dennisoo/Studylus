@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/digit-stamps-on-both-ends",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Digit stamps on both ends"
+    }
+  },
+  "examples": [
+    {
+      "expression": "winningStamp 0 12 1 2",
+      "expected": "none"
+    },
+    {
+      "expression": "winningStamp 10 22 1 2",
+      "expected": "none"
+    },
+    {
+      "expression": "winningStamp 10 20 1 2",
+      "expected": "some 1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Tests parity of the whole number, not the tens digit",
+      "code": "def winningStamp (lower upper first second : Nat) : Option Nat :=\n  let (a, b) := (List.range' lower (upper + 1 - lower)).foldl (fun (a, b) n =>\n    if n % 2 == 1 && n % 10 == first then (a + 1, b)\n    else if n / 10 % 2 == 0 && n % 10 == second then (a, b + 1)\n    else (a, b)) ((0, 0) : Nat × Nat)\n  if a > b then some first else if b > a then some second else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Tests parity of the whole number, not the tens digit.",
+            "why": "It tests parity of the full number rather than parity of the tens digit.",
+            "hints": [
+              "Try a number where the tens digit and the full number have different parity.",
+              "Which digit determines the stamp category?",
+              "Extract the tens digit before testing whether it is odd."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def winningStamp (lower upper first second : Nat) : Option Nat :=\n  let tally := fun residue =>\n    let before := fun n => n / 20 + if n % 20 > residue then 1 else 0\n    before (upper + 1) - before lower\n  let a := tally (10 + first)\n  let b := tally second\n  if a > b then some first else if b > a then some second else none\n",
+    "def winningStamp (lower upper first second : Nat) : Option Nat :=\n  let bases := List.range' (lower / 10) (upper / 10 + 1 - lower / 10)\n  let votes : List (Bool × Nat) := bases.filterMap fun decade =>\n    let odd := decade % 2 == 1\n    let stamp := if odd then first else second\n    let num := 10 * decade + stamp\n    if lower ≤ num && num ≤ upper then some (odd, stamp) else none\n  let balance : Int := votes.foldl (fun tally (odd, _) => if odd then tally + 1 else tally - 1) (0 : Int)\n  if balance > 0 then some first else if balance < 0 then some second else none\n"
+  ]
+}

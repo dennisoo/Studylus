@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/join-at-first-seam",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#sequence-types-list-tuple-range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Join at first seam"
+    }
+  },
+  "examples": [
+    {
+      "expression": "join([1, 2], [3, 4], 2)",
+      "expected": "[1, 2, 3, 4]"
+    },
+    {
+      "expression": "join([], [0, 2, 0, 1], 0)",
+      "expected": "[1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "list[int]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "b",
+      "type": "list[int]",
+      "example": "[3, 4]"
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Cuts the second list too early",
+      "code": "def join(a, b, mark):\n    left = a[:a.index(mark) + 1] if mark in a else a\n    last = min((i for i, x in enumerate(b) if x == mark), default=-1)\n    return left + b[last + 1:]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The second part starts after its first marker.",
+            "why": "Taking the smallest matching index ignores later markers.",
+            "hints": [
+              "Try two markers in the second list.",
+              "Which marker controls the right-hand cut?",
+              "Use the last occurrence in the second list."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def join(a, b, mark):\n    result = []\n    for x in a:\n        result.append(x)\n        if x == mark:\n            break\n    boundary = len(result)\n    for x in b:\n        if x == mark:\n            del result[boundary:]\n        else:\n            result.append(x)\n    return result\n",
+    "from itertools import takewhile\n\n\ndef join(a, b, mark):\n    prefix = list(takewhile(lambda x: x != mark, a))\n    suffix = list(takewhile(lambda x: x != mark, reversed(b)))\n    return prefix + ([mark] if len(prefix) < len(a) else []) + suffix[::-1]\n"
+  ]
+}

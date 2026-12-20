@@ -1,0 +1,74 @@
+{
+  "id": "javascript/kl-objects-maps-sets/03-set-intersection",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Objects, Map & Set",
+      "title": "Ordered intersection of two arrays"
+    }
+  },
+  "examples": [
+    {
+      "expression": "intersection([1, 2, 2, 3], [3, 2, 4])",
+      "expected": "[2, 3]"
+    },
+    {
+      "expression": "intersection([1], [2])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "number[]",
+      "example": "[1, 2, 2, 3]"
+    },
+    {
+      "name": "right",
+      "type": "number[]",
+      "example": "[3, 2, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting deduplication keeps repeated elements from left",
+      "code": "function intersection(left, right) {\n  const rightSet = new Set(right);\n  return left.filter((item) => rightSet.has(item));\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Filtering `left` directly keeps duplicates when an element appears multiple times in `left`.",
+            "why": "An intersection contains each shared element only once.",
+            "hints": [
+              "What does `[1, 2, 2, 3]` filtered against `[3, 2, 4]` return?",
+              "Deduplicate `left` with a `Set` before or during filtering.",
+              "Use `[...new Set(left)].filter((item) => rightSet.has(item))`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    "Set",
+    ".filter"
+  ],
+  "alternatives": [
+    "function intersection(left, right) {\n  const rightSet = new Set(right);\n  return [...new Set(left)].filter((item) => rightSet.has(item));\n}",
+    "function intersection(left, right) {\n  const inRight = new Set(right);\n  const result = new Set();\n  for (const val of left) {\n    if (inRight.has(val)) result.add(val);\n  }\n  return Array.from(result);\n}"
+  ]
+}

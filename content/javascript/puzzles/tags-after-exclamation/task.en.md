@@ -1,0 +1,1 @@
+`markedWords(line)` gets a string of English letters, spaces, and exclamation marks. A word is a maximal run of letters. Return the words directly preceded by at least two consecutive exclamation marks, in order, converted to lowercase. A space between the marks and the word blocks the tag. Keep repeated results.

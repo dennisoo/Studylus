@@ -1,0 +1,34 @@
+{
+  "id": "python/syntax-collections",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "i18n": {
+    "en": {
+      "title": "Collections, slicing & comprehensions",
+      "summary": "Lists, tuples, dicts, sets, slicing, comprehensions, unpacking, and copying."
+    }
+  },
+  "understand": [
+    "01-overview"
+  ],
+  "predict": [
+    "02a-predict-slicing",
+    "02b-predict-comprehensions"
+  ],
+  "write": [
+    "03-positive-squares",
+    "04-count-words",
+    "05-fix-aliasing"
+  ],
+  "prove": [
+    "06-exam-middle-items",
+    "07-exam-unique-sorted"
+  ]
+}

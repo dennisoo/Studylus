@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-monads/04-many-results",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Lists as a monad: every choice",
+      "term": "List as a monad",
+      "termSummary": "With `pure x := [x]` and `bind xs f := xs.flatMap f`, a list is a monad (plain Lean has no such instance, so it is declared). In a `do` block, `let x <- xs` means \"for each `x` in `xs`\", and the result holds one entry per path through the choices, in the order of the lines. An empty list ends a path, so `if ok then [x] else []` filters. The same `do` text means different things for `Option` and `List`: the type decides.",
+      "tryPrompt": "In the demo, swap the two `<-` lines and compare the order of the results of `affordable 5`. Then add a third list `extras := [(\"\", 0), (\"milk\", 1)]` and a third `<-` line and count the results.",
+      "stepNotes": {},
+      "simplified": "The instance is declared by hand and only `pure` and `bind` are given; the rules a monad must follow (the laws) are not checked here. The tree shows the paths that give the results; it is not a picture of a search in time. The `do` notation for lists is described by what it gives, not by how Lean translates it."
+    }
+  }
+}

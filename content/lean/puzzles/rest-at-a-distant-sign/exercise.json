@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/rest-at-a-distant-sign",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Rest at a distant sign"
+    }
+  },
+  "examples": [
+    {
+      "expression": "restPrefix [(3,false),(2,true),(5,false),(-8,false)] 3",
+      "expected": "some 4"
+    },
+    {
+      "expression": "restPrefix [(1,true),(1,false),(0,false)] 5",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stops considering prefixes after the first fuel overrun",
+      "code": "def restPrefix (route : List (Int × Bool)) (limit : Int) : Option Nat := \n  let (_,_,_,out,_) := route.zipIdx.foldl\n    (fun (fuel,count,first,witness,halted) ((cost,rest),i) =>\n      let total := fuel+cost\n      let stops := count+rest.toNat\n      let nextFirst := if rest && count == 0 then i else first\n      let stopped := halted || total > limit\n      (total,stops,nextFirst,if !stopped && stops == 1 && nextFirst > 0 && nextFirst < i\n        then some (i+1) else witness,stopped)) (0,0,0,none,false)\n  out\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Valid longer prefixes are ignored after an earlier prefix exceeds the fuel limit.",
+            "why": "The `halted` flag permanently blocks later prefixes once `total > limit`, even if negative recharge values bring the total back within `limit`.",
+            "hints": [
+              "Add a later recharge after a prefix goes over the limit.",
+              "A fuel total can become smaller at a later stop.",
+              "Test each prefix independently instead of treating an overrun as permanent."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def restPrefix (route : List (Int × Bool)) (limit : Int) : Option Nat := \n  let marked := route.zipIdx.filterMap (fun ((_,rest),i) => if rest then some i else none)\n  match marked.head? with\n  | none | some 0 => none\n  | some stop =>\n    let boundary := (marked.drop 1).headD route.length\n    let (answer,_) := (List.range boundary).foldl (fun (answer,fuel) i =>\n      let next := fuel + (route[i]?.map Prod.fst).getD 0\n      (if i > stop && next <= limit then some (i+1) else answer,next)) (none,0)\n    answer\n",
+    "def restPrefix (route : List (Int × Bool)) (limit : Int) : Option Nat := \n  let total := route.foldl (fun (n : Int) (fuel,_) => n+fuel) 0\n  let marked := route.countP Prod.snd\n  let initial := (route.head?.map Prod.snd).getD false\n  let rev := route.reverse\n  let rec tryPrefix (todo : List (Int × Bool)) (len : Nat) (fuel : Int) (count : Nat) : Option Nat :=\n    match todo with\n    | [] => none\n    | (last,isRest)::rest =>\n      if len >= 3 && !initial && !isRest && count == 1 && fuel <= limit then some len\n      else tryPrefix rest (len-1) (fuel-last) (count-isRest.toNat)\n  tryPrefix rev route.length total marked\n"
+  ]
+}

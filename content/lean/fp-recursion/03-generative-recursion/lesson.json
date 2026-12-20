@@ -1,0 +1,28 @@
+{
+  "id": "lean/fp-recursion/03-generative-recursion",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#well-founded-recursion",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#partial-functions",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Generative recursion and termination",
+      "term": "Termination",
+      "termSummary": "When the next argument is computed, Lean must see that the recursion ends: automatically if it can prove a measure gets smaller, with `termination_by` and `decreasing_by` otherwise. `partial def` turns the check off.",
+      "tryPrompt": "Change `n / 10` in the recursive call to `n / 1` and run it to read the error: the argument no longer gets smaller.",
+      "stepNotes": {},
+      "simplified": "Lean first tries structural recursion, then well-founded recursion where it guesses a measure and tries to prove that it gets smaller. The lesson describes this as \"looking for a number that gets smaller\". The claim that no statements can be proved about a `partial` function is simplified: Lean treats it as an opaque constant.",
+      "updatedNote": "The remainder claim now says b must not be 0, and the lesson explains why the condition is written with = and not with ==."
+    }
+  }
+}

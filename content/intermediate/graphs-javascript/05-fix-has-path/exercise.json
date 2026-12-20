@@ -1,0 +1,100 @@
+{
+  "id": "intermediate/graphs-javascript/05-fix-has-path",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "graphCall": "hasPath(graph, {start}, {goal})",
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/depthfirst.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Graphs",
+      "title": "Fix the path search"
+    }
+  },
+  "examples": [
+    {
+      "expression": "hasPath(new Map([[\"a\", [\"b\", \"c\"]], [\"b\", [\"a\"]], [\"c\", [\"a\", \"d\"]], [\"d\", [\"c\"]]]), \"a\", \"d\")",
+      "expected": "true"
+    },
+    {
+      "expression": "hasPath(new Map([[\"a\", [\"b\"]], [\"b\", [\"a\"]], [\"c\", [\"d\"]], [\"d\", [\"c\"]]]), \"a\", \"d\")",
+      "expected": "false"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "graph",
+      "type": "Map<string, string[]>",
+      "example": "new Map([[\"a\", [\"b\", \"c\"]], [\"b\", [\"a\"]], [\"c\", [\"a\", \"d\"]], [\"d\", [\"c\"]]])"
+    },
+    {
+      "name": "start",
+      "type": "string",
+      "example": "\"a\""
+    },
+    {
+      "name": "goal",
+      "type": "string",
+      "example": "\"d\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Gives up after the first neighbor",
+      "code": "function hasPath(graph, start, goal) {\n  const seen = new Set();\n\n  function search(node) {\n    if (node === goal) {\n      return true;\n    }\n    seen.add(node);\n    for (const neighbor of graph.get(node)) {\n      if (!seen.has(neighbor)) {\n        return search(neighbor);\n      }\n    }\n    return false;\n  }\n\n  return search(start);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This returns the answer of the first new neighbor, even if it is \"no\".",
+            "why": "A dead end behind one neighbor says nothing about the others. Only a \"yes\" may end the search early.",
+            "hints": [
+              "Which neighbor of `a` is searched in the first example, and which one never?",
+              "What should happen after `search(neighbor)` returns `false`?",
+              "Return `true` only if `search(neighbor)` is true. Otherwise let the loop go on."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only looks at direct neighbors",
+      "code": "function hasPath(graph, start, goal) {\n  return start === goal || graph.get(start).includes(goal);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This only finds goals that are at most one step away.",
+            "why": "A path can lead over many nodes. The neighbors of the neighbors count too.",
+            "hints": [
+              "How many steps is `d` away from `a` in the first example?",
+              "What would you have to ask each neighbor?",
+              "Search from each neighbor again, and mark the nodes you have already seen."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function hasPath(graph, start, goal) {\n  const seen = new Set([start]);\n  const stack = [start];\n  while (stack.length > 0) {\n    const node = stack.pop();\n    if (node === goal) {\n      return true;\n    }\n    for (const neighbor of graph.get(node)) {\n      if (!seen.has(neighbor)) {\n        seen.add(neighbor);\n        stack.push(neighbor);\n      }\n    }\n  }\n  return false;\n}\n",
+    "function hasPath(graph, start, goal) {\n  const seen = new Set();\n  const search = (node) => {\n    if (node === goal) {\n      return true;\n    }\n    seen.add(node);\n    return graph.get(node).some((other) => !seen.has(other) && search(other));\n  };\n  return search(start);\n}\n"
+  ]
+}

@@ -1,0 +1,8 @@
+#eval Studylus.check "edgeChecks \"\" 'x'" (edgeChecks "" 'x') (0)
+#eval Studylus.check "edgeChecks \"x\" 'x'" (edgeChecks "x" 'x') (0)
+#eval Studylus.check "edgeChecks \"xx\" 'x'" (edgeChecks "xx" 'x') (0)
+#eval Studylus.check "edgeChecks \"xb\" 'x'" (edgeChecks "xb" 'x') (1)
+#eval Studylus.check "edgeChecks \"bx\" 'x'" (edgeChecks "bx" 'x') (1)
+#eval Studylus.check "edgeChecks \"xaxbb\" 'x'" (edgeChecks "xaxbb" 'x') (1)
+#eval Studylus.check "edgeChecks \"猫猫xx\" '猫'" (edgeChecks "猫猫xx" '猫') (2)
+#eval Studylus.check "edgeChecks \"Ax\" 'a'" (edgeChecks "Ax" 'a') (0)

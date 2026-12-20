@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/shared-tick-invoices",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Shared tick invoices"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tickInvoice 4 1 3 6",
+      "expected": "14"
+    },
+    {
+      "expression": "tickInvoice 3 3 0 5",
+      "expected": "6"
+    },
+    {
+      "expression": "tickInvoice 5 0 4 4",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Makes an aligned label wait a full period",
+      "code": "def tickInvoice (count start stride period : Nat) : Nat :=\n  let cycle := period / Nat.gcd period stride\n  let wait := fun index => (period - (start + index * stride) % period)\n  let every := ((List.range cycle).map wait).sum\n  let part := ((List.range (count % cycle)).map wait).sum\n  count / cycle * every + part\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Makes an aligned label wait a full period.",
+            "why": "A zero wait is mapped to a full period instead of zero.",
+            "hints": [
+              "Try a label already on a period mark.",
+              "How much waiting should it incur?",
+              "Normalize a full period of computed wait back to zero."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tickInvoice (count start stride period : Nat) : Nat := Id.run do\n  let mut n := count\n  let mut a := stride\n  let mut b := start + period - 1\n  let mut m := period\n  let mut total := 0\n  while m > 0 do\n    total := total + n * (n - 1) / 2 * (a / m) + n * (b / m)\n    a := a % m\n    b := b % m\n    let ceiling := a * n + b\n    if ceiling < m then break\n    n := ceiling / m\n    b := ceiling % m\n    let old := m\n    m := a\n    a := old\n  return total * period - (count * start + stride * (count * (count - 1) / 2))\n",
+    "def tickInvoice (count start stride period : Nat) : Nat :=\n  let gcd := Nat.gcd period stride\n  let cycle := period / gcd\n  let first := start % gcd\n  let raw := cycle * (period - first) - gcd * (cycle * (cycle - 1) / 2)\n  let full := raw - if first == 0 then period else 0\n  let leftover := ((List.range (count % cycle)).map (fun i =>\n    let tick := start + stride * i\n    period * ((tick + period - 1) / period) - tick)).sum\n  count / cycle * full + leftover\n"
+  ]
+}

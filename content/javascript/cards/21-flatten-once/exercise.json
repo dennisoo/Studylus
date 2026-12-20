@@ -1,0 +1,59 @@
+{
+  "id": "javascript/cards/21-flatten-once",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "constraints": {
+    "forbiddenMethods": [
+      "flat",
+      "flatMap"
+    ]
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Flatten one level"
+    }
+  },
+  "examples": [
+    {
+      "expression": "flattenOnce([[1, 2], [3], []])",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "flattenOnce([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "nested",
+      "type": "any[][]",
+      "example": "[[1, 2], [3], []]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using forbidden .flat() method",
+      "code": "function flattenOnce(nested) {\n  return nested.flat();\n}",
+      "rule": "forbidden-shortcut"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function flattenOnce(nested) {\n  const result = [];\n  for (const sub of nested) {\n    result.push(...sub);\n  }\n  return result;\n}",
+    "function flattenOnce(nested) {\n  return nested.reduce((acc, sub) => acc.concat(sub), []);\n}"
+  ]
+}

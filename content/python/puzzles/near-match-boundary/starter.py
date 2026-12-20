@@ -1,0 +1,2 @@
+def seam(text):
+    pass

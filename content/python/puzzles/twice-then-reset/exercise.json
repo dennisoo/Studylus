@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/twice-then-reset",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Growth and spill"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spill(1, 7, 5)",
+      "expected": "(7, 8)"
+    },
+    {
+      "expression": "spill(0, 1, 3)",
+      "expected": "(1, 2)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "seed",
+      "type": "int",
+      "example": "1"
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "example": "7"
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A full level is reset too soon",
+      "code": "def spill(seed, cap, days):\n    levels = [seed]\n    grown = 2 * seed + 1\n    while grown < cap:\n        levels.append(grown)\n        grown = 2 * grown + 1\n    cycles, offset = divmod(days, len(levels))\n    return levels[offset], cycles * (grown - cap)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A full level is reset too soon.",
+            "why": "Filling the capacity exactly does not end a growth cycle.",
+            "hints": [
+              "Try a capacity reached on the very first day.",
+              "Should an exact fill appear among the possible levels?",
+              "Keep all levels that do not exceed the capacity."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def spill(seed, cap, days):\n    period = ((cap + 1) // (seed + 1)).bit_length()\n    cycles, remaining = divmod(days, period)\n    final = ((seed + 1) << remaining) - 1\n    spill_size = ((seed + 1) << period) - 1 - cap\n    return final, cycles * spill_size\n",
+    "def spill(seed, cap, days):\n    level = seed\n    day = total = 0\n    seen = {}\n    while day < days:\n        if level in seen:\n            old_day, old_total = seen[level]\n            jumps = (days - day) // (day - old_day)\n            if jumps:\n                day += jumps * (day - old_day)\n                total += jumps * (total - old_total)\n                continue\n        seen[level] = (day, total)\n        level = 2 * level + 1\n        if level > cap:\n            total += level - cap\n            level = seed\n        day += 1\n    return level, total\n"
+  ]
+}

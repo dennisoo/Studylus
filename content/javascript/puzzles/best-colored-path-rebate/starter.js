@@ -1,0 +1,2 @@
+function claimFare(size, routes) {
+}

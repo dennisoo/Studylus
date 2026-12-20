@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/stop-after-the-small-run",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Stop after the small run"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pauseAtEnd 4 2 [(0,0),(1,0),(1,0),(1,0),(3,7)]",
+      "expected": "(2, 0, true)"
+    },
+    {
+      "expression": "pauseAtEnd 0 3 [(0,0),(2,1),(1,0),(1,0),(1,0)]",
+      "expected": "(0, 0, true)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Retargets a pending pause when a shorter job starts",
+      "code": "def pauseAtEnd (left right : Nat) (events : List (Nat × Nat)) : Nat × Nat × Bool := \n  let (a,b,phase) := events.foldl (fun (a,b,phase) (code,n) =>\n    if code == 4 then (a,b,0)\n    else if phase == 3 then (a,b,phase)\n    else if code == 0 && phase == 0 then\n      if a == 0 && b == 0 then (a,b,3)\n      else if b == 0 || (a != 0 && a <= b) then (a,b,1) else (a,b,2)\n    else if code == 1 then\n      (a-1,b-1, if (phase == 1 && a == 1) || (phase == 2 && b == 1) then 3 else phase)\n    else if code == 2 && a == 0 then (n,b,if phase == 2 && n < b then 1 else phase)\n    else if code == 3 && b == 0 then (a,n,if phase == 1 && n < a then 2 else phase)\n    else (a,b,phase)) (left,right,(0 : Nat))\n  (a,b,phase == 3)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Starting a shorter job on the idle side retargets an already pending pause to the new job.",
+            "why": "Codes 2 and 3 overwrite `phase` when the newly started job is shorter, even though starts must never change the pending pause target.",
+            "hints": [
+              "Request a pause, then start a shorter job on the idle side.",
+              "The target is chosen when the pause is requested.",
+              "Keep the pending pause state when accepting a start."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pauseAtEnd (left right : Nat) (events : List (Nat × Nat)) : Nat × Nat × Bool := Id.run do\n  let mut runs := #[left,right]\n  let mut target : Option Nat := none\n  let mut stopped := false\n  for (code,n) in events do\n    if code == 4 then\n      stopped := false\n      target := none\n    else if !stopped then\n      if code == 0 && target.isNone then\n        let live := runs.toList.zipIdx.filter (fun (work,_) => work != 0)\n        let chosen := (live.mergeSort (fun (a,i) (b,j) => a < b || (a == b && i <= j))).head?\n        target := chosen.map Prod.snd\n        stopped := chosen.isNone\n      else if code == 1 then\n        runs := runs.map (· - 1)\n        if let some id := target then\n          stopped := runs[id]? == some 0\n      else if code == 2 || code == 3 then\n        let side := code-2\n        if runs[side]? == some 0 then runs := runs.set! side n\n  return (runs[0]!,runs[1]!,stopped)\n",
+    "def pauseAtEnd (left right : Nat) (events : List (Nat × Nat)) : Nat × Nat × Bool := \n  let rec play (todo : List (Nat × Nat)) (tick lEnd rEnd : Nat)\n      (deadline : Option Nat) : Nat × Nat × Bool :=\n    let stopped := deadline == some tick\n    match todo with\n    | [] => (lEnd-tick,rEnd-tick,stopped)\n    | (4,_)::rest => play rest tick lEnd rEnd none\n    | (op,n)::rest =>\n      if stopped then play rest tick lEnd rEnd deadline\n      else if op == 1 then play rest (tick+1) lEnd rEnd deadline\n      else if op == 2 && lEnd <= tick then play rest tick (tick+n) rEnd deadline\n      else if op == 3 && rEnd <= tick then play rest tick lEnd (tick+n) deadline\n      else if op == 0 && deadline.isNone then\n        let active := [lEnd,rEnd].filter (· > tick)\n        play rest tick lEnd rEnd (some (active.min?.getD tick))\n      else play rest tick lEnd rEnd deadline\n  play events 0 left right none\n"
+  ]
+}

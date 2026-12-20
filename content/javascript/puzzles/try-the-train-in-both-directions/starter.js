@@ -1,0 +1,2 @@
+function trainStart(stops, demand) {
+}

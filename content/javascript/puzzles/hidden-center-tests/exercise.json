@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/hidden-center-tests",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Hidden center tests"
+    }
+  },
+  "examples": [
+    {
+      "expression": "centerWindows([[0, 0, 0], [0, 0, 0], [0, 0, 0]], [3, 5, 3])",
+      "expected": "[1, 0, 1]"
+    },
+    {
+      "expression": "centerWindows([[1, 0, 1], [0, 1, 0], [0, 0, 0]], [3])",
+      "expected": "[1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "number[][]",
+      "example": "[[0, 0, 0], [0, 0, 0], [0, 0, 0]]"
+    },
+    {
+      "name": "sizes",
+      "type": "number[]",
+      "example": "[3, 5, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares the wrong square sums",
+      "code": "function centerWindows(board, sizes) {\n  const height = board.length;\n  const width = board[0]?.length ?? 0;\n  const prefix = Array.from({ length:height + 1 }, () => Array(width + 1).fill(0));\n  for (let y = 0; y < height; y += 1) {\n    for (let x = 0; x < width; x += 1) {\n      prefix[y + 1][x + 1] = prefix[y][x + 1] + prefix[y + 1][x] - prefix[y][x] + board[y][x];\n    }\n  }\n  function area(y,x,size) {\n    return prefix[y + size][x + size] - prefix[y][x + size] - prefix[y + size][x] + prefix[y][x];\n  }\n  const known = new Map();\n  return sizes.map((size) => {\n    if (!known.has(size)) {\n      let count = 0;\n      for (let y = 0; y + size <= height; y += 1) {\n        for (let x = 0; x + size <= width; x += 1) {\n          if (area(y,x,size) === 2 * area(y + 1,x + 1,size - 2)) count += 1;\n        }\n      }\n      known.set(size,count);\n    }\n    return known.get(size);\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 19,
+        "i18n": {
+          "en": {
+            "what": "A ring can be accepted with the wrong weight.",
+            "why": "The whole square includes its center as well as the ring.",
+            "hints": [
+              "Try an inner cell worth one and an outer ring worth two.",
+              "What does the total include in addition to the ring?",
+              "Add the inner contribution when converting the ring test to a comparison against whole-square weight."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function centerWindows(board, sizes) {\n  const cached = new Map();\n  const width = board[0]?.length ?? 0;\n  const height = board.length;\n  function roll(line,size) {\n    const out = [];\n    let sum = 0;\n    for (let i = 0; i < line.length; i += 1) {\n      sum += line[i];\n      if (i >= size) sum -= line[i - size];\n      if (i >= size - 1) out.push(sum);\n    }\n    return out;\n  }\n  function columns(table,index) {\n    return table.map((line) => line[index]);\n  }\n  return sizes.map((size) => {\n    if (!cached.has(size)) {\n      let count = 0;\n      if (size <= width && size <= height) {\n        const outer = board.map((line) => roll(line,size));\n        const inner = board.map((line) => roll(line,size - 2));\n        for (let x = 0; x + size <= width; x += 1) {\n          const a = roll(columns(outer,x),size);\n          const b = roll(columns(inner,x + 1),size - 2);\n          for (let y = 0; y < a.length; y += 1) if (a[y] === 3 * b[y + 1]) count += 1;\n        }\n      }\n      cached.set(size,count);\n    }\n    return cached.get(size);\n  });\n}\n",
+    "function centerWindows(board, sizes) {\n  const height = board.length;\n  const width = board[0]?.length ?? 0;\n  const target = new Set(sizes);\n  const rows = board.map(() => Array(width + 1).fill(0));\n  const cols = Array.from({ length:height + 1 }, () => Array(width).fill(0));\n  for (let y = 0; y < height; y += 1) {\n    for (let x = 0; x < width; x += 1) {\n      rows[y][x + 1] = rows[y][x] + board[y][x];\n      cols[y + 1][x] = cols[y][x] + board[y][x];\n    }\n  }\n  const answer = new Map();\n  const totals = [board.map((row) => row.map(() => 0)),board.map((row) => row.slice())];\n  for (let size = 2; size <= Math.min(height,width); size += 1) {\n    const inner = totals[size % 2];\n    let count = 0;\n    for (let y = 0; y + size <= height; y += 1) {\n      for (let x = 0; x + size <= width; x += 1) {\n        const lastY = y + size - 1;\n        const lastX = x + size - 1;\n        const ring = rows[y][lastX + 1] - rows[y][x] + rows[lastY][lastX + 1] - rows[lastY][x] +\n          cols[lastY][x] - cols[y + 1][x] + cols[lastY][lastX] - cols[y + 1][lastX];\n        const middle = inner[y + 1]?.[x + 1] ?? 0;\n        if (ring === 2 * middle) count += 1;\n        inner[y][x] = ring + middle;\n      }\n    }\n    if (target.has(size)) answer.set(size,count);\n  }\n  return sizes.map((size) => answer.get(size) ?? 0);\n}\n"
+  ]
+}

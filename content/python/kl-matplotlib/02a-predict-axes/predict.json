@@ -1,0 +1,25 @@
+{
+  "id": "python/kl-matplotlib/02a-predict-axes",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://matplotlib.org/stable/users/explain/quick_start.html",
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.scatter.html"
+  ],
+  "expectedOutput": "2\nSecond\n1\n",
+  "i18n": {
+    "en": {
+      "title": "What does the Axes hold?",
+      "explanation": "Each `ax.plot` call adds one line, so there are two. `ax.scatter` does not draw a line: its points are stored in `ax.collections`, which is why `ax.lines` still has two entries and `ax.collections` has one. A second `set_title` replaces the first, because an Axes has only one title."
+    }
+  }
+}

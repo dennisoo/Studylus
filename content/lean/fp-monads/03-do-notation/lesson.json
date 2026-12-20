@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-monads/03-do-notation",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Syntax/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "do: the same chain, easier to read",
+      "term": "do notation",
+      "termSummary": "A `do` block is a notation for `>>=` and `fun`: `let x <- e` binds the value of the computation `e`, `let x := e` is a plain let, and the last line is the result, usually `return x`. Mixing up `<-` and `:=` gives a type error with `Option` or `Except` on a later line. `throw`, `if c then throw ..` and `let some x := e | ..` shorten failing steps. `let mut` and `for` are allowed and are translated into pure code.",
+      "tryPrompt": "In the demo, delete the line with `let some rate` and write `let rate := zoneRate zone` instead. Read the error and find the line that Lean points to. Then change `:=` back into a match on the Option, or use `<-` with a function that returns an Except.",
+      "stepNotes": {},
+      "simplified": "The translation of `do` is shown for the plain lines only. Lean also handles loops, `mut` variables and early `return` in `do`, by a more involved rewriting that the lesson does not show. `IO` is only named as a monad."
+    }
+  }
+}

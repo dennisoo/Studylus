@@ -1,0 +1,1 @@
+`meterOdds start stop` returns zero when both endpoints have the same parity. Otherwise count odd marks from `start` to `stop`, including both endpoints. Return the count as a positive number when moving toward larger marks and as a negative number when moving toward smaller marks. The endpoints are at most 1,000.

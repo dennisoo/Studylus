@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/remainder-handoff",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "One box may reopen"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pack(9, 5, 3)",
+      "expected": "(0, 3, 0)"
+    },
+    {
+      "expression": "pack(12, 4, 4)",
+      "expected": "(3, 0, 0)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "total",
+      "type": "int",
+      "example": "9"
+    },
+    {
+      "name": "box",
+      "type": "int",
+      "example": "5"
+    },
+    {
+      "name": "strip",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A box reopens even on a tie",
+      "code": "def pack(total, box, strip):\n    boxes, rest = divmod(total, box)\n    strips, loose = divmod(rest, strip)\n    if boxes and (rest + box) % strip <= loose:\n        strips, loose = divmod(rest + box, strip)\n        boxes -= 1\n    return boxes, strips, loose\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A box reopens even on a tie.",
+            "why": "Equal loose counts must leave all originally full boxes closed.",
+            "hints": [
+              "Try equal box and strip sizes.",
+              "What makes opening the box worthwhile?",
+              "Require a strict reduction in loose items."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pack(total, box, strip):\n    full = total // box\n    choices = []\n    for kept in range(max(0, full - 1), full + 1):\n        strips, loose = divmod(total - kept * box, strip)\n        choices.append((loose, -kept, strips))\n    loose, boxes, strips = min(choices)\n    return -boxes, strips, loose\n",
+    "def pack(total, box, strip):\n    boxes = 0\n    while total >= box:\n        boxes += 1\n        total -= box\n    strips = 0\n    while total >= strip:\n        strips += 1\n        total -= strip\n    if boxes:\n        spare = total + box\n        extra = 0\n        while spare >= strip:\n            spare -= strip\n            extra += 1\n        if spare < total:\n            return boxes - 1, strips + extra, spare\n    return boxes, strips, total\n"
+  ]
+}

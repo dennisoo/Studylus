@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("shelf(['12', '21'])", lambda: mod.shelf(['12', '21']), 2)
+    case("shelf(['11', '11'])", lambda: mod.shelf(['11', '11']), 1)
+    case("shelf([])", lambda: mod.shelf([]), 0)
+    case("shelf([''])", lambda: mod.shelf(['']), 0)
+    case("shelf(['21', '12'])", lambda: mod.shelf(['21', '12']), 0)
+    case("shelf(['021', '120'])", lambda: mod.shelf(['021', '120']), 3)
+    case("shelf(['99', '12', '21'])", lambda: mod.shelf(['99', '12', '21']), 2)
+    case("shelf(['02', '10'])", lambda: mod.shelf(['02', '10']), 0)
+    case("shelf(['012', '021'])", lambda: mod.shelf(['012', '021']), 2)

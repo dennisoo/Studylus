@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/a-code-with-one-backward-stroke",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A code with one backward stroke"
+    }
+  },
+  "examples": [
+    {
+      "expression": "singleStroke([\"001\", \"111\", \"011\", \"011\"], \"001\", 1)",
+      "expected": "2"
+    },
+    {
+      "expression": "singleStroke([\"1\", \"0\"], \"0\", 1)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "candidates",
+      "type": "string[]",
+      "example": "[\"001\", \"111\", \"011\", \"011\"]"
+    },
+    {
+      "name": "target",
+      "type": "string",
+      "example": "\"001\""
+    },
+    {
+      "name": "index",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks only the specified stroke",
+      "code": "function singleStroke(candidates, target, index) {\n  if (index >= target.length) {\n    return -1;\n  }\n  return candidates.findIndex(candidate => candidate.length === target.length &&\n    candidate[index] !== target[index]);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Try a string with the required flip plus another changed digit.",
+            "why": "The candidate may change exactly one stroke.",
+            "hints": [
+              "Try a string with the required flip plus another changed digit.",
+              "The candidate may change exactly one stroke.",
+              "Verify every position other than the selected index against target."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function singleStroke(candidates, target, index) {\n  if (index >= target.length) {\n    return -1;\n  }\n  return candidates.findIndex(candidate => {\n    if (candidate.length !== target.length || candidate[index] === target[index]) {\n      return false;\n    }\n    let different = 0;\n    for (let j = 0; j < target.length; j += 1) {\n      different += Number(candidate[j] !== target[j]);\n    }\n    return different === 1;\n  });\n}\n",
+    "function singleStroke(candidates, target, index) {\n  if (index >= target.length) {\n    return -1;\n  }\n  const from = BigInt(\"0b\" + target);\n  const expected = 1n << BigInt(target.length - index - 1);\n  return candidates.findIndex(v =>\n    v.length === target.length && (BigInt(\"0b\" + v) ^ from) === expected,\n  );\n}\n"
+  ]
+}

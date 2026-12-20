@@ -1,0 +1,38 @@
+{
+  "id": "intermediate/dynamic-programming-javascript/01-javascript-understand",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion",
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Dynamic programming in JavaScript",
+      "term": "Map as memo, array of arrays as table",
+      "termSummary": "A `Map` remembers the answers of a recursive function. A table is an array, or an array of arrays with a new array for every row: `Array.from({ length: rows }, () => new Array(columns).fill(0))`.",
+      "tryPrompt": "Make the grid 4 rows high. Predict the new last row first, then click Show steps.",
+      "stepNotes": {
+        "3": "Only one path leads along the top edge and one along the left edge. So these cells stay 1.",
+        "5": "Start in row 1, because row 0 is already right.",
+        "6": "Go through the row from left to right.",
+        "7": "The paths that arrive from above.",
+        "8": "The paths that arrive from the left. This cell is already final.",
+        "9": "Both together are all paths to this square.",
+        "13": "The last cell holds the answer for the whole grid."
+      }
+    }
+  }
+}

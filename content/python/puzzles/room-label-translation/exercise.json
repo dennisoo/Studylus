@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/room-label-translation",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Room label translation"
+    }
+  },
+  "examples": [
+    {
+      "expression": "valid_replacements('x:??', 'x:ab', 'abc')",
+      "expected": "'ab'"
+    },
+    {
+      "expression": "valid_replacements('?:?', '?:b', 'ba')",
+      "expected": "'ab'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "source",
+      "type": "str",
+      "example": "'x:??'"
+    },
+    {
+      "name": "target",
+      "type": "str",
+      "example": "'x:ab'"
+    },
+    {
+      "name": "pool",
+      "type": "str",
+      "example": "'abc'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats an even backslash run as an escape",
+      "code": "def valid_replacements(source, target, pool):\n    if len(source) != len(target):\n        return ''\n    fields = []\n    active = False\n    slash_run = 0\n    slots = []\n    for current, expected in zip(source, target, strict=True):\n        if current == '|' or expected == '|':\n            if current != expected:\n                return ''\n            fields.append(slots)\n            active, slash_run, slots = False, 0, []\n            continue\n        if current == '?' and active:\n            slots.append(expected)\n        elif current != expected:\n            return ''\n        if current == ':' and slash_run == 0:\n            active = True\n        slash_run = slash_run + 1 if current == '\\\\' else 0\n    fields.append(slots)\n    return ''.join(\n        letter for letter in sorted(set(pool))\n        if all(sum(symbol != letter for symbol in row) <= 1 for row in fields)\n    )\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 19,
+        "i18n": {
+          "en": {
+            "what": "Treats an even backslash run as an escape.",
+            "why": "A colon is still unescaped after an even nonzero number of backslashes.",
+            "hints": [
+              "Try a colon immediately after two backslashes.",
+              "What happens to the second slash of a pair of escape characters?",
+              "Use the parity of the consecutive run, not whether the run is nonempty."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from collections import Counter\n\n\ndef valid_replacements(source, target, pool):\n    from re import search\n\n    candidates = set(pool)\n    originals = source.split('|')\n    finals = target.split('|')\n    if len(originals) != len(finals):\n        return ''\n    for draft, done in zip(originals, finals, strict=True):\n        if len(draft) != len(done):\n            return ''\n        separator = search(r\"(?<!\\\\)(?:\\\\\\\\)*:\", draft)\n        start = separator.end() if separator else len(draft)\n        if draft[:start] != done[:start]:\n            return ''\n        frequencies = Counter()\n        for current, expected in zip(draft[start:], done[start:], strict=True):\n            if current == '?':\n                frequencies[expected] += 1\n            elif current != expected:\n                return ''\n        minimum = frequencies.total() - 1\n        if minimum > 0:\n            candidates &= {ch for ch, hits in frequencies.items() if hits >= minimum}\n    return ''.join(sorted(candidates))\n",
+    "def valid_replacements(source, target, pool):\n    from itertools import combinations\n\n    if len(source) != len(target):\n        return ''\n    candidates = set(pool)\n    position = 0\n    for field in source.split('|'):\n        wildcard = []\n        enabled = False\n        for index, character in enumerate(field):\n            expected = target[position + index]\n            if expected == '|':\n                return ''\n            if character == '?' and enabled:\n                wildcard.append(expected)\n            elif character != expected:\n                return ''\n            elif character == ':' and not enabled:\n                before = field[:index]\n                suffix = len(before) - len(before.rstrip('\\\\'))\n                enabled = suffix % 2 == 0\n        for first, second in combinations(wildcard, 2):\n            candidates.intersection_update((first, second))\n            if not candidates:\n                return ''\n        position += len(field)\n        if position < len(target) and target[position] != '|':\n            return ''\n        position += 1\n    return ''.join(sorted(candidates))\n"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "python/functions",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "i18n": {
+    "en": {
+      "title": "Functions",
+      "summary": "Group reusable logic with parameters and return values."
+    }
+  },
+  "understand": ["01-understand"],
+  "predict": ["02a-predict-return", "02b-predict-local"],
+  "write": ["03-greet", "04-clamp", "05-fix-discount"],
+  "prove": ["06-exam-is-even", "07-exam-larger"]
+}

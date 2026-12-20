@@ -1,0 +1,93 @@
+{
+  "id": "python/kl-datetime/06-exam-last-day",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/datetime.html#date-objects",
+    "https://docs.python.org/3/library/datetime.html#timedelta-objects",
+    "https://docs.python.org/3/library/calendar.html#calendar.monthrange"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dates & times",
+      "title": "The last day of a month"
+    }
+  },
+  "examples": [
+    {
+      "expression": "last_day(2026, 4)",
+      "expected": "'2026-04-30'"
+    },
+    {
+      "expression": "last_day(2024, 2)",
+      "expected": "'2024-02-29'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "year",
+      "type": "int",
+      "example": "2026"
+    },
+    {
+      "name": "month",
+      "type": "int",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "December has no next month",
+      "code": "from datetime import date, timedelta\n\n\ndef last_day(year, month):\n    following = date(year, month + 1, 1)\n    return (following - timedelta(days=1)).isoformat()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "For December this asks for month `13`.",
+            "why": "That month does not exist, so `date` raises a `ValueError`.",
+            "hints": [
+              "Which month comes after December?",
+              "The year changes too.",
+              "If `month == 12`, use `date(year + 1, 1, 1)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "30 days for every month",
+      "code": "from datetime import date\n\n\ndef last_day(year, month):\n    return date(year, month, 30).isoformat()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Not every month has 30 days.",
+            "why": "Seven months have 31 days, and February has 28 or 29.",
+            "hints": [
+              "What is the result for January and for February?",
+              "Which day comes directly before the first day of a month?",
+              "Take the first day of the next month and subtract `timedelta(days=1)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import calendar\nfrom datetime import date\n\n\ndef last_day(year, month):\n    _, days = calendar.monthrange(year, month)\n    return date(year, month, days).isoformat()\n",
+    "from datetime import date, timedelta\n\n\ndef last_day(year, month):\n    in_next_month = date(year, month, 28) + timedelta(days=4)\n    return str(in_next_month - timedelta(days=in_next_month.day))\n"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/counter-two-switches",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Two contacts under each pin"
+    }
+  },
+  "examples": [
+    {
+      "expression": "turn('x..', 'xx.')",
+      "expected": "2"
+    },
+    {
+      "expression": "turn('xx.', 'xx.')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "pins",
+      "type": "str",
+      "example": "'x..'"
+    },
+    {
+      "name": "base",
+      "type": "str",
+      "example": "'xx.'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Two active contacts are accepted",
+      "code": "def turn(pins, base):\n    n = len(base)\n    valid = 0\n    for offset in range(n):\n        for i, pin in enumerate(pins):\n            j = (i + offset) % n\n            if pin == 'x' and base[j] == base[(j + 1) % n] == '.':\n                break\n        else:\n            valid += 1\n    return valid\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Two active contacts are accepted.",
+            "why": "The check only rejects two dots, not two x marks.",
+            "hints": [
+              "Try a base with both contacts active.",
+              "Is at least one active the same as exactly one active?",
+              "Reject either kind of equal pair."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def turn(pins, base):\n    n = len(base)\n    good = {j for j in range(n) if base[j] != base[(j + 1) % n]}\n    turns = set(range(n))\n    for i, mark in enumerate(pins):\n        if mark == 'x':\n            turns &= {(j - i) % n for j in good}\n    return len(turns)\n",
+    "def turn(pins, base):\n    n = len(base)\n    if not n:\n        return 0\n    ring = base + base\n    edges = sum((ring[j] != ring[j + 1]) << j for j in range(n))\n    template = sum((p == 'x') << i for i, p in enumerate(pins))\n    doubled = edges | (edges << n)\n    return sum((doubled >> d) & template == template for d in range(n))\n"
+  ]
+}

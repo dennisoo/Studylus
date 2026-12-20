@@ -1,0 +1,106 @@
+{
+  "id": "lean/fp-concurrency/07-write-parallel-folds",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Concurrency (bonus)",
+      "title": "Work in pieces"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mapTasks (fun n => n * n) [3, 1, 2]",
+      "expected": "[9, 1, 4]"
+    },
+    {
+      "expression": "foldChunks 2 (fun part => [part]) (fun a b => a ++ b) [] [1, 2, 3, 4, 5]",
+      "expected": "[[1, 2], [3, 4], [5]]"
+    },
+    {
+      "expression": "joinWords 2 [\"a\", \"b\", \"c\", \"d\", \"e\"]",
+      "expected": "\"abcde\""
+    },
+    {
+      "expression": "largest 1 sample",
+      "expected": "9"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The pieces are combined in the wrong order",
+      "code": "def chunks {α : Type} (size : Nat) (xs : List α) : List (List α) :=\n  if size == 0 then [xs]\n  else go xs.length xs\nwhere\n  go : Nat -> List α -> List (List α)\n    | 0, _ => []\n    | _, [] => []\n    | fuel + 1, ys => ys.take size :: go fuel (ys.drop size)\n\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n\ndef mapTasks {α β : Type} (f : α -> β) (xs : List α) : List β :=\n  let tasks := xs.map (fun x => Task.spawn (fun _ => f x))\n  tasks.map (fun task => task.get)\n\ndef foldChunks {α β : Type} (size : Nat) (piece : List α -> β) (combine : β -> β -> β)\n    (empty : β) (xs : List α) : β :=\n  (mapTasks piece (chunks size xs)).foldl (fun acc part => combine part acc) empty\n\ndef countWhere {α : Type} (size : Nat) (test : α -> Bool) (xs : List α) : Nat :=\n  foldChunks size (fun part => (part.filter test).length) (fun a b => a + b) 0 xs\n\ndef joinWords (size : Nat) (words : List String) : String :=\n  foldChunks size String.join (fun a b => a ++ b) \"\" words\n\ndef largest : Nat -> Tree -> Nat\n  | _, .leaf => 0\n  | 0, .node l v r => max v (max (largest 0 l) (largest 0 r))\n  | depth + 1, .node l v r =>\n    let left := Task.spawn (fun _ => largest depth l)\n    let right := largest depth r\n    max v (max left.get right)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "Each new piece is put in front of the others.",
+            "why": "For a sum nobody notices, because `a + b` is `b + a`. For texts and lists the order is important. `combine` has to get the result so far on the left.",
+            "hints": [
+              "What is `joinWords 2 [\"a\", \"b\", \"c\", \"d\", \"e\"]`?",
+              "Which argument of `combine` is the result so far?",
+              "`foldl combine empty` does it in the right order."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "At depth 0 the tree is not searched any more",
+      "code": "def chunks {α : Type} (size : Nat) (xs : List α) : List (List α) :=\n  if size == 0 then [xs]\n  else go xs.length xs\nwhere\n  go : Nat -> List α -> List (List α)\n    | 0, _ => []\n    | _, [] => []\n    | fuel + 1, ys => ys.take size :: go fuel (ys.drop size)\n\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n\ndef mapTasks {α β : Type} (f : α -> β) (xs : List α) : List β :=\n  let tasks := xs.map (fun x => Task.spawn (fun _ => f x))\n  tasks.map (fun task => task.get)\n\ndef foldChunks {α β : Type} (size : Nat) (piece : List α -> β) (combine : β -> β -> β)\n    (empty : β) (xs : List α) : β :=\n  (mapTasks piece (chunks size xs)).foldl combine empty\n\ndef countWhere {α : Type} (size : Nat) (test : α -> Bool) (xs : List α) : Nat :=\n  foldChunks size (fun part => (part.filter test).length) (fun a b => a + b) 0 xs\n\ndef joinWords (size : Nat) (words : List String) : String :=\n  foldChunks size String.join (fun a b => a ++ b) \"\" words\n\ndef largest : Nat -> Tree -> Nat\n  | _, .leaf => 0\n  | 0, .node _ v _ => v\n  | depth + 1, .node l v r =>\n    let left := Task.spawn (fun _ => largest depth l)\n    let right := largest depth r\n    max v (max left.get right)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 30,
+        "i18n": {
+          "en": {
+            "what": "When the depth is used up, the two parts of the tree are ignored.",
+            "why": "The depth limits the number of tasks, not the work. Below it, the same calculation goes on without tasks.",
+            "hints": [
+              "What is `largest 0 sample`?",
+              "Which values has your function not looked at?",
+              "At depth `0`, call `largest 0` for both parts and take the maximum."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "countWhere counts all items",
+      "code": "def chunks {α : Type} (size : Nat) (xs : List α) : List (List α) :=\n  if size == 0 then [xs]\n  else go xs.length xs\nwhere\n  go : Nat -> List α -> List (List α)\n    | 0, _ => []\n    | _, [] => []\n    | fuel + 1, ys => ys.take size :: go fuel (ys.drop size)\n\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n\ndef mapTasks {α β : Type} (f : α -> β) (xs : List α) : List β :=\n  let tasks := xs.map (fun x => Task.spawn (fun _ => f x))\n  tasks.map (fun task => task.get)\n\ndef foldChunks {α β : Type} (size : Nat) (piece : List α -> β) (combine : β -> β -> β)\n    (empty : β) (xs : List α) : β :=\n  (mapTasks piece (chunks size xs)).foldl combine empty\n\ndef countWhere {α : Type} (size : Nat) (test : α -> Bool) (xs : List α) : Nat :=\n  foldChunks size (fun part => part.length) (fun a b => a + b) 0 xs\n\ndef joinWords (size : Nat) (words : List String) : String :=\n  foldChunks size String.join (fun a b => a ++ b) \"\" words\n\ndef largest : Nat -> Tree -> Nat\n  | _, .leaf => 0\n  | 0, .node l v r => max v (max (largest 0 l) (largest 0 r))\n  | depth + 1, .node l v r =>\n    let left := Task.spawn (fun _ => largest depth l)\n    let right := largest depth r\n    max v (max left.get right)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 23,
+        "i18n": {
+          "en": {
+            "what": "The partial result is the length of the whole piece. `test` is not used.",
+            "why": "Each task has to count only the items of its piece that pass the test. The partial results are then added.",
+            "hints": [
+              "What is `countWhere 3 (fun n => n % 2 == 0) [1, 2, 3, 4, 5, 6, 8]`?",
+              "What should a task calculate for the piece `[1, 2, 3]`?",
+              "Use `(part.filter test).length`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def chunks {α : Type} (size : Nat) (xs : List α) : List (List α) :=\n  if size == 0 then [xs]\n  else go xs.length xs\nwhere\n  go : Nat -> List α -> List (List α)\n    | 0, _ => []\n    | _, [] => []\n    | fuel + 1, ys => ys.take size :: go fuel (ys.drop size)\n\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n\ndef mapTasks {α β : Type} (f : α -> β) (xs : List α) : List β :=\n  (xs.map (fun x => Task.spawn (fun _ => f x))).map Task.get\n\ndef foldChunks {α β : Type} (size : Nat) (piece : List α -> β) (combine : β -> β -> β)\n    (empty : β) (xs : List α) : β :=\n  (mapTasks piece (chunks size xs)).foldl combine empty\n\ndef countWhere {α : Type} (size : Nat) (test : α -> Bool) (xs : List α) : Nat :=\n  foldChunks size (fun part => part.countP test) (fun a b => a + b) 0 xs\n\ndef joinWords (size : Nat) (words : List String) : String :=\n  foldChunks size String.join (fun a b => a ++ b) \"\" words\n\ndef largest : Nat -> Tree -> Nat\n  | _, .leaf => 0\n  | 0, .node l v r => max v (max (largest 0 l) (largest 0 r))\n  | depth + 1, .node l v r =>\n    let left := Task.spawn (fun _ => largest depth l)\n    let right := largest depth r\n    max v (max left.get right)\n",
+    "def chunks {α : Type} (size : Nat) (xs : List α) : List (List α) :=\n  if size == 0 then [xs]\n  else go xs.length xs\nwhere\n  go : Nat -> List α -> List (List α)\n    | 0, _ => []\n    | _, [] => []\n    | fuel + 1, ys => ys.take size :: go fuel (ys.drop size)\n\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n\ndef mapTasks {α β : Type} (f : α -> β) (xs : List α) : List β :=\n  let tasks := xs.map (fun x => Task.spawn (fun _ => f x))\n  tasks.map (fun task => task.get)\n\ndef foldChunks {α β : Type} (size : Nat) (piece : List α -> β) (combine : β -> β -> β)\n    (empty : β) (xs : List α) : β :=\n  let rec go (acc : β) : List β -> β\n    | [] => acc\n    | part :: rest => go (combine acc part) rest\n  go empty (mapTasks piece (chunks size xs))\n\ndef countWhere {α : Type} (size : Nat) (test : α -> Bool) (xs : List α) : Nat :=\n  foldChunks size (fun part => (part.filter test).length) (fun a b => a + b) 0 xs\n\ndef joinWords (size : Nat) (words : List String) : String :=\n  foldChunks size String.join (fun a b => a ++ b) \"\" words\n\ndef largest : Nat -> Tree -> Nat\n  | _, .leaf => 0\n  | 0, .node l v r => max v (max (largest 0 l) (largest 0 r))\n  | depth + 1, .node l v r =>\n    let left := (Task.spawn (fun _ => largest depth l)).map (fun m => max v m)\n    max (largest depth r) left.get\n"
+  ]
+}

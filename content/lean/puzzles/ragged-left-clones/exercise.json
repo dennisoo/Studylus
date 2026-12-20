@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/ragged-left-clones",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Ragged left clones"
+    }
+  },
+  "examples": [
+    {
+      "expression": "padRawWords [\"abcd\", \"ab\", \"z\"]",
+      "expected": "[\"abcd\", \"aaab\", \"zz\"]"
+    },
+    {
+      "expression": "padRawWords [\"abc\", \"\", \"x\"]",
+      "expected": "[\"abc\", \"\", \"x\"]"
+    },
+    {
+      "expression": "padRawWords []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the padded length to decide the following width",
+      "code": "def padRawWords (words : List String) : List String :=\n  let rec scan (remaining : List String) (width : Nat) : List String :=\n    match remaining with\n    | [] => []\n    | word :: rest =>\n      let chars := word.toList\n      let padded := match chars.head? with\n        | none => word\n        | some c => String.ofList (List.replicate (width - chars.length) c ++ chars)\n      padded :: scan rest padded.toList.length\n  scan words 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Uses the padded length to decide the following width.",
+            "why": "The width remembered for the next word comes from the modified result.",
+            "hints": [
+              "Try decreasing raw widths over three words.",
+              "Which width is remembered after processing the middle word?",
+              "Store the middle word's original width, not its padded width."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def padRawWords (words : List String) : List String :=\n  let chars := words.map String.toList\n  (chars.zip (0 :: chars.map List.length)).map fun (current, width) =>\n    match current with\n    | [] => \"\"\n    | c :: tail => String.ofList (List.replicate (width - tail.length - 1) c ++ current)\n",
+    "def padRawWords (words : List String) : List String := Id.run do\n  let array := (words.map String.toList).toArray\n  let mut result := #[]\n  for row in [:array.size] do\n    let chars := array[row]!\n    match chars with\n    | [] => result := result.push \"\"\n    | head :: _ =>\n      let mut prefixChars := []\n      if row > 0 then\n        for _ in [chars.length:array[row - 1]!.length] do\n          prefixChars := head :: prefixChars\n      result := result.push (String.ofList (prefixChars ++ chars))\n  return result.toList\n"
+  ]
+}

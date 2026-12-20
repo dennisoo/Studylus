@@ -1,0 +1,1 @@
+Write `counterChain first second`. Each step takes a counter and returns `(reading, newCounter)`. The combined step runs `first` on the starting counter, then runs `second` on the counter left by `first`. Return both readings, in order, together with the final counter: `((firstReading, secondReading), finalCounter)`. Do not assume that a reading equals its step's counter.

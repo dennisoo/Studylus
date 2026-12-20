@@ -1,0 +1,6 @@
+#eval Studylus.check "tiedStall [[(2,1),(5,8)],[(2,5)],[(3,9)]]" (tiedStall [[(2,1),(5,8)],[(2,5)],[(3,9)]]) (some 0)
+#eval Studylus.check "tiedStall [[(2,7)],[(2,1)],[(2,4)]]" (tiedStall [[(2,7)],[(2,1)],[(2,4)]]) (none)
+#eval Studylus.check "tiedStall []" (tiedStall []) (none)
+#eval Studylus.check "tiedStall [[],[(1,1)],[(1,9)],[(3,9)],[(3,0)]]" (tiedStall [[],[(1,1)],[(1,9)],[(3,9)],[(3,0)]]) (some 2)
+#eval Studylus.check "tiedStall [[(5,2)],[(5,2)]]" (tiedStall [[(5,2)],[(5,2)]]) (none)
+#eval Studylus.check "tiedStall [[(1,1),(3,3)],[(1,2),(4,6)]]" (tiedStall [[(1,1),(3,3)],[(1,2),(4,6)]]) (some 1)

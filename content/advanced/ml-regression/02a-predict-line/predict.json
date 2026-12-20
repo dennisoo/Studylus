@@ -1,0 +1,22 @@
+{
+  "id": "advanced/ml-regression/02a-predict-line",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares"
+  ],
+  "expectedOutput": "[10, 16, 25]\n[2, 0, -5]\n",
+  "i18n": {
+    "en": {
+      "title": "Apply a line",
+      "explanation": "`3 * 0 + 10` is 10, `3 * 2 + 10` is 16, and `3 * 5 + 10` is 25. Each error is actual minus predicted: `12 - 10`, `16 - 16`, and `20 - 25`. A negative error means that the prediction was too high."
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "javascript/syntax-control-flow/03-sum-step",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Control flow & iteration",
+      "title": "Sum stepped integers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sumRangeStep(0, 10, 3)",
+      "expected": "18"
+    },
+    {
+      "expression": "sumRangeStep(5, 5, 2)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "start",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "stop",
+      "type": "number",
+      "example": "10"
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using <= includes stop when start + k*step equals stop",
+      "code": "function sumRangeStep(start, stop, step) {\n  let total = 0;\n  for (let n = start; n <= stop; n += step) {\n    total += n;\n  }\n  return total;\n}",
+      "rule": "off-by-one-loop"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sumRangeStep(start, stop, step) {\n  let total = 0;\n  let current = start;\n  while (current < stop) {\n    total += current;\n    current += step;\n  }\n  return total;\n}",
+    "function sumRangeStep(start, stop, step) {\n  if (start >= stop) return 0;\n  let sum = 0;\n  for (let i = start; i < stop; i += step) {\n    sum += i;\n  }\n  return sum;\n}"
+  ]
+}

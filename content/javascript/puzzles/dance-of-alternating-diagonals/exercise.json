@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/dance-of-alternating-diagonals",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Dance of alternating diagonals"
+    }
+  },
+  "examples": [
+    {
+      "expression": "diagonalRounds([[1, 2], [3, 4]], [[[0, 0, 1, 1, 2]], [[0, 1, 1, 0, 3]]], [[0, 0, 1, 1], [1, 0, 1, 1]])",
+      "expected": "[4, 0]"
+    },
+    {
+      "expression": "diagonalRounds([], [[], []], [[0, 0, 1, 1], [0, 0, 1, 1]])",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "number[][]",
+      "example": "[[1, 2], [3, 4]]"
+    },
+    {
+      "name": "rounds",
+      "type": "[number,number,number,number,number][][]",
+      "example": "[[[0, 0, 1, 1, 2]], [[0, 1, 1, 0, 3]]]"
+    },
+    {
+      "name": "boxes",
+      "type": "[number,number,number,number][]",
+      "example": "[[0, 0, 1, 1], [1, 0, 1, 1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps editing after the endpoint",
+      "code": "function diagonalRounds(board, rounds, boxes) {\n  if (!board.length || !board[0].length) return rounds.map(() => 0);\n  const height = board.length;\n  const width = board[0].length;\n  const values = board.map((row) => row.slice());\n  return rounds.map((edits, batch) => {\n    const down = Array.from({ length: height }, () => Array(width).fill(0));\n    const up = Array.from({ length: height }, () => Array(width).fill(0));\n    for (const [r, c, s, t, delta] of edits) {\n      const [top, start, bottom, end] = r <= s ? [r,c,s,t] : [s,t,r,c];\n      const step = start <= end ? 1 : -1;\n      const changes = step === 1 ? down : up;\n      changes[top][start] += delta;\n      if (bottom < height - 2 && end + step >= 0 && end + step < width) {\n        changes[bottom + 1][end + step] -= delta;\n      }\n    }\n    const [top, left, bottom, right] = boxes[batch];\n    let score = 0;\n    for (let row = 0; row < height; row += 1) {\n      for (let col = 0; col < width; col += 1) {\n        if (row > 0 && col > 0) down[row][col] += down[row - 1][col - 1];\n        if (row > 0 && col + 1 < width) up[row][col] += up[row - 1][col + 1];\n        values[row][col] += down[row][col] + up[row][col];\n        if (row >= top && row <= bottom && col >= left && col <= right) {\n          score += (row + col) % 2 === 0 ? values[row][col] : -values[row][col];\n        }\n      }\n    }\n    return score;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "Changes can spill past the diagonal endpoint.",
+            "why": "The edit does not always record where its effect must stop.",
+            "hints": [
+              "Try a singleton edit above another cell.",
+              "Where should the delta first stop carrying forward?",
+              "Record the opposite delta immediately beyond the endpoint when that cell lies inside the grid."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function diagonalRounds(board, rounds, boxes) {\n  const past = [];\n  const { max, min } = Math;\n  return rounds.map((edits, batch) => {\n    for (const [r, c, s, t, delta] of edits) {\n      const [top, left, bottom, right] = r <= s ? [r,c,s,t] : [s,t,r,c];\n      past.push([top, left, bottom, left <= right ? 1 : -1, delta]);\n    }\n    const [top, left, bottom, right] = boxes[batch];\n    let score = 0;\n    for (let row = max(0, top); row <= min(bottom, board.length - 1); row += 1) {\n      for (let col = max(0, left); col <= min(right, board[row].length - 1); col += 1) {\n        score += (row + col) % 2 === 0 ? board[row][col] : -board[row][col];\n      }\n    }\n    for (const [row, col, end, step, delta] of past) {\n      const lower = step === 1 ? left - col : col - right;\n      const upper = step === 1 ? right - col : col - left;\n      const first = max(0, top - row, lower);\n      const last = min(end - row, bottom - row, upper);\n      if (first <= last) score += (last - first + 1) * ((row + col) % 2 === 0 ? delta : -delta);\n    }\n    return score;\n  });\n}\n",
+    "function diagonalRounds(board, rounds, boxes) {\n  const values = board.map((row) => row.slice());\n  const output = [];\n  for (let batch = 0; batch < rounds.length; batch += 1) {\n    for (const [r,c,s,t,delta] of rounds[batch]) {\n      const rowStep = r <= s ? 1 : -1;\n      const colStep = c <= t ? 1 : -1;\n      let row = r;\n      let col = c;\n      for (;;) {\n        values[row][col] += delta;\n        if (row === s) break;\n        row += rowStep;\n        col += colStep;\n      }\n    }\n    const [top,left,bottom,right] = boxes[batch];\n    let score = 0;\n    for (let row = top < 0 ? 0 : top; row < values.length && row <= bottom; row += 1) {\n      for (let col = left < 0 ? 0 : left; col < values[row].length && col <= right; col += 1) {\n        score += (row + col) % 2 === 0 ? values[row][col] : -values[row][col];\n      }\n    }\n    output.push(score);\n  }\n  return output;\n}\n"
+  ]
+}

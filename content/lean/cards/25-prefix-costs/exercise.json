@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/25-prefix-costs",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "accumulators",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Accumulators",
+      "title": "Prefix costs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "prefixCosts [-3]",
+      "expected": "[-3]"
+    },
+    {
+      "expression": "prefixCosts [4, 0, -7, 2]",
+      "expected": "[4, 4, -3, -1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Recording too soon",
+      "code": "def prefixCosts (costs : List Int) : List Int :=\n  let rec walk (left : List Int) (total : Int) (out : List Int) : List Int :=\n    match left with\n    | [] => out.reverse\n    | cost :: rest =>\n      let next := total + cost\n      walk rest next (total :: out)\n  walk costs 0 []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The buffer stores the total from before the current cost.",
+            "why": "Each list position reports the total after its cost has been included.",
+            "hints": [
+              "What should a single cost of 7 report?",
+              "Find the variable that includes the current cost.",
+              "Put that updated value into the output buffer."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def prefixCosts (costs : List Int) : List Int :=\n  let state := costs.foldl (fun (s : Int × List Int) cost =>\n    let next := s.1 + cost\n    (next, next :: s.2)) (0, [])\n  state.2.reverse",
+    "def prefixCosts (costs : List Int) : List Int :=\n  (costs.foldl (fun totals cost => (totals.head?.getD 0 + cost) :: totals) []).reverse"
+  ]
+}

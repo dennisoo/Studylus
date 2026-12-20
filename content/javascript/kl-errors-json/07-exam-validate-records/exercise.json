@@ -1,0 +1,54 @@
+{
+  "id": "javascript/kl-errors-json/07-exam-validate-records",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Errors, validation & JSON",
+      "title": "Validate JSON user records"
+    }
+  },
+  "examples": [
+    {
+      "expression": "validUsersFromJson('[{\"name\":\"Ada\",\"age\":30},{\"name\":\"\",\"age\":20},{\"name\":\"Bob\",\"age\":-1}]')",
+      "expected": "[{ name: \"Ada\", age: 30 }]"
+    },
+    {
+      "expression": "validUsersFromJson('{bad}')",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "jsonText",
+      "type": "string",
+      "example": "'[{\"name\":\"Ada\",\"age\":30},{\"name\":\"\",\"age\":20},{\"name\":\"Bob\",\"age\":-1}]'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejecting age === 0 with > instead of >=",
+      "code": "function validUsersFromJson(jsonText) {\n  let data;\n  try {\n    data = JSON.parse(jsonText);\n  } catch (_err) {\n    return [];\n  }\n  if (!Array.isArray(data)) return [];\n  const valid = [];\n  for (const entry of data) {\n    if (\n      entry !== null &&\n      typeof entry === \"object\" &&\n      !Array.isArray(entry) &&\n      typeof entry.name === \"string\" &&\n      entry.name.trim().length > 0 &&\n      typeof entry.age === \"number\" &&\n      Number.isFinite(entry.age) &&\n      entry.age > 0\n    ) {\n      valid.push(entry);\n    }\n  }\n  return valid;\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [
+    ".filter"
+  ],
+  "alternatives": [
+    "function validUsersFromJson(jsonText) {\n  try {\n    const parsed = JSON.parse(jsonText);\n    if (!Array.isArray(parsed)) return [];\n    return parsed.filter(\n      (item) =>\n        item !== null &&\n        typeof item === \"object\" &&\n        !Array.isArray(item) &&\n        typeof item.name === \"string\" &&\n        item.name.trim().length > 0 &&\n        Number.isFinite(item.age) &&\n        item.age >= 0\n    );\n  } catch (_err) {\n    return [];\n  }\n}",
+    "function validUsersFromJson(jsonText) {\n  let list = [];\n  try {\n    const parsed = JSON.parse(jsonText);\n    if (Array.isArray(parsed)) list = parsed;\n  } catch (_e) {\n    return [];\n  }\n  return list.filter(\n    (u) =>\n      Boolean(u) &&\n      typeof u === \"object\" &&\n      !Array.isArray(u) &&\n      typeof u.name === \"string\" &&\n      u.name.trim() !== \"\" &&\n      typeof u.age === \"number\" &&\n      Number.isFinite(u.age) &&\n      u.age >= 0\n  );\n}"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/clock-on-shared-springs",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Clock on shared springs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "springClock 1 [(0,2,1),(0,0,1),(2,0,0),(1,0,1),(2,0,0)]",
+      "expected": "[[0], [2]]"
+    },
+    {
+      "expression": "springClock 2 [(0,0,0),(0,1,0),(0,2,0),(2,0,0),(2,0,0),(1,0,1),(2,0,0)]",
+      "expected": "[[0, 1], [], [2]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Advances priority once per released timer",
+      "code": "def springClock (credits : Nat) (events : List (Nat × Nat × Nat)) : List (List Nat) := \n  let (_,_,_,out) := events.foldl (fun (balance,head,timers,out) (op,id,n) =>\n    if op == 0 then (balance,head,timers.set id (some n),out)\n    else if op == 1 then (balance+n,head,timers,out)\n    else if op == 2 then\n      let decremented := timers.map (fun t => t.map (·-1))\n      let order := (List.range 3).map (fun d => (head+d)%3)\n      let ready := order.filter (fun i => (decremented[i]?).join == some 0)\n      let released := ready.take balance\n      let left := released.foldl (fun (v : List (Option Nat)) j => v.set j none) decremented\n      (balance-released.length,if released.isEmpty then head else (head+released.length)%3,left,released::out)\n    else (balance,head,timers,out)) (credits,0,([none,none,none] : List (Option Nat)),[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Release two timers in a single tick, then set all three timers again.",
+            "why": "One busy tick should rotate priority only one step.",
+            "hints": [
+              "Release two timers in a single tick, then set all three timers again.",
+              "One busy tick should rotate priority only one step.",
+              "Base the rotation on whether the group is empty, not its size."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def springClock (credits : Nat) (events : List (Nat × Nat × Nat)) : List (List Nat) := Id.run do\n  let mut remaining := credits\n  let mut first := 0\n  let mut now := 0\n  let mut alarms : List (Nat × Nat) := []\n  let mut notes := #[]\n  for (code,id,n) in events do\n    if code == 0 && id < 3 then\n      let due := now + max n 1\n      alarms := (id,due)::alarms.eraseP (fun p => p.1 == id)\n    else if code == 1 then remaining := remaining+n\n    else if code == 2 then\n      now := now+1\n      let due := (alarms.filter (fun p => p.2 <= now)).map Prod.fst\n      let ranked := due.mergeSort (fun a b => (a+3-first)%3 <= (b+3-first)%3)\n      let fired := ranked.take remaining\n      remaining := remaining-fired.length\n      if !fired.isEmpty then first := (first+1)%3\n      alarms := alarms.filter (fun p => !fired.contains p.1)\n      notes := notes.push fired\n  return notes.toList\n",
+    "def springClock (credits : Nat) (events : List (Nat × Nat × Nat)) : List (List Nat) := Id.run do\n  let ticks := events.zipIdx.filterMap (fun ((code,_,_),i) => if code == 2 then some i else none)\n  let mut balance := credits\n  let mut launches : List (Nat × Nat × Nat) := []\n  let mut last := 0\n  let mut number := 0\n  let mut order := [0,1,2]\n  let mut answer := #[]\n  for i in ticks do\n    let actions := (events.drop last).take (i-last)\n    for (code,id,n) in actions do\n      if code == 0 && id < 3 then\n        launches := (id,number,max n 1)::launches.eraseP (fun (j,_,_) => j == id)\n      else if code == 1 then balance := balance+n\n    let firing := order.filter (fun j => launches.any (fun (id,started,delay) =>\n      id == j && number+1-started >= delay))\n    let released := firing.take balance\n    if let start :: tail := order then\n      if !released.isEmpty then order := tail++[start]\n    launches := launches.filter (fun (j,_,_) => !released.contains j)\n    balance := balance-released.length\n    answer := answer.push released\n    last := i+1\n    number := number+1\n  return answer.toList\n"
+  ]
+}

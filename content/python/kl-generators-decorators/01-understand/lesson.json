@@ -1,0 +1,36 @@
+{
+  "id": "python/kl-generators-decorators/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/reference/expressions.html#yield-expressions",
+    "https://docs.python.org/3/howto/functional.html#generators",
+    "https://docs.python.org/3/glossary.html#term-decorator",
+    "https://docs.python.org/3/library/functools.html",
+    "https://docs.python.org/3/library/itertools.html#itertools.islice"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Functions that pause, functions that wrap",
+      "term": "Generator and decorator",
+      "termSummary": "A **generator** is made by a function with `yield`. It hands over one value, pauses, and goes on when the next value is needed. A **decorator** takes a function and returns a replacement for it, usually one that does something before or after the original.",
+      "tryPrompt": "Add `print(next(numbers))` as the last line and run the program. What happens when the generator has nothing left?",
+      "simplified": "Normally a `for` loop calls `next` for you. Here it is written out, so that you can see the pauses.",
+      "stepNotes": {
+        "1": "The `yield` inside makes this a generator function.",
+        "2": "Each `next` runs the function only up to the next `yield`.",
+        "3": "Hand over `n` and pause here. `n` is not forgotten.",
+        "4": "The next `next` goes on exactly here, after the `yield`.",
+        "7": "This call runs nothing yet. It only creates the generator.",
+        "8": "Ask for one value.",
+        "9": "`list` asks until nothing is left."
+      }
+    }
+  }
+}

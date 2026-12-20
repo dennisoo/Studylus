@@ -1,0 +1,61 @@
+{
+  "id": "lean/pz-lists-strings/03-tag-initials",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Tag initials"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tagInitials \"::\" [\"\", \"étoile\", \"\", \"猫\", \"\"]",
+      "expected": "\"é::猫\""
+    },
+    {
+      "expression": "tagInitials \"/\" [\"Box\", \"Blue\"]",
+      "expected": "\"B/B\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A separator is added after the last initial",
+      "code": "def tagInitials (sep : String) (labels : List String) : String :=\n  let initials := labels.filterMap (fun label =>\n    label.toList.head?.map (fun c => String.singleton c))\n  String.join (initials.map (fun initial => initial ++ sep))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Each kept initial gets a separator on its right.",
+            "why": "A separator belongs between two initials, never after the final one.",
+            "hints": [
+              "Try a single nonempty label.",
+              "How many separators should two initials get?",
+              "Join the initials with the separator instead of attaching it to each one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tagInitials (sep : String) (labels : List String) : String :=\n  let collect := fun (label : String) (tail : Option String) =>\n    match label.toList with\n    | [] => tail\n    | c :: _ =>\n      some (String.singleton c ++ tail.elim \"\" (fun text => sep ++ text))\n  (labels.foldr collect none).getD \"\"",
+    "def tagInitials (sep : String) (labels : List String) : String :=\n  String.intercalate sep\n    (labels.flatMap (fun label => (label.toList.take 1).map String.singleton))"
+  ]
+}

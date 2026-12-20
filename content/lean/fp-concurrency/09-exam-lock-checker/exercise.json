@@ -1,0 +1,126 @@
+{
+  "id": "lean/fp-concurrency/09-exam-lock-checker",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/",
+    "https://lean-lang.org/doc/reference/latest/IO/Mutable-References/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Concurrency (bonus)",
+      "title": "A checker for locks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stepThread (World.mk 5 [\"m\"]) (Thread.mk 0 [.lock \"m\"])",
+      "expected": "none"
+    },
+    {
+      "expression": "explore 10 [add 1, add 5]",
+      "expected": "[Ending.value 16, Ending.value 15, Ending.value 11]"
+    },
+    {
+      "expression": "explore 10 [safe 1, safe 5]",
+      "expected": "[Ending.value 16]"
+    },
+    {
+      "expression": "explore 0 [[.lock \"m\", .lock \"m\"]]",
+      "expected": "[Ending.deadlock]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A taken lock does not stop the thread",
+      "code": "inductive Op where\n  | read\n  | write (k : Nat)\n  | lock (name : String)\n  | unlock (name : String)\n  deriving Repr, BEq\n\nstructure World where\n  shared : Nat\n  taken : List String\n  deriving Repr, BEq\n\nstructure Thread where\n  own : Nat\n  todo : List Op\n  deriving Repr, BEq\n\ninductive Ending where\n  | value (n : Nat)\n  | deadlock\n  deriving Repr, BEq\n\ndef stepThread (world : World) (thread : Thread) : Option (World × Thread) :=\n  match thread.todo with\n  | [] => none\n  | .read :: rest => some (world, { own := world.shared, todo := rest })\n  | .write k :: rest =>\n    some ({ world with shared := thread.own + k }, { thread with todo := rest })\n  | .lock name :: rest =>\n    some ({ world with taken := name :: world.taken }, { thread with todo := rest })\n  | .unlock name :: rest =>\n    some ({ world with taken := world.taken.filter (fun t => t != name) }, { thread with todo := rest })\n\ndef moves (world : World) : List Thread -> List (World × List Thread)\n  | [] => []\n  | thread :: rest =>\n    let mine :=\n      match stepThread world thread with\n      | some (world2, thread2) => [(world2, thread2 :: rest)]\n      | none => []\n    mine ++ (moves world rest).map (fun (world2, rest2) => (world2, thread :: rest2))\n\ndef endings : Nat -> World -> List Thread -> List Ending\n  | fuel, world, threads =>\n    if threads.all (fun thread => thread.todo.isEmpty) then [.value world.shared]\n    else\n      match fuel with\n      | 0 => []\n      | fuel + 1 =>\n        match moves world threads with\n        | [] => [.deadlock]\n        | next => (next.flatMap (fun (world2, threads2) => endings fuel world2 threads2)).eraseDups\n\ndef explore (start : Nat) (programs : List (List Op)) : List Ending :=\n  let steps := (programs.map List.length).sum\n  endings steps { shared := start, taken := [] } (programs.map (fun todo => { own := 0, todo := todo }))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "A thread can take a lock that is already taken.",
+            "why": "Then the lock protects nothing, and there is never a deadlock. A thread that wants a taken lock has to wait: it cannot do a step now.",
+            "hints": [
+              "What is `stepThread (World.mk 5 [\"m\"]) (Thread.mk 0 [.lock \"m\"])`?",
+              "What tells the checker that a thread has to wait?",
+              "Give `none` if `world.taken.contains name`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the first thread that can move is moved",
+      "code": "inductive Op where\n  | read\n  | write (k : Nat)\n  | lock (name : String)\n  | unlock (name : String)\n  deriving Repr, BEq\n\nstructure World where\n  shared : Nat\n  taken : List String\n  deriving Repr, BEq\n\nstructure Thread where\n  own : Nat\n  todo : List Op\n  deriving Repr, BEq\n\ninductive Ending where\n  | value (n : Nat)\n  | deadlock\n  deriving Repr, BEq\n\ndef stepThread (world : World) (thread : Thread) : Option (World × Thread) :=\n  match thread.todo with\n  | [] => none\n  | .read :: rest => some (world, { own := world.shared, todo := rest })\n  | .write k :: rest =>\n    some ({ world with shared := thread.own + k }, { thread with todo := rest })\n  | .lock name :: rest =>\n    if world.taken.contains name then none\n    else some ({ world with taken := name :: world.taken }, { thread with todo := rest })\n  | .unlock name :: rest =>\n    some ({ world with taken := world.taken.filter (fun t => t != name) }, { thread with todo := rest })\n\ndef moves (world : World) : List Thread -> List (World × List Thread)\n  | [] => []\n  | thread :: rest =>\n    let mine :=\n      match stepThread world thread with\n      | some (world2, thread2) => [(world2, thread2 :: rest)]\n      | none => []\n    match mine with\n    | [] => (moves world rest).map (fun (world2, rest2) => (world2, thread :: rest2))\n    | _ => mine\n\ndef endings : Nat -> World -> List Thread -> List Ending\n  | fuel, world, threads =>\n    if threads.all (fun thread => thread.todo.isEmpty) then [.value world.shared]\n    else\n      match fuel with\n      | 0 => []\n      | fuel + 1 =>\n        match moves world threads with\n        | [] => [.deadlock]\n        | next => (next.flatMap (fun (world2, threads2) => endings fuel world2 threads2)).eraseDups\n\ndef explore (start : Nat) (programs : List (List Op)) : List Ending :=\n  let steps := (programs.map List.length).sum\n  endings steps { shared := start, taken := [] } (programs.map (fun todo => { own := 0, todo := todo }))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 44,
+        "i18n": {
+          "en": {
+            "what": "If the first thread can do a step, the moves of the other threads are left out.",
+            "why": "The checker should try **every** order. At each moment, every thread that can do a step may be the next one.",
+            "hints": [
+              "How many situations are possible after one step in `moves (World.mk 1 []) [Thread.mk 0 [.read], Thread.mk 7 [.write 1]]`?",
+              "What is missing in the result of `explore 10 [add 1, add 5]`?",
+              "Join the move of the first thread and the moves of the rest with `++`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A deadlock counts as a normal end",
+      "code": "inductive Op where\n  | read\n  | write (k : Nat)\n  | lock (name : String)\n  | unlock (name : String)\n  deriving Repr, BEq\n\nstructure World where\n  shared : Nat\n  taken : List String\n  deriving Repr, BEq\n\nstructure Thread where\n  own : Nat\n  todo : List Op\n  deriving Repr, BEq\n\ninductive Ending where\n  | value (n : Nat)\n  | deadlock\n  deriving Repr, BEq\n\ndef stepThread (world : World) (thread : Thread) : Option (World × Thread) :=\n  match thread.todo with\n  | [] => none\n  | .read :: rest => some (world, { own := world.shared, todo := rest })\n  | .write k :: rest =>\n    some ({ world with shared := thread.own + k }, { thread with todo := rest })\n  | .lock name :: rest =>\n    if world.taken.contains name then none\n    else some ({ world with taken := name :: world.taken }, { thread with todo := rest })\n  | .unlock name :: rest =>\n    some ({ world with taken := world.taken.filter (fun t => t != name) }, { thread with todo := rest })\n\ndef moves (world : World) : List Thread -> List (World × List Thread)\n  | [] => []\n  | thread :: rest =>\n    let mine :=\n      match stepThread world thread with\n      | some (world2, thread2) => [(world2, thread2 :: rest)]\n      | none => []\n    mine ++ (moves world rest).map (fun (world2, rest2) => (world2, thread :: rest2))\n\ndef endings : Nat -> World -> List Thread -> List Ending\n  | fuel, world, threads =>\n    if threads.all (fun thread => thread.todo.isEmpty) then [.value world.shared]\n    else\n      match fuel with\n      | 0 => []\n      | fuel + 1 =>\n        match moves world threads with\n        | [] => [.value world.shared]\n        | next => (next.flatMap (fun (world2, threads2) => endings fuel world2 threads2)).eraseDups\n\ndef explore (start : Nat) (programs : List (List Op)) : List Ending :=\n  let steps := (programs.map List.length).sum\n  endings steps { shared := start, taken := [] } (programs.map (fun todo => { own := 0, todo := todo }))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 52,
+        "i18n": {
+          "en": {
+            "what": "Threads that cannot go on are treated as if they were finished.",
+            "why": "There are two reasons for having no move: everybody is finished, or everybody who is left is waiting. The second one is a deadlock.",
+            "hints": [
+              "What is `explore 0 [[.lock \"m\", .lock \"m\"]]`?",
+              "What do the threads still have in `todo` at this point?",
+              "Check first whether all threads are finished. If there is no move after that, the ending is `.deadlock`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The shared number is used for writing",
+      "code": "inductive Op where\n  | read\n  | write (k : Nat)\n  | lock (name : String)\n  | unlock (name : String)\n  deriving Repr, BEq\n\nstructure World where\n  shared : Nat\n  taken : List String\n  deriving Repr, BEq\n\nstructure Thread where\n  own : Nat\n  todo : List Op\n  deriving Repr, BEq\n\ninductive Ending where\n  | value (n : Nat)\n  | deadlock\n  deriving Repr, BEq\n\ndef stepThread (world : World) (thread : Thread) : Option (World × Thread) :=\n  match thread.todo with\n  | [] => none\n  | .read :: rest => some (world, { own := world.shared, todo := rest })\n  | .write k :: rest =>\n    some ({ world with shared := world.shared + k }, { thread with todo := rest })\n  | .lock name :: rest =>\n    if world.taken.contains name then none\n    else some ({ world with taken := name :: world.taken }, { thread with todo := rest })\n  | .unlock name :: rest =>\n    some ({ world with taken := world.taken.filter (fun t => t != name) }, { thread with todo := rest })\n\ndef moves (world : World) : List Thread -> List (World × List Thread)\n  | [] => []\n  | thread :: rest =>\n    let mine :=\n      match stepThread world thread with\n      | some (world2, thread2) => [(world2, thread2 :: rest)]\n      | none => []\n    mine ++ (moves world rest).map (fun (world2, rest2) => (world2, thread :: rest2))\n\ndef endings : Nat -> World -> List Thread -> List Ending\n  | fuel, world, threads =>\n    if threads.all (fun thread => thread.todo.isEmpty) then [.value world.shared]\n    else\n      match fuel with\n      | 0 => []\n      | fuel + 1 =>\n        match moves world threads with\n        | [] => [.deadlock]\n        | next => (next.flatMap (fun (world2, threads2) => endings fuel world2 threads2)).eraseDups\n\ndef explore (start : Nat) (programs : List (List Op)) : List Ending :=\n  let steps := (programs.map List.length).sum\n  endings steps { shared := start, taken := [] } (programs.map (fun todo => { own := 0, todo := todo }))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 28,
+        "i18n": {
+          "en": {
+            "what": "`write k` adds `k` to the shared number as it is now.",
+            "why": "The thread writes its **own** number plus `k`. It may be old, and then a change of another thread is lost.",
+            "hints": [
+              "What is `stepThread (World.mk 5 [\"m\"]) (Thread.mk 2 [.write 1])`?",
+              "What has the thread read before, and where is it stored?",
+              "Use `thread.own + k`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Op where\n  | read\n  | write (k : Nat)\n  | lock (name : String)\n  | unlock (name : String)\n  deriving Repr, BEq\n\nstructure World where\n  shared : Nat\n  taken : List String\n  deriving Repr, BEq\n\nstructure Thread where\n  own : Nat\n  todo : List Op\n  deriving Repr, BEq\n\ninductive Ending where\n  | value (n : Nat)\n  | deadlock\n  deriving Repr, BEq\n\ndef stepThread (world : World) (thread : Thread) : Option (World × Thread) :=\n  match thread.todo with\n  | [] => none\n  | .read :: rest => some (world, { own := world.shared, todo := rest })\n  | .write k :: rest =>\n    some ({ world with shared := thread.own + k }, { thread with todo := rest })\n  | .lock name :: rest =>\n    if world.taken.contains name then none\n    else some ({ world with taken := name :: world.taken }, { thread with todo := rest })\n  | .unlock name :: rest =>\n    some ({ world with taken := world.taken.filter (fun t => t != name) }, { thread with todo := rest })\n\ndef moves (world : World) : List Thread -> List (World × List Thread)\n  | [] => []\n  | thread :: rest =>\n    let others := (moves world rest).map (fun (world2, rest2) => (world2, thread :: rest2))\n    match stepThread world thread with\n    | some (world2, thread2) => (world2, thread2 :: rest) :: others\n    | none => others\n\ndef endings : Nat -> World -> List Thread -> List Ending\n  | fuel, world, threads =>\n    if threads.all (fun thread => thread.todo.isEmpty) then [.value world.shared]\n    else\n      match fuel with\n      | 0 => []\n      | fuel + 1 =>\n        match moves world threads with\n        | [] => [.deadlock]\n        | next => (next.flatMap (fun (world2, threads2) => endings fuel world2 threads2)).eraseDups\n\ndef explore (start : Nat) (programs : List (List Op)) : List Ending :=\n  let steps := (programs.map List.length).sum\n  endings steps { shared := start, taken := [] } (programs.map (fun todo => { own := 0, todo := todo }))\n",
+    "inductive Op where\n  | read\n  | write (k : Nat)\n  | lock (name : String)\n  | unlock (name : String)\n  deriving Repr, BEq\n\nstructure World where\n  shared : Nat\n  taken : List String\n  deriving Repr, BEq\n\nstructure Thread where\n  own : Nat\n  todo : List Op\n  deriving Repr, BEq\n\ninductive Ending where\n  | value (n : Nat)\n  | deadlock\n  deriving Repr, BEq\n\ndef stepThread (world : World) (thread : Thread) : Option (World × Thread) :=\n  match thread.todo with\n  | [] => none\n  | .read :: rest => some (world, { own := world.shared, todo := rest })\n  | .write k :: rest =>\n    some ({ world with shared := thread.own + k }, { thread with todo := rest })\n  | .lock name :: rest =>\n    if world.taken.contains name then none\n    else some ({ world with taken := name :: world.taken }, { thread with todo := rest })\n  | .unlock name :: rest =>\n    some ({ world with taken := world.taken.filter (fun t => t != name) }, { thread with todo := rest })\n\ndef moves (world : World) : List Thread -> List (World × List Thread)\n  | [] => []\n  | thread :: rest =>\n    let mine :=\n      match stepThread world thread with\n      | some (world2, thread2) => [(world2, thread2 :: rest)]\n      | none => []\n    mine ++ (moves world rest).map (fun (world2, rest2) => (world2, thread :: rest2))\n\ndef finished (threads : List Thread) : Bool :=\n  (threads.filter (fun thread => thread.todo != [])).isEmpty\n\ndef endings : Nat -> World -> List Thread -> List Ending\n  | 0, world, threads => if finished threads then [.value world.shared] else []\n  | fuel + 1, world, threads =>\n    if finished threads then [.value world.shared]\n    else\n      let next := moves world threads\n      if next.isEmpty then [.deadlock]\n      else (next.map (fun situation => endings fuel situation.1 situation.2)).flatten.eraseDups\n\ndef explore (start : Nat) (programs : List (List Op)) : List Ending :=\n  let steps := (programs.map List.length).sum\n  endings steps { shared := start, taken := [] } (programs.map (fun todo => { own := 0, todo := todo }))\n"
+  ]
+}

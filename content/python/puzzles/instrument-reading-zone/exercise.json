@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/instrument-reading-zone",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Reading in a folded scale"
+    }
+  },
+  "examples": [
+    {
+      "expression": "needle(4, 3)",
+      "expected": "1"
+    },
+    {
+      "expression": "needle(-1, 4)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "tick",
+      "type": "int",
+      "example": "4"
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Negative ticks are read as their positive opposites",
+      "code": "def needle(tick, width):\n    band, column = divmod(abs(tick), width)\n    return width - 1 - column if band % 2 else column\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Negative ticks are read as their positive opposites.",
+            "why": "The fold between bands −1 and 0 lies between ticks −1 and 0, not at tick zero.",
+            "hints": [
+              "Read the marks immediately around zero.",
+              "Where does the preceding band end?",
+              "Use the signed tick when choosing its band and column."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def needle(tick, width):\n    position = tick % (2 * width)\n    return min(position, 2 * width - 1 - position)\n",
+    "def needle(tick, width):\n    face = list(range(width))\n    cycle = face + face[::-1]\n    return cycle[tick % len(cycle)]\n"
+  ]
+}

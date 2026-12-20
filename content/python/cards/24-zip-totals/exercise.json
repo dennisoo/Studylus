@@ -1,0 +1,59 @@
+{
+  "id": "python/cards/24-zip-totals",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Weighted sum with zip"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dot_total([2, 5], [3, 4])",
+      "expected": "26"
+    },
+    {
+      "expression": "dot_total([], [])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "prices",
+      "type": "list[int]",
+      "example": "[2, 5]"
+    },
+    {
+      "name": "quantities",
+      "type": "list[int]",
+      "example": "[3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Starting total at 1 adds 1 extra",
+      "code": "def dot_total(prices, quantities):\n    total = 1\n    for p, q in zip(prices, quantities):\n        total += p * q\n    return total",
+      "rule": "wrong-start"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def dot_total(prices, quantities):\n    total = 0\n    for p, q in zip(prices, quantities):\n        total += p * q\n    return total",
+    "def dot_total(prices, quantities):\n    total = 0\n    for i in range(min(len(prices), len(quantities))):\n        total += prices[i] * quantities[i]\n    return total"
+  ]
+}

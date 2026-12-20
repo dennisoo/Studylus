@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/a-shelf-with-two-spaces",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A shelf with two spaces"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shelfSlots(\"....#...\", 2, 3, 2)",
+      "expected": "[0, 5]"
+    },
+    {
+      "expression": "shelfSlots(\".....\", 2, 2, 2)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "shelf",
+      "type": "string",
+      "example": "\"....#...\""
+    },
+    {
+      "name": "first",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "second",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "slack",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks only the last open stretch",
+      "code": "function shelfSlots(shelf, first, second, slack) {\n  if (first + second + slack > shelf.length) return [];\n  for (let a = 0; a + first <= shelf.length; a += 1) {\n    if (shelf.slice(a,a + first).includes(\"#\")) continue;\n    for (let b = 0; b + second <= shelf.length; b += 1) {\n      if (!(a + first <= b || b + second <= a) || shelf.slice(b,b + second).includes(\"#\")) continue;\n      let open = 0;\n      let most = 0;\n      for (let i = 0; i < shelf.length; i += 1) {\n        const used = (i >= a && i < a + first) || (i >= b && i < b + second);\n        open = shelf[i] === \"#\" || used ? 0 : open + 1;\n        most = open;\n      }\n      if (most >= slack) return [a,b];\n    }\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "A shelf with enough slack in its middle can be rejected.",
+            "why": "The stored best run is overwritten instead of preserving the maximum.",
+            "hints": [
+              "Try a valid open stretch followed by a blocked cell.",
+              "What is the difference between the current stretch and the longest stretch?",
+              "Keep the longest stretch reached anywhere during the scan."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function shelfSlots(shelf, first, second, slack) {\n  let free = 0n;\n  for (const [index,slot] of [...shelf].entries()) if (slot === \".\") free |= 1n << BigInt(index);\n  function arrangements(width) {\n    const pattern = (1n << BigInt(width)) - 1n;\n    const valid = [];\n    for (let start = 0; start + width <= shelf.length; start += 1) {\n      const span = pattern << BigInt(start);\n      if ((span & free) === span) valid.push([start,span]);\n    }\n    return valid;\n  }\n  const b = arrangements(second);\n  const reserves = arrangements(slack);\n  for (const [a,placement] of arrangements(first)) {\n    for (const [index,other] of b) {\n      if ((placement & other) === 0n &&\n          reserves.some(([,room]) => ((placement | other) & room) === 0n)) return [a,index];\n    }\n  }\n  return [];\n}\n",
+    "function shelfSlots(shelf, first, second, slack) {\n  const free = [...shelf.matchAll(/\\.+/g)].map((hit) => [hit.index,hit.index + hit[0].length]);\n  function subtract(parts,size) {\n    const choices = [];\n    for (const [index,[left,right]] of parts.entries()) {\n      for (let start = left; start + size <= right; start += 1) {\n        const spare = parts.slice();\n        spare.splice(index,1,[left,start],[start + size,right]);\n        choices.push([start,spare]);\n      }\n    }\n    return choices;\n  }\n  for (const [firstStart,remaining] of subtract(free,first)) {\n    for (const [secondStart,empty] of subtract(remaining,second)) {\n      if (slack === 0 || empty.some(([left,right]) => right - left >= slack)) return [firstStart,secondStart];\n    }\n  }\n  return [];\n}\n"
+  ]
+}

@@ -1,0 +1,6 @@
+#eval Studylus.check "noteSnapshots \"a:b~a:\" 'a' 'b'" (noteSnapshots "a:b~a:" 'a' 'b') ([(2, 1)])
+#eval Studylus.check "noteSnapshots \"ab::~~:\" 'a' 'b'" (noteSnapshots "ab::~~:" 'a' 'b') ([(1, 1)])
+#eval Studylus.check "noteSnapshots \"~a:ab:\" 'a' 'b'" (noteSnapshots "~a:ab:" 'a' 'b') ([(1, 0), (2, 1)])
+#eval Studylus.check "noteSnapshots \"::~\" 'a' 'b'" (noteSnapshots "::~" 'a' 'b') ([(0, 0)])
+#eval Studylus.check "noteSnapshots \"a:~b:\" 'a' 'b'" (noteSnapshots "a:~b:" 'a' 'b') ([(1, 1)])
+#eval Studylus.check "noteSnapshots \"...\" 'a' 'b'" (noteSnapshots "..." 'a' 'b') ([])

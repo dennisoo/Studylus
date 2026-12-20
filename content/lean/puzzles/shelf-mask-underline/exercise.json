@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/shelf-mask-underline",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Shelf mask"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shelfMask \"x?y\" \"猫\"",
+      "expected": "some \"x猫y\""
+    },
+    {
+      "expression": "shelfMask \"???\" \"a\"",
+      "expected": "some \"?a\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Extra ink is accepted",
+      "code": "def shelfMask (mask ink : String) : Option String :=\n  let rec read : List Char -> List Char -> Option (List Char)\n    | [], _ => some []\n    | '?' :: '?' :: tail, supply => (read tail supply).map ('?' :: ·)\n    | '?' :: tail, c :: cs => (read tail cs).map (c :: ·)\n    | '?' :: _, [] => none\n    | c :: tail, supply => (read tail supply).map (c :: ·)\n  (read mask.toList ink.toList).map String.ofList",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The answer can succeed with unused ink.",
+            "why": "A match must consume both strings.",
+            "hints": [
+              "Try a mask with no question marks.",
+              "Where is the supply checked at the end?",
+              "Reject extra ink after the last mask character."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shelfMask (mask ink : String) : Option String :=\n  let rec tokens : List Char -> List (Option Char)\n    | [] => []\n    | '?' :: '?' :: tail => some '?' :: tokens tail\n    | '?' :: tail => none :: tokens tail\n    | c :: tail => some c :: tokens tail\n  let slots := tokens mask.toList\n  let supply := ink.toList\n  if (slots.filter (·.isNone)).length != supply.length then none else\n    let filled := slots.foldl (fun (s : String × Nat) tok =>\n      match tok with\n      | some c => (s.1.push c, s.2)\n      | none => (s.1.push (supply[s.2]?.getD '?'), s.2 + 1)) (\"\", 0)\n    some filled.1",
+    "def shelfMask (mask ink : String) : Option String := Id.run do\n  let mut result := \"\"\n  let mut supply := ink.toList\n  let mut pending := false\n  for c in mask.toList do\n    if pending then\n      if c == '?' then\n        result := result.push '?'\n        pending := false\n        continue\n      match supply with\n      | [] => return none\n      | h :: t => result := result.push h; supply := t\n      pending := false\n    if c == '?' then pending := true else result := result.push c\n  if pending then\n    match supply with\n    | [] => return none\n    | h :: t => result := result.push h; supply := t\n  return if supply.isEmpty then some result else none"
+  ]
+}

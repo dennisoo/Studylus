@@ -1,0 +1,5 @@
+#eval Studylus.check "paneReceipts [[some 0,some 8],[none,some 2]] [[some 0,none]]" (paneReceipts [[some 0,some 8],[none,some 2]] [[some 0,none]]) ([(0, 1), (1, 1)])
+#eval Studylus.check "paneReceipts [[none]] []" (paneReceipts [[none]] []) ([])
+#eval Studylus.check "paneReceipts [] [[some 3]]" (paneReceipts [] [[some 3]]) ([])
+#eval Studylus.check "paneReceipts [[some 4,some 5]] [[some 1]]" (paneReceipts [[some 4,some 5]] [[some 1]]) ([(0,1)])
+#eval Studylus.check "paneReceipts [[],[some 0,none,some 2]] [[],[none,some 9,some 1]]" (paneReceipts [[],[some 0,none,some 2]] [[],[none,some 9,some 1]]) ([(1,0)])

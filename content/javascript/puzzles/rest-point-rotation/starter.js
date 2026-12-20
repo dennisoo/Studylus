@@ -1,0 +1,2 @@
+function freeStarts(names, fees) {
+}

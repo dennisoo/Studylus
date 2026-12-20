@@ -1,0 +1,7 @@
+#eval Studylus.check "tankAlarm 3 3 []" (tankAlarm 3 3 []) ((3, 0))
+#eval Studylus.check "tankAlarm 2 0 [2]" (tankAlarm 2 0 [2]) ((2, 1))
+#eval Studylus.check "tankAlarm 2 2 [1]" (tankAlarm 2 2 [1]) ((3, 0))
+#eval Studylus.check "tankAlarm 0 0 [0, 0]" (tankAlarm 0 0 [0, 0]) ((0, 0))
+#eval Studylus.check "tankAlarm 2 1 [3, -5, 4]" (tankAlarm 2 1 [3, -5, 4]) ((3, 2))
+#eval Studylus.check "tankAlarm (-2) (-5) [2, 2, -3]" (tankAlarm (-2) (-5) [2, 2, -3]) ((-4, 1))
+#eval Studylus.check "tankAlarm 5 7 [-4]" (tankAlarm 5 7 [-4]) ((3, 0))

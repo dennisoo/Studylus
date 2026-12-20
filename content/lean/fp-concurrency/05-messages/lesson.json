@@ -1,0 +1,24 @@
+{
+  "id": "lean/fp-concurrency/05-messages",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Sending messages instead of sharing",
+      "term": "channel",
+      "termSummary": "A channel is a queue between tasks: `send` puts a value in, `recv` takes the oldest one out and waits if there is none. In this example, only the receiver updates the total. The other tasks send it numbers, so they cannot overwrite each other’s updates. Messages from one sender leave the queue in order. Messages from different senders can mix.",
+      "tryPrompt": "In the demo, start a second sender that sends the numbers 10, 20 and 30, and let the receiver take six values. Is the sum always the same? Is the order of the values always the same?",
+      "stepNotes": {},
+      "simplified": "Only channels without a size limit are used. The library also has `Std.CloseableChannel`, which can be closed instead of sending a last message."
+    }
+  }
+}

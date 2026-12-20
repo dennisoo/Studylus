@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/the-tick-with-a-split-receipt",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "The tick with a split receipt"
+    }
+  },
+  "examples": [
+    {
+      "expression": "splitReceipts([6, 3, 4, 5, 0], 2, 3)",
+      "expected": "[2, 2]"
+    },
+    {
+      "expression": "splitReceipts([8, 4, 0], 4, 4)",
+      "expected": "[3, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "receipts",
+      "type": "number[]",
+      "example": "[6, 3, 4, 5, 0]"
+    },
+    {
+      "name": "first",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "second",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sends tied quotients to the second counter",
+      "code": "function splitReceipts(receipts, first, second) {\n  const counts = [0,0];\n  for (const receipt of receipts) {\n    const a = receipt % first === 0;\n    const b = receipt % second === 0;\n    if (a && (!b || receipt / first < receipt / second)) counts[0] += 1;\n    else if (b) counts[1] += 1;\n  }\n  return counts;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Ties can be assigned to the wrong side.",
+            "why": "The first counter must win strictly instead of also winning equality.",
+            "hints": [
+              "Try equal divisors or a receipt of zero.",
+              "Which counter should receive a tied quotient?",
+              "Allow equal quotients in the condition selecting first."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function splitReceipts(receipts, first, second) {\n  const used = receipts.flatMap((value) => {\n    const choices = [first,second].flatMap((divisor,index) => value % divisor === 0 ? [[value / divisor,index]] : [])\n      .sort((a,b) => a[0] - b[0] || a[1] - b[1]);\n    return choices.length ? [choices[0][1]] : [];\n  });\n  return [used.filter((id) => id === 0).length,used.filter((id) => id === 1).length];\n}\n",
+    "function splitReceipts(receipts, first, second) {\n  let a = 0;\n  let b = 0;\n  let disputed = 0;\n  let zero = 0;\n  for (const receipt of receipts) {\n    const x = receipt % first === 0;\n    const y = receipt % second === 0;\n    a += Number(x);\n    b += Number(y);\n    if (receipt === 0) zero += 1;\n    else if (x && y) disputed += 1;\n  }\n  return first >= second ? [a,b - disputed - zero] : [a - disputed,b - zero];\n}\n"
+  ]
+}

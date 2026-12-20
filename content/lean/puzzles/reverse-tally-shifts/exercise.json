@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/reverse-tally-shifts",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "The missing average card"
+    }
+  },
+  "examples": [
+    {
+      "expression": "missingCard (-7) 3 (-2) 8",
+      "expected": "some (-1, 1)"
+    },
+    {
+      "expression": "missingCard 2 4 0 3",
+      "expected": "some (-3, 1)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops the negative half of zero",
+      "code": "def missingCard (known : Int) (count : Nat) (shown : Int) (limit : Nat) : Option (Int × Int) :=\n  let n : Int := count\n  let l : Int := limit\n  let point := shown*n-known\n  let low := max (-l) (if shown < 0 then point-(n-1) else point)\n  let high := min l (if shown ≥ 0 then point+(n-1) else point)\n  if low ≤ high then some (low, high) else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Some negative totals that display zero are rejected.",
+            "why": "Rounding toward zero sends small negative and small positive totals to zero.",
+            "hints": [
+              "Try a zero display with two cards.",
+              "What does a total of minus one show?",
+              "The lower bound for zero extends in the same direction as for negative displays."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def missingCard (known : Int) (count : Nat) (shown : Int) (limit : Nat) : Option (Int × Int) :=\n  let cards := (List.range (2*limit+1)).map fun (i : Nat) => (i : Int)-(limit : Int)\n  let hits := cards.filter fun x => (known+x).tdiv (Int.ofNat count) == shown\n  match hits.head?, hits.getLast? with\n  | some a, some b => some (a,b)\n  | _, _ => none\n",
+    "def missingCard (known : Int) (count : Nat) (shown : Int) (limit : Nat) : Option (Int × Int) :=\n  let cards := 2*limit+1\n  let card (i : Nat) := (i : Int) - (limit : Int)\n  let display (i : Nat) := (known+card i).tdiv (Int.ofNat count)\n  let rec firstAtLeast (target : Int) : Nat → Nat → Nat → Nat\n    | 0, _, hi => hi\n    | fuel+1, lo, hi =>\n      if lo ≥ hi then hi else\n        let mid := (lo+hi)/2\n        if display mid < target then firstAtLeast target fuel (mid+1) hi\n        else firstAtLeast target fuel lo mid\n  let first (target : Int) := firstAtLeast target (cards.log2+2) 0 cards\n  let lo := first shown\n  let hi := first (shown+1)\n  if lo < hi then some (card lo, card (hi-1)) else none\n"
+  ]
+}

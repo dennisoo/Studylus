@@ -1,0 +1,6 @@
+#eval Studylus.check "restPrefix [(3,false),(2,true),(5,false),(-8,false)] 3" (restPrefix [(3,false),(2,true),(5,false),(-8,false)] 3) (some 4)
+#eval Studylus.check "restPrefix [(1,true),(1,false),(0,false)] 5" (restPrefix [(1,true),(1,false),(0,false)] 5) (none)
+#eval Studylus.check "restPrefix [] 0" (restPrefix [] 0) (none)
+#eval Studylus.check "restPrefix [(1,false),(1,true),(1,false),(0,true),(0,false)] 9" (restPrefix [(1,false),(1,true),(1,false),(0,true),(0,false)] 9) (some 3)
+#eval Studylus.check "restPrefix [(0,false),(0,true),(0,false)] 0" (restPrefix [(0,false),(0,true),(0,false)] 0) (some 3)
+#eval Studylus.check "restPrefix [(0,false),(0,true)] 1" (restPrefix [(0,false),(0,true)] 1) (none)

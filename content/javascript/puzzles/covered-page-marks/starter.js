@@ -1,0 +1,2 @@
+function splitMarks(spans, points) {
+}

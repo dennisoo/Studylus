@@ -1,0 +1,1 @@
+`quietLengths words forbidden stop` returns lengths of eligible words in order. Read only the words before the first exact occurrence of `stop`. Include a word if none of its characters occurs in `forbidden`. Include zero for an eligible empty word. Lengths count characters, and all comparisons are case-sensitive.

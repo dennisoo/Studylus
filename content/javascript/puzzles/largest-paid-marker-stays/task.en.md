@@ -1,0 +1,1 @@
+`sitOut(marks)` gets a list of integers. Zeros separate blocks and themselves remain in the result. From every block with any positive value, remove one occurrence of the largest positive value. If it occurs several times, remove the rightmost occurrence. Do not remove anything from blocks with no positive value. Return all remaining items in their original order.

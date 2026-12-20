@@ -1,0 +1,6 @@
+#eval Studylus.check "commonNote [some 1,none,some 4] [none,some 5] [3,0,9]" (commonNote [some 1,none,some 4] [none,some 5] [3,0,9]) (some 0)
+#eval Studylus.check "commonNote [none] [some 1,none,some 3] [2]" (commonNote [none] [some 1,none,some 3] [2]) (none)
+#eval Studylus.check "commonNote [none] [none] []" (commonNote [none] [none] []) (none)
+#eval Studylus.check "commonNote [none,none] [none] [3]" (commonNote [none,none] [none] [3]) (none)
+#eval Studylus.check "commonNote [some 1,none] [none] [1,0,2]" (commonNote [some 1,none] [none] [1,0,2]) (some 1)
+#eval Studylus.check "commonNote [none,some 2] [none] [2,2]" (commonNote [none,some 2] [none] [2,2]) (some 2)

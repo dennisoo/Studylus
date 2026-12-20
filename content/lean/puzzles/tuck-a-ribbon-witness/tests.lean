@@ -1,0 +1,5 @@
+#eval Studylus.check "tuck [some 1,none,some 2,some 1,none,some 2] [4,1] 1 2" (tuck [some 1,none,some 2,some 1,none,some 2] [4,1] 1 2) (some 4)
+#eval Studylus.check "tuck [none,some 2] [0] 1 2" (tuck [none,some 2] [0] 1 2) (none)
+#eval Studylus.check "tuck [] [0,1] 1 2" (tuck [] [0,1] 1 2) (none)
+#eval Studylus.check "tuck [some 1,none,some 2] [2,1] 1 2" (tuck [some 1,none,some 2] [2,1] 1 2) (some 1)
+#eval Studylus.check "tuck [some 2,none,some 1] [1] 1 2" (tuck [some 2,none,some 1] [1] 1 2) (none)

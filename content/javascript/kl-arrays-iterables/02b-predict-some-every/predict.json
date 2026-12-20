@@ -1,0 +1,20 @@
+{
+  "id": "javascript/kl-arrays-iterables/02b-predict-some-every",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every"
+  ],
+  "expectedOutput": "true\nfalse\ntrue\n",
+  "i18n": {
+    "en": {
+      "title": "every() and some() on empty arrays",
+      "explanation": "`every` returns `true` vacuously for an empty array (no item fails the test), whereas `some` returns `false` because no item satisfies it."
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/visible-draft-separators",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Visible draft separators"
+    }
+  },
+  "examples": [
+    {
+      "expression": "draftFields(\"a,*b,c,*d,\")",
+      "expected": "[\"a,*b\", \"c,*d\", \"\"]"
+    },
+    {
+      "expression": "draftFields(\"*,,**x\")",
+      "expected": "[\"*\", \",**x\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "draft",
+      "type": "string",
+      "example": "\"a,*b,c,*d,\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Cuts on the wrong parity",
+      "code": "function draftFields(draft) {\n  const fields = [\"\"];\n  let odd = false;\n  for (const character of draft) {\n    if (character === \",\" && !odd) {\n      fields.push(\"\");\n      odd = false;\n    } else {\n      fields[fields.length - 1] += character;\n      if (character === \"*\") odd = !odd;\n    }\n  }\n  return fields;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Some commas split a field when they should stay in it.",
+            "why": "The decision checks the other star-count parity.",
+            "hints": [
+              "Try a comma with no preceding stars.",
+              "Which star counts should permit a comma to split?",
+              "Require the odd state when deciding whether to end the field."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function draftFields(draft) {\n  const commas = [];\n  const prefix = [0];\n  for (let index = 0; index < draft.length; index += 1) {\n    prefix.push(prefix[index] ^ Number(draft[index] === \"*\"));\n    if (draft[index] === \",\") commas.push(index);\n  }\n  const fields = [];\n  let start = 0;\n  for (const end of commas) {\n    if (prefix[end] !== prefix[start]) {\n      fields.push(draft.slice(start, end));\n      start = end + 1;\n    }\n  }\n  fields.push(draft.slice(start));\n  return fields;\n}\n",
+    "function draftFields(draft) {\n  const parts = draft.split(\",\");\n  const fields = [parts[0]];\n  let odd = (parts[0].match(/\\*/g)?.length ?? 0) % 2;\n  for (const part of parts.slice(1)) {\n    if (odd) fields.push(part);\n    else fields[fields.length - 1] += \",\" + part;\n    odd = (part.match(/\\*/g)?.length ?? 0) % 2;\n  }\n  return fields;\n}\n"
+  ]
+}

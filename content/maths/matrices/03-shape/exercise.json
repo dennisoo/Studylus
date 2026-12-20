@@ -1,0 +1,93 @@
+{
+  "id": "maths/matrices/03-shape",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "maths-introduction"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions",
+    "https://docs.python.org/3/library/functions.html#len"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Matrices: tables of numbers",
+      "title": "How big is the table?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shape([[1, 2, 3], [4, 5, 6]])",
+      "expected": "(2, 3)"
+    },
+    {
+      "expression": "shape([[1], [2], [3]])",
+      "expected": "(3, 1)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "m",
+      "type": "list[list[float]]",
+      "example": "[[1, 2, 3], [4, 5, 6]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rows and columns swapped",
+      "code": "def shape(m):\n    return len(m[0]), len(m)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The first number is the number of columns.",
+            "why": "The shape is always written rows first: a table with 2 rows and 3 columns is $2 \\times 3$, not $3 \\times 2$.",
+            "hints": [
+              "Try `[[1, 2, 3], [4, 5, 6]]`. How many rows does it have?",
+              "`len(m)` counts the rows, because `m` is a list of rows.",
+              "Return `len(m), len(m[0])`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only works for square matrices",
+      "code": "def shape(m):\n    return len(m), len(m)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The number of columns is taken from the number of rows.",
+            "why": "That is only true for a square matrix. A $1 \\times 3$ matrix has 3 columns but only 1 row.",
+            "hints": [
+              "Try `[[1, 2, 3]]`.",
+              "The columns are the entries of one row.",
+              "Use `len(m[0])` for the columns."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shape(m):\n    rows = len(m)\n    columns = len(m[0])\n    return rows, columns\n",
+    "def shape(m):\n    return len(m), len(m[-1])\n"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/draft-box-credits",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Draft box credits"
+    }
+  },
+  "examples": [
+    {
+      "expression": "drawerRun 5 [(0,12),(1,8),(2,0),(1,3)]",
+      "expected": "([5, 2, 3], 2)"
+    },
+    {
+      "expression": "drawerRun 5 [(2,9),(1,3)]",
+      "expected": "([0, 0], 0)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Caps the drawer when depositing",
+      "code": "def drawerRun (limit : Nat) (events : List (Nat × Nat)) : List Nat × Nat := \n  let (balance,prints) := events.foldl (fun (balance,prints) (code,n) =>\n    if code == 0 then (min limit (balance+n),prints) else\n      if code == 1 then\n        let pay := min limit (min n balance)\n        (balance-pay,pay::prints)\n      else if code == 2 then\n        (min balance limit,(balance-limit)::prints)\n      else (balance,prints)) (0,[])\n  (prints.reverse,balance)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Deposit more than the limit, then close the drawer.",
+            "why": "Closing is supposed to pay any excess.",
+            "hints": [
+              "Deposit more than the limit, then close the drawer.",
+              "Closing is supposed to pay any excess.",
+              "Keep the full deposit until another event takes money out."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def drawerRun (limit : Nat) (events : List (Nat × Nat)) : List Nat × Nat := \n  let (_,_,out,last) := (events ++ [(2,0)]).zipIdx.foldl (fun (pending,balance,out,last) ((code,n),i) =>\n    if code != 2 then ((code,n)::pending,balance,out,last)\n    else\n      let (before,done) := pending.reverse.foldl (fun (b,prints) (op,amount) =>\n        if op == 0 then (b+amount,prints)\n        else if op == 1 then\n          let after := b - min limit amount\n          (after,(b-after)::prints)\n        else (b,prints)) (balance,out)\n      if i == events.length then ([],before,done,before)\n      else ([],min limit before,(before-limit)::done,before)) (([] : List (Nat × Nat)),0,([] : List Nat),0)\n  (out.reverse,last)\n",
+    "def drawerRun (limit : Nat) (events : List (Nat × Nat)) : List Nat × Nat := Id.run do\n  let mut base := 0\n  let mut excess := 0\n  let mut receipts := #[]\n  for (code,n) in events do\n    if code == 0 then\n      let fill := min (limit-base) n\n      base := base + fill\n      excess := excess + (n-fill)\n    else if code == 1 then\n      let wanted := min limit n\n      let surplus := min wanted excess\n      let ordinary := min (wanted-surplus) base\n      base := base - ordinary\n      excess := excess - surplus\n      receipts := receipts.push (surplus+ordinary)\n    else if code == 2 then\n      receipts := receipts.push excess\n      excess := 0\n  return (receipts.toList,base+excess)\n"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/receipt-reserve",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#sum"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Slots held for incomplete packs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "remaining_slot_groups([1, 4], 5)",
+      "expected": "1"
+    },
+    {
+      "expression": "remaining_slot_groups([1, 2, 3], 2)",
+      "expected": "0"
+    },
+    {
+      "expression": "remaining_slot_groups([], 8)",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "orders",
+      "type": "list[int]",
+      "example": "[1, 4]"
+    },
+    {
+      "name": "slots",
+      "type": "int",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Combines different orders",
+      "code": "def remaining_slot_groups(orders, slots):\n    held = sum(orders) % 4 != 0\n    return max(0, slots - held) // 4\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Separate partial orders may be treated as one.",
+            "why": "The hold applies once per order, not to the total of all orders.",
+            "hints": [
+              "Try two incomplete orders that together make one full pack.",
+              "Can those two orders share a held slot?",
+              "Count each nonzero order remainder before totals are combined."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def remaining_slot_groups(orders, slots):\n    for amount in orders:\n        full = amount // 4\n        if 4 * full < amount:\n            slots -= 1\n    count = 0 if slots < 0 else divmod(slots, 4)[0]\n    return count\n",
+    "def remaining_slot_groups(orders, slots):\n    blocks, spare = divmod(slots, 4)\n    for value in orders:\n        if value % 4:\n            if spare:\n                spare -= 1\n            elif blocks:\n                blocks -= 1\n                spare = 3\n    return blocks\n"
+  ]
+}

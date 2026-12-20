@@ -1,0 +1,89 @@
+{
+  "id": "intermediate/strategies/05-fix-best-section",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/divideAndConquer.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "Fix the best section"
+    }
+  },
+  "examples": [
+    {
+      "expression": "best_section([4, -1, 3, -9, 5])",
+      "expected": "6"
+    },
+    {
+      "expression": "best_section([5])",
+      "expected": "5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[4, -1, 3, -9, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets sections across the middle",
+      "code": "def best_section(numbers):\n    if len(numbers) == 1:\n        return numbers[0]\n    middle = len(numbers) // 2\n    left = best_section(numbers[:middle])\n    right = best_section(numbers[middle:])\n    return max(left, right)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This only compares the best section on the left with the best one on the right.",
+            "why": "A section can begin in the left half and end in the right half. No recursive call ever sees it as a whole.",
+            "hints": [
+              "For two numbers, which three sections are there? Which one does your function not check?",
+              "What do all sections across the middle have in common?",
+              "Add the best sum that goes left from the middle to the best sum that goes right from the middle. This is the third candidate."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only adds the whole list",
+      "code": "def best_section(numbers):\n    if len(numbers) == 1:\n        return numbers[0]\n    middle = len(numbers) // 2\n    left = best_section(numbers[:middle])\n    right = best_section(numbers[middle:])\n    return max(left, right, sum(numbers))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This checks only one section across the middle: the whole list.",
+            "why": "A section across the middle can begin and end anywhere. Bad numbers at the edges should be left out.",
+            "hints": [
+              "Which section is the best for `[-4, 6, 7, -9]`?",
+              "Starting at the middle, how far should you go to the left, and how far to the right?",
+              "Go outwards from the middle on each side, keep the highest sum, and add both."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from itertools import accumulate\n\n\ndef best_section(numbers):\n    if len(numbers) == 1:\n        return numbers[0]\n    middle = len(numbers) // 2\n    to_left = max(accumulate(reversed(numbers[:middle])))\n    to_right = max(accumulate(numbers[middle:]))\n    return max(best_section(numbers[:middle]), best_section(numbers[middle:]), to_left + to_right)\n",
+    "def best_section(numbers):\n    best = current = numbers[0]\n    for number in numbers[1:]:\n        current = max(number, current + number)\n        best = max(best, current)\n    return best\n"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "intermediate/sorting-searching/07-exam-merge-sort",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "sorted"
+    ],
+    "forbiddenMethods": [
+      "sort"
+    ]
+  },
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/mergesort.html",
+    "https://docs.python.org/3/library/heapq.html#heapq.merge"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Searching & sorting",
+      "title": "Merge sort"
+    }
+  },
+  "examples": [
+    {
+      "expression": "merge_sort([5, 2, 9, 1])",
+      "expected": "[1, 2, 5, 9]"
+    },
+    {
+      "expression": "merge_sort([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[5, 2, 9, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Loses the rest",
+      "code": "def merge_sort(numbers):\n    if len(numbers) <= 1:\n        return list(numbers)\n    middle = len(numbers) // 2\n    left = merge_sort(numbers[:middle])\n    right = merge_sort(numbers[middle:])\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "When one half is used up, the rest of the other half is dropped.",
+            "why": "The loop ends as soon as one half is empty. What is left in the other half is already sorted and belongs at the end.",
+            "hints": [
+              "How many numbers go in, and how many come out?",
+              "What can still be left over after the loop?",
+              "Add the rest of both halves to the result."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Merges halves that are not sorted",
+      "code": "def merge_sort(numbers):\n    if len(numbers) <= 1:\n        return list(numbers)\n    middle = len(numbers) // 2\n    left = numbers[:middle]\n    right = numbers[middle:]\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    return result + left[i:] + right[j:]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This merges the two halves without sorting them first.",
+            "why": "Merging compares only the front values. That is only right if both halves are already sorted.",
+            "hints": [
+              "What are the two halves of `[5, 2, 9, 1]`? Are they sorted?",
+              "Which function can sort a half for you?",
+              "Call `merge_sort` for each half before you merge."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import heapq\n\n\ndef merge_sort(numbers):\n    if len(numbers) <= 1:\n        return list(numbers)\n    middle = len(numbers) // 2\n    return list(heapq.merge(merge_sort(numbers[:middle]), merge_sort(numbers[middle:])))\n",
+    "def merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) or j < len(right):\n        if j == len(right) or (i < len(left) and left[i] <= right[j]):\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    return result\n\n\ndef merge_sort(numbers):\n    if len(numbers) < 2:\n        return numbers[:]\n    middle = len(numbers) // 2\n    return merge(merge_sort(numbers[:middle]), merge_sort(numbers[middle:]))\n"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "python/kl-text-json-paths/02b-predict-json-regex",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/json.html#json.loads",
+    "https://docs.python.org/3/library/re.html#re.findall"
+  ],
+  "expectedOutput": "False ['3', '12']\n",
+  "i18n": {
+    "en": {
+      "title": "JSON booleans and regex matches",
+      "explanation": "`json.loads` turns `false` into Python `False`, and `re.findall(r\"\\d+\", ...)` returns a list of matched digit strings."
+    }
+  }
+}

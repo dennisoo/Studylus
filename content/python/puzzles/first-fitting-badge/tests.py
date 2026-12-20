@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("lens('aaaaa babaa aabab')", lambda: mod.lens('aaaaa babaa aabab'), 3)
+    case("lens('aaa bba')", lambda: mod.lens('aaa bba'), -1)
+    case("lens('')", lambda: mod.lens(''), 0)
+    case("lens('a')", lambda: mod.lens('a'), 0)
+    case("lens('aaa bab')", lambda: mod.lens('aaa bab'), 2)
+    case("lens('aaaa aaaa')", lambda: mod.lens('aaaa aaaa'), -1)
+    case("lens('abc abd')", lambda: mod.lens('abc abd'), -1)
+    case("lens('aaaaa baaba aabab')", lambda: mod.lens('aaaaa baaba aabab'), -1)
+    case("lens('aaaaa baaab baaab')", lambda: mod.lens('aaaaa baaab baaab'), 2)

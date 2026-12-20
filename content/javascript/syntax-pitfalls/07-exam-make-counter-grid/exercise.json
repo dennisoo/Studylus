@@ -1,0 +1,82 @@
+{
+  "id": "javascript/syntax-pitfalls/07-exam-make-counter-grid",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/conditions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Common JS pitfalls",
+      "title": "Independent rows matrix"
+    }
+  },
+  "examples": [
+    {
+      "expression": "makeGrid(2, 3, 0)",
+      "expected": "[[0, 0, 0], [0, 0, 0]]"
+    },
+    {
+      "expression": "makeGrid(0, 2, 1)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "cols",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "fill",
+      "type": "number",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "new Array(rows).fill(new Array(cols).fill(fill)) shares the same row reference",
+      "code": "function makeGrid(rows, cols, fill) {\n  return new Array(rows).fill(new Array(cols).fill(fill));\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`.fill(row)` stores the exact same array reference in every slot.",
+            "why": "Passing an array to `.fill()` reuses one shared array object, so mutating row `0` mutates every row.",
+            "hints": [
+              "How many inner arrays does `new Array(cols).fill(fill)` allocate here?",
+              "Allocate a fresh row array for each row.",
+              "Use `Array.from({ length: rows }, () => new Array(cols).fill(fill))` or push a new row inside a loop."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    "Array.from"
+  ],
+  "alternatives": [
+    "function makeGrid(rows, cols, fill) {\n  return Array.from({ length: rows }, () => Array.from({ length: cols }, () => fill));\n}",
+    "function makeGrid(rows, cols, fill) {\n  const result = [];\n  for (let r = 0; r < rows; r++) {\n    const row = [];\n    for (let c = 0; c < cols; c++) {\n      row.push(fill);\n    }\n    result.push(row);\n  }\n  return result;\n}"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/notes-in-two-piles",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functools.html#functools.cache"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Notes in two piles"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ways([1], [2])",
+      "expected": "2"
+    },
+    {
+      "expression": "ways([1, 1], [2, 2])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "list[int]",
+      "example": "[1]"
+    },
+    {
+      "name": "b",
+      "type": "list[int]",
+      "example": "[2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reuses counts after different last labels",
+      "code": "def ways(a, b):\n    saved = {}\n\n    def count(i, j, previous):\n        if i == len(a) and j == len(b):\n            return 1\n        state = (i, j)\n        if state not in saved:\n            total = 0\n            if i < len(a) and a[i] != previous:\n                total += count(i + 1, j, a[i])\n            if j < len(b) and b[j] != previous:\n                total += count(i, j + 1, b[j])\n            saved[state] = total\n        return saved[state]\n\n    return count(0, 0, None)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The saved count can include continuations that repeat the current last label, or omit legal ones.",
+            "why": "The two consumed lengths do not always identify the last label taken.",
+            "hints": [
+              "Try a pair of legal starts that reaches the same two remaining piles.",
+              "Compare the first allowed move after taking one item from each pile in either order.",
+              "Keep separate saved counts when the previous label differs."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def ways(a, b):\n    layer = {(0, 0, None): 1}\n    for _ in range(len(a) + len(b)):\n        after = {}\n        for (i, j, previous), amount in layer.items():\n            choices = []\n            if i < len(a):\n                choices.append((i + 1, j, a[i]))\n            if j < len(b):\n                choices.append((i, j + 1, b[j]))\n            for key in choices:\n                if key[2] != previous:\n                    after[key] = after.get(key, 0) + amount\n        layer = after\n    return sum(layer.values())\n",
+    "def ways(a, b):\n    if not a and not b:\n        return 1\n    from_a = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\n    from_b = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\n    for i in range(len(a) + 1):\n        for j in range(len(b) + 1):\n            if i:\n                from_a[i][j] = int(i == 1 and j == 0)\n                if i > 1 and a[i - 1] != a[i - 2]:\n                    from_a[i][j] += from_a[i - 1][j]\n                if j and a[i - 1] != b[j - 1]:\n                    from_a[i][j] += from_b[i - 1][j]\n            if j:\n                from_b[i][j] = int(i == 0 and j == 1)\n                if j > 1 and b[j - 1] != b[j - 2]:\n                    from_b[i][j] += from_b[i][j - 1]\n                if i and b[j - 1] != a[i - 1]:\n                    from_b[i][j] += from_a[i][j - 1]\n    return from_a[-1][-1] + from_b[-1][-1]\n"
+  ]
+}

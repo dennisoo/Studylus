@@ -1,0 +1,69 @@
+{
+  "id": "javascript/cards/13-sort-by-length",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Sort words by length"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sortByLength(['pear', 'hi', 'cat'])",
+      "expected": "[\"hi\", \"cat\", \"pear\"]"
+    },
+    {
+      "expression": "sortByLength([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "string[]",
+      "example": "[\"pear\", \"hi\", \"cat\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Calling sort() without length comparator sorts alphabetically",
+      "code": "function sortByLength(words) {\n  return [...words].sort();\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`.sort()` without a comparator compares strings alphabetically instead of by `.length`.",
+            "why": "You need a numeric comparator comparing `a.length` and `b.length`.",
+            "hints": [
+              "In what order does `[\"pear\", \"hi\", \"cat\"].sort()` put the words?",
+              "Pass a callback `(a, b) => ...` comparing string lengths.",
+              "Use `.sort((a, b) => a.length - b.length)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    ".toSorted"
+  ],
+  "alternatives": [
+    "function sortByLength(words) {\n  return words.toSorted((a, b) => a.length - b.length);\n}",
+    "function sortByLength(words) {\n  const copy = words.slice();\n  copy.sort((left, right) => left.length - right.length);\n  return copy;\n}"
+  ]
+}

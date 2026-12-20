@@ -1,0 +1,70 @@
+{
+  "id": "python/syntax-collections/06-exam-middle-items",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections, slicing & comprehensions",
+      "title": "Slice out the middle"
+    }
+  },
+  "examples": [
+    {
+      "expression": "middle_items([10, 20, 30, 40])",
+      "expected": "[20, 30]"
+    },
+    {
+      "expression": "middle_items([10, 20])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[10, 20, 30, 40]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Slicing items[1:] keeps the last element",
+      "code": "def middle_items(items):\n    return items[1:]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`items[1:]` removes only the first element and keeps the last one.",
+            "why": "You need to stop before the final element using index `-1`.",
+            "hints": [
+              "Look at the end index of the slice.",
+              "Which negative index selects the last element?",
+              "Use `items[1:-1]` so the slice stops before the last item."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def middle_items(items):\n    if len(items) <= 2:\n        return []\n    return items[1:-1]",
+    "def middle_items(items):\n    return [items[i] for i in range(1, len(items) - 1)]"
+  ]
+}

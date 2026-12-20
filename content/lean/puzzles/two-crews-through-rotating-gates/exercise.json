@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/two-crews-through-rotating-gates",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Two crews through rotating gates"
+    }
+  },
+  "examples": [
+    {
+      "expression": "gateMeeting [(0,2,false,false),(1,2,false,true)] [] 0 1 4",
+      "expected": "some 1"
+    },
+    {
+      "expression": "gateMeeting [(0,2,true,false),(1,2,true,true)] [0,1] 0 1 4",
+      "expected": "some 2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts the same entry label",
+      "code": "def gateMeeting (edges : List (Nat × Nat × Bool × Bool)) (benches : List Nat) (a b limit : Nat) : Option Nat := \n  let step := fun (t : Nat) (states : List (Nat × Option Bool)) =>\n    let next : List (Nat × Option Bool) := states.flatMap fun (atStation,_) =>\n      let moves := edges.filterMap fun (source,dest,odd,label) =>\n        if source == atStation && odd == (t%2==1) then some (dest,some label) else none\n      if benches.contains atStation then (atStation,none)::moves else moves\n    next.eraseDups\n  let rec pursue (t fuel : Nat) (left right : List (Nat × Option Bool)) : Option Nat :=\n    match fuel with\n    | 0 => none\n    | n+1 =>\n      let fromA := step t left\n      let fromB := step t right\n      if fromA.any (fun (station,label) => label.isSome &&\n          fromB.any (fun (other,entry) => station == other && entry.isSome))\n      then some (t+1) else pursue (t+1) n fromA fromB\n  pursue 0 limit [(a,none)] [(b,none)]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "Counts a meeting even when both crews arrive using travel edges with the same entry label.",
+            "why": "The check only verifies that both crews arrived via travel edges at the same station without requiring their entry labels to differ.",
+            "hints": [
+              "Try two paths reaching the same station on edges with equal labels.",
+              "Simply arriving together is not enough.",
+              "Require the two labels to differ and make sure both moves are travel."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def gateMeeting (edges : List (Nat × Nat × Bool × Bool)) (benches : List Nat) (a b limit : Nat) : Option Nat := Id.run do\n  let moves := fun (station t : Nat) =>\n    let waits := if benches.contains station then [(station,(none : Option Bool))] else []\n    waits ++ edges.filterMap (fun (origin,dest,odd,label) =>\n      if origin == station && odd == (t%2==1) then some (dest,some label) else none)\n  let mut pairs := [(a,b)]\n  for t in List.range limit do\n    let mut next := #[]\n    for (x,y) in pairs do\n      for (c,left) in moves x t do\n        for (d,right) in moves y t do\n          if c == d && left.isSome && right.isSome && left != right then return some (t+1)\n          next := next.push (c,d)\n    pairs := next.toList.eraseDups\n  return none\n",
+    "def gateMeeting (edges : List (Nat × Nat × Bool × Bool)) (benches : List Nat) (a b limit : Nat) : Option Nat := \n  let canArrive := fun (start finish time : Nat) =>\n    let back := (List.range time).reverse.foldl (fun (destinations : List Nat) tick =>\n      let waits := destinations.filter benches.contains\n      let origin := edges.filterMap fun (i,j,odd,_) =>\n        if destinations.contains j && odd == (tick%2==1) then some i else none\n      (waits++origin).eraseDups) [finish]\n    back.contains start\n  (List.range limit).findSome? fun tick =>\n    if edges.any (fun (origin,dest,odd,label) =>\n      odd == (tick%2==1) && canArrive a origin tick &&\n        edges.any (fun (other,destination,parity,entry) =>\n          destination == dest && parity == odd && entry != label && canArrive b other tick))\n    then some (tick+1) else none\n"
+  ]
+}

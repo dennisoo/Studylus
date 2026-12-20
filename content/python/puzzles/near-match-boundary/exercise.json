@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/near-match-boundary",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str",
+    "https://docs.python.org/3.14/library/re.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Near match boundary"
+    }
+  },
+  "examples": [
+    {
+      "expression": "seam('a/bab')",
+      "expected": "1"
+    },
+    {
+      "expression": "seam('aba/b')",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'a/bab'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Tries moving only to the right",
+      "code": "def seam(text):\n    left = \"\"\n    position = 0\n    for right in text.split(\"/\"):\n        if position and right and left + right[0] == right[1:]:\n            return position - 1\n        position += len(right) + 1\n        left = right\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A slash with a longer left part is never chosen.",
+            "why": "A character can move from either part to the other.",
+            "hints": [
+              "Try two identical halves with the slash one step too far right.",
+              "Which side would give up a character?",
+              "Look at both possible moves for each slash."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def seam(text):\n    stops = [-1] + [i for i, char in enumerate(text) if char == \"/\"] + [len(text)]\n    for start, slash, end in zip(stops, stops[1:], stops[2:]):\n        left = slash - start - 1\n        right = end - slash - 1\n        if abs(left - right) != 2:\n            continue\n        without_slash = text[start + 1:slash] + text[slash + 1:end]\n        half = len(without_slash) // 2\n        if without_slash[:half] == without_slash[half:]:\n            return slash\n    return -1\n",
+    "import re\n\n\ndef seam(text):\n    pattern = r\"(?<![^/])(?:([^/])([^/]*)\\1/\\2|([^/]*)/([^/])\\3\\4)(?=/|\\Z)\"\n    match = re.search(pattern, text)\n    return match.start() + match[0].index(\"/\") if match else -1\n"
+  ]
+}

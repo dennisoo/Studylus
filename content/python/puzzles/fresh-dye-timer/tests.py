@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("samples('DPPD..P')", lambda: mod.samples('DPPD..P'), 2)
+    case("samples('DP...P')", lambda: mod.samples('DP...P'), 0)
+    case("samples('')", lambda: mod.samples(''), 0)
+    case("samples('PPPP')", lambda: mod.samples('PPPP'), 0)
+    case("samples('D.PP')", lambda: mod.samples('D.PP'), 1)
+    case("samples('DD.P')", lambda: mod.samples('DD.P'), 1)
+    case("samples('D...P')", lambda: mod.samples('D...P'), 0)
+    case("samples('D.PDP')", lambda: mod.samples('D.PDP'), 1)
+    case("samples('D.DP')", lambda: mod.samples('D.DP'), 0)

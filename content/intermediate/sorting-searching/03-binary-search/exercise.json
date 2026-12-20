@@ -1,0 +1,102 @@
+{
+  "id": "intermediate/sorting-searching/03-binary-search",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "constraints": {
+    "forbiddenMethods": [
+      "index"
+    ]
+  },
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearch.html",
+    "https://docs.python.org/3/library/bisect.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Searching & sorting",
+      "title": "Binary search"
+    }
+  },
+  "examples": [
+    {
+      "expression": "find_position([3, 8, 14, 21, 29], 21)",
+      "expected": "3"
+    },
+    {
+      "expression": "find_position([3, 8, 14, 21, 29], 10)",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, 8, 14, 21, 29]"
+    },
+    {
+      "name": "wanted",
+      "type": "int",
+      "example": "21"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stops when one position is left",
+      "code": "def find_position(numbers, wanted):\n    low = 0\n    high = len(numbers) - 1\n    while low < high:\n        middle = (low + high) // 2\n        if numbers[middle] == wanted:\n            return middle\n        if numbers[middle] < wanted:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return None\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The loop ends when `low` and `high` are equal, although this last position was not checked.",
+            "why": "Equal borders mean that exactly one value is left. It can be the one you want.",
+            "hints": [
+              "Follow the search for `7` in `[7]`. How often does the loop run?",
+              "Which values do `low` and `high` have when one position is left?",
+              "Keep going while `low <= high`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Goes on in the wrong half",
+      "code": "def find_position(numbers, wanted):\n    low = 0\n    high = len(numbers) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if numbers[middle] == wanted:\n            return middle\n        if numbers[middle] > wanted:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return None\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "This comparison sends the search into the wrong half.",
+            "why": "If the middle value is smaller than the wanted one, everything to its left is smaller too. The wanted value can only be on the right.",
+            "hints": [
+              "Search for `21` in `[3, 8, 14, 21, 29]`. The middle is `14`. On which side is `21`?",
+              "Which border has to move when the middle value is too small?",
+              "When `numbers[middle] < wanted`, set `low` to `middle + 1`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    "bisect_left"
+  ],
+  "alternatives": [
+    "from bisect import bisect_left\n\n\ndef find_position(numbers, wanted):\n    position = bisect_left(numbers, wanted)\n    if position < len(numbers) and numbers[position] == wanted:\n        return position\n    return None\n",
+    "def find_position(numbers, wanted):\n    def search(low, high):\n        if low > high:\n            return None\n        middle = (low + high) // 2\n        if numbers[middle] == wanted:\n            return middle\n        if numbers[middle] < wanted:\n            return search(middle + 1, high)\n        return search(low, middle - 1)\n\n    return search(0, len(numbers) - 1)\n"
+  ]
+}

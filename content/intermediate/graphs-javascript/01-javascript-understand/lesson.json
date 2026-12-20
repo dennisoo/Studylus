@@ -1,0 +1,39 @@
+{
+  "id": "intermediate/graphs-javascript/01-javascript-understand",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion",
+    "https://xlinux.nist.gov/dads/HTML/depthfirst.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Graphs in JavaScript",
+      "term": "Map of arrays and Set",
+      "termSummary": "A `Map` holds each node with the array of its neighbors, and a `Set` holds the seen nodes. Breadth-first search keeps the waiting nodes in an array used as a queue. Depth-first search uses recursion or an array as a stack.",
+      "tryPrompt": "Start with `visit(\"d\")` instead. Predict the order first, then click Show steps. Which calls are waiting when `e` is visited?",
+      "stepNotes": {
+        "1": "The graph as an adjacency list: each node with its neighbors.",
+        "8": "No node has been seen yet.",
+        "11": "Mark the node before anything else. Otherwise the search would run in circles.",
+        "12": "This node is being visited now.",
+        "13": "Look at each neighbor of this node.",
+        "14": "Is this neighbor new?",
+        "15": "Yes. Visit it completely, with everything behind it. This call waits until then.",
+        "20": "Start the search at `a`."
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+function shelfAllowance(pairs, unit) {
+}

@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/reverse-payment-notice",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Reverse payment notice"
+    }
+  },
+  "examples": [
+    {
+      "expression": "notices([3, -3, -3, 3])",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "notices([-2, 0, 2])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[int]",
+      "example": "[3, -3, -3, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Consumes the supporting earlier payment",
+      "code": "def notices(values):\n    seen = set()\n    output = []\n    for i, value in enumerate(values):\n        if value == 0:\n            seen.clear()\n            continue\n        if -value in seen:\n            output.append(i)\n            seen.discard(-value)\n        seen.add(value)\n    return output\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Consumes the supporting earlier payment.",
+            "why": "A qualifying event must leave its earlier supporting amount available until the next reset.",
+            "hints": [
+              "Try two refunds after a single purchase in the same segment.",
+              "Is the earlier purchase spent by the first notice?",
+              "Only a zero clears evidence; qualifying amounts stay available."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def notices(values):\n    first = {}\n    locations = []\n    section_number = 0\n    for i, amount in enumerate(values):\n        if amount == 0:\n            section_number += 1\n        else:\n            first.setdefault((section_number, amount), i)\n            locations.append((i, section_number, amount))\n    return [\n        i for i, group, amount in locations\n        if first.get((group, -amount), len(values)) < i\n    ]\n",
+    "def notices(values):\n    from itertools import groupby\n\n    decorated = []\n    group = 0\n    for i, value in enumerate(values):\n        if value:\n            decorated.append((group, abs(value), i, value))\n        else:\n            group += 1\n    decorated.sort(key=lambda row: row[:2])\n    report = []\n    for _, entries in groupby(decorated, key=lambda row: row[:2]):\n        block = list(entries)\n        initial = block[0][3]\n        opposite = (i for i, row in enumerate(block) if row[3] != initial)\n        split = next(opposite, len(block))\n        report.extend(row[2] for row in block[split:])\n    return sorted(report)\n"
+  ]
+}

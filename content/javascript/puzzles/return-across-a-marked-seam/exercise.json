@@ -1,0 +1,86 @@
+{
+  "id": "javascript/puzzles/return-across-a-marked-seam",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Return across a marked seam"
+    }
+  },
+  "examples": [
+    {
+      "expression": "seamReturn(2, 3, 4, [3, 4, 5], [6])",
+      "expected": "5"
+    },
+    {
+      "expression": "seamReturn(1, 2, 4, [5, 6], [5])",
+      "expected": "6"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "start",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "end",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "target",
+      "type": "number",
+      "example": "4"
+    },
+    {
+      "name": "turns",
+      "type": "number[]",
+      "example": "[3, 4, 5]"
+    },
+    {
+      "name": "forbidden",
+      "type": "number[]",
+      "example": "[6]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts the turnaround position twice",
+      "code": "function seamReturn(start, end, target, turns, forbidden) {\n  if (forbidden.includes(start) || forbidden.includes(end)) {\n    return null;\n  }\n  const low = Math.min(start, end);\n  const high = Math.max(start, end);\n  return turns.find(turn => !forbidden.includes(turn) &&\n    ((turn > high && target >= high && target <= turn) ||\n      (turn < low && target <= low && target >= turn))) ?? null;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A turnaround equal to the target is wrongly accepted.",
+            "why": "Using <= and >= counts the turnaround position twice instead of once.",
+            "hints": [
+              "Try a path whose only visit to the target is its turnaround.",
+              "The outgoing and return legs share that position in time.",
+              "Require the doubled-visit target to lie strictly before the turn on each leg."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function seamReturn(start, end, target, turns, forbidden) {\n  const blocked = new Set(forbidden);\n  if (blocked.has(start) || blocked.has(end)) {\n    return null;\n  }\n  for (const turn of turns) {\n    if (blocked.has(turn) || (turn - start) * (turn - end) <= 0) {\n      continue;\n    }\n    const direction = turn > start ? 1 : -1;\n    let hits = 0;\n    for (let p = start; p !== turn; p += direction) {\n      hits += Number(p === target);\n    }\n    for (let p = turn; p !== end; p -= direction) {\n      hits += Number(p === target);\n    }\n    hits += Number(end === target);\n    if (hits === 2) {\n      return turn;\n    }\n  }\n  return null;\n}\n",
+    "function seamReturn(start, end, target, turns, forbidden) {\n  const covered = (a, b) => Number(Math.min(a, b) <= target && target <= Math.max(a, b));\n  for (const t of turns) {\n    const isReversal = Math.sign(t - start) === Math.sign(t - end) && t !== start && t !== end;\n    const stops = [start, t, end];\n    if (isReversal && !stops.some(stop => forbidden.includes(stop))) {\n      const times = covered(start, t) + covered(t, end) - Number(t === target);\n      if (times === 2) {\n        return t;\n      }\n    }\n  }\n  return null;\n}\n"
+  ]
+}

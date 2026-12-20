@@ -1,0 +1,1 @@
+`underlinePairs text` returns the text after changing every other eligible pair. An eligible pair is an underscore immediately followed by an ASCII digit. Read pairs left to right. Replace the first, third, fifth, and following odd-numbered eligible pairs by two copies of the digit. Keep even-numbered pairs unchanged. All other characters are copied and do not affect the count.

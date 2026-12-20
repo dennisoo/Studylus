@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/the-word-protected-by-its-neighbors",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "The word protected by its neighbors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "protectedWords([\"stop\", \"st\", \"star\", \"xy\", \"x\"], [[0, 4, 1], [1, 4, 1], [0, 4, 4]])",
+      "expected": "[0, 0, 0]"
+    },
+    {
+      "expression": "protectedWords([\"start\", \"st\", \"bird\", \"b\", \"bench\"], [[0, 4, 1], [0, 2, 2], [1, 4, 2]])",
+      "expected": "[1, 1, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "string[]",
+      "example": "[\"stop\", \"st\", \"star\", \"xy\", \"x\"]"
+    },
+    {
+      "name": "ranges",
+      "type": "[number,number,number][]",
+      "example": "[[0, 4, 1], [1, 4, 1], [0, 4, 4]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts at the query endpoints",
+      "code": "function protectedWords(words, ranges) {\n  const matching = [];\n  for (let index = 1; index + 1 < words.length; index += 1) {\n    const center = words[index];\n    if (words[index - 1].startsWith(center) !== words[index + 1].startsWith(center)) matching.push([index,center.length]);\n  }\n  matching.sort((a,b) => b[1] - a[1]);\n  const queries = ranges.map(([left,right,min],index) => [min,left,right,index]);\n  queries.sort((a,b) => b[0] - a[0]);\n  const tree = Array(words.length + 1).fill(0);\n  function before(end) {\n    let total = 0;\n    for (let position = end; position > 0; position -= position & -position) total += tree[position];\n    return total;\n  }\n  const answer = ranges.map(() => 0);\n  let next = 0;\n  for (const [minimum,left,right,id] of queries) {\n    while (next < matching.length && matching[next][1] >= minimum) {\n      for (let index = matching[next][0] + 1; index <= words.length; index += index & -index) tree[index] += 1;\n      next += 1;\n    }\n    if (left <= right) answer[id] = before(right + 1) - before(left);\n  }\n  return answer;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A qualifying word can be counted when its group goes outside the range.",
+            "why": "The center bounds include the first and last word of the requested range.",
+            "hints": [
+              "Try a query that includes only two words.",
+              "Which positions can have both neighbors inside a query?",
+              "Limit center indices to one position inside each end."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function protectedWords(words, ranges) {\n  const bands = Array.from({ length:41 }, () => []);\n  for (let index = 1; index + 1 < words.length; index += 1) {\n    const text = words[index];\n    if ([words[index - 1],words[index + 1]].filter((word) => word.indexOf(text) === 0).length === 1) {\n      bands[text.length].push(index);\n    }\n  }\n  function rank(indices,value) {\n    let lo = 0;\n    let hi = indices.length;\n    while (lo < hi) {\n      const mid = (lo + hi) >>> 1;\n      if (indices[mid] < value) lo = mid + 1;\n      else hi = mid;\n    }\n    return lo;\n  }\n  return ranges.map(([first,last,length]) => {\n    if (last - first < 2) return 0;\n    let count = 0;\n    for (let size = length; size < bands.length; size += 1) {\n      count += rank(bands[size],last) - rank(bands[size],first + 1);\n    }\n    return count;\n  });\n}\n",
+    "function protectedWords(words, ranges) {\n  let width = 1;\n  while (width < words.length) width *= 2;\n  const nodes = Array.from({ length:2 * width }, () => []);\n  for (let index = 1; index + 1 < words.length; index += 1) {\n    const word = words[index];\n    const left = words[index - 1].slice(0,word.length) === word;\n    const right = words[index + 1].slice(0,word.length) === word;\n    if (left !== right) nodes[width + index].push(word.length);\n  }\n  for (let index = width - 1; index > 0; index -= 1) {\n    nodes[index] = nodes[index * 2].concat(nodes[index * 2 + 1]).sort((a,b) => a - b);\n  }\n  function count(table,minimum) {\n    let start = 0;\n    let end = table.length;\n    while (start < end) {\n      const mid = (start + end) >>> 1;\n      if (table[mid] >= minimum) end = mid;\n      else start = mid + 1;\n    }\n    return table.length - start;\n  }\n  return ranges.map(([left,right,minimum]) => {\n    let total = 0;\n    let a = left + 1 + width;\n    let b = right + width;\n    while (a < b) {\n      if (a % 2) {\n        total += count(nodes[a],minimum);\n        a += 1;\n      }\n      if (b % 2) {\n        b -= 1;\n        total += count(nodes[b],minimum);\n      }\n      a >>>= 1;\n      b >>>= 1;\n    }\n    return total;\n  });\n}\n"
+  ]
+}

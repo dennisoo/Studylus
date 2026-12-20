@@ -1,0 +1,70 @@
+{
+  "id": "javascript/pz-arrays-strings/07-exam-longest-unique-substring",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Longest substring without repeats"
+    }
+  },
+  "examples": [
+    {
+      "expression": "longestUniqueLength('abcabcbb')",
+      "expected": "3"
+    },
+    {
+      "expression": "longestUniqueLength('bbbbb')",
+      "expected": "1"
+    },
+    {
+      "expression": "longestUniqueLength('')",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "'abcabcbb'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Moving left backward when encountering an older repeated char before left",
+      "code": "function longestUniqueLength(text) {\n  const lastSeen = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < text.length; right++) {\n    const ch = text[right];\n    if (lastSeen.has(ch)) {\n      left = lastSeen.get(ch) + 1;\n    }\n    lastSeen.set(ch, right);\n    const len = right - left + 1;\n    if (len > best) best = len;\n  }\n  return best;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Updating `left = lastSeen.get(ch) + 1` unconditionally can move `left` backward into stale duplicates.",
+            "why": "In `\"abba\"`, when the second `\"a\"` is reached, `\"a\"` was last seen at `0` even though `left` is already at `2`.",
+            "hints": [
+              "Trace `\"abba\"` step by step when `right === 3`.",
+              "Ensure `left` never moves backward.",
+              "Require `lastSeen.get(ch) >= left` (or use `left = Math.max(left, lastSeen.get(ch) + 1)`)."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function longestUniqueLength(text) {\n  const window = new Set();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < text.length; right++) {\n    while (window.has(text[right])) {\n      window.delete(text[left]);\n      left += 1;\n    }\n    window.add(text[right]);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}",
+    "function longestUniqueLength(text) {\n  const seen = new Map();\n  let start = 0;\n  let maxLen = 0;\n  for (let end = 0; end < text.length; end++) {\n    const prev = seen.get(text[end]);\n    if (prev !== undefined && prev >= start) {\n      start = prev + 1;\n    }\n    seen.set(text[end], end);\n    maxLen = Math.max(maxLen, end - start + 1);\n  }\n  return maxLen;\n}"
+  ]
+}

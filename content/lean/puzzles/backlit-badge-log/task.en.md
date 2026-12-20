@@ -1,0 +1,1 @@
+Use `badgeBands cap readings` to report changes in display bands. Each reading gives a badge ID and amount. The display band is 0 for below `cap`, 1 for equal, and 2 for above. A badge initially shows 0. For every reading, output its badge ID and new display band only when that badge’s band changes. Other badges keep their previous bands. Keep the order of reported changes.

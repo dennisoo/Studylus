@@ -1,0 +1,92 @@
+{
+  "id": "python/kl-datetime/03-days-late",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/datetime.html#date-objects",
+    "https://docs.python.org/3/library/datetime.html#timedelta-objects"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dates & times",
+      "title": "How many days late?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "days_late('2026-02-26', '2026-03-02')",
+      "expected": "4"
+    },
+    {
+      "expression": "days_late('2026-03-10', '2026-03-01')",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "due",
+      "type": "str",
+      "example": "\"2026-02-26\""
+    },
+    {
+      "name": "returned",
+      "type": "str",
+      "example": "\"2026-03-02\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Books returned early count as negative",
+      "code": "from datetime import date\n\n\ndef days_late(due, returned):\n    span = date.fromisoformat(returned) - date.fromisoformat(due)\n    return span.days\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "If the book comes back early, this returns a negative number.",
+            "why": "The task asks for `0` in that case.",
+            "hints": [
+              "What is `span.days` if the book comes back a week early?",
+              "The result must never be less than `0`.",
+              "Write `return max(0, span.days)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the day of the month is compared",
+      "code": "from datetime import date\n\n\ndef days_late(due, returned):\n    first = date.fromisoformat(due)\n    last = date.fromisoformat(returned)\n    return max(0, last.day - first.day)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`.day` is only the day of the month, for example `26` or `2`.",
+            "why": "From February 26 to March 2, this calculates `2 - 26`. It ignores the month and the year.",
+            "hints": [
+              "What is `.day` for March 2?",
+              "Subtract the dates themselves.",
+              "Write `return max(0, (last - first).days)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from datetime import date\n\n\ndef days_late(due, returned):\n    due_day = date.fromisoformat(due)\n    returned_day = date.fromisoformat(returned)\n    if returned_day <= due_day:\n        return 0\n    return (returned_day - due_day).days\n",
+    "from datetime import datetime\n\n\ndef days_late(due, returned):\n    pattern = \"%Y-%m-%d\"\n    span = datetime.strptime(returned, pattern) - datetime.strptime(due, pattern)\n    return max(span.days, 0)\n"
+  ]
+}

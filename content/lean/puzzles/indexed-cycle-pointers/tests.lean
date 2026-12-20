@@ -1,0 +1,8 @@
+#eval Studylus.check "startModes 3 [(0,some 1),(0,none)]" (startModes 3 [(0,some 1),(0,none)]) ([0, 1, 2])
+#eval Studylus.check "startModes 0 []" (startModes 0 []) ([])
+#eval Studylus.check "startModes 3 []" (startModes 3 []) ([0, 1, 2])
+#eval Studylus.check "startModes 3 [(0,some 2),(2,none)]" (startModes 3 [(0,some 2),(2,none)]) ([1])
+#eval Studylus.check "startModes 2 [(1,none),(0,some 1)]" (startModes 2 [(1,none),(0,some 1)]) ([0])
+#eval Studylus.check "startModes 2 [(0,some 1),(1,some 1),(1,none)]" (startModes 2 [(0,some 1),(1,some 1),(1,none)]) ([])
+#eval Studylus.check "startModes 4 [(1,none),(1,none),(3,some 0),(0,none)]" (startModes 4 [(1,none),(1,none),(3,some 0),(0,none)]) ([2])
+#eval Studylus.check "startModes 5 [(1,some 2),(3,some 1),(2,some 4),(4,none),(3,none)]" (startModes 5 [(1,some 2),(3,some 1),(2,some 4),(4,none),(3,none)]) ([0, 3])

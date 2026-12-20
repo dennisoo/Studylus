@@ -1,0 +1,82 @@
+{
+  "id": "lean/fp-data/05-fix-add-weight",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Modelling data: structures and inductive types",
+      "title": "Fix the update of a parcel",
+      "updatedNote": "The examples now use values written out in full, so they can be tried as shown."
+    }
+  },
+  "examples": [
+    {
+      "expression": "Parcel.addWeight { weight := 3, express := true } 2",
+      "expected": "{ weight := 5, express := true }"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Replaces the weight instead of adding",
+      "code": "structure Parcel where\n  weight : Nat\n  express : Bool\n  deriving Repr, BEq\n\ndef Parcel.addWeight (p : Parcel) (extra : Nat) : Parcel :=\n  { p with weight := extra }",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The new weight is just `extra`; the old weight is lost.",
+            "why": "In `{ p with weight := ... }` the part after `:=` is the complete new weight.",
+            "hints": [
+              "What is the new weight if the old one was 3 and `extra` is 2?",
+              "The new weight needs the old one: `p.weight`.",
+              "Write `weight := p.weight + extra`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Builds the parcel from scratch and resets express",
+      "code": "structure Parcel where\n  weight : Nat\n  express : Bool\n  deriving Repr, BEq\n\ndef Parcel.addWeight (p : Parcel) (extra : Nat) : Parcel :=\n  { weight := p.weight + extra, express := false }",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The `express` flag is set to `false` for every parcel.",
+            "why": "Only the weight should change. `{ p with ... }` copies all other fields from `p`.",
+            "hints": [
+              "What happens to an express parcel?",
+              "Which form of the record keeps the other fields for you?",
+              "Write `{ p with weight := p.weight + extra }`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Returns a number instead of a parcel",
+      "code": "structure Parcel where\n  weight : Nat\n  express : Bool\n  deriving Repr, BEq\n\ndef Parcel.addWeight (p : Parcel) (extra : Nat) : Parcel :=\n  p.weight + extra",
+      "rule": "type-mismatch"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Parcel where\n  weight : Nat\n  express : Bool\n  deriving Repr, BEq\n\ndef Parcel.addWeight (p : Parcel) (extra : Nat) : Parcel :=\n  { weight := p.weight + extra, express := p.express }",
+    "structure Parcel where\n  weight : Nat\n  express : Bool\n  deriving Repr, BEq\n\ndef Parcel.addWeight (p : Parcel) (extra : Nat) : Parcel :=\n  Parcel.mk (p.weight + extra) p.express"
+  ]
+}

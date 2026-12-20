@@ -1,0 +1,60 @@
+{
+  "id": "javascript/cards/04-count-divisible",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Count divisible values"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countDivisible([3, 4, 6, 7], 3)",
+      "expected": "2"
+    },
+    {
+      "expression": "countDivisible([], 2)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[3, 4, 6, 7]"
+    },
+    {
+      "name": "k",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Initializing count to 1",
+      "code": "function countDivisible(numbers, k) {\n  let count = 1;\n  for (const n of numbers) {\n    if (n % k === 0) count += 1;\n  }\n  return count;\n}",
+      "rule": "wrong-start"
+    }
+  ],
+  "idioms": [
+    ".filter"
+  ],
+  "alternatives": [
+    "function countDivisible(numbers, k) {\n  return numbers.filter((n) => n % k === 0).length;\n}",
+    "function countDivisible(numbers, k) {\n  return numbers.reduce((acc, n) => acc + (n % k === 0 ? 1 : 0), 0);\n}"
+  ]
+}

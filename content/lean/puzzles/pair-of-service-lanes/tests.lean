@@ -1,0 +1,8 @@
+#eval Studylus.check "laneFinish 3 2 [(2,3),(4,1)]" (laneFinish 3 2 [(2,3),(4,1)]) (11)
+#eval Studylus.check "laneFinish 3 2 []" (laneFinish 3 2 []) (0)
+#eval Studylus.check "laneFinish 3 2 [(3,0)]" (laneFinish 3 2 [(3,0)]) (3)
+#eval Studylus.check "laneFinish 4 5 [(0,0),(0,0)]" (laneFinish 4 5 [(0,0),(0,0)]) (0)
+#eval Studylus.check "laneFinish 2 1 [(1,4),(1,4)]" (laneFinish 2 1 [(1,4),(1,4)]) (13)
+#eval Studylus.check "laneFinish 2 4 [(4,1),(0,0),(2,0)]" (laneFinish 2 4 [(4,1),(0,0),(2,0)]) (14)
+#eval Studylus.check "laneFinish 3 0 [(2,3),(1,2)]" (laneFinish 3 0 [(2,3),(1,2)]) (7)
+#eval Studylus.check "laneFinish 1 2 [(1000000000,1)]" (laneFinish 1 2 [(1000000000,1)]) (3000000001)

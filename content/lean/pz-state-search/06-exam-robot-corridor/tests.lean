@@ -1,0 +1,8 @@
+#eval Studylus.check "corridorRun 2 [] []" (corridorRun 2 [] []) ((0, true, 0))
+#eval Studylus.check "corridorRun 5 [] [.turn, .walk 1]" (corridorRun 5 [] [.turn, .walk 1]) ((0, false, 1))
+#eval Studylus.check "corridorRun 2 [] [.walk 4]" (corridorRun 2 [] [.walk 4]) ((2, true, 2))
+#eval Studylus.check "corridorRun 0 [] [.walk 2, .turn, .walk 1]" (corridorRun 0 [] [.walk 2, .turn, .walk 1]) ((0, false, 3))
+#eval Studylus.check "corridorRun 4 [2, 2] [.walk 3, .turn, .walk 1]" (corridorRun 4 [2, 2] [.walk 3, .turn, .walk 1]) ((0, false, 2))
+#eval Studylus.check "corridorRun 3 [0, 9] [.walk 1, .turn, .walk 1]" (corridorRun 3 [0, 9] [.walk 1, .turn, .walk 1]) ((1, false, 1))
+#eval Studylus.check "corridorRun 3 [] [.turn, .turn, .walk 0, .walk 2]" (corridorRun 3 [] [.turn, .turn, .walk 0, .walk 2]) ((2, true, 0))
+#eval Studylus.check "corridorRun 4 [] [.walk 3, .turn, .walk 2]" (corridorRun 4 [] [.walk 3, .turn, .walk 2]) ((1, false, 0))

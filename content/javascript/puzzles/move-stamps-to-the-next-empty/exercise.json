@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/move-stamps-to-the-next-empty",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/entries"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Move stamps to the next empty"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shiftStamps([1, 2, 0, 0], 2)",
+      "expected": "[0, 0, 1, 2]"
+    },
+    {
+      "expression": "shiftStamps([4, 0, 5, 0], 1)",
+      "expected": "[0, 4, 0, 5]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "slots",
+      "type": "number[]",
+      "example": "[1, 2, 0, 0]"
+    },
+    {
+      "name": "reach",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Excludes a hole at the reach limit",
+      "code": "function shiftStamps(slots, reach) {\n  const out = slots.slice();\n  for (const [from,id] of slots.entries()) {\n    if (id === 0) continue;\n    for (let to = from + 1; to < slots.length && to - from < reach; to += 1) {\n      if (out[to] !== 0) continue;\n      out[from] = 0;\n      out[to] = id;\n      break;\n    }\n  }\n  return out;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A stamp can remain even when a reachable slot exists.",
+            "why": "The reach comparison is strict.",
+            "hints": [
+              "Place the only empty slot exactly one reach away.",
+              "Is the limit itself an allowed distance?",
+              "Include a slot whose distance equals reach."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function shiftStamps(slots, reach) {\n  const holes = slots.flatMap((id,index) => id === 0 ? [index] : []);\n  const out = Array(slots.length).fill(0);\n  let next = 0;\n  for (const [index,id] of slots.entries()) {\n    if (id === 0) continue;\n    while (next < holes.length && holes[next] <= index) next += 1;\n    if (next < holes.length && holes[next] - index <= reach) {\n      out[holes[next]] = id;\n      next += 1;\n    } else out[index] = id;\n  }\n  return out;\n}\n",
+    "function shiftStamps(slots, reach) {\n  const next = Array(slots.length + 1).fill(slots.length);\n  for (let index = slots.length - 1; index >= 0; index -= 1) {\n    next[index] = slots[index] === 0 ? index : next[index + 1];\n  }\n  function find(index) {\n    let root = index;\n    while (next[root] !== root) root = next[root];\n    while (index !== root) {\n      const step = next[index];\n      next[index] = root;\n      index = step;\n    }\n    return root;\n  }\n  const result = slots.slice();\n  for (const [index,id] of slots.entries()) {\n    if (id === 0) continue;\n    const target = find(index + 1);\n    if (target === slots.length || target - index > reach) continue;\n    result[target] = id;\n    result[index] = 0;\n    next[target] = find(target + 1);\n  }\n  return result;\n}\n"
+  ]
+}

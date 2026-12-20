@@ -1,0 +1,7 @@
+#eval Studylus.check "echoWalk [[(1,1),(3,0)],[(2,0),(4,0)],[(3,0),(4,0)]] 0" (echoWalk [[(1,1),(3,0)],[(2,0),(4,0)],[(3,0),(4,0)]] 0) (2)
+#eval Studylus.check "echoWalk [[(1,1)],[(1,0)]] 0" (echoWalk [[(1,1)],[(1,0)]] 0) (0)
+#eval Studylus.check "echoWalk [] 0" (echoWalk [] 0) (0)
+#eval Studylus.check "echoWalk [[(1,1),(3,0)],[(2,0),(4,0)]] 0" (echoWalk [[(1,1),(3,0)],[(2,0),(4,0)]] 0) (1)
+#eval Studylus.check "echoWalk [[(1,0)]] 1" (echoWalk [[(1,0)]] 1) (0)
+#eval Studylus.check "echoWalk [[(3,0),(1,-1)],[(4,0),(2,0)],[(5,0),(6,0)]] 1" (echoWalk [[(3,0),(1,-1)],[(4,0),(2,0)],[(5,0),(6,0)]] 1) (2)
+#eval Studylus.check "echoWalk [[(1,0)]] 0" (echoWalk [[(1,0)]] 0) (1)

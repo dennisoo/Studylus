@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/guide-with-one-pause",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Which stops could have held the tour?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pause('aba', '....')",
+      "expected": "2"
+    },
+    {
+      "expression": "pause('abc', 'abbc')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "route",
+      "type": "str",
+      "example": "'aba'"
+    },
+    {
+      "name": "cues",
+      "type": "str",
+      "example": "'....'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Repeated visits are counted separately",
+      "code": "def pause(route, cues):\n    valid = []\n    for i, stop in enumerate(route):\n        visit = route[:i] + stop + route[i:]\n        if all(c == '.' or c == v for c, v in zip(cues, visit)):\n            valid.append(stop)\n    return len(valid)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Repeated visits are counted separately.",
+            "why": "Several possible pause positions can name the same stop.",
+            "hints": [
+              "Try a tour with the same letter twice.",
+              "Are you counting positions or stops?",
+              "Keep a collection that stores each valid stop letter only once."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pause(route, cues):\n    n = len(route)\n    prefix = [True]\n    for i, stop in enumerate(route):\n        prefix.append(prefix[-1] and cues[i] in ('.', stop))\n    right = True\n    stops = set()\n    for i in range(n - 1, -1, -1):\n        right = right and cues[i + 1] in ('.', route[i])\n        if prefix[i + 1] and right:\n            stops.add(route[i])\n    return len(stops)\n",
+    "def pause(route, cues):\n    def fits(stops, seen):\n        return all(mark == '.' or mark == stop for stop, mark in zip(stops, seen))\n\n    choices = set(route)\n    for letter in set(route):\n        for i, stop in enumerate(route):\n            if stop != letter or cues[i] not in ('.', letter):\n                continue\n            if fits(route[:i], cues[:i]) and fits(route[i:], cues[i + 1:]):\n                break\n        else:\n            choices.remove(letter)\n    return len(choices)\n"
+  ]
+}

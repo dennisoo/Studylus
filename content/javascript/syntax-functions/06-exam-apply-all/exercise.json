@@ -1,0 +1,63 @@
+{
+  "id": "javascript/syntax-functions/06-exam-apply-all",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arrows & closures",
+      "title": "Compose transformation pipeline"
+    }
+  },
+  "examples": [
+    {
+      "expression": "applyPipeline(3, [(x) => x + 1, (x) => x * 10])",
+      "expected": "40"
+    },
+    {
+      "expression": "applyPipeline(5, [])",
+      "expected": "5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "fns",
+      "type": "Array<(x: number) => number>",
+      "example": "[(x) => x + 1, (x) => x * 10]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning after applying only the first function",
+      "code": "function applyPipeline(value, fns) {\n  let current = value;\n  for (const fn of fns) {\n    current = fn(current);\n    return current;\n  }\n  return current;\n}",
+      "rule": "early-return"
+    }
+  ],
+  "idioms": [
+    ".reduce"
+  ],
+  "alternatives": [
+    "function applyPipeline(value, fns) {\n  return fns.reduce((acc, fn) => fn(acc), value);\n}",
+    "const applyPipeline = (value, fns) => {\n  let out = value;\n  for (const step of fns) out = step(out);\n  return out;\n};"
+  ]
+}

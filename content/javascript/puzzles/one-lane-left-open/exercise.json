@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/one-lane-left-open",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "One lane left open"
+    }
+  },
+  "examples": [
+    {
+      "expression": "newLane([\"##.\", \".##\", \"..#\"])",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "newLane([\"###\", \"###\"])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"##.\", \".##\", \"..#\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts an isolated hash",
+      "code": "function newLane(board) {\n  const seen = new Set();\n  for (const [row, line] of board.entries()) {\n    const marked = [];\n    for (let col = 0; col < line.length; col += 1) if (line[col] === \"#\") marked.push(col);\n    const fresh = marked.filter((col) => !seen.has(col));\n    if (marked.length >= 1 && fresh.length === 1) return [row, fresh[0]];\n    for (const col of marked) seen.add(col);\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A row with one hash can qualify.",
+            "why": "The number of hashes is checked against the wrong minimum.",
+            "hints": [
+              "Try a first row with only one hash.",
+              "Does a brand-new hash qualify all by itself?",
+              "Require a second hash in the row before using the fresh count."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function newLane(board) {\n  const width = board[0]?.length ?? 0;\n  const firsts = Array.from(Array(width).keys(), (col) => {\n    return board.findIndex((line) => line[col] === \"#\");\n  });\n  const fresh = board.map(() => []);\n  for (const [col, row] of firsts.entries()) if (row >= 0) fresh[row].push(col);\n  const answer = fresh.findIndex((columns, row) => columns.length === 1 && board[row].indexOf(\"#\") !== board[row].lastIndexOf(\"#\"));\n  return answer < 0 ? [] : [answer, fresh[answer][0]];\n}\n",
+    "function newLane(board) {\n  for (let row = 1; row < board.length; row += 1) {\n    let count = 0;\n    let newCol = -1;\n    let blocked = false;\n    for (let col = 0; col < board[row].length; col += 1) {\n      if (board[row][col] === \".\") continue;\n      count += 1;\n      if (!board.slice(0,row).some((previous) => previous[col] === \"#\")) {\n        if (newCol >= 0) {\n          blocked = true;\n          break;\n        }\n        newCol = col;\n      }\n    }\n    if (!blocked && count > 1 && newCol >= 0) return [row,newCol];\n  }\n  return [];\n}\n"
+  ]
+}

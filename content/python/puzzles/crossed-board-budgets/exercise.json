@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/crossed-board-budgets",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#enumerate",
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Equal corner cuts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cuts('123/321')",
+      "expected": "2"
+    },
+    {
+      "expression": "cuts('000/000')",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "str",
+      "example": "'123/321'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Merges equal upper totals",
+      "code": "def cuts(board):\n    from collections import Counter\n\n    rows = board.split('/') if board else []\n    if not rows:\n        return 0\n    width = len(rows[0])\n    top = [0] * width\n    bottom = [sum(map(int, col)) for col in zip(*rows)]\n    count = 0\n    for row in rows[:-1]:\n        for c, digit in enumerate(row):\n            top[c] += int(digit)\n            bottom[c] -= int(digit)\n        targets = Counter()\n        total = 0\n        for value in top[:-1]:\n            total += value\n            targets[total] = 1\n        total = 0\n        for value in bottom[:0:-1]:\n            total += value\n            count += targets[total]\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 19,
+        "i18n": {
+          "en": {
+            "what": "Distinct upper cuts giving the same total contribute only once.",
+            "why": "Zero columns may repeat a total without repeating a cut.",
+            "hints": [
+              "Try two all-zero rows of width three.",
+              "Does the lower cut choose a total or a position?",
+              "Store the multiplicity of each upper total."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def cuts(board):\n    from itertools import accumulate\n    from bisect import bisect_left, bisect_right\n\n    rows = board.split('/') if board else []\n    if not rows:\n        return 0\n    width = len(rows[0])\n    profiles = [list(accumulate(map(int, row))) for row in rows]\n    top = [0] * width\n    all_prefix = list(map(sum, zip(*profiles)))\n    count = 0\n    for profile in profiles[:-1]:\n        top = [a + b for a, b in zip(top, profile)]\n        lower_total = all_prefix[-1] - top[-1]\n        for c in range(width - 1):\n            goal = lower_total - (all_prefix[c] - top[c])\n            count += bisect_right(top, goal, 0, width - 1) - bisect_left(\n                top, goal, 0, width - 1\n            )\n    return count\n",
+    "def cuts(board):\n    from itertools import accumulate, groupby\n\n    rows = board.split('/') if board else []\n    if not rows:\n        return 0\n    width = len(rows[0])\n    upper = list(map(sum, zip(*[list(map(int, row)) for row in rows])))\n    lower = [0] * width\n    answer = 0\n    for row in rows[:0:-1]:\n        for c, value in enumerate(map(int, row)):\n            upper[c] -= value\n            lower[c] += value\n        left = accumulate(upper[:-1])\n        right = accumulate(lower[:0:-1])\n        runs = iter((v, sum(1 for _ in g)) for v, g in groupby(right))\n        current = next(runs, None)\n        for value, block in groupby(left):\n            while current and current[0] < value:\n                current = next(runs, None)\n            if current and current[0] == value:\n                answer += sum(1 for _ in block) * current[1]\n    return answer\n"
+  ]
+}

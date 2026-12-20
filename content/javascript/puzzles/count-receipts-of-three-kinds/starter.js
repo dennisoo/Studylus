@@ -1,0 +1,2 @@
+function receiptStreaks(receipts, periods) {
+}

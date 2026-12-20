@@ -1,0 +1,1 @@
+Write `safeRatios(pairs)` where each element of `pairs` is `[a, b]`. Return an array of `a / b` rounded to 2 decimal places (`Number((a / b).toFixed(2))`) for valid pairs where both `a` and `b` are finite numbers and `b !== 0`, skipping invalid pairs.

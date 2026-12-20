@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/offset-reading-with-veto",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Offset reading with veto"
+    }
+  },
+  "examples": [
+    {
+      "expression": "safeOffset 10 (-4) 6 8 9",
+      "expected": "some 6"
+    },
+    {
+      "expression": "safeOffset 4 2 0 8 6",
+      "expected": "some 2"
+    },
+    {
+      "expression": "safeOffset 5 4 0 7 6",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reverses a move merely because it is out of bounds",
+      "code": "def safeOffset (value offset low high veto : Int) : Option Int :=\n  let proposal := value + offset\n  let chosen := if proposal == veto || proposal < low || proposal > high then value - offset else proposal\n  if low ≤ chosen && chosen ≤ high && chosen != veto then some chosen else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Reverses a move merely because it is out of bounds.",
+            "why": "It treats leaving the band as a reason to reverse, though only veto triggers reversal.",
+            "hints": [
+              "Try an ordinary result outside bounds that does not hit veto.",
+              "Which single condition is allowed to reverse the move?",
+              "Check equality with veto before deciding whether to reverse."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def safeOffset (value offset low high veto : Int) : Option Int :=\n  let allowed := fun shift =>\n    if low - shift ≤ value && value ≤ high - shift && veto - shift != value then\n      some (value + shift) else none\n  if value == veto - offset then allowed (-offset) else allowed offset\n",
+    "def safeOffset (value offset low high veto : Int) : Option Int :=\n  let forward := value + offset\n  let reversed := value - offset\n  let options := [forward, reversed]\n  let index := if forward == veto then 1 else 0\n  options[index]?.filter (fun candidate =>\n    low ≤ high && candidate != veto && max low (min high candidate) == candidate)\n"
+  ]
+}

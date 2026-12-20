@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/quiet-pipe-before-end",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Quiet pipe before end"
+    }
+  },
+  "examples": [
+    {
+      "expression": "quietPipeCount \"ax|#x|x\" 'x'",
+      "expected": "2"
+    },
+    {
+      "expression": "quietPipeCount \"ax|x|\" 'x'",
+      "expected": "2"
+    },
+    {
+      "expression": "quietPipeCount \"|||\" 'x'",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Does not close the final nonempty field",
+      "code": "def quietPipeCount (text : String) (ending : Char) : Nat :=\n  let finish := fun (a b : Option Char) (count : Nat) =>\n    if a != some '#' && b == some ending then count + 1 else count\n  let (_, _, total) := text.toList.foldl (fun (a, b, count) c =>\n    if c == '|' then (none, none, finish a b count)\n    else (a.or (some c), some c, count)) ((none, none, 0) : Option Char × Option Char × Nat)\n  total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Does not close the final nonempty field.",
+            "why": "The scan commits fields on a pipe but never commits the final field when input ends.",
+            "hints": [
+              "Try a one-field input with no pipe.",
+              "When does the scan record that last field?",
+              "Apply the usual end-of-field check once more after reading all input."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def quietPipeCount (text : String) (ending : Char) : Nat :=\n  let parts := text.toList.foldr (fun c fields =>\n    if c == '|' then [] :: fields\n    else match fields with\n      | head :: tail => (c :: head) :: tail\n      | [] => [[c]]) [[]]\n  parts.countP (fun field => field.head? != some '#' && field.getLast? == some ending)\n",
+    "def quietPipeCount (text : String) (ending : Char) : Nat :=\n  let chars := text.toList\n  (chars.zipIdx).countP fun (c, i) =>\n    if c != ending then false\n    else\n      let next := (chars.drop (i + 1)).head?\n      if next.isSome && next != some '|' then false\n      else\n        let working := (((chars.take (i + 1)).reverse).takeWhile (· != '|')).reverse\n        working.head? != some '#'\n"
+  ]
+}

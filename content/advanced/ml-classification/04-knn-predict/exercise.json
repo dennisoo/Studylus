@@ -1,0 +1,101 @@
+{
+  "id": "advanced/ml-classification/04-knn-predict",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html",
+    "https://scikit-learn.org/stable/modules/neighbors.html#classification"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Classification: predict a group",
+      "title": "Classify with scikit-learn"
+    }
+  },
+  "examples": [
+    {
+      "expression": "knn_predict([[1, 1], [2, 3], [3, 1], [2, 5], [6, 6], [7, 4], [8, 8]], ['red', 'red', 'red', 'red', 'blue', 'blue', 'blue'], [[6, 2]])",
+      "expected": "['blue']"
+    },
+    {
+      "expression": "knn_predict([[1, 1], [2, 3], [3, 1], [2, 5], [6, 6], [7, 4], [8, 8]], ['red', 'red', 'red', 'red', 'blue', 'blue', 'blue'], [[2, 2], [7, 7], [5, 3]])",
+      "expected": "['red', 'blue', 'red']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "train_points",
+      "type": "list[list[float]]",
+      "example": "[[1, 1], [2, 3], [3, 1], [2, 5], [6, 6], [7, 4], [8, 8]]"
+    },
+    {
+      "name": "train_labels",
+      "type": "list[str]",
+      "example": "[\"red\", \"red\", \"red\", \"red\", \"blue\", \"blue\", \"blue\"]"
+    },
+    {
+      "name": "new_points",
+      "type": "list[list[float]]",
+      "example": "[[6, 2]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Default number of neighbours",
+      "code": "from sklearn.neighbors import KNeighborsClassifier\n\n\ndef knn_predict(train_points, train_labels, new_points):\n    model = KNeighborsClassifier()\n    model.fit(train_points, train_labels)\n    return model.predict(new_points).tolist()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "No `n_neighbors` is given, so scikit-learn uses its default of 5.",
+            "why": "The task asks for 3 neighbours. With 5 votes, some points get another group.",
+            "hints": [
+              "Compare the result for `[[6, 2]]` with what the task needs.",
+              "How many neighbours does the model use if you do not say?",
+              "Create the model with `KNeighborsClassifier(n_neighbors=3)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the first answer",
+      "code": "from sklearn.neighbors import KNeighborsClassifier\n\n\ndef knn_predict(train_points, train_labels, new_points):\n    model = KNeighborsClassifier(n_neighbors=3)\n    model.fit(train_points, train_labels)\n    return [model.predict(new_points)[0]]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This keeps only the first answer.",
+            "why": "`predict` returns one group for every row in `new_points`, and all of them are needed.",
+            "hints": [
+              "How long is the returned list for three new points?",
+              "`predict` already returns all answers.",
+              "Return `model.predict(new_points).tolist()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from sklearn.neighbors import KNeighborsClassifier\n\n\ndef knn_predict(train_points, train_labels, new_points):\n    model = KNeighborsClassifier(3).fit(train_points, train_labels)\n    return [str(label) for label in model.predict(new_points)]\n",
+    "import numpy as np\nfrom sklearn.neighbors import KNeighborsClassifier\n\n\ndef knn_predict(train_points, train_labels, new_points):\n    model = KNeighborsClassifier(n_neighbors=3)\n    model.fit(np.array(train_points), np.array(train_labels))\n    return list(map(str, model.predict(np.array(new_points))))\n"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/printed-page-locators",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Printed page locators"
+    }
+  },
+  "examples": [
+    {
+      "expression": "loc('0.2 .2', 0)",
+      "expected": "[2, 2]"
+    },
+    {
+      "expression": "loc('1.4 .3', 1)",
+      "expected": "[4, 3]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "refs",
+      "type": "str",
+      "example": "'0.2 .2'"
+    },
+    {
+      "name": "page",
+      "type": "int",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Loses page zero",
+      "code": "def loc(refs, page):\n    current = None\n    out = []\n    for ref in refs.split():\n        number, line = ref.split(\".\")\n        if number:\n            current = int(number)\n        if current and current == page:\n            out.append(int(line))\n    return out\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "References to page zero never appear.",
+            "why": "Zero is a valid page but is false in a truth test.",
+            "hints": [
+              "Try an explicit reference to page zero.",
+              "Is an unknown page the same as zero?",
+              "Check the requested page by value."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def loc(refs, page):\n    tokens = [ref.split(\".\") for ref in refs.split()]\n    pages = []\n    for pos in range(len(tokens)):\n        nearest = next((p for p, _ in reversed(tokens[:pos + 1]) if p), None)\n        pages.append(int(nearest) if nearest is not None else None)\n    return [int(line) for (_, line), owner in zip(tokens, pages) if owner == page]\n",
+    "def loc(refs, page):\n    runs = {}\n    current = None\n    for token in refs.split():\n        head, _, tail = token.partition(\".\")\n        if head:\n            current = int(head)\n        if current is not None:\n            runs.setdefault(current, []).append(int(tail))\n    return runs.get(page, [])\n"
+  ]
+}

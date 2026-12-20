@@ -1,0 +1,70 @@
+{
+  "id": "javascript/puzzles/delay-a-caret-mark",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/includes"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Delay a caret mark"
+    }
+  },
+  "examples": [
+    {
+      "expression": "quietVowels(\"^b^ae\")",
+      "expected": "\"bae\""
+    },
+    {
+      "expression": "quietVowels(\"e^bI\")",
+      "expected": "\"eb\""
+    },
+    {
+      "expression": "quietVowels(\"^rhythm\")",
+      "expected": "\"rhythm\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"^b^ae\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets that two carets cancel",
+      "code": "function quietVowels(line) {\n  let pending = false;\n  let output = \"\";\n  for (const letter of line) {\n    if (letter === \"^\") {\n      pending = true;\n    } else if (\"aeiouAEIOU\".includes(letter)) {\n      if (!pending) output += letter;\n      pending = false;\n    } else {\n      output += letter;\n    }\n  }\n  return output;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A vowel can disappear after two carets.",
+            "why": "Seeing a second caret does not change the stored status.",
+            "hints": [
+              "Try two carets before a vowel.",
+              "Should another caret keep the same status as the first one?",
+              "Switch the stored status whenever another caret appears."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function quietVowels(line) {\n  return line.replace(/([^aeiou]*)([aeiou]|$)/gi, (segment, gap, vowel) => {\n    if (!segment) return \"\";\n    const clean = gap.replace(/\\^/g, \"\");\n    return clean + ((gap.length - clean.length) % 2 === 0 ? vowel : \"\");\n  });\n}\n",
+    "function quietVowels(line) {\n  const parity = [0];\n  const vowels = [];\n  for (let index = 0; index < line.length; index += 1) {\n    parity.push(parity[index] ^ Number(line[index] === \"^\"));\n    if (/[aeiou]/i.test(line[index])) vowels.push(index);\n  }\n  const muted = new Set(vowels.filter((value, index) =>\n    parity[value] !== parity[index === 0 ? 0 : vowels[index - 1]],\n  ));\n  return [...line].filter((letter, index) => letter !== \"^\" && !muted.has(index)).join(\"\");\n}\n"
+  ]
+}

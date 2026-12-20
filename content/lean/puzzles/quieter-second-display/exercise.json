@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/quieter-second-display",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Quieter second display"
+    }
+  },
+  "examples": [
+    {
+      "expression": "weakDisplay 5 8 [(true,9),(false,6),(true,3),(false,4)]",
+      "expected": "[6, 3]"
+    },
+    {
+      "expression": "weakDisplay 3 3 [(false,4),(true,4),(false,3)]",
+      "expected": "[4, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reports only decreases",
+      "code": "def weakDisplay (first second : Nat) (updates : List (Bool × Nat)) : List Nat := \n  let (_,_,out) := updates.foldl (fun (a,b,out) (right,n) =>\n    let (x,y) := if right then (a,n) else (n,b)\n    let small := min x y\n    (x,y,if small < min a b then small::out else out)) (first,second,[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Reports a new minimum only when it decreases, ignoring increases.",
+            "why": "Checking `small < min a b` instead of `small != min a b` misses updates that raise the smaller displayed value.",
+            "hints": [
+              "Increase the value that used to be the smaller one.",
+              "The displayed minimum can also increase.",
+              "Compare old and new minima for inequality instead of just a decrease."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def weakDisplay (first second : Nat) (updates : List (Bool × Nat)) : List Nat := \n  let reads := (updates.zipIdx).map fun (_,i) =>\n    let earlier := (updates.take (i+1)).reverse\n    let a := (earlier.find? (fun e => !e.1)).map Prod.snd |>.getD first\n    let b := (earlier.find? (fun e => e.1)).map Prod.snd |>.getD second\n    min a b\n  (reads.zip (min first second::reads)).filterMap (fun (now,old) =>\n    if now == old then none else some now)\n",
+    "def weakDisplay (first second : Nat) (updates : List (Bool × Nat)) : List Nat := \n  let path := fun (side : Bool) (start : Nat) =>\n    let (_,samples) := updates.foldl (fun (value,out) (channel,n) =>\n      let changed := if channel == side then n else value\n      (changed,changed::out)) (start,[])\n    start :: samples.reverse\n  let readings := ((path false first).zip (path true second)).map (fun (a,b) => min a b)\n  (readings.zip (readings.drop 1)).filterMap (fun (old,new) => if old != new then some new else none)\n"
+  ]
+}

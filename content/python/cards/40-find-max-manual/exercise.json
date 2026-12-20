@@ -1,0 +1,73 @@
+{
+  "id": "python/cards/40-find-max-manual",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "constraints": {
+    "forbiddenCalls": [
+      "max",
+      "sorted"
+    ],
+    "forbiddenMethods": [
+      "sort"
+    ]
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Find largest manually"
+    }
+  },
+  "examples": [
+    {
+      "expression": "find_max([3, 9, 2])",
+      "expected": "9"
+    },
+    {
+      "expression": "find_max([-8, -3, -10])",
+      "expected": "-3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, 9, 2]"
+    },
+    {
+      "name": "fallback",
+      "type": "int",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using forbidden max() shortcut",
+      "code": "def find_max(numbers, fallback=0):\n    if not numbers:\n        return fallback\n    return max(numbers)",
+      "rule": "forbidden-shortcut"
+    },
+    {
+      "label": "Reading numbers[0] before checking empty list",
+      "code": "def find_max(numbers, fallback=0):\n    best = numbers[0]\n    for n in numbers[1:]:\n        if n > best:\n            best = n\n    return best",
+      "rule": "item-of-empty-list"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def find_max(numbers, fallback=0):\n    if len(numbers) == 0:\n        return fallback\n    best = numbers[0]\n    for n in numbers:\n        if n > best:\n            best = n\n    return best",
+    "def find_max(numbers, fallback=0):\n    if not numbers:\n        return fallback\n    best = numbers[0]\n    i = 1\n    while i < len(numbers):\n        if numbers[i] > best:\n            best = numbers[i]\n        i += 1\n    return best"
+  ]
+}

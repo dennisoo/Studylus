@@ -1,0 +1,7 @@
+#eval Studylus.check "fewestCassettes 1 1 4 1" (fewestCassettes 1 1 4 1) (2)
+#eval Studylus.check "fewestCassettes 3 2 5 1" (fewestCassettes 3 2 5 1) (3)
+#eval Studylus.check "fewestCassettes 1 1 2 1" (fewestCassettes 1 1 2 1) (1)
+#eval Studylus.check "fewestCassettes 0 0 10 0" (fewestCassettes 0 0 10 0) (4)
+#eval Studylus.check "fewestCassettes 5 0 5 0" (fewestCassettes 5 0 5 0) (3)
+#eval Studylus.check "fewestCassettes 0 0 0 0" (fewestCassettes 0 0 0 0) (0)
+#eval Studylus.check "fewestCassettes 3 3 6 3" (fewestCassettes 3 3 6 3) (3)

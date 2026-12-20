@@ -1,0 +1,84 @@
+{
+  "id": "lean/fp-monad-transformers/08b-fix-paper-counter",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/Ordering-Monad-Transformers/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "i18n": {
+    "en": {
+      "topic": "Combining monads",
+      "title": "Fix a printer that gets its paper back"
+    }
+  },
+  "examples": [
+    {
+      "expression": "runPrinter (printPage \"\") 3",
+      "expected": "(Except.error \"jam\", 2)"
+    },
+    {
+      "expression": "runPrinter (printAll [\"a\", \"b\", \"\"]) 10",
+      "expected": "(Except.error \"jam\", 7)"
+    },
+    {
+      "expression": "runPrinter (printSafely [\"a\", \"\", \"b\"]) 10",
+      "expected": "(Except.ok 2, 7)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The sheet is counted only after the jam check",
+      "code": "abbrev Printer := ExceptT String (StateM Nat)\n\ndef runPrinter {α : Type} (job : Printer α) (sheets : Nat) : Except String α × Nat :=\n  job.run.run sheets\n\ndef printPage (text : String) : Printer Unit := do\n  let sheets <- get\n  if sheets == 0 then throw \"out of paper\"\n  if text.isEmpty then throw \"jam\"\n  set (sheets - 1)\n\ndef printAll : List String -> Printer Nat\n  | [] => pure 0\n  | text :: rest => do\n    printPage text\n    let others <- printAll rest\n    pure (others + 1)\n\ndef printSafely : List String -> Printer Nat\n  | [] => pure 0\n  | text :: rest => do\n    let printed <- try (do printPage text; pure 1) catch _ => pure 0\n    let others <- printSafely rest\n    pure (printed + others)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The stack is right now, but the sheet of a jammed page is not counted.",
+            "why": "The printer pulls the sheet in first and jams then. So the state has to change before the error is thrown.",
+            "hints": [
+              "What is `runPrinter (printPage \"\") 3`?",
+              "Which line runs first, the one that counts or the one that fails?",
+              "Keep the order of the starter: first `set (sheets - 1)`, then the check for the empty text."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "runPrinter still gives the start value after an error",
+      "code": "abbrev Printer := ExceptT String (StateM Nat)\n\ndef runPrinter {α : Type} (job : Printer α) (sheets : Nat) : Except String α × Nat :=\n  match job.run.run sheets with\n  | (.ok result, left) => (.ok result, left)\n  | (.error e, _) => (.error e, sheets)\n\ndef printPage (text : String) : Printer Unit := do\n  let sheets <- get\n  if sheets == 0 then throw \"out of paper\"\n  set (sheets - 1)\n  if text.isEmpty then throw \"jam\"\n\ndef printAll : List String -> Printer Nat\n  | [] => pure 0\n  | text :: rest => do\n    printPage text\n    let others <- printAll rest\n    pure (others + 1)\n\ndef printSafely : List String -> Printer Nat\n  | [] => pure 0\n  | text :: rest => do\n    let printed <- try (do printPage text; pure 1) catch _ => pure 0\n    let others <- printSafely rest\n    pure (printed + others)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The stack keeps the state now, but `runPrinter` throws it away in the error case.",
+            "why": "With `ExceptT String (StateM Nat)`, the number of sheets that are left is there in both cases.",
+            "hints": [
+              "What is `runPrinter (printAll [\"a\", \"b\", \"\"]) 10`?",
+              "What is the second part of the pair that `job.run.run sheets` gives after an error?",
+              "`job.run.run sheets` already has the type that `runPrinter` needs."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "abbrev Printer := ExceptT String (StateT Nat Id)\n\ndef runPrinter {α : Type} (job : Printer α) (sheets : Nat) : Except String α × Nat :=\n  job.run.run sheets\n\ndef printPage (text : String) : Printer Unit := do\n  let sheets <- get\n  if sheets == 0 then throw \"out of paper\"\n  set (sheets - 1)\n  if text.isEmpty then throw \"jam\"\n\ndef printAll : List String -> Printer Nat\n  | [] => pure 0\n  | text :: rest => do\n    printPage text\n    let others <- printAll rest\n    pure (others + 1)\n\ndef printSafely : List String -> Printer Nat\n  | [] => pure 0\n  | text :: rest => do\n    let printed <- try (do printPage text; pure 1) catch _ => pure 0\n    let others <- printSafely rest\n    pure (printed + others)\n",
+    "abbrev Printer := ExceptT String (StateM Nat)\n\ndef runPrinter {α : Type} (job : Printer α) (sheets : Nat) : Except String α × Nat :=\n  let (result, left) := (ExceptT.run job).run sheets\n  (result, left)\n\ndef printPage (text : String) : Printer Unit := do\n  let sheets <- get\n  if sheets == 0 then throw \"out of paper\"\n  set (sheets - 1)\n  if text.isEmpty then throw \"jam\"\n\ndef printAll : List String -> Printer Nat\n  | [] => pure 0\n  | text :: rest => do\n    printPage text\n    let others <- printAll rest\n    pure (others + 1)\n\ndef printSafely : List String -> Printer Nat\n  | [] => pure 0\n  | text :: rest => do\n    let printed <- try (do printPage text; pure 1) catch _ => pure 0\n    let others <- printSafely rest\n    pure (printed + others)\n"
+  ]
+}

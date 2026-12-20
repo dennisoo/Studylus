@@ -1,0 +1,1 @@
+`watermarkHits readings` counts each nonzero reading that is strictly greater than the absolute value of the previous nonzero reading. A zero neither counts nor replaces the previous reading. The first nonzero reading sets a reference and does not count. Every later nonzero reading replaces that reference, even if it did not count.

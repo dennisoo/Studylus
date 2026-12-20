@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/wheel-pointer-debts",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-arithmetic-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "A blocked turn keeps its debt"
+    }
+  },
+  "examples": [
+    {
+      "expression": "turn_positions('..#.', 'stt')",
+      "expected": "[3, 0]"
+    },
+    {
+      "expression": "turn_positions('.#.', 'tts')",
+      "expected": "[-1, -1]"
+    },
+    {
+      "expression": "turn_positions('.', 'sst')",
+      "expected": "[0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "ring",
+      "type": "str",
+      "example": "'..#.'"
+    },
+    {
+      "name": "commands",
+      "type": "str",
+      "example": "'stt'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Clears debt on a blocked attempt",
+      "code": "def turn_positions(ring, commands):\n    position = debt = 0\n    result = []\n    for action in commands:\n        if action == 's':\n            position = (position + 1) % len(ring)\n            debt += 1\n        else:\n            target = (position + debt + 1) % len(ring)\n            debt = 0\n            if ring[target] == '#':\n                result.append(-1)\n            else:\n                position = target\n                result.append(position)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A subsequent turn may land elsewhere after a blocked one.",
+            "why": "Only a successful turn can clear the debt.",
+            "hints": [
+              "Try a failed real turn after adding debt.",
+              "Did any movement occur at the blocked turn?",
+              "Erase the debt only in the same branch that accepts the target."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def turn_positions(ring, commands):\n    planned = 1\n    result = []\n    for event in commands:\n        if event == 's':\n            planned += 2\n        else:\n            at = planned % len(ring)\n            if ring[at] == '#':\n                result.append(-1)\n            else:\n                result.append(at)\n                planned = at + 1\n    return result\n",
+    "def turn_positions(ring, commands):\n    pointer = debt = 0\n    result = []\n    for skips in commands.split('t')[:-1]:\n        amount = len(skips)\n        pointer = (pointer + amount) % len(ring)\n        debt += amount\n        position = (pointer + debt + 1) % len(ring)\n        if ring[position] == '.':\n            pointer = position\n            debt = 0\n            result.append(position)\n        else:\n            result.append(-1)\n    return result\n"
+  ]
+}

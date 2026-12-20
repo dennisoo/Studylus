@@ -1,0 +1,81 @@
+{
+  "id": "python/puzzles/corner-step-color",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#sorted"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Closest edge pairs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "edges(3, 5, 1, 2)",
+      "expected": "1"
+    },
+    {
+      "expression": "edges(1, 1, 0, 0)",
+      "expected": "6"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "height",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "example": "5"
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "example": "1"
+    },
+    {
+      "name": "col",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts both orders",
+      "code": "def edges(height, width, row, col):\n    gaps = [row, height - 1 - row, col, width - 1 - col]\n    cut = sorted(gaps)[1]\n    closer = sum(gap < cut for gap in gaps)\n    tied = gaps.count(cut)\n    return tied if closer else tied * (tied - 1)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A pair tied for first can be counted twice.",
+            "why": "Choosing top then left gives the same pair as choosing left then top.",
+            "hints": [
+              "Try a square with the cell in its center.",
+              "Does swapping the chosen edges change the pair?",
+              "Count unordered choices when both edges come from the tie."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def edges(height, width, row, col):\n    from itertools import combinations\n\n    gaps = (row, height - row - 1, col, width - col - 1)\n    totals = [a + b for a, b in combinations(gaps, 2)]\n    return totals.count(min(totals))\n",
+    "def edges(height, width, row, col):\n    gaps = (row, height - row - 1, col, width - col - 1)\n    count = 0\n    for a in range(4):\n        for b in range(a + 1, 4):\n            others = [gaps[i] for i in range(4) if i not in (a, b)]\n            if max(gaps[a], gaps[b]) <= min(others):\n                count += 1\n    return count\n"
+  ]
+}

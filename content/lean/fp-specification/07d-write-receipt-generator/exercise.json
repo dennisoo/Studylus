@@ -1,0 +1,143 @@
+{
+  "id": "lean/fp-specification/07d-write-receipt-generator",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Gen.lean",
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Arbitrary.lean",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/#List"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Specification: say what a function must do, then test it",
+      "title": "A generator of valid receipts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "valid { items := [4], total := 5 }",
+      "expected": "false"
+    },
+    {
+      "expression": "valid { items := [1, 2, 3], total := 6 }",
+      "expected": "true"
+    },
+    {
+      "expression": "invalid samples among 60",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The total is never filled in",
+      "code": "import Plausible\nopen Plausible\n\n-- A receipt: the prices of the things that were bought, and the total price.\nstructure Receipt where\n  items : List Nat\n  total : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Receipt.valid (r : Receipt) : Bool :=\n  r.total == r.items.foldl (fun a b => a + b) 0\n\n-- Step 2\ndef genReceipt : Gen Receipt :=\n  do\n    let items <- Gen.listOf (between 1 50)\n    return { items := items, total := 0 }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 23,
+        "i18n": {
+          "en": {
+            "what": "The total is always `0`, so every receipt with at least one item is invalid: the total is not the sum of the items.",
+            "why": "The invariant ties two fields together: `total` must be the sum of `items`. A generator that picks the fields independently, or fills one with a fixed number, breaks it.",
+            "hints": [
+              "Look at the test about invalid samples. How many are invalid?",
+              "Where does the generator get the value for `total`? Does it use `items`?",
+              "Compute it from the list you generated: `items.foldl (fun a b => a + b) 0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Always the same receipt",
+      "code": "import Plausible\nopen Plausible\n\n-- A receipt: the prices of the things that were bought, and the total price.\nstructure Receipt where\n  items : List Nat\n  total : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Receipt.valid (r : Receipt) : Bool :=\n  r.total == r.items.foldl (fun a b => a + b) 0\n\n-- Step 2\ndef genReceipt : Gen Receipt :=\n  do\n    return { items := [2, 3], total := 5 }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "This receipt is valid, but it is the only one the generator ever makes, so the property would be tested on the same value again and again.",
+            "why": "A generator has to cover the range of valid values: empty ones, short ones, long ones. If it is a constant, a bug that needs another receipt is never found.",
+            "hints": [
+              "Which tests fail although all samples are valid?",
+              "How many different receipts does your generator make? Does it draw anything random?",
+              "Generate the items with `Gen.listOf (between 1 50)` and build the receipt from them."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A receipt always has an item",
+      "code": "import Plausible\nopen Plausible\n\n-- A receipt: the prices of the things that were bought, and the total price.\nstructure Receipt where\n  items : List Nat\n  total : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Receipt.valid (r : Receipt) : Bool :=\n  r.total == r.items.foldl (fun a b => a + b) 0\n\n-- Step 2\ndef genReceipt : Gen Receipt :=\n  do\n    let first <- between 1 50\n    let rest <- Gen.listOf (between 1 50)\n    let items := first :: rest\n    return { items := items, total := items.foldl (fun a b => a + b) 0 }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "Every receipt starts with `first`, so the list is never empty. The case \"nothing was bought\" is never tested.",
+            "why": "The empty case is where many bugs live. A generator must be able to produce it.",
+            "hints": [
+              "Which test fails although all samples are valid and different?",
+              "Can the list of your generator have length `0`?",
+              "Use the list from `Gen.listOf` directly, without a fixed first item."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Receipts are never long",
+      "code": "import Plausible\nopen Plausible\n\n-- A receipt: the prices of the things that were bought, and the total price.\nstructure Receipt where\n  items : List Nat\n  total : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Receipt.valid (r : Receipt) : Bool :=\n  r.total == r.items.foldl (fun a b => a + b) 0\n\n-- Step 2\ndef genReceipt : Gen Receipt :=\n  do\n    let items <- Gen.listOf (between 1 50)\n    let short := items.take 2\n    return { items := short, total := short.foldl (fun a b => a + b) 0 }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 23,
+        "i18n": {
+          "en": {
+            "what": "`take 2` cuts the list, so a receipt never has more than two items.",
+            "why": "The task asks for receipts with three or more items too. A generator that cannot make longer values never tests the functions on them.",
+            "hints": [
+              "Which test fails although all samples are valid, different, and some are empty?",
+              "What is the longest list your generator can make?",
+              "Do not cut the list."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The total may be bigger than the sum",
+      "code": "import Plausible\nopen Plausible\n\n-- A receipt: the prices of the things that were bought, and the total price.\nstructure Receipt where\n  items : List Nat\n  total : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Receipt.valid (r : Receipt) : Bool :=\n  r.total >= r.items.foldl (fun a b => a + b) 0\n\n-- Step 2\ndef genReceipt : Gen Receipt :=\n  do\n    let items <- Gen.listOf (between 1 50)\n    return { items := items, total := items.foldl (fun a b => a + b) 0 }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "`valid` uses `>=`, so a total that is too big counts as valid. Only a total below the sum is rejected.",
+            "why": "The total must be **equal** to the sum. An invariant check that accepts too much hides the same kind of mistakes that the check is there to find.",
+            "hints": [
+              "Compare `valid { items := [4], total := 5 }` with the expected answer.",
+              "Which comparison is `true` only if both numbers are the same?",
+              "Use `==`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import Plausible\nopen Plausible\n\n-- A receipt: the prices of the things that were bought, and the total price.\nstructure Receipt where\n  items : List Nat\n  total : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Receipt.valid (r : Receipt) : Bool :=\n  r.items.foldl (fun a b => a + b) 0 == r.total\n\n-- Step 2\ndef genReceipt : Gen Receipt :=\n  do\n    let items <- Gen.listOf (Arbitrary.arbitrary : Gen Nat)\n    return { items := items, total := items.foldl (fun a b => a + b) 0 }\n",
+    "import Plausible\nopen Plausible\n\n-- A receipt: the prices of the things that were bought, and the total price.\nstructure Receipt where\n  items : List Nat\n  total : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Receipt.valid (r : Receipt) : Bool :=\n  if r.total = r.items.foldl (fun a b => a + b) 0 then true else false\n\n-- Step 2\ndef genItems : Nat -> Gen (List Nat)\n  | 0 => return []\n  | n + 1 => do\n    let x <- between 1 50\n    let rest <- genItems n\n    return x :: rest\n\ndef genReceipt : Gen Receipt := do\n  let n <- Gen.chooseNat\n  let items <- genItems n\n  let sum := items.foldl (fun a b => a + b) 0\n  return { items := items, total := sum }\n",
+    "import Plausible\nopen Plausible\n\n-- A receipt: the prices of the things that were bought, and the total price.\nstructure Receipt where\n  items : List Nat\n  total : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Receipt.valid (r : Receipt) : Bool :=\n  r.total == r.items.foldl (fun a b => a + b) 0\n\n-- Step 2\ndef genItems : Nat -> Gen (List Nat)\n  | 0 => return []\n  | k + 1 => do\n    let x <- between 1 20\n    let rest <- genItems k\n    return x :: rest\n\ndef genReceipt : Gen Receipt := do\n  let n <- between 0 5\n  let items <- genItems n\n  return { items := items, total := items.foldl (fun a b => a + b) 0 }\n"
+  ]
+}

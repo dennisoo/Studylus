@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/half-covered-positions",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#set-displays"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "One mark along each axis"
+    }
+  },
+  "examples": [
+    {
+      "expression": "half_covered_positions('.#/#.')",
+      "expected": "[0, 3]"
+    },
+    {
+      "expression": "half_covered_positions('###/.../###')",
+      "expected": "[]"
+    },
+    {
+      "expression": "half_covered_positions('#./..')",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'.#/#.'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks for at least one mark",
+      "code": "def half_covered_positions(grid):\n    rows = grid.split('/') if grid else []\n    width = len(rows[0]) if rows else 0\n    marks = {(i, j) for i, row in enumerate(rows)\n             for j, value in enumerate(row) if value == '#'}\n    result = []\n    for i, row in enumerate(rows):\n        for j, value in enumerate(row):\n            horizontal = ((i, j - 1) in marks) + ((i, j + 1) in marks)\n            vertical = ((i - 1, j) in marks) + ((i + 1, j) in marks)\n            if value == '.' and horizontal >= 1 and vertical >= 1:\n                result.append(i * width + j)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A dot flanked by two marks can qualify incorrectly.",
+            "why": "An axis with two marks must fail the condition.",
+            "hints": [
+              "Try a dot with two marks to its left and right combined.",
+              "Is having a mark on an axis enough?",
+              "Require an exact count of one on each axis."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def half_covered_positions(grid):\n    from collections import Counter\n\n    rows = grid.split('/') if grid else []\n    width = len(rows[0]) if rows else 0\n    horizontal, vertical = Counter(), Counter()\n    for i, row in enumerate(rows):\n        for j, value in enumerate(row):\n            if value == '#':\n                horizontal.update(((i, j - 1), (i, j + 1)))\n                vertical.update(((i - 1, j), (i + 1, j)))\n    return [i * width + j for i, row in enumerate(rows)\n            for j, value in enumerate(row)\n            if value == '.' and horizontal[i, j] == vertical[i, j] == 1]\n",
+    "def half_covered_positions(grid):\n    rows = grid.split('/') if grid else []\n    if not rows or not rows[0]:\n        return []\n    width = len(rows[0])\n    mask = (1 << width) - 1\n    bits = [0] + [int(row.replace('.', '0').replace('#', '1')[::-1], 2)\n                  for row in rows] + [0]\n    result = []\n    for i, (up, mid, down) in enumerate(zip(bits, bits[1:], bits[2:])):\n        eligible = ((mid << 1) ^ (mid >> 1)) & (up ^ down) & ~mid & mask\n        while eligible:\n            first = eligible & -eligible\n            result.append(i * width + first.bit_length() - 1)\n            eligible ^= first\n    return result\n"
+  ]
+}

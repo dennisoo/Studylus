@@ -1,0 +1,75 @@
+{
+  "id": "javascript/syntax-collections/03-merge-counts",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Arrays, objects & destructuring",
+      "title": "Merge count objects cleanly"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mergeCounts({ a: 2, b: 1 }, { b: 3, c: 4 })",
+      "expected": "{ a: 2, b: 4, c: 4 }"
+    },
+    {
+      "expression": "mergeCounts({}, {})",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "Record<string, number>",
+      "example": "{ a: 2, b: 1 }"
+    },
+    {
+      "name": "b",
+      "type": "Record<string, number>",
+      "example": "{ b: 3, c: 4 }"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Spreading overwrites instead of summing shared keys",
+      "code": "function mergeCounts(a, b) {\n  return { ...a, ...b };\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`{ ...a, ...b }` overwrites matching keys from `a` with values from `b` instead of adding them.",
+            "why": "Object spread copies properties from left to right, replacing duplicates.",
+            "hints": [
+              "What happens to key `b` when `{ b: 1 }` is spread before `{ b: 3 }`?",
+              "Start from `{ ...a }` and loop over `[key, val]` of `Object.entries(b)`.",
+              "Set `merged[key] = (merged[key] ?? 0) + val`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function mergeCounts(a, b) {\n  const out = {};\n  for (const key of Object.keys(a)) {\n    out[key] = a[key];\n  }\n  for (const key of Object.keys(b)) {\n    out[key] = (out[key] ?? 0) + b[key];\n  }\n  return out;\n}",
+    "function mergeCounts(a, b) {\n  const result = { ...a };\n  for (const key in b) {\n    if (Object.hasOwn(b, key)) {\n      result[key] = (result[key] ?? 0) + b[key];\n    }\n  }\n  return result;\n}"
+  ]
+}

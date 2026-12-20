@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/fuse-change-notices",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.join"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Two readings before a rise"
+    }
+  },
+  "examples": [
+    {
+      "expression": "notices('2-210')",
+      "expected": "'210'"
+    },
+    {
+      "expression": "notices('1211')",
+      "expected": "'1'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "readings",
+      "type": "str",
+      "example": "'2-210'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Confirms a rise using a different level",
+      "code": "def notices(readings):\n    shown = \"0\"\n    previous = None\n    changes = []\n    for level in readings:\n        if level == \"-\":\n            continue\n        if level < shown or (level > shown and previous and previous > shown):\n            changes.append(level)\n            shown = level\n        previous = level\n    return \"\".join(changes)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Two different high readings can change the display.",
+            "why": "The second reading must repeat the exact level, not just exceed the display.",
+            "hints": [
+              "Compare two equal high readings with two different ones.",
+              "What must match on the two nonmissing readings?",
+              "Use the previous level itself to confirm the higher level."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def notices(readings):\n    from itertools import groupby\n\n    shown = \"0\"\n    notices = []\n    for level, run in groupby(readings.replace(\"-\", \"\")):\n        n = sum(1 for _ in run)\n        if level != shown and (n > 1 or level < shown):\n            notices.append(level)\n            shown = level\n    return \"\".join(notices)\n",
+    "def notices(readings):\n    seen = readings.replace(\"-\", \"\")\n    traces = []\n    for threshold in \"12\":\n        active = False\n        path = []\n        for i, level in enumerate(seen):\n            if level < threshold:\n                active = False\n            elif i and seen[i - 1] == level:\n                active = True\n            path.append(active)\n        traces.append(path)\n    values = [0] + [low + high for low, high in zip(*traces)]\n    return \"\".join(str(b) for a, b in zip(values, values[1:]) if b != a)\n"
+  ]
+}

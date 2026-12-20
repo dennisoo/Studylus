@@ -1,0 +1,32 @@
+{
+  "id": "maths/functions-lines",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "prerequisites": [],
+  "i18n": {
+    "en": {
+      "title": "Functions and straight lines",
+      "summary": "A function is a rule from input to output. Draw it as points, meet the straight line with its slope and intercept, and find where lines cross."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-rule",
+    "02b-predict-slope"
+  ],
+  "write": [
+    "03-apply-line",
+    "04-slope-between",
+    "05-fix-line-through"
+  ],
+  "prove": [
+    "06-exam-crossing",
+    "07-exam-meet"
+  ]
+}

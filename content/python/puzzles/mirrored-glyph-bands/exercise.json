@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/mirrored-glyph-bands",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#enumerate",
+    "https://docs.python.org/3.14/library/stdtypes.html#dict"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Mirrored glyph bands"
+    }
+  },
+  "examples": [
+    {
+      "expression": "band('a/?/b')",
+      "expected": "2"
+    },
+    {
+      "expression": "band('a?/a?')",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "str",
+      "example": "'a/?/b'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only checks neighboring rows",
+      "code": "def band(board):\n    rows = board.split('/') if board else []\n    swap = str.maketrans('ab', 'ba')\n    last = {}\n    first = best = 0\n    for r, raw in enumerate(rows):\n        row = raw if r % 2 == 0 else raw[::-1].translate(swap)\n        for c, mark in enumerate(row):\n            if mark != '?':\n                other = 'b' if mark == 'a' else 'a'\n                first = max(first, r if last.get((c, other)) == r - 1 else 0)\n                last[c, mark] = r\n        best = max(best, r - first + 1)\n    return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A question mark can hide a conflict between two nonadjacent rows.",
+            "why": "One assignment to a middle row must agree on both sides.",
+            "hints": [
+              "Try one unknown row between two incompatible known rows.",
+              "Do matching constraints end at a question mark?",
+              "Remember the most recent conflicting letter even when it is two or more rows away."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def band(board):\n    rows = board.split('/') if board else []\n    flip = str.maketrans('ab', 'ba')\n    rows = [\n        row if r % 2 == 0 else row[::-1].translate(flip)\n        for r, row in enumerate(rows)\n    ]\n    if not rows:\n        return 0\n    limit = [len(rows)] * len(rows)\n    for column in zip(*rows):\n        previous = None\n        for r, mark in enumerate(column):\n            if mark == '?':\n                continue\n            if previous is not None and mark != column[previous]:\n                limit[previous] = min(limit[previous], r)\n            previous = r\n    stop = len(rows)\n    best = 0\n    for start in reversed(range(len(rows))):\n        stop = min(stop, limit[start])\n        best = max(best, stop - start)\n    return best\n",
+    "def band(board):\n    rows = board.split('/') if board else []\n    flip = str.maketrans('ab', 'ba')\n    mask_a = str.maketrans('ab?', '100')\n    mask_b = str.maketrans('ab?', '010')\n    oldest = []\n    newest = []\n\n    def push(stack, a, b):\n        union_a, union_b = stack[-1][2:] if stack else (0, 0)\n        stack.append((a, b, union_a | a, union_b | b))\n\n    def clash():\n        a, b = oldest[-1][2:] if oldest else (0, 0)\n        return (a | newest[-1][2]) & (b | newest[-1][3]) if newest else a & b\n\n    best = 0\n    for r, row in enumerate(rows):\n        if r % 2:\n            row = row[::-1].translate(flip)\n        push(newest, int(row.translate(mask_a), 2), int(row.translate(mask_b), 2))\n        while clash():\n            if not oldest:\n                while newest:\n                    a, b, _, _ = newest.pop()\n                    push(oldest, a, b)\n            oldest.pop()\n        best = max(best, len(oldest) + len(newest))\n    return best\n"
+  ]
+}

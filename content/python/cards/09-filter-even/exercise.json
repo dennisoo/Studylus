@@ -1,0 +1,54 @@
+{
+  "id": "python/cards/09-filter-even",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Filter even numbers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "only_even([1, 2, 3, 4])",
+      "expected": "[2, 4]"
+    },
+    {
+      "expression": "only_even([1, 3])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[1, 2, 3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Missing return statement",
+      "code": "def only_even(numbers):\n    result = []\n    for n in numbers:\n        if n % 2 == 0:\n            result.append(n)",
+      "rule": "missing-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def only_even(numbers):\n    result = []\n    for n in numbers:\n        if n % 2 == 0:\n            result.append(n)\n    return result",
+    "def only_even(numbers):\n    return list(filter(lambda n: n % 2 == 0, numbers))"
+  ]
+}

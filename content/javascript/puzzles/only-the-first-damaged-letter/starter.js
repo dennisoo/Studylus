@@ -1,0 +1,2 @@
+function damagedFields(line, seal) {
+}

@@ -1,0 +1,1 @@
+`caseGap text` returns the index of the first ordinary space in the first qualifying run of spaces. A run qualifies when the characters immediately before and after the entire run are ASCII letters of opposite case. Runs at the beginning or end do not qualify. Indices count characters starting at zero. Return `none` if no run qualifies.

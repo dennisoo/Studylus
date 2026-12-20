@@ -1,0 +1,88 @@
+{
+  "id": "python/kl-generators-decorators/07-exam-retry",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/glossary.html#term-decorator",
+    "https://docs.python.org/3/library/functools.html",
+    "https://docs.python.org/3/tutorial/errors.html#raising-exceptions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Generators & decorators",
+      "title": "Try again"
+    }
+  },
+  "examples": [
+    {
+      "expression": "retry(3)(len)('abc')",
+      "expected": "3"
+    },
+    {
+      "expression": "retry(3)(len).__name__",
+      "expected": "'len'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "times",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The last error disappears",
+      "code": "from functools import wraps\n\n\ndef retry(times):\n    def decorator(function):\n        @wraps(function)\n        def wrapper(*args, **kwargs):\n            for _ in range(times):\n                try:\n                    return function(*args, **kwargs)\n                except ValueError:\n                    pass\n\n        return wrapper\n\n    return decorator\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Every `ValueError` is swallowed here, also the last one.",
+            "why": "After the loop the function ends and returns `None`. The caller does not notice that all tries failed.",
+            "hints": [
+              "What does the caller get if every try fails?",
+              "The last error has to leave the function.",
+              "In the last round, use `raise` to pass the error on."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Every kind of error is caught",
+      "code": "from functools import wraps\n\n\ndef retry(times):\n    def decorator(function):\n        @wraps(function)\n        def wrapper(*args, **kwargs):\n            for attempt in range(1, times + 1):\n                try:\n                    return function(*args, **kwargs)\n                except Exception:\n                    if attempt == times:\n                        raise\n\n        return wrapper\n\n    return decorator\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This also catches errors that have nothing to do with a failed try.",
+            "why": "Only a `ValueError` should lead to another try. A `KeyError`, for example, must reach the caller at once.",
+            "hints": [
+              "What happens if the function raises a `KeyError`?",
+              "Catch only the error from the task.",
+              "Write `except ValueError:`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from functools import wraps\n\n\ndef retry(times):\n    def decorator(function):\n        @wraps(function)\n        def wrapper(*args, **kwargs):\n            for _ in range(times - 1):\n                try:\n                    return function(*args, **kwargs)\n                except ValueError:\n                    pass\n            return function(*args, **kwargs)\n\n        return wrapper\n\n    return decorator\n",
+    "from functools import wraps\n\n\ndef retry(times):\n    def decorator(function):\n        @wraps(function)\n        def wrapper(*args, **kwargs):\n            left = times\n            while True:\n                left -= 1\n                try:\n                    return function(*args, **kwargs)\n                except ValueError:\n                    if left == 0:\n                        raise\n\n        return wrapper\n\n    return decorator\n"
+  ]
+}

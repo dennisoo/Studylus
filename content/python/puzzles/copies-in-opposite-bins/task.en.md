@@ -1,0 +1,1 @@
+`first_shared_label_index(labels, bins)` takes two lists of positive labels, except that `bins` has exactly one zero. The zero divides `bins` into two parts. Return the first zero-based index in `labels` whose label occurs in both parts of `bins`. Return -1 if no label qualifies. A part can be empty, and a label can occur more than once.

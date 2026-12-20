@@ -1,0 +1,80 @@
+{
+  "id": "lean/fp-data/07-exam-split-evenly",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Modelling data: structures and inductive types",
+      "title": "Split evenly or not at all"
+    }
+  },
+  "examples": [
+    {
+      "expression": "splitEvenly 12 3",
+      "expected": "some 4"
+    },
+    {
+      "expression": "splitEvenly 10 3",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only checks for zero people",
+      "code": "def splitEvenly (total people : Nat) : Option Nat :=\n  if people == 0 then none else some (total / people)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "A share is returned even when something is left over.",
+            "why": "`total / people` rounds down, so `10 / 3` gives `3` and one is left.",
+            "hints": [
+              "What does your code return for `splitEvenly 10 3`?",
+              "How can you check that nothing is left over? Think of `%`.",
+              "Return `none` also when `total % people` is not `0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only checks the remainder",
+      "code": "def splitEvenly (total people : Nat) : Option Nat :=\n  if total % people != 0 then none else some (total / people)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "For 0 people and 0 total, this returns a share.",
+            "why": "In Lean, `0 % 0` is `0` and `0 / 0` is `0`, so the remainder check passes. Zero people must be handled on its own.",
+            "hints": [
+              "Try `splitEvenly 0 0`.",
+              "Is a remainder check enough when `people` is 0?",
+              "Check `people == 0` first."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def splitEvenly (total people : Nat) : Option Nat :=\n  if people == 0 then none\n  else if total % people == 0 then some (total / people)\n  else none",
+    "def splitEvenly (total people : Nat) : Option Nat :=\n  match people with\n  | 0 => none\n  | p => if total % p == 0 then some (total / p) else none"
+  ]
+}

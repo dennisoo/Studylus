@@ -1,0 +1,37 @@
+{
+  "id": "maths/mean-spread/01-understand",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/statistics.html",
+    "https://numpy.org/doc/stable/reference/generated/numpy.std.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Mean and spread",
+      "term": "Mean, median, variance, standard deviation, z-score",
+      "termSummary": "The mean $\\bar{x}$ is the sum divided by the count $n$. The median is the middle value of the sorted list. The variance $\\sigma^2$ is the mean of the squared distances from the mean, the standard deviation $\\sigma = \\sqrt{\\sigma^2}$ is its square root and has the unit of the data. A z-score $z = \\frac{x - \\bar{x}}{\\sigma}$ says how many standard deviations a value is above or below the mean.",
+      "tryPrompt": "Change the last value in `values` from `9` to `29` and click Show steps. What happens to the mean, and to the spread?",
+      "simplified": "The variance is divided by the count here (population). Some tools divide by $n - 1$ (sample). The lesson text explains the difference.",
+      "stepNotes": {
+        "1": "Eight values. The typical value will be somewhere in the middle.",
+        "2": "The mean: add everything up and divide by how many there are.",
+        "3": "How far is each value from the mean? Below the mean the distance is negative.",
+        "4": "Squaring removes the sign, and a far value counts much more than a near one.",
+        "5": "The variance: the mean of the squared distances.",
+        "6": "The square root brings the number back to the unit of the data. This is the standard deviation.",
+        "7": "Divide each distance by the standard deviation: how many standard deviations away is each value?",
+        "8": "The mean, the variance, and the standard deviation.",
+        "9": "The last value is two standard deviations above the mean."
+      }
+    }
+  }
+}

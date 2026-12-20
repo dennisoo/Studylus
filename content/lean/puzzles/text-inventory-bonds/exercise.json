@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/text-inventory-bonds",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Text inventory bonds"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bondText \"a|aa|aa\"",
+      "expected": "\"a|..|..\""
+    },
+    {
+      "expression": "bondText \"B|bB|aB\"",
+      "expected": "\"B|b.|a.\""
+    },
+    {
+      "expression": "bondText \"a||aa\"",
+      "expected": "\"a||aa\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Remembers the changed output instead of the original character",
+      "code": "def bondText (text : String) : String :=\n  let rec scan (rest : List Char) (previous active : Option Char) : List Char :=\n    match rest with\n    | [] => []\n    | c :: tail =>\n      if c == '|' then\n        let next := previous.filter (fun p => p.isAlpha)\n        c :: scan tail (some c) next\n      else\n        let output := if active == some c then '.' else c\n        output :: scan tail (some output) active\n  String.ofList (scan text.toList none none)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Remembers the changed output instead of the original character.",
+            "why": "The state stores the transformed output, which can replace the original letter by a period before a wall.",
+            "hints": [
+              "Try an original letter that is changed immediately before a wall.",
+              "Which version of the previous character defines the next section?",
+              "Save the original character before emitting its replacement."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bondText (text : String) : String :=\n  let parts := text.toList.foldr (fun c chunks =>\n    if c == '|' then [] :: chunks\n    else match chunks with\n      | [] => [[c]]\n      | head :: tail => (c :: head) :: tail) [[]]\n  let shifted := [] :: parts\n  let output := (parts.zip shifted).map fun (current, previous) =>\n    match previous.getLast? with\n    | some c =>\n      if c.isAlpha then current.map (fun x => if c == x then '.' else x)\n      else current\n    | none => current\n  String.ofList (List.intercalate ['|'] output)\n",
+    "def bondText (text : String) : String :=\n  let chars := text.toList.toArray\n  let output := (List.range chars.size).map fun index =>\n    let c := chars[index]!\n    if c == '|' then c\n    else match (List.range index).reverse.find? (fun position => chars[position]! == '|') with\n      | some wall =>\n        if wall > 0 && c.isAlpha && chars[wall - 1]! == c then '.' else c\n      | none => c\n  String.ofList output\n"
+  ]
+}

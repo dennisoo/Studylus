@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/graphs-javascript/03-build-graph",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/adjacencyListRep.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Graphs",
+      "title": "From edges to neighbors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "buildGraph([[\"a\", \"b\"], [\"a\", \"c\"]])",
+      "expected": "Map(3) { \"a\" => [\"b\", \"c\"], \"b\" => [\"a\"], \"c\" => [\"a\"] }"
+    },
+    {
+      "expression": "buildGraph([])",
+      "expected": "Map(0) {}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "edges",
+      "type": "[string | number, string | number][]",
+      "example": "[[\"a\", \"b\"], [\"a\", \"c\"]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds only one direction",
+      "code": "function buildGraph(edges) {\n  const graph = new Map();\n  for (const [a, b] of edges) {\n    if (!graph.has(a)) {\n      graph.set(a, []);\n    }\n    graph.get(a).push(b);\n  }\n  return graph;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This only adds the second node of a pair to the neighbors of the first one, not the other way round.",
+            "why": "The connections work in both directions. From `b` you also have to find the way back to `a`.",
+            "hints": [
+              "Which entries does your result have for the single edge `a`–`b`, and which are expected?",
+              "To how many nodes does one edge give a new neighbor?",
+              "Do the same a second time with the two nodes swapped."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Overwrites earlier neighbors",
+      "code": "function buildGraph(edges) {\n  const graph = new Map();\n  for (const [a, b] of edges) {\n    graph.set(a, [b]);\n    graph.set(b, [a]);\n  }\n  return graph;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This stores a new list with one neighbor for every edge. Neighbors from earlier edges are lost.",
+            "why": "A node can be part of many edges. Its list has to grow instead of being replaced.",
+            "hints": [
+              "What does your function return for `a` after the edges `a`–`b` and `a`–`c`?",
+              "What has to happen if the node already has neighbors?",
+              "Store an empty list only if the node is new. Then add the neighbor to the list that is there."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function buildGraph(edges) {\n  const graph = new Map(edges.flat().map((node) => [node, []]));\n  for (const [a, b] of edges) {\n    graph.get(a).push(b);\n    graph.get(b).push(a);\n  }\n  return graph;\n}\n",
+    "function buildGraph(edges) {\n  const graph = new Map();\n  const connect = (from, to) => {\n    graph.set(from, [...(graph.get(from) ?? []), to]);\n  };\n  for (const [a, b] of edges) {\n    connect(a, b);\n    connect(b, a);\n  }\n  return graph;\n}\n"
+  ]
+}

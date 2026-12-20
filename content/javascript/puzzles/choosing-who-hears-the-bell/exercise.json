@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/choosing-who-hears-the-bell",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Choosing who hears the bell"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bellStations(3, [[1, 1], [2, 0], [2, 0], [0, 1], [2, 0]])",
+      "expected": "[0, 2, 0]"
+    },
+    {
+      "expression": "bellStations(2, [[1, 0], [1, 1], [2, 0], [0, 0], [2, 0]])",
+      "expected": "[-1, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "stations",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "events",
+      "type": "[number,number][]",
+      "example": "[[1, 1], [2, 0], [2, 0], [0, 1], [2, 0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks the wrong station during a ring",
+      "code": "function bellStations(stations, events) {\n  const opened = Array(stations).fill(true);\n  let start = 0;\n  const heard = [];\n  for (const [kind,id] of events) {\n    if (kind < 2) {\n      opened[id] = kind === 0;\n      continue;\n    }\n    let winner = -1;\n    for (let offset = 0; offset < stations; offset += 1) {\n      const candidate = (start + offset) % stations;\n      if (opened[start]) {\n        winner = candidate;\n        start = (winner + 1) % stations;\n        break;\n      }\n    }\n    heard.push(winner);\n  }\n  return heard;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "An available station can be missed.",
+            "why": "Every iteration tests the original search start.",
+            "hints": [
+              "Try a ring when the starting station is closed.",
+              "Which index changes as the search goes around?",
+              "Test the station at the candidate index on each iteration."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function bellStations(stations, events) {\n  const open = [...Array(stations).keys()];\n  const result = [];\n  let start = 0;\n  for (const [kind,id] of events) {\n    if (kind === 1) {\n      const index = open.indexOf(id);\n      if (index >= 0) open.splice(index,1);\n    } else if (kind === 0) {\n      if (!open.includes(id)) {\n        const index = open.findIndex((station) => station > id);\n        open.splice(index < 0 ? open.length : index,0,id);\n      }\n    } else {\n      const winner = open.find((station) => station >= start) ?? open[0] ?? -1;\n      result.push(winner);\n      if (winner >= 0) start = winner + 1;\n    }\n  }\n  return result;\n}\n",
+    "function bellStations(stations, events) {\n  let last = -1;\n  const past = new Map();\n  return events.flatMap(([kind,id],index) => {\n    if (kind < 2) {\n      past.set(id,index);\n      return [];\n    }\n    const best = [];\n    for (let station = 0; station < stations; station += 1) {\n      const latest = past.get(station);\n      if (latest !== undefined && events[latest][0] === 1) continue;\n      const distance = (station - last - 1 + stations) % stations;\n      if (!best.length || distance < best[1]) best.splice(0,2,station,distance);\n    }\n    if (best.length) last = best[0];\n    return best.length ? [best[0]] : [-1];\n  });\n}\n"
+  ]
+}

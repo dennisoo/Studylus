@@ -1,0 +1,40 @@
+{
+  "id": "intermediate/trees-javascript",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "pillar": "structures",
+  "prerequisites": [
+    "intermediate/recursion-javascript",
+    "intermediate/stacks-queues-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "i18n": {
+    "en": {
+      "title": "Trees",
+      "summary": "Build trees from linked nodes, walk through them in different orders, and search without looking at every value."
+    }
+  },
+  "understand": [
+    "intermediate/trees/00-concept",
+    "01-javascript-understand"
+  ],
+  "predict": [
+    "02a-predict-in-order",
+    "02b-predict-search-path"
+  ],
+  "write": [
+    "03-count-levels",
+    "04-search-tree",
+    "05-fix-search-tree-check"
+  ],
+  "prove": [
+    "06-exam-level-order",
+    "07-exam-values-between"
+  ]
+}

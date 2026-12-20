@@ -1,0 +1,18 @@
+{
+  "id": "python/lists/01b-predict-index",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists"
+  ],
+  "expectedOutput": "red\nblue\n3\n",
+  "i18n": {
+    "en": {
+      "title": "First, last, and length",
+      "explanation": "`colors[0]` is the first item (`\"red\"`), `colors[-1]` is the last item (`\"blue\"`), and `len(colors)` counts how many items are in the list (`3`)."
+    }
+  }
+}

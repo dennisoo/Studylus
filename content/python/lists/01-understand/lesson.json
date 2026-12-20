@@ -1,0 +1,26 @@
+{
+  "id": "python/lists/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists",
+    "https://docs.python.org/3/tutorial/datastructures.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Lists and references",
+      "term": "List, index, and reference",
+      "termSummary": "A list stores items in order starting at position `0`. Two variables can point to the same list object, so changing it through one name is visible through the other.",
+      "tryPrompt": "Replace `alias = scores` with `alias = scores.copy()`, then click Show steps to see two separate list boxes instead of two arrows to one box.",
+      "stepNotes": {
+        "1": "Next, Python will create `[10, 20]` and point `scores` to that list.",
+        "2": "Next, `alias` will point to the **same** list box as `scores` — nothing is copied.",
+        "3": "Next, `.append(30)` will change that shared list in place, so `scores` will see `[10, 20, 30]` too.",
+        "4": "Next, Python will read `scores[0]` (`10`) and `len(scores)` (`3`) and print them."
+      }
+    }
+  }
+}

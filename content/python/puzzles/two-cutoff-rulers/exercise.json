@@ -1,0 +1,86 @@
+{
+  "id": "python/puzzles/two-cutoff-rulers",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/math.html#math.lcm",
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Spacing between ruler readings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "matching_gap_positions(7, 2, 3, 1)",
+      "expected": "4"
+    },
+    {
+      "expression": "matching_gap_positions(0, 2, 3, 0)",
+      "expected": "0"
+    },
+    {
+      "expression": "matching_gap_positions(7, 2, 3, 0)",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "length",
+      "type": "int",
+      "example": "7"
+    },
+    {
+      "name": "first_scale",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "second_scale",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts the end position",
+      "code": "def matching_gap_positions(length, first_scale, second_scale, gap):\n    from math import lcm\n\n    span = lcm(first_scale, second_scale)\n    lift = span // first_scale - span // second_scale\n    count = 0\n    for offset in range(min(length, span)):\n        local_gap = offset // first_scale - offset // second_scale\n        blocks, remainder = divmod(gap - local_gap, lift)\n        if remainder == 0 and blocks >= 0 and offset + blocks * span <= length:\n            count += 1\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A result can include the position numbered n.",
+            "why": "The right endpoint is not part of the ruler.",
+            "hints": [
+              "Try a range whose end position reaches the requested gap for the first time.",
+              "The position n is outside the range.",
+              "Require the reconstructed position to be strictly smaller than n."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def matching_gap_positions(length, first_scale, second_scale, gap):\n    count = 0\n    difference = second_scale - first_scale\n    for remainder in range(first_scale):\n        top = second_scale * gap + remainder\n        low = max(0, (top - second_scale + difference) // difference)\n        high = min(top // difference, (length - 1 - remainder) // first_scale)\n        count += max(0, high - low + 1)\n    return count\n",
+    "def matching_gap_positions(length, first_scale, second_scale, gap):\n    difference = second_scale - first_scale\n    first = max(0, (second_scale * gap - second_scale + difference) // difference)\n    last = min(\n        (length - 1) // first_scale,\n        (second_scale * gap + first_scale - 1) // difference,\n    )\n    count = 0\n    for reading in range(first, last + 1):\n        low = max(first_scale * reading, second_scale * (reading - gap))\n        high = min(\n            length,\n            first_scale * (reading + 1),\n            second_scale * (reading - gap + 1),\n        )\n        count += max(0, high - low)\n    return count\n"
+  ]
+}

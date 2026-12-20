@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/counterweight-promises",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Weight beside the pair"
+    }
+  },
+  "examples": [
+    {
+      "expression": "counterweight_indices([1, 2, 2])",
+      "expected": "[2, 0]"
+    },
+    {
+      "expression": "counterweight_indices([0, 5, 0])",
+      "expected": "[-1, -1]"
+    },
+    {
+      "expression": "counterweight_indices([2, 1, 2])",
+      "expected": "[2, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "weights",
+      "type": "list[int]",
+      "example": "[1, 2, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects an exact total",
+      "code": "def counterweight_indices(weights):\n    result = []\n    for i, (left, right) in enumerate(zip(weights, weights[1:])):\n        need = 5 - left - right\n        candidates = [j for j, value in enumerate(weights)\n                      if j not in (i, i + 1) and value > need]\n        result.append(min(candidates, default=-1) if need > 0 else -1)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A third weight that reaches exactly five is ignored.",
+            "why": "The threshold comparison is strict.",
+            "hints": [
+              "Try a candidate that brings the total to exactly five.",
+              "Compare the candidate's weight to the amount still missing.",
+              "Allow a candidate that equals the amount still missing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def counterweight_indices(weights):\n    earliest = [[] for _ in range(6)]\n    for j, value in enumerate(weights):\n        for need in range(1, min(value, 5) + 1):\n            if len(earliest[need]) < 3:\n                earliest[need].append(j)\n    return [next((j for j in earliest[5 - left - right] if j not in (i, i + 1)), -1)\n            if left + right < 5 else -1\n            for i, (left, right) in enumerate(zip(weights, weights[1:]))]\n",
+    "def counterweight_indices(weights):\n    result = []\n    for i in range(len(weights) - 1):\n        need = 5 - weights[i] - weights[i + 1]\n        answer = -1\n        if need > 0:\n            if max(weights[:i], default=-1) >= need:\n                start, stop = 0, i\n            else:\n                start, stop = i + 2, len(weights)\n            for j in range(start, stop):\n                if weights[j] >= need:\n                    answer = j\n                    break\n        result.append(answer)\n    return result\n"
+  ]
+}

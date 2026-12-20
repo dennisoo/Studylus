@@ -1,0 +1,37 @@
+{
+  "id": "intermediate/stacks-queues/00-concept",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate",
+    "intermediate-javascript"
+  ],
+  "concept": true,
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks",
+    "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues",
+    "https://docs.python.org/3/library/collections.html#collections.deque"
+  ],
+  "i18n": {
+    "en": {
+      "title": "What are stacks and queues? (General concept)",
+      "term": "LIFO and FIFO",
+      "termSummary": "A stack gives back the newest item first (last in, first out). A queue gives back the oldest item first (first in, first out). Both only add and remove at the ends, which keeps every step fast.",
+      "tryPrompt": "Add `\"D\"` to the list of jobs and click Show steps. Before you step on, guess where `D` comes out of the stack and where it comes out of the queue.",
+      "stepNotes": {
+        "1": "Load `deque`, a structure that is fast at both ends.",
+        "3": "An empty stack.",
+        "4": "An empty queue.",
+        "5": "Take the next job. Both structures get the same jobs in the same order.",
+        "6": "Push the job onto the top of the stack.",
+        "7": "The job joins the back of the queue.",
+        "9": "Go on as long as the stack holds something.",
+        "10": "Take from the top: the newest job comes out first.",
+        "11": "Go on as long as the queue holds something.",
+        "12": "Take from the front: the oldest job comes out first."
+      }
+    }
+  }
+}

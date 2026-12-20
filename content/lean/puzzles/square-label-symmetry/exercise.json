@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/square-label-symmetry",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "One faulty ink"
+    }
+  },
+  "examples": [
+    {
+      "expression": "oneInk [[1, 3], [2, 2]]",
+      "expected": "true"
+    },
+    {
+      "expression": "oneInk [[1, 2], [4, 3]]",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Fixes just one comparison",
+      "code": "def oneInk (board : List (List Nat)) : Bool :=\n  if !board.all (fun row => row.length == board.length) then false else\n    let cells := board.flatten\n    let trouble := (cells.zip cells.reverse).filter (fun (a,b) => a != 0 && b != 0 && a != b)\n    match trouble.head? with\n    | none => true\n    | some (a,b) =>\n      [a,b].any fun color => trouble.any fun (u,v) => u == color || v == color\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A board with unrelated color conflicts can pass.",
+            "why": "A candidate ink is accepted after helping a single pair.",
+            "hints": [
+              "Imagine two conflicting pairs with four different colors.",
+              "Can erasing one ink fix both pairs?",
+              "Each conflict must contain the same candidate ink."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def oneInk (board : List (List Nat)) : Bool :=\n  let size := board.length\n  let atCell (r c : Nat) := (board[r]?.getD [])[c]?.getD 0\n  board.all (fun row => row.length == size) &&\n    (0 :: board.flatten.eraseDups).any fun color =>\n      board.zipIdx.all fun (row,r) => row.zipIdx.all fun (a,c) =>\n        let b := atCell (size-1-r) (size-1-c)\n        a == b || a == 0 || b == 0 || a == color || b == color\n",
+    "def oneInk (board : List (List Nat)) : Bool :=\n  if board.any (fun row => row.length != board.length) then false else Id.run do\n    let cells := board.flatten\n    let mut votes : List Nat := []\n    let mut conflicts := 0\n    for (a,b) in (cells.zip cells.reverse).take (cells.length/2) do\n      if a != b && a != 0 && b != 0 then\n        votes := a :: b :: votes\n        conflicts := conflicts + 1\n    return conflicts == 0 || votes.any (fun c => votes.count c == conflicts)\n"
+  ]
+}

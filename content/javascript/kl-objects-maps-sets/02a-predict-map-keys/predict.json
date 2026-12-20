@@ -1,0 +1,20 @@
+{
+  "id": "javascript/kl-objects-maps-sets/02a-predict-map-keys",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "expectedOutput": "2\nnum str\n",
+  "i18n": {
+    "en": {
+      "title": "Map preserves key types",
+      "explanation": "Unlike plain objects (which coerce numeric keys to strings), `Map` compares keys using SameValueZero, keeping `1` and `\"1\"` distinct."
+    }
+  }
+}

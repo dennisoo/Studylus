@@ -1,0 +1,61 @@
+{
+  "id": "lean/pz-lists-strings/04-drop-shared-prefix",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Drop a shared prefix"
+    }
+  },
+  "examples": [
+    {
+      "expression": "unshared [\"k\", \"x\", \"z\"] [\"k\", \"y\", \"z\"]",
+      "expected": "([\"x\", \"z\"], [\"y\", \"z\"])"
+    },
+    {
+      "expression": "unshared [\"x\", \"x\"] [\"x\", \"x\", \"y\"]",
+      "expected": "([], [\"y\"])"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The first different pair disappears",
+      "code": "def unshared : List String -> List String -> List String × List String\n  | x :: xs, y :: ys =>\n    if x == y then unshared xs ys else (xs, ys)\n  | left, right => (left, right)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The stopping branch returns the tails.",
+            "why": "The first different strings are not part of the shared prefix.",
+            "hints": [
+              "What is the shared prefix of two unequal singletons?",
+              "Keep the first different item on each side.",
+              "Return the original lists in the unequal case."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def unshared (left right : List String) : List String × List String :=\n  let paired := left.zip right\n  let common := (paired.takeWhile (fun p => p.1 == p.2)).length\n  (left.drop common, right.drop common)",
+    "def unshared : List String -> List String -> List String × List String\n  | [], right => ([], right)\n  | left, [] => (left, [])\n  | x :: xs, y :: ys =>\n    if x != y then (x :: xs, y :: ys) else unshared xs ys"
+  ]
+}

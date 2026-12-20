@@ -1,0 +1,132 @@
+{
+  "id": "lean/fp-accumulators/07a-write-tree-to-list",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#inductive-types",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Accumulators: recursion that does not pile up",
+      "title": "Tree to list without ++"
+    }
+  },
+  "examples": [
+    {
+      "expression": "t2.onto [9]",
+      "expected": "[1, 2, 3, 4, 5, 9]"
+    },
+    {
+      "expression": "t2.toList",
+      "expected": "[1, 2, 3, 4, 5]"
+    },
+    {
+      "expression": "t2.revOnto [0]",
+      "expected": "[5, 4, 3, 2, 1, 0]"
+    },
+    {
+      "expression": "t2.toListDesc",
+      "expected": "[5, 4, 3, 2, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The sides are swapped in onto",
+      "code": "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\n-- Step 1\ndef Tree.onto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => rest\n  | .node l v r => r.onto (v :: l.onto rest)\n\n-- Step 2\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.onto []\n\n-- Step 3\ndef Tree.revOnto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => rest\n  | .node l v r => r.revOnto (v :: l.revOnto rest)\n\n-- Step 4\ndef Tree.toListDesc {α : Type} (t : Tree α) : List α :=\n  t.revOnto []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This puts the right side at the front of the answer and the left side at the end, so the values come out from right to left.",
+            "why": "The rest of the answer is built from the back. The part that comes last in the answer, the right side, has to be worked out first, then the value goes in front of it, and the left side is put in front of that.",
+            "hints": [
+              "What does `t2.toList` give? Compare it with `[1, 2, 3, 4, 5]`.",
+              "In the order of the answer, does the left side come before or after the value of the node?",
+              "Use `l.onto (v :: r.onto rest)`: the right side with `rest` first, then `v` in front of it, then the left side in front of that."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The value of the node is forgotten",
+      "code": "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\n-- Step 1\ndef Tree.onto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => rest\n  | .node l _ r => l.onto (r.onto rest)\n\n-- Step 2\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.onto []\n\n-- Step 3\ndef Tree.revOnto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => rest\n  | .node l v r => r.revOnto (v :: l.revOnto rest)\n\n-- Step 4\ndef Tree.toListDesc {α : Type} (t : Tree α) : List α :=\n  t.revOnto []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This does not put the value of the node into the list. All values of a tree are stored in nodes, so none of them ends up in the answer: only `rest` is left.",
+            "why": "A leaf holds nothing, every value of the tree is stored in a node. If the node does not add its own value, the answer has no values at all.",
+            "hints": [
+              "`t1.onto []` should be `[7]`. What do you get?",
+              "In which arm do the values of the tree come into the list, and does that arm use `v`?",
+              "Put `v` in front of the right side: `l.onto (v :: r.onto rest)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The leaf throws away the rest",
+      "code": "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\n-- Step 1\ndef Tree.onto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => []\n  | .node l v r => l.onto (v :: r.onto rest)\n\n-- Step 2\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.onto []\n\n-- Step 3\ndef Tree.revOnto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => rest\n  | .node l v r => r.revOnto (v :: l.revOnto rest)\n\n-- Step 4\ndef Tree.toListDesc {α : Type} (t : Tree α) : List α :=\n  t.revOnto []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "This returns the empty list for a leaf instead of `rest`, so everything that comes after the tree is lost.",
+            "why": "The accumulator `rest` is the part of the answer that comes after this tree. For a tree without values, the answer is exactly that part.",
+            "hints": [
+              "`t1.onto [9]` should be `[7, 9]`. What do you get?",
+              "What should the answer for a tree without values be, if `rest` is the list that follows it?",
+              "Return `rest` for the leaf."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "revOnto goes in the normal order",
+      "code": "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\n-- Step 1\ndef Tree.onto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => rest\n  | .node l v r => l.onto (v :: r.onto rest)\n\n-- Step 2\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.onto []\n\n-- Step 3\ndef Tree.revOnto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => rest\n  | .node l v r => l.revOnto (v :: r.revOnto rest)\n\n-- Step 4\ndef Tree.toListDesc {α : Type} (t : Tree α) : List α :=\n  t.revOnto []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "This is the same code as `onto`, so `revOnto` gives the values from left to right and not in the opposite order.",
+            "why": "For the opposite order the right side comes first in the answer and the left side last. The left side has to be worked out first, then `v` goes in front of that, and the right side in front of that.",
+            "hints": [
+              "`t2.revOnto [0]` should be `[5, 4, 3, 2, 1, 0]`. What do you get?",
+              "In the answer, which side comes last: the left or the right?",
+              "Use `r.revOnto (v :: l.revOnto rest)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\n-- Step 1\ndef Tree.onto {α : Type} : Tree α -> List α -> List α\n  | .leaf, rest => rest\n  | .node l v r, rest =>\n    let right := r.onto rest\n    l.onto (v :: right)\n\n-- Step 2\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.onto []\n\n-- Step 3\ndef Tree.revOnto {α : Type} : Tree α -> List α -> List α\n  | .leaf, rest => rest\n  | .node l v r, rest =>\n    let left := l.revOnto rest\n    r.revOnto (v :: left)\n\n-- Step 4\ndef Tree.toListDesc {α : Type} (t : Tree α) : List α :=\n  t.revOnto []",
+    "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\n-- Step 1\ndef Tree.onto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => rest\n  | .node l v r => l.onto (v :: r.onto rest)\n\n-- Step 2: its own helper, without onto\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  go t []\nwhere\n  go : Tree α -> List α -> List α\n    | .leaf, rest => rest\n    | .node l v r, rest => go l (v :: go r rest)\n\n-- Step 3\ndef Tree.revOnto {α : Type} (t : Tree α) (rest : List α) : List α :=\n  match t with\n  | .leaf => rest\n  | .node l v r => r.revOnto (v :: l.revOnto rest)\n\n-- Step 4\ndef Tree.toListDesc {α : Type} (t : Tree α) : List α :=\n  go t []\nwhere\n  go : Tree α -> List α -> List α\n    | .leaf, rest => rest\n    | .node l v r, rest => go r (v :: go l rest)"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "++"
+    ]
+  }
+}

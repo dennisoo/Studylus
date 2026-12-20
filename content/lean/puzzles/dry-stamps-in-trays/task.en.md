@@ -1,0 +1,1 @@
+Use `dryStamps events` to return the amount of ink used by each stamp. An event gives operation, tray ID and amount. True adds ink to that tray. False stamps using the smaller of the requested amount and that tray’s ink, then empties that tray, even if some ink is unused. Stamp events always report a result. Trays start empty and each tray’s events leave other trays unchanged.

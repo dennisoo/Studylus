@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/nearest-audit-tag",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Tag comes back"
+    }
+  },
+  "examples": [
+    {
+      "expression": "audit_tag_gaps([1, 2, 1])",
+      "expected": "[2]"
+    },
+    {
+      "expression": "audit_tag_gaps([1, 1, 2, 1])",
+      "expected": "[2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "tags",
+      "type": "list[int]",
+      "example": "[1, 2, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the first visit",
+      "code": "def audit_tag_gaps(tags):\n    previous = {}\n    distances = []\n    for i, tag in enumerate(tags):\n        if tag in previous and i - previous[tag] > 1:\n            distances.append(i - previous[tag])\n        previous.setdefault(tag, i)\n    return distances\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A later visit can use the wrong previous position.",
+            "why": "The saved position never advances after a repeat.",
+            "hints": [
+              "Try a tag that appears three times.",
+              "Which of its first two positions should the last one use?",
+              "Update the saved position after every appearance."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def audit_tag_gaps(tags):\n    groups = {}\n    for i, tag in enumerate(tags):\n        groups.setdefault(tag, []).append(i)\n    returns = [(end, end - start) for group in groups.values()\n               for start, end in zip(group, group[1:]) if end > start + 1]\n    return [distance for _, distance in sorted(returns)]\n",
+    "def audit_tag_gaps(tags):\n    upcoming = {}\n    distances = []\n    for i in range(len(tags) - 1, -1, -1):\n        tag = tags[i]\n        if tag in upcoming and upcoming[tag] > i + 1:\n            distances.append((upcoming[tag], upcoming[tag] - i))\n        upcoming[tag] = i\n    return [distance for _, distance in sorted(distances)]\n"
+  ]
+}

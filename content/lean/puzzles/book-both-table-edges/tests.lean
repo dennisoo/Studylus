@@ -1,0 +1,5 @@
+#eval Studylus.check "bookEdges [(6,1,[3]),(2,2,[7])] [(1,2,[7]),(5,3,[3,7])]" (bookEdges [(6,1,[3]),(2,2,[7])] [(1,2,[7]),(5,3,[3,7])]) (some (1, 1))
+#eval Studylus.check "bookEdges [(1,2,[7])] [(0,2,[7]),(0,8,[])]" (bookEdges [(1,2,[7])] [(0,2,[7]),(0,8,[])]) (none)
+#eval Studylus.check "bookEdges [] [(0,0,[1])]" (bookEdges [] [(0,0,[1])]) (none)
+#eval Studylus.check "bookEdges [(2,1,[3,3]),(2,2,[4])] [(1,3,[4]),(1,3,[3]),(1,4,[3])]" (bookEdges [(2,1,[3,3]),(2,2,[4])] [(1,3,[4]),(1,3,[3]),(1,4,[3])]) (some (0,1))
+#eval Studylus.check "bookEdges [(5,0,[7]),(1,1,[7])] [(4,2,[7]),(1,2,[7])]" (bookEdges [(5,0,[7]),(1,1,[7])] [(4,2,[7]),(1,2,[7])]) (some (1,1))

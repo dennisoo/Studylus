@@ -1,0 +1,1 @@
+`align(left, right)` returns the pair of original indices at the first mismatch. Ignore zero entries on the left strip only. Compare the remaining left entries with all right entries in order. If one side ends first, use that original strip's length in place of its missing index. Return an empty list if there is no mismatch. The indices start at zero.

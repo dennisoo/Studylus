@@ -1,0 +1,18 @@
+{
+  "id": "python/variables/02a-predict-reassign",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#an-informal-introduction-to-python"
+  ],
+  "expectedOutput": "10\n6\n",
+  "i18n": {
+    "en": {
+      "title": "Reassigning a name",
+      "explanation": "Line 2 stores `4 + 2` (`6`) in `b`. When line 3 changes `a` to `10`, `b` still holds `6`."
+    }
+  }
+}

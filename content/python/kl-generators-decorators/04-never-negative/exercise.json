@@ -1,0 +1,110 @@
+{
+  "id": "python/kl-generators-decorators/04-never-negative",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/glossary.html#term-decorator",
+    "https://docs.python.org/3/library/functools.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Generators & decorators",
+      "title": "A decorator for the lower limit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "never_negative(min)(3, -2)",
+      "expected": "0"
+    },
+    {
+      "expression": "never_negative(max)(3, 5)",
+      "expected": "5"
+    },
+    {
+      "expression": "never_negative(len).__name__",
+      "expected": "'len'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "function",
+      "type": "Callable[..., int]",
+      "example": "min"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The wrapper returns nothing",
+      "code": "from functools import wraps\n\n\ndef never_negative(function):\n    @wraps(function)\n    def wrapper(*args, **kwargs):\n        max(0, function(*args, **kwargs))\n\n    return wrapper\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The result is calculated here, but nobody gets it.",
+            "why": "The caller calls `wrapper`, not the original. Without `return`, `wrapper` returns `None`.",
+            "hints": [
+              "Which function does the caller really call?",
+              "The wrapper has to pass on the result.",
+              "Write `return max(0, function(*args, **kwargs))`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The name of the original is lost",
+      "code": "def never_negative(function):\n    def wrapper(*args, **kwargs):\n        return max(0, function(*args, **kwargs))\n\n    return wrapper\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The decorated function is now called `wrapper`.",
+            "why": "Error messages and help texts then show the wrong name.",
+            "hints": [
+              "What does `never_negative(len).__name__` return?",
+              "`functools` has a helper that copies the name.",
+              "Write `@wraps(function)` directly above `def wrapper`, and import `wraps` from `functools`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only one argument is passed on",
+      "code": "from functools import wraps\n\n\ndef never_negative(function):\n    @wraps(function)\n    def wrapper(value):\n        return max(0, function(value))\n\n    return wrapper\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This wrapper accepts exactly one argument.",
+            "why": "The original may need two arguments, or keyword arguments.",
+            "hints": [
+              "What happens with a function that takes two arguments?",
+              "Accept any arguments and pass them on.",
+              "Use `*args, **kwargs` in both places."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from functools import wraps\n\n\ndef never_negative(function):\n    @wraps(function)\n    def wrapper(*args, **kwargs):\n        result = function(*args, **kwargs)\n        if result < 0:\n            return 0\n        return result\n\n    return wrapper\n",
+    "from functools import update_wrapper\n\n\ndef never_negative(function):\n    def wrapper(*args, **kwargs):\n        return max(function(*args, **kwargs), 0)\n\n    return update_wrapper(wrapper, function)\n"
+  ]
+}

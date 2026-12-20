@@ -1,0 +1,20 @@
+{
+  "id": "javascript/kl-errors-json/02b-predict-json-stringify",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify"
+  ],
+  "expectedOutput": "{\"a\":1,\"c\":null}\n[1,null,3]\n",
+  "i18n": {
+    "en": {
+      "title": "JSON.stringify skips undefined",
+      "explanation": "`JSON.stringify` omits object properties whose value is `undefined`, whereas array slots holding `undefined` serialize as `null`."
+    }
+  }
+}

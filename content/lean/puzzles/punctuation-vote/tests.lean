@@ -1,0 +1,6 @@
+#eval Studylus.check "voteField [\".Ab?\", \"!Ax\"] 'A'" (voteField [".Ab?", "!Ax"] 'A') (some 1)
+#eval Studylus.check "voteField [\"??\", \"?bA!\"] 'A'" (voteField ["??", "?bA!"] 'A') (some 1)
+#eval Studylus.check "voteField [\"ab\"] 'b'" (voteField ["ab"] 'b') (none)
+#eval Studylus.check "voteField [\"?ba?\", \"ba???\"] 'a'" (voteField ["?ba?", "ba???"] 'a') (some 1)
+#eval Studylus.check "voteField [\"Ä?\", \"Q\"] 'Q'" (voteField ["Ä?", "Q"] 'Q') (some 1)
+#eval Studylus.check "voteField [] 'a'" (voteField [] 'a') (none)

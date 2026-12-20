@@ -1,0 +1,100 @@
+{
+  "id": "intermediate/trees/07-exam-values-between",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "https://docs.python.org/3/library/dataclasses.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Trees",
+      "title": "Values in a range"
+    }
+  },
+  "examples": [
+    {
+      "expression": "values_between(Node(8, Node(3, Node(1), Node(6)), Node(10, None, Node(14))), 3, 10)",
+      "expected": "[3, 6, 8, 10]"
+    },
+    {
+      "expression": "values_between(Node(8, Node(3, Node(1), Node(6)), Node(10, None, Node(14))), 4, 5)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "root",
+      "type": "Node | None",
+      "example": "Node(8, Node(3, Node(1), Node(6)), Node(10, None, Node(14)))"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "example": "10"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds the node before its left subtree",
+      "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef values_between(root, low, high):\n    if root is None:\n        return []\n    left = values_between(root.left, low, high) if low < root.value else []\n    right = values_between(root.right, low, high) if root.value < high else []\n    middle = [root.value] if low <= root.value <= high else []\n    return middle + left + right\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The value of the node is added before the values from its left subtree.",
+            "why": "Everything in the left subtree is smaller, so it has to come first in a sorted result.",
+            "hints": [
+              "Trace the first example. Which value is added first, and which one should be?",
+              "In which order do left subtree, node and right subtree give sorted values?",
+              "Add the values from the left subtree first, then the node, then the right subtree."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Leaves out the limits",
+      "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef values_between(root, low, high):\n    if root is None:\n        return []\n    left = values_between(root.left, low, high) if low < root.value else []\n    right = values_between(root.right, low, high) if root.value < high else []\n    middle = [root.value] if low < root.value < high else []\n    return left + middle + right\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "This leaves out values that are equal to `low` or `high`.",
+            "why": "The task says that both limits belong to the range.",
+            "hints": [
+              "What happens with the value `3` if `low` is `3`?",
+              "Which comparison also accepts equal values?",
+              "Use `<=` for both limits."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef values_between(root, low, high):\n    values = []\n\n    def walk(node):\n        if node is None:\n            return\n        walk(node.left)\n        if low <= node.value <= high:\n            values.append(node.value)\n        walk(node.right)\n\n    walk(root)\n    return values\n",
+    "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef values_between(root, low, high):\n    values = []\n    path = []\n    node = root\n    while path or node:\n        while node:\n            path.append(node)\n            node = node.left\n        node = path.pop()\n        if low <= node.value <= high:\n            values.append(node.value)\n        node = node.right\n    return values\n"
+  ]
+}

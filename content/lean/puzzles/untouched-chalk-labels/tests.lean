@@ -1,0 +1,5 @@
+#eval Studylus.check "unmarked [[true,true,false],[true]] [(0,0),(0,0),(1,3)]" (unmarked [[true,true,false],[true]] [(0,0),(0,0),(1,3)]) ([1, 1])
+#eval Studylus.check "unmarked [[false],[],[true]] [(0,0)]" (unmarked [[false],[],[true]] [(0,0)]) ([0, 0, 1])
+#eval Studylus.check "unmarked [] [(0,0)]" (unmarked [] [(0,0)]) ([])
+#eval Studylus.check "unmarked [[true],[true,false,true]] [(1,0),(1,2),(0,0)]" (unmarked [[true],[true,false,true]] [(1,0),(1,2),(0,0)]) ([0, 0])
+#eval Studylus.check "unmarked [[true,true,true]] [(0,1),(0,1),(0,2)]" (unmarked [[true,true,true]] [(0,1),(0,1),(0,2)]) ([1])

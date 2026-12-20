@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/two-distinct-title-edges",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Uneven title edges"
+    }
+  },
+  "examples": [
+    {
+      "expression": "edgeChecks \"xaxbb\" 'x'",
+      "expected": "1"
+    },
+    {
+      "expression": "edgeChecks \"猫猫xx\" '猫'",
+      "expected": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A pair with two marks is counted",
+      "code": "def edgeChecks (title : String) (mark : Char) : Nat :=\n  let cs := title.toList\n  let pairs := (cs.zip cs.reverse).take (cs.length / 2)\n  (pairs.filter fun (a,b) => (a == mark) || (b == mark)).length",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A mark at both ends can add one.",
+            "why": "A counted pair has exactly one mark, not at least one.",
+            "hints": [
+              "Try a title made from two markers.",
+              "Should a pair with two marks contribute?",
+              "The two equality checks must give different answers."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def edgeChecks (title : String) (mark : Char) : Nat :=\n  let cs := title.toList\n  let size := cs.length\n  let counts := cs.zipIdx.foldl (fun (t : Array Nat) (c,i) =>\n    let dist := min i (size - i - 1)\n    if c == mark && dist < t.size then t.modify dist (·+1) else t)\n    (Array.replicate (size / 2) 0)\n  counts.foldl (fun n k => if k == 1 then n+1 else n) 0",
+    "def edgeChecks (title : String) (mark : Char) : Nat :=\n  let rec peel : Nat -> List Char -> Nat\n    | fuel+1, first :: next :: rest =>\n      let remaining := next :: rest\n      let last := remaining.getLast?.getD first\n      let here := if first == mark then (if last != mark then 1 else 0)\n        else (if last == mark then 1 else 0)\n      here + peel fuel remaining.dropLast\n    | _, _ => 0\n  peel title.length title.toList"
+  ]
+}

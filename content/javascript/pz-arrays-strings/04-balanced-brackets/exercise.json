@@ -1,0 +1,70 @@
+{
+  "id": "javascript/pz-arrays-strings/04-balanced-brackets",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Balanced brackets validator"
+    }
+  },
+  "examples": [
+    {
+      "expression": "isBalanced('{a:[1, (2)]}')",
+      "expected": "true"
+    },
+    {
+      "expression": "isBalanced('([)]')",
+      "expected": "false"
+    },
+    {
+      "expression": "isBalanced('((')",
+      "expected": "false"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "'{a:[1, (2)]}'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning true without checking if unclosed brackets remain",
+      "code": "function isBalanced(text) {\n  const match = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n  const stack = [];\n  for (const ch of text) {\n    if (ch === \"(\" || ch === \"[\" || ch === \"{\") {\n      stack.push(ch);\n    } else if (Object.hasOwn(match, ch)) {\n      if (stack.pop() !== match[ch]) return false;\n    }\n  }\n  return true;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Returning `true` unconditionally ignores unclosed brackets still sitting on `stack`.",
+            "why": "Inputs like `\"((\"` never mismatch a closer, yet they are unbalanced.",
+            "hints": [
+              "What is inside `stack` at the end of `isBalanced(\"((\")`?",
+              "When is every opener paired with a closer?",
+              "Return `stack.length === 0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function isBalanced(text) {\n  const pairs = new Map([[\")\", \"(\"], [\"]\", \"[\"], [\"}\", \"{\"]]);\n  const open = new Set([\"(\", \"[\", \"{\"]);\n  const stack = [];\n  for (const ch of text) {\n    if (open.has(ch)) {\n      stack.push(ch);\n    } else if (pairs.has(ch)) {\n      if (stack.pop() !== pairs.get(ch)) return false;\n    }\n  }\n  return stack.length === 0;\n}",
+    "function isBalanced(text) {\n  const stack = [];\n  for (const ch of text) {\n    if (ch === \"(\") stack.push(\")\");\n    else if (ch === \"[\") stack.push(\"]\");\n    else if (ch === \"{\") stack.push(\"}\");\n    else if (ch === \")\" || ch === \"]\" || ch === \"}\") {\n      if (stack.pop() !== ch) return false;\n    }\n  }\n  return stack.length === 0;\n}"
+  ]
+}

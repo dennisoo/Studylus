@@ -1,0 +1,2 @@
+function sealedCut(board, arm) {
+}

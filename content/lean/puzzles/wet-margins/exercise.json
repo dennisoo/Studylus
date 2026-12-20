@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/wet-margins",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Wet margins"
+    }
+  },
+  "examples": [
+    {
+      "expression": "wetMargins [[0,5,0,2,0],[0,3,0,0],[]]",
+      "expected": "[14, 9, 0]"
+    },
+    {
+      "expression": "wetMargins [[6,4],[0,0]]",
+      "expected": "[10, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts the same edge tile twice",
+      "code": "def wetMargins (board : List (List Nat)) : List Nat := \n  board.map fun line =>\n    let positives := line.zipIdx.filter (fun (n,_) => n > 0)\n    match positives.head?,positives.getLast? with\n    | some (a,i),some (b,j) => a*(i+1)+b*(line.length-j)\n    | _,_ => 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Adds both left and right contributions when a row contains only one positive tile.",
+            "why": "When `positives.head?` and `positives.getLast?` refer to the same tile, summing them double-counts it instead of taking only the larger contribution.",
+            "hints": [
+              "Use a row with one positive tile and blank edges on both sides.",
+              "Both edge scans can describe that one tile.",
+              "Keep just the larger contribution when the two positions coincide."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def wetMargins (board : List (List Nat)) : List Nat := \n  let rec margin (line : List Nat) (distance : Nat) : Nat :=\n    match line with\n    | [] => 0\n    | 0 :: rest => margin rest (distance+1)\n    | x :: _ => x*distance\n  board.map fun row =>\n    let a := margin row 1\n    let b := margin row.reverse 1\n    if row.countP (· > 0) <= 1 then max a b else a+b\n",
+    "def wetMargins (board : List (List Nat)) : List Nat := \n  board.map fun row =>\n    let (a,forward,backward) := row.zipIdx.foldl (fun (count,first,right) (v,i) =>\n      if v == 0 then (count,first,right)\n      else (count+1,if count == 0 then v*(i+1) else first,v*(row.length-i)))\n      ((0 : Nat),0,0)\n    if a <= 1 then max forward backward else forward+backward\n"
+  ]
+}

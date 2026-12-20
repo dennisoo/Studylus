@@ -1,0 +1,24 @@
+{
+  "id": "lean/fp-monad-transformers/04-order-matters",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/Ordering-Monad-Transformers/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "The order of the layers",
+      "term": "order of transformers",
+      "termSummary": "`StateT σ (Except ε)` gives `Except ε (α × σ)`: after an error the state is gone, and a `catch` starts again with the state from before the `try`. `ExceptT ε (StateM σ)` gives `Except ε α × σ`: the state survives the error, and a `catch` sees all the changes. Unfold the type to see which one you have, and choose by asking what should happen to the state when a step fails.",
+      "tryPrompt": "In the demo, predict both lines for `risky...` called with 1 instead of 5. Then put the `if` line above the `modify` line in both functions and compare the two stacks again.",
+      "stepNotes": {}
+    }
+  }
+}

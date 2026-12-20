@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/first-jointly-open-label",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "First jointly open label"
+    }
+  },
+  "examples": [
+    {
+      "expression": "openBadge [(2,8),(2,9),(3,4),(2,3)] [2,3] [2,3] [8]",
+      "expected": "some 9"
+    },
+    {
+      "expression": "openBadge [(1,7)] [1] [2] []",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts days when only one list is open",
+      "code": "def openBadge (badges : List (Nat × Nat)) (first second reserved : List Nat) : Option Nat := \n  (badges.find? (fun (day,slot) =>\n    (first.contains day || second.contains day) && !reserved.contains slot)).map Prod.snd\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Accepts a badge whose day appears in only one opening list.",
+            "why": "Using || instead of && allows days that are not open in both lists.",
+            "hints": [
+              "Try an available slot on a day in only one opening list.",
+              "Both opening conditions apply to the same day.",
+              "Separate the two membership checks and require both."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def openBadge (badges : List (Nat × Nat)) (first second reserved : List Nat) : Option Nat := \n  let common := first.filter second.contains\n  let rec browse (records : List (Nat × Nat)) : Option Nat :=\n    match records with\n    | [] => none\n    | (day,slot) :: rest =>\n      if reserved.contains slot then browse rest\n      else if common.contains day then some slot else browse rest\n  browse badges\n",
+    "def openBadge (badges : List (Nat × Nat)) (first second reserved : List Nat) : Option Nat := \n  let possible := first.flatMap fun day =>\n    if second.contains day then\n      badges.zipIdx.filterMap fun ((d,slot),i) =>\n        if d == day && !reserved.contains slot then some (i,slot) else none\n    else []\n  let earliest := possible.foldl (fun (best : Option (Nat × Nat)) (i,s) =>\n    match best with\n    | none => some (i,s)\n    | some (j,t) => if i < j then some (i,s) else some (j,t)) none\n  earliest.map Prod.snd\n"
+  ]
+}

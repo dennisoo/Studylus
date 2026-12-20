@@ -1,0 +1,50 @@
+{
+  "id": "python/kl-dataclasses-errors/07-exam-validate-records",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dataclasses, typing & error handling",
+      "title": "Validate score records"
+    }
+  },
+  "examples": [
+    {
+      "expression": "validate_scores(['Ada:95', 'bad', 'Ben:120', 'Kai:0'])",
+      "expected": "[('Ada', 95), ('Kai', 0)]"
+    },
+    {
+      "expression": "validate_scores([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "lines",
+      "type": "list[str]",
+      "example": "[\"Ada:95\", \"bad\", \"Ben:120\", \"Kai:0\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Unpacking line.split(':') directly without checking parts or ValueError",
+      "code": "def validate_scores(lines):\n    valid = []\n    for line in lines:\n        name, raw = line.split(':')\n        score = int(raw)\n        if 0 <= score <= 100:\n            valid.append((name.strip(), score))\n    return valid",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def validate_scores(lines: list[str]) -> list[tuple[str, int]]:\n    valid: list[tuple[str, int]] = []\n    for line in lines:\n        parts = line.split(':')\n        if len(parts) != 2:\n            continue\n        name = parts[0].strip()\n        if not name:\n            continue\n        try:\n            score = int(parts[1])\n        except ValueError:\n            continue\n        if 0 <= score <= 100:\n            valid.append((name, score))\n    return valid",
+    "def validate_scores(lines: list[str]) -> list[tuple[str, int]]:\n    valid: list[tuple[str, int]] = []\n    for line in lines:\n        if line.count(':') != 1:\n            continue\n        raw_name, raw_score = line.split(':')\n        name = raw_name.strip()\n        try:\n            score = int(raw_score)\n        except ValueError:\n            continue\n        if name and 0 <= score <= 100:\n            valid.append((name, score))\n    return valid"
+  ]
+}

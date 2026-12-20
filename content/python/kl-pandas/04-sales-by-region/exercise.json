@@ -1,0 +1,65 @@
+{
+  "id": "python/kl-pandas/04-sales-by-region",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "packages": ["pandas"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://pandas.pydata.org/docs/user_guide/groupby.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "pandas DataFrames & grouping",
+      "title": "Total sales by region"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sales_by_region([{'region': 'west', 'amount': 12}, {'region': 'east', 'amount': 5}, {'region': 'west', 'amount': 8}])",
+      "expected": "{'east': 5, 'west': 20}"
+    },
+    {
+      "expression": "sales_by_region([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[dict[str, str | int]]",
+      "example": "[{\"region\": \"west\", \"amount\": 12}, {\"region\": \"east\", \"amount\": 5}, {\"region\": \"west\", \"amount\": 8}]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counting rows per region instead of summing amounts",
+      "code": "import pandas as pd\n\ndef sales_by_region(rows):\n    if not rows:\n        return {}\n    df = pd.DataFrame(rows)\n    counts = df.groupby(\"region\")[\"amount\"].count()\n    return {str(k): int(v) for k, v in counts.items()}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`.count()` counts how many rows each region has instead of adding up `amount`.",
+            "why": "Use `.sum()` to add the sales amounts per region.",
+            "hints": [
+              "Compare row counts vs. total `amount` for `'west'` (`12 + 8 == 20`).",
+              "Call the sum aggregation on the grouped column.",
+              "Replace `.count()` with `.sum()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["df.groupby"],
+  "alternatives": [
+    "from collections import defaultdict\n\ndef sales_by_region(rows):\n    totals = defaultdict(int)\n    for row in rows:\n        totals[row[\"region\"]] += row[\"amount\"]\n    return dict(sorted(totals.items()))",
+    "import pandas as pd\n\ndef sales_by_region(rows):\n    if not rows:\n        return {}\n    df = pd.DataFrame(rows)\n    grouped = df.groupby(\"region\", as_index=False)[\"amount\"].sum()\n    return {str(r): int(a) for r, a in zip(grouped[\"region\"], grouped[\"amount\"])}"
+  ]
+}

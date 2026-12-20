@@ -1,0 +1,72 @@
+{
+  "id": "lean/fp-higher-order/07-fix-reverse-fold",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions: map, filter and fold",
+      "title": "Fix the reverse",
+      "updatedNote": "A second solution that really differs from the model solution was added, and List.reverseAux is now forbidden too."
+    }
+  },
+  "examples": [
+    {
+      "expression": "myReverse [1, 2, 3]",
+      "expected": "[3, 2, 1]"
+    },
+    {
+      "expression": "myReverse [5, 6, 7, 8]",
+      "expected": "[8, 7, 6, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rebuilding the list in the same order",
+      "code": "def myReverse (xs : List Nat) : List Nat :=\n  xs.foldr (fun x acc => x :: acc) []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This builds the same list again: `foldr` puts `x` in front of the result for the rest, so the order stays.",
+            "why": "`foldr` combines the last element first and puts each earlier element in front of it. To reverse, the first element has to be put in front first, which is what `foldl` does as it moves from the left.",
+            "hints": [
+              "What does `[1, 2, 3].foldr (fun x acc => x :: acc) []` give?",
+              "Which fold starts with the first element, and which argument of its function is the accumulator?",
+              "Use `foldl` and put the element in front of the accumulator: `fun acc x => x :: acc`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The arguments of foldl in the wrong order",
+      "code": "def myReverse (xs : List Nat) : List Nat :=\n  xs.foldl (fun x acc => x :: acc) []\n",
+      "rule": "type-mismatch"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def myReverse (xs : List Nat) : List Nat :=\n  xs.foldl (fun acc x => [x] ++ acc) []\n",
+    "def myReverse (xs : List Nat) : List Nat :=\n  xs.foldr (fun x acc => acc ++ [x]) []\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.reverse",
+      "List.reverseAux"
+    ]
+  }
+}

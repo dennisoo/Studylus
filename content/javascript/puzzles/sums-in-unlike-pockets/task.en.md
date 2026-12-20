@@ -1,0 +1,3 @@
+`unlikeSeam(values)` takes a list of integers. Try seams from left to right with two positions available on each side. Skip a seam if its nearest left and nearest right values are equal. Otherwise compare the sum of its two left values with the sum of its two right values. Return [seam,direction] for the first seam not skipped, where seam is the zero-based index of the nearest right value and direction is -1 for left smaller, 0 for tied or 1 for left larger. Return an empty array if none qualifies. At most 10,000 values, each between -1,000,000 and 1,000,000.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

@@ -1,0 +1,70 @@
+{
+  "id": "python/syntax-basics/06-exam-count-truthy",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#truth-value-testing"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Count truthy items"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_truthy([0, 1, '', 'a', None])",
+      "expected": "2"
+    },
+    {
+      "expression": "count_truthy([])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[object]",
+      "example": "[0, 1, \"\", \"a\", None]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checking is not None counts 0 and empty strings as truthy",
+      "code": "def count_truthy(values):\n    count = 0\n    for value in values:\n        if value is not None:\n            count += 1\n    return count",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`value is not None` counts `0` and `\"\"` too.",
+            "why": "Python truthiness excludes `None`, `0`, `\"\"`, `False`, and empty containers.",
+            "hints": [
+              "Which values in `[0, 1, \"\", \"a\", None]` should be skipped?",
+              "Use Python truthiness directly instead of checking only `None`.",
+              "Replace `if value is not None:` with `if value:`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_truthy(values):\n    return sum(1 for value in values if value)",
+    "def count_truthy(values):\n    return len([value for value in values if value])"
+  ]
+}

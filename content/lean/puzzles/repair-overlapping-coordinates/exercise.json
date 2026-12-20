@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/repair-overlapping-coordinates",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Repair overlapping coordinates"
+    }
+  },
+  "examples": [
+    {
+      "expression": "applyPanelPatches [[some 1,some 2,some 1]] [(2,0,2,9),(1,0,1,1)]",
+      "expected": "[[some 1, some 1, some 1]]"
+    },
+    {
+      "expression": "applyPanelPatches [[some 3,some 5]] [(0,0,1,5),(0,0,1,7)]",
+      "expected": "[[some 3, some 7]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Validates changes against the old panel",
+      "code": "def applyPanelPatches (board : List (List (Option Nat))) (patches : List (Nat × Nat × Nat × Nat)) : List (List (Option Nat)) := \n  let ordered := patches.mergeSort (fun (a,_,_,_) (b,_,_,_) => a <= b)\n  ordered.foldl (fun (panel : List (List (Option Nat))) (_,r,c,value) =>\n    match board[r]?,panel[r]? with\n    | some original,some row =>\n      let left := (original[c-1]?).join\n      let target := (original[c]?).join\n      if c > 0 && left.isSome && target.isSome && left != target\n      then panel.set r (row.set c (some value)) else panel\n    | _,_ => panel) board\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Checks the target and left neighbor against the original board instead of the updated panel.",
+            "why": "Reading `board[r]?` ignores labels written by earlier patches when deciding whether a later patch applies.",
+            "hints": [
+              "Make the first patch change a cell that the next patch reads.",
+              "Later patches see the changes already applied.",
+              "Validate both labels using the current panel just before the patch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def applyPanelPatches (board : List (List (Option Nat))) (patches : List (Nat × Nat × Nat × Nat)) : List (List (Option Nat)) := Id.run do\n  let priorities := (patches.map (fun (p,_,_,_) => p)).eraseDups.mergeSort (· <= ·)\n  let mut panel := (board.map List.toArray).toArray\n  for p in priorities do\n    for (q,r,c,v) in patches do\n      if p == q && c > 0 then\n        if let some line := panel[r]? then\n          match (line[c-1]?).join,(line[c]?).join with\n          | some a,some b =>\n            if a != b then panel := panel.set! r (line.set! c (some v))\n          | _,_ => pure ()\n  return panel.toList.map Array.toList\n",
+    "def applyPanelPatches (board : List (List (Option Nat))) (patches : List (Nat × Nat × Nat × Nat)) : List (List (Option Nat)) := \n  let tiles := board.zipIdx.flatMap fun (line,r) =>\n    line.zipIdx.filterMap (fun (cell,c) => cell.map (fun v => ((r,c),v)))\n  let order := patches.zipIdx.mergeSort (fun ((p,_,_,_),i) ((q,_,_,_),j) =>\n    p < q || (p == q && i <= j))\n  let updated := order.foldl (fun entries ((_,r,c,v),_) =>\n    if c == 0 then entries else\n      match entries.find? (fun p => p.1 == (r,c-1)), entries.find? (fun p => p.1 == (r,c)) with\n      | some (_,a),some (_,b) =>\n        if a != b then ((r,c),v)::entries.eraseP (fun p => p.1 == (r,c)) else entries\n      | _,_ => entries) tiles\n  board.zipIdx.map fun (line,r) =>\n    line.zipIdx.map (fun (_,c) => (updated.find? (fun p => p.1 == (r,c))).map Prod.snd)\n"
+  ]
+}

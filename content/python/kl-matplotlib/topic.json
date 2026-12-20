@@ -1,0 +1,37 @@
+{
+  "id": "python/kl-matplotlib",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "pillar": "libraries",
+  "packages": [
+    "matplotlib"
+  ],
+  "prerequisites": [
+    "python/kl-numpy"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Matplotlib: draw and read charts",
+      "summary": "Draw line, scatter, bar and histogram charts with Figure and Axes, label them, and read what an Axes object holds. Learn to spot charts that mislead."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-axes",
+    "02b-predict-hist"
+  ],
+  "write": [
+    "03-draw-temperatures",
+    "04-draw-totals",
+    "05-fix-legend"
+  ],
+  "prove": [
+    "06-exam-highlight-limit",
+    "07-exam-two-panels"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/number-bands-by-hand",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Readings higher than vertical neighbors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "vertical_peak_counts('25/13')",
+      "expected": "[2, 0]"
+    },
+    {
+      "expression": "vertical_peak_counts('1//1')",
+      "expected": "[1, 0, 1]"
+    },
+    {
+      "expression": "vertical_peak_counts('3/3')",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'25/13'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts an equal neighbor",
+      "code": "def vertical_peak_counts(grid):\n    if not grid:\n        return []\n    rows = [''] + grid.split('/') + ['']\n    return [sum((j >= len(up) or value >= up[j]) and\n                (j >= len(down) or value >= down[j])\n                for j, value in enumerate(mid))\n            for up, mid, down in zip(rows, rows[1:], rows[2:])]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Equal vertically adjacent digits can count.",
+            "why": "The comparison must be strict.",
+            "hints": [
+              "Try two identical digits one above the other.",
+              "Does 'greater than' include equality?",
+              "Use a strict comparison for each neighbor that exists."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def vertical_peak_counts(grid):\n    from itertools import zip_longest\n\n    if not grid:\n        return []\n    rows = grid.split('/')\n    counts = [0] * len(rows)\n    for column in zip_longest(*rows, fillvalue=''):\n        padded = ('',) + column + ('',)\n        for i, (up, cell, down) in enumerate(zip(padded, padded[1:], padded[2:])):\n            counts[i] += bool(cell and cell > up and cell > down)\n    return counts\n",
+    "def vertical_peak_counts(grid):\n    if not grid:\n        return []\n    rows = grid.split('/')\n    blocked = [set() for _ in rows]\n    for i, (top, bottom) in enumerate(zip(rows, rows[1:])):\n        for j, (top_digit, bottom_digit) in enumerate(zip(top, bottom)):\n            if top_digit <= bottom_digit:\n                blocked[i].add(j)\n            if bottom_digit <= top_digit:\n                blocked[i + 1].add(j)\n    return [len(row) - len(skip) for row, skip in zip(rows, blocked)]\n"
+  ]
+}

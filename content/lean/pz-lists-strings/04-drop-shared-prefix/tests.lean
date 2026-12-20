@@ -1,0 +1,6 @@
+#eval Studylus.check "unshared [] []" (unshared [] []) (([], []))
+#eval Studylus.check "unshared [\"in\"] [\"out\"]" (unshared ["in"] ["out"]) ((["in"], ["out"]))
+#eval Studylus.check "unshared [\"\"] [\"\"]" (unshared [""] [""]) (([], []))
+#eval Studylus.check "unshared [\"x\", \"x\"] [\"x\", \"x\", \"y\"]" (unshared ["x", "x"] ["x", "x", "y"]) (([], ["y"]))
+#eval Studylus.check "unshared [\"a\", \"\"] [\"a\"]" (unshared ["a", ""] ["a"]) (([""], []))
+#eval Studylus.check "unshared [\"k\", \"x\", \"z\"] [\"k\", \"y\", \"z\"]" (unshared ["k", "x", "z"] ["k", "y", "z"]) ((["x", "z"], ["y", "z"]))

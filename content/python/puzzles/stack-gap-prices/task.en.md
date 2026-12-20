@@ -1,0 +1,1 @@
+`valid_exchange_count(first_stack, second_stack)` takes two nonnegative stack heights. An exchange moves three boxes from the first stack to the second. Count nonnegative numbers of exchanges that leave both heights from `2` through `8`, inclusive. The starting heights need not be in that range. Count zero exchanges if it qualifies.

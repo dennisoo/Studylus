@@ -1,0 +1,65 @@
+{
+  "id": "python/kl-pandas/07-exam-top-category",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "packages": ["pandas"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://pandas.pydata.org/docs/user_guide/groupby.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "pandas DataFrames & grouping",
+      "title": "Highest-spending category"
+    }
+  },
+  "examples": [
+    {
+      "expression": "top_category([{'category': 'books', 'amount': 10}, {'category': 'food', 'amount': 15}, {'category': 'books', 'amount': 8}])",
+      "expected": "'books'"
+    },
+    {
+      "expression": "top_category([])",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[dict[str, str | int]]",
+      "example": "[{\"category\": \"books\", \"amount\": 10}, {\"category\": \"food\", \"amount\": 15}, {\"category\": \"books\", \"amount\": 8}]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Picking the single largest row instead of grouping totals by category",
+      "code": "import pandas as pd\n\ndef top_category(rows):\n    if not rows:\n        return None\n    df = pd.DataFrame(rows)\n    best = df.sort_values(by=[\"amount\", \"category\"], ascending=[False, True]).iloc[0]\n    return str(best[\"category\"])",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Sorting raw rows picks `'food'` (`15`) instead of summing `'books'` (`10 + 8 = 18`).",
+            "why": "Aggregate amounts per category with `.groupby(...)` before finding the maximum.",
+            "hints": [
+              "Compare the largest single row (`15` for `'food'`) with the category sum (`18` for `'books'`).",
+              "Group by `'category'` and sum `'amount'` first.",
+              "Sort the grouped Series by `(-total, category)` and return the first category."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from collections import defaultdict\n\ndef top_category(rows):\n    if not rows:\n        return None\n    totals = defaultdict(int)\n    for row in rows:\n        totals[row[\"category\"]] += row[\"amount\"]\n    return min(totals, key=lambda cat: (-totals[cat], cat))",
+    "import pandas as pd\n\ndef top_category(rows):\n    if not rows:\n        return None\n    df = pd.DataFrame(rows)\n    grouped = df.groupby(\"category\", as_index=False)[\"amount\"].sum()\n    ordered = grouped.sort_values([\"amount\", \"category\"], ascending=[False, True])\n    return str(ordered.iloc[0][\"category\"])"
+  ]
+}

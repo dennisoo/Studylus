@@ -1,0 +1,1 @@
+`keptMarks events` returns the original indices in `events` of marks still present after all events. `Sum.inl color` adds a mark. `Sum.inr color` removes the latest still-present mark of that color, or does nothing if there is none. Return indices in increasing order, starting at zero.

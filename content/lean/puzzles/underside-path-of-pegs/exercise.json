@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/underside-path-of-pegs",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Underside path of pegs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "undersidePaths ['a','b','c'] [(0,1),(2,1)] ['a','b','c'] [0,2,5]",
+      "expected": "[some 0, some 1, none]"
+    },
+    {
+      "expression": "undersidePaths ['a'] [] [] [0,9]",
+      "expected": "[some 0, some 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets a path travel backward more than once",
+      "code": "def undersidePaths (letters : List Char) (edges : List (Nat × Nat)) (pattern : List Char) (starts : List Nat) : List (Option Nat) := \n  let n := letters.length\n  let forward := fun i => (edges.filterMap (fun (a,b) => if a == i && b < n then some b else none)).eraseDups\n  let backward := fun i => (edges.filterMap (fun (a,b) => if b == i && a < n then some a else none)).eraseDups\n  let rec follow (remaining : List Char) (i : Nat) : Option Nat :=\n    match remaining with\n    | [] => some 0\n    | ch :: rest =>\n      match letters[i]? with\n      | none => none\n      | some here =>\n        let cost := if here == ch then 0 else 1\n        if rest.isEmpty then some cost else\n          let yes := (forward i).filterMap (fun j => follow rest j)\n          let no := (backward i).filterMap (fun j => follow rest j)\n          (yes++no).min?.map (·+cost)\n  starts.map (fun i => follow pattern i)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "Allows a path to traverse edges backward more than once.",
+            "why": "The recursive search always explores backward edges without tracking whether the single allowed reverse move has already been used.",
+            "hints": [
+              "Try three pegs where matching the full pattern would require two reversals.",
+              "Using a backward link once changes later available moves.",
+              "Track whether a previous move already used the reverse allowance."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def undersidePaths (letters : List Char) (edges : List (Nat × Nat)) (pattern : List Char) (starts : List Nat) : List (Option Nat) := \n  let n := letters.length\n  let forward := fun i => (edges.filterMap (fun (a,b) => if a == i && b < n then some b else none)).eraseDups\n  let backward := fun i => (edges.filterMap (fun (a,b) => if b == i && a < n then some a else none)).eraseDups\n  let rec follow (remaining : List Char) (i : Nat) (allow : Bool) : Option Nat :=\n    match remaining with\n    | [] => some 0\n    | ch :: rest =>\n      match letters[i]? with\n      | none => none\n      | some here =>\n        let cost := if here == ch then 0 else 1\n        if rest.isEmpty then some cost else\n          let yes := (forward i).filterMap (fun j => follow rest j allow)\n          let no := if allow then (backward i).filterMap (fun j => follow rest j false) else []\n          (yes++no).min?.map (·+cost)\n  starts.map (fun i => follow pattern i true)\n",
+    "def undersidePaths (letters : List Char) (edges : List (Nat × Nat)) (pattern : List Char) (starts : List Nat) : List (Option Nat) := \n  let n := letters.length\n  let forward := fun i => (edges.filterMap (fun (a,b) => if a == i && b < n then some b else none)).eraseDups\n  let backward := fun i => (edges.filterMap (fun (a,b) => if b == i && a < n then some a else none)).eraseDups\n  match pattern with\n  | [] => starts.map (fun _ => some 0)\n  | initial :: rest =>\n    starts.map fun i =>\n      (letters[i]?).bind fun first =>\n        let final := rest.foldl (fun (states : List (Nat × Bool × Nat)) ch =>\n          let expanded := states.flatMap fun (p,spent,cost) =>\n            let ordinary := (forward p).map (fun q => (q,spent))\n            let reverse := if spent then [] else (backward p).map (fun q => (q,true))\n            (ordinary++reverse).filterMap fun (q,used) =>\n              (letters[q]?).map (fun v => (q,used,cost + if v == ch then 0 else 1))\n          let next := expanded.foldl (fun chosen (p,mode,cost) =>\n            let same := fun (v,s,_) => p == v && mode == s\n            let previous := (chosen.find? same).map (fun (_,_,n) => n)\n            if previous.all (fun old => cost < old) then (p,mode,cost)::chosen.eraseP same else chosen)\n            ([] : List (Nat × Bool × Nat))\n          next) [(i,false,if first == initial then 0 else 1)]\n        (final.map (fun (_,_,fee) => fee)).min?\n"
+  ]
+}

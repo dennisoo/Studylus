@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/scoop-by-list-watermark",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Scoop by list watermark"
+    }
+  },
+  "examples": [
+    {
+      "expression": "watermarkHits [-3,0,4,-1,2]",
+      "expected": "2"
+    },
+    {
+      "expression": "watermarkHits [1,-5,2,6]",
+      "expected": "1"
+    },
+    {
+      "expression": "watermarkHits [0,0,7]",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows equal readings to count",
+      "code": "def watermarkHits (readings : List Int) : Nat :=\n  let (_, total) := readings.foldl (fun (previous, count) current =>\n    if current == 0 then (previous, count)\n    else\n      let hit := previous.any (fun n => current ≥ Int.ofNat n)\n      (some current.natAbs, if hit then count + 1 else count)) ((none, 0) : Option Nat × Nat)\n  total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Allows equal readings to count.",
+            "why": "The comparison is inclusive even though only a strict increase qualifies.",
+            "hints": [
+              "Try a reading equal to the absolute previous value.",
+              "Does equal qualify as strictly greater?",
+              "Use a strict comparison against the saved absolute value."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def watermarkHits (readings : List Int) : Nat :=\n  let signals := readings.filter (· != 0)\n  (signals.zip (signals.drop 1)).countP (fun (a, b) => b > Int.ofNat a.natAbs)\n",
+    "def watermarkHits (readings : List Int) : Nat :=\n  (readings.zipIdx).countP fun (value, index) =>\n    if value ≤ 0 then false\n    else\n      let previous := ((readings.take index).reverse).find? (· != 0)\n      previous.any (fun p => p.natAbs < value.toNat)\n"
+  ]
+}

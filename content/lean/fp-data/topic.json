@@ -1,0 +1,35 @@
+{
+  "id": "lean/fp-data",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Modelling data: structures and inductive types",
+      "summary": "Group values with structures, describe \"one of several shapes\" with inductive types, and take them apart with match. Lean checks that every case is handled."
+    }
+  },
+  "understand": [
+    "01-structures",
+    "02-inductive-types"
+  ],
+  "predict": [
+    "02a-predict-update",
+    "02b-predict-arm-order"
+  ],
+  "write": [
+    "03-parcel-cost",
+    "04-shipping-fee",
+    "05-fix-add-weight",
+    "05a-weekday-numbers",
+    "05b-canteen-card",
+    "05c-bike-rental"
+  ],
+  "prove": [
+    "06-exam-shape-area",
+    "07-exam-split-evenly",
+    "07a-exam-ticket-order"
+  ]
+}

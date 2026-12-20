@@ -1,0 +1,24 @@
+{
+  "id": "javascript/syntax-control-flow/02b-predict-switch",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/switch"
+  ],
+  "expectedOutput": "group-1\ngroup-2\n",
+  "i18n": {
+    "en": {
+      "title": "switch fall-through vs. break",
+      "explanation": "`case \"a\":` falls through intentionally into `case \"b\":` and returns `\"group-1\"`. `case \"c\":` returns `\"group-2\"`."
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "intermediate/recursion/04-sum-recursive",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["intermediate"],
+  "constraints": {
+    "requireRecursion": "sum_recursive"
+  },
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists",
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Sum a list recursively"
+    }
+  },
+  "examples": [
+    { "expression": "sum_recursive([3, 7, -2])", "expected": "8" },
+    { "expression": "sum_recursive([])", "expected": "0" }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, 7, -2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using a loop or built-in sum() instead of recursion",
+      "code": "def sum_recursive(numbers):\n    return sum(numbers)\n",
+      "rule": "recursion-required"
+    },
+    {
+      "label": "Missing the empty-list base case raises IndexError",
+      "code": "def sum_recursive(numbers):\n    return numbers[0] + sum_recursive(numbers[1:])\n",
+      "rule": "item-of-empty-list"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sum_recursive(numbers):\n    if len(numbers) == 0:\n        return 0\n    return numbers[0] + sum_recursive(numbers[1:])\n",
+    "def sum_recursive(numbers):\n    def walk(index):\n        if index >= len(numbers):\n            return 0\n        return numbers[index] + walk(index + 1)\n    return walk(0)\n"
+  ]
+}

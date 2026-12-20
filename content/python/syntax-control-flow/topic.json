@@ -1,0 +1,34 @@
+{
+  "id": "python/syntax-control-flow",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "i18n": {
+    "en": {
+      "title": "Control flow & iteration",
+      "summary": "elif, conditional expressions, range(), enumerate(), zip(), and for...else."
+    }
+  },
+  "understand": [
+    "01-overview"
+  ],
+  "predict": [
+    "02a-predict-zip-enumerate",
+    "02b-predict-for-else"
+  ],
+  "write": [
+    "03-sum-step",
+    "04-pair-sums",
+    "05-fix-enumerate-start"
+  ],
+  "prove": [
+    "06-exam-first-negative",
+    "07-exam-format-pairs"
+  ]
+}

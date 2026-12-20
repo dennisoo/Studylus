@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/folded-line-credit",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Folded line credit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "accepted_lines([' a', '', 'b'], 2)",
+      "expected": "['b']"
+    },
+    {
+      "expression": "accepted_lines([' a', 'b', 'c'], 2)",
+      "expected": "['b']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "lines",
+      "type": "list[str]",
+      "example": "[' a', '', 'b']"
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Consumes the leading-space credit on a blank line",
+      "code": "def accepted_lines(lines, width):\n    out = []\n    earns = False\n    for line in lines:\n        trimmed = line.strip(' ')\n        if not trimmed:\n            earns = False\n            continue\n        if len(trimmed) + earns >= width:\n            out.append(trimmed)\n        earns = line.startswith(' ')\n    return out\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Consumes the leading-space credit on a blank line.",
+            "why": "Blank lines are skipped rather than consuming the saved credit.",
+            "hints": [
+              "Put an empty line between a folded line and the next nonempty line.",
+              "Which lines use up the previous credit?",
+              "Skip empty lines before changing credit."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def accepted_lines(lines, width):\n    usable = [(line.strip(' '), line.startswith(' ')) for line in lines]\n    usable = [(trimmed, indented) for trimmed, indented in usable if trimmed]\n    carry = [False] + [indented for _, indented in usable]\n    return [\n        trimmed for (trimmed, _), extra in zip(usable, carry)\n        if extra + len(trimmed) >= width\n    ]\n",
+    "def accepted_lines(lines, width):\n    content = [(i, line.strip(' ')) for i, line in enumerate(lines) if line.strip(' ')]\n    accepted = {i for i, trimmed in content if len(trimmed) >= width}\n    for (earlier, _), (i, trimmed) in zip(content, content[1:]):\n        if lines[earlier].startswith(' ') and len(trimmed) == width - 1:\n            accepted.add(i)\n    return [trimmed for i, trimmed in content if i in accepted]\n"
+  ]
+}

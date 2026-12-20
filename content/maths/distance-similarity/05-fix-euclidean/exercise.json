@@ -1,0 +1,120 @@
+{
+  "id": "maths/distance-similarity/05-fix-euclidean",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "constraints": {
+    "forbiddenImports": [
+      "numpy",
+      "scipy",
+      "sklearn"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/math.html#math.dist",
+    "https://docs.python.org/3/library/math.html#math.sqrt",
+    "https://scikit-learn.org/stable/modules/metrics.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Distance and similarity",
+      "title": "Fix the straight line"
+    }
+  },
+  "examples": [
+    {
+      "expression": "euclidean([1, 1], [4, 5])",
+      "expected": "5.0"
+    },
+    {
+      "expression": "euclidean([0], [-3])",
+      "expected": "3.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "p",
+      "type": "list[float]",
+      "example": "[1, 1]"
+    },
+    {
+      "name": "q",
+      "type": "list[float]",
+      "example": "[4, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No square root at all",
+      "code": "def euclidean(p, q):\n    if len(p) != len(q):\n        raise ValueError(\"different number of coordinates\")\n    return sum((a - b) ** 2 for a, b in zip(p, q))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The sum of the squares is returned as it is.",
+            "why": "That is the squared distance: 25 for the points `[1, 1]` and `[4, 5]`. Pythagoras takes the root of the sum.",
+            "hints": [
+              "What does `euclidean([1, 1], [4, 5])` return? What should it be?",
+              "Which step of Pythagoras comes after adding up?",
+              "Wrap the sum in `math.sqrt`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Wrong bracket",
+      "code": "import math\n\n\ndef euclidean(p, q):\n    if len(p) != len(q):\n        raise ValueError(\"different number of coordinates\")\n    return math.sqrt(sum(a - b ** 2 for a, b in zip(p, q)))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`a - b ** 2` squares only `b`.",
+            "why": "Powers are evaluated before the subtraction. The difference needs brackets: `(a - b) ** 2`. Without them the sum can even become negative, and `math.sqrt` fails.",
+            "hints": [
+              "Try `euclidean([5, 0], [1, 0])`.",
+              "In which order does Python calculate `a - b ** 2`?",
+              "Write `(a - b) ** 2`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Takes the root per coordinate",
+      "code": "import math\n\n\ndef euclidean(p, q):\n    if len(p) != len(q):\n        raise ValueError(\"different number of coordinates\")\n    return sum(math.sqrt((a - b) ** 2) for a, b in zip(p, q))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The square root is taken inside the sum.",
+            "why": "`sqrt(x * x)` is just the size of `x`, so this adds up the absolute differences: the Manhattan distance, 7 instead of 5.",
+            "hints": [
+              "Compare the result for `[1, 1]` and `[4, 5]` with 5.",
+              "Take the root of 9 and of 16 separately, and then of 25. What differs?",
+              "Add the squares first, then take one root of the whole sum."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import math\n\n\ndef euclidean(p, q):\n    return math.dist(p, q)\n",
+    "def euclidean(p, q):\n    if len(p) != len(q):\n        raise ValueError(\"different number of coordinates\")\n    return sum((a - b) ** 2 for a, b in zip(p, q)) ** 0.5\n"
+  ]
+}

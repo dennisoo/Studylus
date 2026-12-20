@@ -1,0 +1,1 @@
+Each helper is called with a start value that is not the usual one. Write what each `#eval` shows, one line per `#eval`. Ask what the helper returns in general: the accumulator combined with the answer for the list.

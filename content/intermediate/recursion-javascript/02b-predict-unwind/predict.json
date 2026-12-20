@@ -1,0 +1,24 @@
+{
+  "id": "intermediate/recursion-javascript/02b-predict-unwind",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion"
+  ],
+  "expectedOutput": "down 3\ndown 2\nbase 1\nup 2\nup 3\n",
+  "i18n": {
+    "en": {
+      "title": "Work before and after the recursive call",
+      "explanation": "`down` runs on the way into deeper calls (`3`, then `2`), `base 1` runs at the base case, and `up` runs as the waiting calls resume in reverse order (`2`, then `3`)."
+    }
+  }
+}

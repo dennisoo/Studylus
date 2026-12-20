@@ -1,0 +1,294 @@
+{
+  "syntax-error": {
+    "what": "Python stopped reading the code here: {detail}.",
+    "why": "Python reads the whole file before it runs anything. With a syntax error, not a single line runs.",
+    "hints": [
+      "The cause can also be on the line before.",
+      "Look for a missing colon, bracket or quote, and for indentation that does not line up.",
+      "Compare the line with a pattern you know, for example `for item in items:` followed by an indented block."
+    ],
+    "source": "https://docs.python.org/3/tutorial/errors.html#syntax-errors"
+  },
+  "function-missing": {
+    "what": "There is no function named `{detail}`.",
+    "why": "The tests call your function by exactly this name. Upper and lower case matter.",
+    "hints": [
+      "Compare the name in your code with the name in the task.",
+      "The function has to start at the left edge, not inside another function.",
+      "The first line of the function starts with `def {detail}(`."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  },
+  "empty-function": {
+    "what": "This function does not do anything yet.",
+    "why": "`pass` does nothing. A function without `return` gives back `None`.",
+    "hints": [
+      "Solve the first example on paper. Which steps did you take?",
+      "Which value do you have to remember while you go through the list?",
+      "Create that variable, update it in a loop and return it at the end."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#pass-statements"
+  },
+  "print-instead-of-return": {
+    "what": "This function prints a value but never returns one.",
+    "why": "`print` only shows text on the screen. The caller gets the value after `return`, and without `return` that is `None`.",
+    "hints": [
+      "Who needs the result: the person at the screen or the code that calls the function?",
+      "Look at this `print`. What should happen with the value instead?",
+      "Use `return` with the finished result, once, at the end of the function."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  },
+  "missing-return": {
+    "what": "This function never returns a value.",
+    "why": "A function without a `return` value gives back `None`, no matter what it has calculated.",
+    "hints": [
+      "Your result exists only inside the function. How does it get out?",
+      "Which variable holds the finished result at the end?",
+      "Add `return` with the finished result as the last line of the function, outside of any loop."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  },
+  "item-of-empty-list": {
+    "what": "This line asks for an item of an empty list.",
+    "why": "An empty list has no items, so every position is out of range and Python raises an `IndexError`.",
+    "hints": [
+      "Which test fails, and what does its list look like?",
+      "What should the function return for `[]`? Does your code get that far?",
+      "Begin with a value that fits the empty list, instead of the first item. Then the loop can handle every item."
+    ],
+    "source": "https://docs.python.org/3/library/exceptions.html#IndexError"
+  },
+  "runtime-error": {
+    "what": "The code stopped here with `{detail}`.",
+    "why": "Python raises an error when it cannot carry out a line. Nothing catches the error here, so the code ends without a result.",
+    "hints": [
+      "Read the error message closely. It names the kind of problem.",
+      "Look at the values of the variables just before this line. The Steps tab shows them.",
+      "Check whether each variable in this line has the type and value you expect."
+    ],
+    "source": "https://docs.python.org/3/tutorial/errors.html#exceptions"
+  },
+  "wrong-start": {
+    "what": "This start value leads to a wrong result.",
+    "why": "Everything that follows builds on the start value. If the list is empty, it may even be the final result.",
+    "hints": [
+      "What should the result be when there are no items?",
+      "Go through the first round of the loop with this start value. Is the result still right?",
+      "Pick the value that changes nothing: `0` when you add, `1` when you multiply. If it is a position in a list, the first item is at `0`."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  },
+  "wrong-boundary": {
+    "what": "This comparison treats the boundary value the wrong way.",
+    "why": "`>` and `<` leave out the boundary value itself, `>=` and `<=` include it.",
+    "hints": [
+      "Which value lies exactly on the boundary?",
+      "Read the task again: does that value count or not?",
+      "Switch between the comparison with `=` and the one without."
+    ],
+    "source": "https://docs.python.org/3/library/stdtypes.html#comparisons"
+  },
+  "range-skips-item": {
+    "what": "This `range` leaves out an item.",
+    "why": "`range(n)` starts at `0` and already stops before `n`. The positions of a list work the same way.",
+    "hints": [
+      "Write down the positions this `range` produces for a list with three items.",
+      "Is the first or the last position missing?",
+      "For all positions of a list, `range(len(items))` is enough."
+    ],
+    "source": "https://docs.python.org/3/library/stdtypes.html#range"
+  },
+  "early-return": {
+    "what": "This `return` ends the function inside the loop.",
+    "why": "`return` leaves the whole function at once, so the loop does not get to the remaining items.",
+    "hints": [
+      "How many rounds does the loop manage before the function ends?",
+      "When is the result really finished?",
+      "Move the `return` behind the loop, to the same indentation as the `for` or `while`."
+    ],
+    "source": "https://docs.python.org/3/reference/simple_stmts.html#the-return-statement"
+  },
+  "no-print": {
+    "what": "Your program does not show anything.",
+    "why": "A program only puts text on the screen with `print()`. Without it, the values stay inside the program.",
+    "hints": [
+      "Look at the expected output of a failed test. What should appear on the screen?",
+      "Which value or text belongs on the screen, and in which order?",
+      "Add a line like `print(result)` after the line that calculates the result."
+    ],
+    "source": "https://docs.python.org/3/library/functions.html#print"
+  },
+  "input-not-converted": {
+    "what": "The value from `input()` is still text, but the program calculates with it.",
+    "why": "`input()` always returns a string, even when someone types digits. `\"3\" + \"4\"` gives `\"34\"`, and comparing text with a number raises a `TypeError`.",
+    "hints": [
+      "What type does the value from `input()` have? The Steps tab shows it with quotes.",
+      "The program needs a number here, not text that looks like one.",
+      "Put `{detail}` around the call to `input(...)`, so that the typed text becomes a number right away."
+    ],
+    "source": "https://docs.python.org/3/library/functions.html#input"
+  },
+  "str-plus-number": {
+    "what": "This line joins text and a number with `+`.",
+    "why": "`+` only joins text with text. With a number on one side, Python raises a `TypeError` instead of guessing.",
+    "hints": [
+      "Which part of this line is a number?",
+      "The number first has to become text.",
+      "Use `str(number)`, or let `print` do the work: `print(\"Total:\", number)` puts a space between its values."
+    ],
+    "source": "https://docs.python.org/3/library/stdtypes.html#str"
+  },
+  "range-stop-excluded": {
+    "what": "This `range` stops one number too early.",
+    "why": "`range` never includes its end value: `range(1, 4)` gives `1`, `2` and `3`.",
+    "hints": [
+      "Write down the numbers this `range` produces. Is the last one there?",
+      "Which number has to be the last one in the loop?",
+      "Use one more than the last number you need as the end value, for example `range(1, n + 1)`."
+    ],
+    "source": "https://docs.python.org/3/library/stdtypes.html#range"
+  },
+  "reset-in-loop": {
+    "what": "This line sets the start value again in every round of the loop.",
+    "why": "Everything inside the loop runs once per round. So the value collected so far is thrown away each time, and only the last round counts.",
+    "hints": [
+      "Go through two rounds of the loop. What is the value after the second round?",
+      "How often should the start value be set?",
+      "Move this line in front of the loop, so it runs only once."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  },
+  "endless-loop": {
+    "what": "This loop was still running when the time limit was reached.",
+    "why": "A `while` loop ends when its condition becomes false, or when something like `break` or `return` leaves it. A `for` loop ends when there are no items left.",
+    "hints": [
+      "What has to happen so that this loop ends?",
+      "Look at the variables the loop depends on. Do they change in every round?",
+      "Make sure that each round brings the loop closer to its end, for example by increasing a counter. Do not add items to a list while you loop over it."
+    ],
+    "source": "https://docs.python.org/3/reference/compound_stmts.html#the-while-statement"
+  },
+  "index-loop": {
+    "what": "This works, but the detour through the position is not needed.",
+    "why": "A `for` loop can take the items directly from a list. That is shorter, and no position can be wrong.",
+    "hints": [
+      "What do you use the position for?",
+      "You only need the item itself.",
+      "Write `for item in items:` and use `item`."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  },
+  "too-many-steps": {
+    "what": "This works, but it needs many more steps when the input gets longer.",
+    "why": "The number of executed lines grows much faster than in the sample solution. You only notice that with long input.",
+    "hints": [
+      "Is there work that your code repeats for every item?",
+      "Can you keep an intermediate result instead of calculating it again?",
+      "Try to look at each item only once."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  },
+  "direct-loop": {
+    "what": "Clean: the loop goes directly over the items.",
+    "why": "There is no position to keep track of, so no position can be wrong.",
+    "hints": [],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  },
+  "uses-library": {
+    "what": "Well chosen: `{detail}` is made for this job.",
+    "why": "It comes with Python. The code stays short, and others understand it at a glance.",
+    "hints": [],
+    "source": "https://docs.python.org/3/library/index.html"
+  },
+  "F401": {
+    "what": "This import is not used.",
+    "why": "Readers look for the place where it is needed and find none.",
+    "hints": [
+      "Search for the name in the rest of your code.",
+      "Did you plan to use it, or is it left over?",
+      "If nothing needs it, delete the import."
+    ],
+    "source": "https://docs.astral.sh/ruff/rules/unused-import/"
+  },
+  "F632": {
+    "what": "This compares with a fixed value by using `is`.",
+    "why": "`is` asks whether both sides are the very same object. `==` asks whether the values are equal, and that is what matters here.",
+    "hints": [
+      "Do you want to know \"same object\" or \"same value\"?",
+      "Two equal values can be two different objects.",
+      "Use `==` instead of `is`, or `!=` instead of `is not`."
+    ],
+    "source": "https://docs.astral.sh/ruff/rules/is-literal/"
+  },
+  "F821": {
+    "what": "This name is not defined anywhere: {detail}.",
+    "why": "Python can only use a name after it has been given a value. Otherwise this line raises a `NameError`.",
+    "hints": [
+      "Compare the spelling with the places where you create your variables.",
+      "Is it meant to be text? Then it needs quotes.",
+      "Use the right name, or give the variable a value first."
+    ],
+    "source": "https://docs.astral.sh/ruff/rules/undefined-name/"
+  },
+  "F841": {
+    "what": "This variable gets a value, but nothing uses it: {detail}.",
+    "why": "Sometimes the line is just left over. It can also be a hint that a step is missing or a name is misspelled.",
+    "hints": [
+      "Where did you want to use this variable?",
+      "Compare the spelling with similar names nearby.",
+      "Use the variable, or remove it if nothing needs it."
+    ],
+    "source": "https://docs.astral.sh/ruff/rules/unused-variable/"
+  },
+  "E711": {
+    "what": "Comparisons with `None` should use `is`.",
+    "why": "There is only one `None`. `is None` asks exactly for it, while classes can change what `==` does.",
+    "hints": [
+      "Which comparison asks for the very same object?",
+      "`==` compares values, `is` compares objects.",
+      "Write `is None` or `is not None`."
+    ],
+    "source": "https://docs.astral.sh/ruff/rules/none-comparison/"
+  },
+  "B006": {
+    "what": "This default value is shared between calls.",
+    "why": "Python creates the default once, when it defines the function. If a call changes it, the next call starts with the changed value.",
+    "hints": [
+      "What does the default contain after the first call has changed it?",
+      "You need a new object in every call.",
+      "Use `None` as the default and create the list or dictionary inside the function."
+    ],
+    "source": "https://docs.astral.sh/ruff/rules/mutable-argument-default/"
+  },
+  "forbidden-shortcut": {
+    "what": "This line uses `{detail}`, which this task asks you not to use.",
+    "why": "The goal here is to practise building the logic yourself instead of calling a built-in shortcut.",
+    "hints": [
+      "Read the task restriction again to see which shortcut is off limits.",
+      "Look at the line using `{detail}` and think how a simple loop would do the same work.",
+      "Build the result step by step in a loop or new list instead of `{detail}`."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  },
+  "recursion-required": {
+    "what": "`{detail}` solves this without calling itself.",
+    "why": "This task practises recursion, where the function breaks a problem down by calling `{detail}` on a smaller input.",
+    "hints": [
+      "Identify the simplest input (the base case) that can return an answer right away.",
+      "How can the answer for a larger input be built from the result of `{detail}` on a smaller input?",
+      "Replace the loop with a base-case check followed by a recursive call to `{detail}`."
+    ],
+    "source": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  },
+  "missing-base-case": {
+    "what": "`{detail}` keeps calling itself until Python runs out of call stack (`RecursionError`).",
+    "why": "Every recursive function needs a base case that returns directly without making another recursive call, and each step must move closer to that base case.",
+    "hints": [
+      "Trace a tiny input such as `0` or `1` in your head. When does `{detail}` stop calling itself?",
+      "Check whether the base-case condition can actually be reached from the recursive calls.",
+      "Add (or fix) an `if` check at the top of `{detail}` that returns directly for the base case, and make sure the recursive call passes a smaller input."
+    ],
+    "source": "https://docs.python.org/3/library/exceptions.html#RecursionError"
+  }
+}

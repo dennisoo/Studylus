@@ -1,0 +1,89 @@
+{
+  "id": "intermediate/strategies/03-most-meetings",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/greedyalgo.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "One room, many meetings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "most_meetings([[9, 12], [10, 11], [13, 15], [12, 14], [11, 13]])",
+      "expected": "3"
+    },
+    {
+      "expression": "most_meetings([])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "meetings",
+      "type": "list[list[int]]",
+      "example": "[[9, 12], [10, 11], [13, 15], [12, 14], [11, 13]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sorts by the start",
+      "code": "def most_meetings(meetings):\n    count = 0\n    free_from = 0\n    for start, end in sorted(meetings):\n        if start >= free_from:\n            count += 1\n            free_from = end\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This takes the meeting that starts first.",
+            "why": "A meeting that starts early can last very long and block all others. What matters is when the room is free again.",
+            "hints": [
+              "What does your function return if one meeting lasts from 1 to 10 and two short ones lie inside that time?",
+              "Which meeting leaves the most time for the others?",
+              "Sort the meetings by their end."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Leaves a gap between meetings",
+      "code": "def most_meetings(meetings):\n    count = 0\n    free_from = 0\n    for start, end in sorted(meetings, key=lambda meeting: meeting[1]):\n        if start > free_from:\n            count += 1\n            free_from = end\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This skips a meeting that starts exactly when the last one ends.",
+            "why": "The task allows this: the room is free again at that moment.",
+            "hints": [
+              "Which meetings can take place if one ends at 2 and the next one starts at 2?",
+              "What does your comparison say if both times are equal?",
+              "Use `>=` instead of `>`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def most_meetings(meetings):\n    count = 0\n    free_from = 0\n    for end, start in sorted([end, start] for start, end in meetings):\n        if start >= free_from:\n            count += 1\n            free_from = end\n    return count\n",
+    "def most_meetings(meetings):\n    count = 0\n    possible = meetings\n    while possible:\n        free_from = min(end for _, end in possible)\n        possible = [meeting for meeting in possible if meeting[0] >= free_from]\n        count += 1\n    return count\n"
+  ]
+}

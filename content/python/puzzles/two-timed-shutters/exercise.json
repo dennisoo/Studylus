@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/two-timed-shutters",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.join"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Two shutters on one clock"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shutters('XXXX')",
+      "expected": "'A.B.'"
+    },
+    {
+      "expression": "shutters('ABAX')",
+      "expected": "'AA.B'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "ticks",
+      "type": "str",
+      "example": "'XXXX'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Loses the previous tie winner",
+      "code": "def shutters(ticks):\n    opened = last = \".\"\n    out = []\n    for key in ticks:\n        if opened != \".\":\n            if key in (opened, \"X\"):\n                opened = \".\"\n        elif key != \".\":\n            other = \"B\" if last == \"A\" else \"A\"\n            opened = other if key == \"X\" else key\n            last = key\n        out.append(opened)\n    return \"\".join(out)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Both-button ties keep reopening A after A closes.",
+            "why": "An X records that both buttons were pressed, not which shutter opened.",
+            "hints": [
+              "Try several presses of both buttons.",
+              "Is the button code always the name of the shutter that opened?",
+              "After opening, save the shutter's name rather than the button code."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shutters(ticks):\n    # States 0 and 1 are closed; their next tie winners differ.\n    # States 2 and 3 have A and B open, respectively.\n    table = {\".\": (0, 1, 2, 3), \"A\": (2, 2, 1, 3),\n             \"B\": (3, 3, 2, 0), \"X\": (2, 3, 1, 0)}\n    state = 0\n    trace = []\n    for key in ticks:\n        state = table[key][state]\n        trace.append(\"..AB\"[state])\n    return \"\".join(trace)\n",
+    "def shutters(ticks):\n    trace = [\".\"] * len(ticks)\n    choice = \"A\"\n    i = 0\n    while i < len(ticks):\n        if ticks[i] == \".\":\n            i += 1\n            continue\n        shutter = choice if ticks[i] == \"X\" else ticks[i]\n        choice = \"B\" if shutter == \"A\" else \"A\"\n        trace[i] = shutter\n        i += 1\n        while i < len(ticks) and ticks[i] not in (shutter, \"X\"):\n            trace[i] = shutter\n            i += 1\n        i += 1\n    return \"\".join(trace)\n"
+  ]
+}

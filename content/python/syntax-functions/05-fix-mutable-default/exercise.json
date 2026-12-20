@@ -1,0 +1,75 @@
+{
+  "id": "python/syntax-functions/05-fix-mutable-default",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arguments & scope",
+      "title": "Fix the shared default list"
+    }
+  },
+  "examples": [
+    {
+      "expression": "append_item('a')",
+      "expected": "['a']"
+    },
+    {
+      "expression": "append_item('b', ['x'])",
+      "expected": "['x', 'b']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "item",
+      "type": "str",
+      "example": "\"b\""
+    },
+    {
+      "name": "target",
+      "type": "list[str] | None",
+      "example": "[\"x\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using [] as default shares one list across calls",
+      "code": "def append_item(item, target=[]):\n    target.append(item)\n    return target",
+      "rule": "known-mistake",
+      "note": {
+        "line": 1,
+        "i18n": {
+          "en": {
+            "what": "Using `target=[]` creates a single list shared by every call that omits `target`.",
+            "why": "Python evaluates default values once at `def` time, so later calls keep seeing items from earlier calls.",
+            "hints": [
+              "Look at the default value in the function header.",
+              "Use `None` as the default placeholder instead of `[]`.",
+              "Set `target=None`, and inside the function run `if target is None: target = []`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def append_item(item, target=None):\n    bucket = [] if target is None else target\n    bucket.append(item)\n    return bucket",
+    "def append_item(item, target=None):\n    if target is None:\n        return [item]\n    target.append(item)\n    return target"
+  ]
+}

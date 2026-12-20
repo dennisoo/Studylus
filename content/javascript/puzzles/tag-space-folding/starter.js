@@ -1,0 +1,2 @@
+function foldLabelSpaces(text) {
+}

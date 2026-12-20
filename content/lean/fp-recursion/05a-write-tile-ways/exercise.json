@@ -1,0 +1,85 @@
+{
+  "id": "lean/fp-recursion/05a-write-tile-ways",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Recursion: recursive data and recursive functions",
+      "title": "Count the ways to tile a path"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tileWays 3",
+      "expected": "3"
+    },
+    {
+      "expression": "tileWays 0",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Says there is no way to cover an empty path",
+      "code": "def tileWays : Nat -> Nat\n  | 0 => 0\n  | 1 => 1\n  | n + 2 => tileWays (n + 1) + tileWays n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This base case gives 0 for the empty path, so every answer built on it is too small.",
+            "why": "An empty path is covered by using no tile, and that is one way. With 0 here, the sums below it start from too little.",
+            "hints": [
+              "How many ways are there to cover a path with 0 cells?",
+              "Doing nothing counts as one way.",
+              "Write `| 0 => 1`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only looks at the case of a short first tile",
+      "code": "def tileWays : Nat -> Nat\n  | 0 => 1\n  | 1 => 1\n  | n + 2 => tileWays (n + 1)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This arm counts only the ways that start with a short tile.",
+            "why": "A path can also start with a long tile, which leaves `n` cells. Both cases have to be added.",
+            "hints": [
+              "How many ways start with a tile of length 2?",
+              "After a long tile, `n` cells are left (the pattern is `n + 2`).",
+              "Add `tileWays n` to the answer."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the case for 1",
+      "code": "def tileWays : Nat -> Nat\n  | 0 => 1\n  | n + 2 => tileWays (n + 1) + tileWays n",
+      "rule": "missing-cases"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tileWays (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | 1 => 1\n  | k + 2 =>\n    let withShort := tileWays (k + 1)\n    let withLong := tileWays k\n    withShort + withLong",
+    "def tileWaysFrom : Nat -> Nat -> Nat -> Nat\n  | 0, a, _ => a\n  | k + 1, a, b => tileWaysFrom k b (a + b)\n\ndef tileWays (n : Nat) : Nat :=\n  tileWaysFrom n 1 1"
+  ]
+}

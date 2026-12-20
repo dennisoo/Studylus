@@ -1,0 +1,93 @@
+{
+  "id": "lean/fp-higher-order/08-exam-my-filter",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions: map, filter and fold",
+      "title": "Write your own filter"
+    }
+  },
+  "examples": [
+    {
+      "expression": "myFilter (fun x => x % 2 == 0) [1, 2, 3, 4]",
+      "expected": "[2, 4]"
+    },
+    {
+      "expression": "myFilter (fun x => x > 5) [9, 1, 7, 3]",
+      "expected": "[9, 7]"
+    },
+    {
+      "expression": "myFilter (fun b => b) [true, false, true]",
+      "expected": "[true, true]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting the empty list",
+      "code": "def myFilter {α : Type} (p : α -> Bool) (xs : List α) : List α :=\n  match xs with\n  | x :: rest => if p x then x :: myFilter p rest else myFilter p rest\n",
+      "rule": "missing-cases"
+    },
+    {
+      "label": "Stopping at the first element that fails",
+      "code": "def myFilter {α : Type} (p : α -> Bool) (xs : List α) : List α :=\n  match xs with\n  | [] => []\n  | x :: rest => if p x then x :: myFilter p rest else []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "As soon as one element fails the test, this throws away the whole rest of the list.",
+            "why": "An element that fails the test must only be left out. The elements after it still have to be looked at, so the `else` case has to continue with the rest.",
+            "hints": [
+              "Try `[1, 2, 3, 4]` with a test that is false for `1`.",
+              "What does the `else` branch return, and what happens to `3` and `4` there?",
+              "In the `else` branch return `myFilter p rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Keeping the elements that fail the test",
+      "code": "def myFilter {α : Type} (p : α -> Bool) (xs : List α) : List α :=\n  match xs with\n  | [] => []\n  | x :: rest => if p x then myFilter p rest else x :: myFilter p rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The two branches are swapped: this keeps the elements for which `p` is `false`.",
+            "why": "`filter p` keeps an element when `p x` is `true`. Here the element is dropped in that case.",
+            "hints": [
+              "Compare the result for `[1, 2, 3, 4]` and an even test with `[2, 4]`.",
+              "Which branch of the `if` puts `x` into the result?",
+              "Put `x :: ...` in the `then` branch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def myFilter {α : Type} (p : α -> Bool) : List α -> List α\n  | [] => []\n  | x :: rest =>\n    if p x then\n      x :: myFilter p rest\n    else\n      myFilter p rest\n",
+    "def myFilter {α : Type} (p : α -> Bool) (xs : List α) : List α :=\n  xs.foldr (fun x acc => if p x then x :: acc else acc) []\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.filter"
+    ]
+  }
+}

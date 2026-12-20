@@ -1,0 +1,105 @@
+{
+  "id": "advanced/ml-classification/03-nearest-label",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "sklearn"
+    ]
+  },
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/neighbors.html#classification"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Classification: predict a group",
+      "title": "Nearest neighbour by hand"
+    }
+  },
+  "examples": [
+    {
+      "expression": "nearest_label([[0, 0], [5, 5]], ['a', 'b'], [4, 4])",
+      "expected": "'b'"
+    },
+    {
+      "expression": "nearest_label([[0, 0], [5, 10]], ['a', 'b'], [4, 0])",
+      "expected": "'a'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "points",
+      "type": "list[list[float]]",
+      "example": "[[0, 0], [5, 5]]"
+    },
+    {
+      "name": "labels",
+      "type": "list[str | int]",
+      "example": "[\"a\", \"b\"]"
+    },
+    {
+      "name": "new_point",
+      "type": "list[float]",
+      "example": "[4, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Looks at x only",
+      "code": "def nearest_label(points, labels, new_point):\n    distances = [abs(x - new_point[0]) for x, y in points]\n    return labels[distances.index(min(distances))]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This compares only the first feature.",
+            "why": "A point can be close in x and far away in y. The distance on the picture uses both features.",
+            "hints": [
+              "Try `[[0, 0], [5, 10]]` with the new point `[4, 0]`. Which point is really closer?",
+              "The squared distance adds a part for x and a part for y.",
+              "Use `(x - new_point[0]) ** 2 + (y - new_point[1]) ** 2`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Takes the farthest point",
+      "code": "def nearest_label(points, labels, new_point):\n    distances = [\n        (x - new_point[0]) ** 2 + (y - new_point[1]) ** 2 for x, y in points\n    ]\n    return labels[distances.index(max(distances))]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`max` finds the largest distance, which is the farthest point.",
+            "why": "The label has to be the one of the closest point.",
+            "hints": [
+              "With two points, which one does your function return for a new point right next to the first?",
+              "You look for the smallest distance, not the largest.",
+              "Replace `max` with `min`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def nearest_label(points, labels, new_point):\n    best_label = labels[0]\n    best_distance = None\n    for point, label in zip(points, labels):\n        distance = (point[0] - new_point[0]) ** 2 + (point[1] - new_point[1]) ** 2\n        if best_distance is None or distance < best_distance:\n            best_distance = distance\n            best_label = label\n    return best_label\n",
+    "def nearest_label(points, labels, new_point):\n    def distance(pair):\n        x, y = pair[0]\n        return (x - new_point[0]) ** 2 + (y - new_point[1]) ** 2\n\n    return min(zip(points, labels), key=distance)[1]\n"
+  ]
+}

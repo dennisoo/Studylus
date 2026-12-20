@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-modularity/04-instances-from-instances",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Synthesis/#instance-synth",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Class-Declarations/#class"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Instances built from instances",
+      "term": "Instance with constraints",
+      "termSummary": "An instance can have constraints: `instance [Cost α] : Cost (List α)` says that lists of anything with a `Cost` have a `Cost`. Lean follows the type from the outside to the inside to build the instance. Classes can have default methods and can extend other classes. For a second behaviour of one type, use a wrapper type instead of a second instance.",
+      "tryPrompt": "Add `instance {α β : Type} [Cost α] [Cost β] : Cost (α × β) where cost p := Cost.cost p.1 + Cost.cost p.2` below the demo and run `#eval Cost.cost (tea, [mug, mug])`. What does Lean need to find for this call?",
+      "stepNotes": {},
+      "simplified": "Instances with the same priority are tried from the most recently declared one; the full rules (priorities, default instances) are in the reference page on instance synthesis. `pp.explicit` is used only to show the hidden arguments."
+    }
+  }
+}

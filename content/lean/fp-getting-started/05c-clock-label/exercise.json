@@ -1,0 +1,85 @@
+{
+  "id": "lean/fp-getting-started/05c-clock-label",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Conditionals/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Getting started: values, types and functions",
+      "title": "Show minutes as hours and minutes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "clockLabel 75",
+      "expected": "\"1:15\""
+    },
+    {
+      "expression": "clockLabel 65",
+      "expected": "\"1:05\""
+    },
+    {
+      "expression": "clockLabel 0",
+      "expected": "\"0:00\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No leading zero for the minutes",
+      "code": "def clockLabel (minutes : Nat) : String :=\n  s!\"{minutes / 60}:{minutes % 60}\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`65` minutes becomes `\"1:5\"` instead of `\"1:05\"`, because a single-digit remainder is not padded.",
+            "why": "`toString 5` is `\"5\"`. The leading `0` has to be added by your code whenever the remainder is below `10`.",
+            "hints": [
+              "What does `clockLabel 65` show?",
+              "Which remainders need a `0` in front?",
+              "Use `if rest < 10 then \"0\" ++ toString rest else toString rest` for the minutes part."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Hours and minutes swapped",
+      "code": "def clockLabel (minutes : Nat) : String :=\n  let hours := minutes % 60\n  let rest := minutes / 60\n  let padded := if rest < 10 then \"0\" ++ toString rest else toString rest\n  s!\"{hours}:{padded}\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`/` and `%` are swapped: `minutes % 60` is the remainder, not the number of whole hours.",
+            "why": "`minutes / 60` drops the remainder and gives the whole hours. `minutes % 60` gives what is left over.",
+            "hints": [
+              "Try `clockLabel 75` by hand. What are `75 / 60` and `75 % 60`?",
+              "Which of the two operators counts how many full hours fit?",
+              "Hours are `minutes / 60`, the rest is `minutes % 60`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def clockLabel (minutes : Nat) : String :=\n  let hours := minutes / 60\n  let rest := minutes - hours * 60\n  if rest < 10 then s!\"{hours}:0{rest}\" else s!\"{hours}:{rest}\"",
+    "def clockLabel (minutes : Nat) : String :=\n  let rest := minutes % 60\n  (toString (minutes / 60)) ++ \":\" ++ (if rest < 10 then \"0\" else \"\") ++ toString rest"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-getting-started/02a-predict-nat-subtraction",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "expectedOutput": "0\n-3\n10\n3\n",
+  "i18n": {
+    "en": {
+      "title": "Subtraction on Nat and Int",
+      "explanation": "On `Nat`, a subtraction that would go below zero gives `0`. So `10 - 4 - 8` is `6 - 8`, which is `0`. On `Int` the result `-3` is allowed. In `10 - (4 - 8)` the bracket is `0` first, so the result is `10`. `7 / 2` drops the remainder and gives `3`."
+    }
+  }
+}

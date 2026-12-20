@@ -1,0 +1,7 @@
+#eval Studylus.check "neededBins 7 5 2" (neededBins 7 5 2) (some 2)
+#eval Studylus.check "neededBins 8 5 2" (neededBins 8 5 2) (none)
+#eval Studylus.check "neededBins 1 1 2" (neededBins 1 1 2) (some 2)
+#eval Studylus.check "neededBins 0 0 0" (neededBins 0 0 0) (some 0)
+#eval Studylus.check "neededBins 1 0 10" (neededBins 1 0 10) (none)
+#eval Studylus.check "neededBins 3 6 1" (neededBins 3 6 1) (some 1)
+#eval Studylus.check "neededBins 2 3 0" (neededBins 2 3 0) (none)

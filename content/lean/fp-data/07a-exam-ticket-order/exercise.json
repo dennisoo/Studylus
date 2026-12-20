@@ -1,0 +1,157 @@
+{
+  "id": "lean/fp-data/07a-exam-ticket-order",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Modelling data: structures and inductive types",
+      "title": "Concert ticket order"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Order.total { seat := Seat.vip, quantity := 2, coupon := some 10 }",
+      "expected": "162"
+    },
+    {
+      "expression": "Order.checkout { seat := Seat.standing, quantity := 0, coupon := none }",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Row 5 counts as a back row",
+      "code": "inductive Seat where\n  | standing\n  | seated (row : Nat)\n  | vip\n  deriving Repr, BEq\n\nstructure Order where\n  seat : Seat\n  quantity : Nat\n  coupon : Option Nat\n  deriving Repr, BEq\n\ndef Seat.price (s : Seat) : Nat :=\n  match s with\n  | .standing => 20\n  | .seated row => if row < 5 then 45 else 35\n  | .vip => 90\n\ndef Order.subtotal (o : Order) : Nat :=\n  o.seat.price * o.quantity\n\ndef Order.discount (o : Order) : Nat :=\n  match o.coupon with\n  | none => 0\n  | some percent => o.subtotal * percent / 100\n\ndef Order.total (o : Order) : Nat :=\n  o.subtotal - o.discount\n\ndef Order.withCoupon (o : Order) (percent : Nat) : Order :=\n  { o with coupon := some percent }\n\ndef Order.checkout (o : Order) : Option Nat :=\n  let badCoupon :=\n    match o.coupon with\n    | some percent => percent > 100\n    | none => false\n  if o.quantity == 0 || badCoupon then none else some o.total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "Row 5 costs 35 instead of 45.",
+            "why": "\"Rows 1 to 5\" includes row 5.",
+            "hints": [
+              "What does `Seat.price (Seat.seated 5)` return?",
+              "Which comparison includes the equal case?",
+              "Use `row <= 5`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Percent is divided first",
+      "code": "inductive Seat where\n  | standing\n  | seated (row : Nat)\n  | vip\n  deriving Repr, BEq\n\nstructure Order where\n  seat : Seat\n  quantity : Nat\n  coupon : Option Nat\n  deriving Repr, BEq\n\ndef Seat.price (s : Seat) : Nat :=\n  match s with\n  | .standing => 20\n  | .seated row => if row <= 5 then 45 else 35\n  | .vip => 90\n\ndef Order.subtotal (o : Order) : Nat :=\n  o.seat.price * o.quantity\n\ndef Order.discount (o : Order) : Nat :=\n  match o.coupon with\n  | none => 0\n  | some percent => o.subtotal * (percent / 100)\n\ndef Order.total (o : Order) : Nat :=\n  o.subtotal - o.discount\n\ndef Order.withCoupon (o : Order) (percent : Nat) : Order :=\n  { o with coupon := some percent }\n\ndef Order.checkout (o : Order) : Option Nat :=\n  let badCoupon :=\n    match o.coupon with\n    | some percent => percent > 100\n    | none => false\n  if o.quantity == 0 || badCoupon then none else some o.total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 25,
+        "i18n": {
+          "en": {
+            "what": "Every coupon gives a discount of 0 (except 100 percent).",
+            "why": "`percent / 100` is a whole-number division and rounds down to 0 for any percent below 100. Multiply first, then divide.",
+            "hints": [
+              "What is `10 / 100` in whole numbers?",
+              "The order of the operations matters for `Nat`.",
+              "Write `o.subtotal * percent / 100`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Discount is added instead of subtracted",
+      "code": "inductive Seat where\n  | standing\n  | seated (row : Nat)\n  | vip\n  deriving Repr, BEq\n\nstructure Order where\n  seat : Seat\n  quantity : Nat\n  coupon : Option Nat\n  deriving Repr, BEq\n\ndef Seat.price (s : Seat) : Nat :=\n  match s with\n  | .standing => 20\n  | .seated row => if row <= 5 then 45 else 35\n  | .vip => 90\n\ndef Order.subtotal (o : Order) : Nat :=\n  o.seat.price * o.quantity\n\ndef Order.discount (o : Order) : Nat :=\n  match o.coupon with\n  | none => 0\n  | some percent => o.subtotal * percent / 100\n\ndef Order.total (o : Order) : Nat :=\n  o.subtotal + o.discount\n\ndef Order.withCoupon (o : Order) (percent : Nat) : Order :=\n  { o with coupon := some percent }\n\ndef Order.checkout (o : Order) : Option Nat :=\n  let badCoupon :=\n    match o.coupon with\n    | some percent => percent > 100\n    | none => false\n  if o.quantity == 0 || badCoupon then none else some o.total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 28,
+        "i18n": {
+          "en": {
+            "what": "A coupon makes the order more expensive.",
+            "why": "The discount is taken off the price.",
+            "hints": [
+              "Is the total with a coupon larger or smaller than the subtotal?",
+              "Which operator takes something away?",
+              "Write `o.subtotal - o.discount`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Coupon replaces the quantity",
+      "code": "inductive Seat where\n  | standing\n  | seated (row : Nat)\n  | vip\n  deriving Repr, BEq\n\nstructure Order where\n  seat : Seat\n  quantity : Nat\n  coupon : Option Nat\n  deriving Repr, BEq\n\ndef Seat.price (s : Seat) : Nat :=\n  match s with\n  | .standing => 20\n  | .seated row => if row <= 5 then 45 else 35\n  | .vip => 90\n\ndef Order.subtotal (o : Order) : Nat :=\n  o.seat.price * o.quantity\n\ndef Order.discount (o : Order) : Nat :=\n  match o.coupon with\n  | none => 0\n  | some percent => o.subtotal * percent / 100\n\ndef Order.total (o : Order) : Nat :=\n  o.subtotal - o.discount\n\ndef Order.withCoupon (o : Order) (percent : Nat) : Order :=\n  { o with quantity := percent }\n\ndef Order.checkout (o : Order) : Option Nat :=\n  let badCoupon :=\n    match o.coupon with\n    | some percent => percent > 100\n    | none => false\n  if o.quantity == 0 || badCoupon then none else some o.total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 31,
+        "i18n": {
+          "en": {
+            "what": "The percentage ends up in the wrong field.",
+            "why": "Each field has its own meaning. The coupon field holds an `Option Nat`.",
+            "hints": [
+              "Which field should change in `withCoupon`?",
+              "The coupon field has type `Option Nat`, so wrap the value.",
+              "Write `{ o with coupon := some percent }`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Checkout accepts an empty order",
+      "code": "inductive Seat where\n  | standing\n  | seated (row : Nat)\n  | vip\n  deriving Repr, BEq\n\nstructure Order where\n  seat : Seat\n  quantity : Nat\n  coupon : Option Nat\n  deriving Repr, BEq\n\ndef Seat.price (s : Seat) : Nat :=\n  match s with\n  | .standing => 20\n  | .seated row => if row <= 5 then 45 else 35\n  | .vip => 90\n\ndef Order.subtotal (o : Order) : Nat :=\n  o.seat.price * o.quantity\n\ndef Order.discount (o : Order) : Nat :=\n  match o.coupon with\n  | none => 0\n  | some percent => o.subtotal * percent / 100\n\ndef Order.total (o : Order) : Nat :=\n  o.subtotal - o.discount\n\ndef Order.withCoupon (o : Order) (percent : Nat) : Order :=\n  { o with coupon := some percent }\n\ndef Order.checkout (o : Order) : Option Nat :=\n  let badCoupon : Bool :=\n    match o.coupon with\n    | some percent => percent > 100\n    | none => false\n  if badCoupon then none else some o.total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 38,
+        "i18n": {
+          "en": {
+            "what": "An order for 0 tickets gets a total of 0.",
+            "why": "An empty order is not a valid order and must give `none`.",
+            "hints": [
+              "What does `checkout` give for quantity 0?",
+              "Both problems lead to `none`.",
+              "Combine them: `o.quantity == 0 || badCoupon`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Checkout accepts a coupon above 100 percent",
+      "code": "inductive Seat where\n  | standing\n  | seated (row : Nat)\n  | vip\n  deriving Repr, BEq\n\nstructure Order where\n  seat : Seat\n  quantity : Nat\n  coupon : Option Nat\n  deriving Repr, BEq\n\ndef Seat.price (s : Seat) : Nat :=\n  match s with\n  | .standing => 20\n  | .seated row => if row <= 5 then 45 else 35\n  | .vip => 90\n\ndef Order.subtotal (o : Order) : Nat :=\n  o.seat.price * o.quantity\n\ndef Order.discount (o : Order) : Nat :=\n  match o.coupon with\n  | none => 0\n  | some percent => o.subtotal * percent / 100\n\ndef Order.total (o : Order) : Nat :=\n  o.subtotal - o.discount\n\ndef Order.withCoupon (o : Order) (percent : Nat) : Order :=\n  { o with coupon := some percent }\n\ndef Order.checkout (o : Order) : Option Nat :=\n  let badCoupon :=\n    match o.coupon with\n    | some _ => false\n    | none => false\n  if o.quantity == 0 || badCoupon then none else some o.total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 36,
+        "i18n": {
+          "en": {
+            "what": "A coupon of 101 percent is accepted.",
+            "why": "Only coupons from 0 to 100 percent make sense.",
+            "hints": [
+              "What does `checkout` give for the coupon `some 101`?",
+              "The `some` arm has to look at the percentage.",
+              "Write `| some percent => percent > 100`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Seat where\n  | standing\n  | seated (row : Nat)\n  | vip\n  deriving Repr, BEq\n\nstructure Order where\n  seat : Seat\n  quantity : Nat\n  coupon : Option Nat\n  deriving Repr, BEq\n\ndef Seat.price (s : Seat) : Nat :=\n  match s with\n  | .standing => 20\n  | .seated row => if row <= 5 then 45 else 35\n  | .vip => 90\n\ndef Order.subtotal (o : Order) : Nat :=\n  o.seat.price * o.quantity\n\ndef Order.discount (o : Order) : Nat :=\n  if let some percent := o.coupon then o.subtotal * percent / 100 else 0\n\ndef Order.total (o : Order) : Nat :=\n  o.subtotal - o.discount\n\ndef Order.withCoupon (o : Order) (percent : Nat) : Order :=\n  { o with coupon := some percent }\n\ndef Order.checkout (o : Order) : Option Nat :=\n  let badCoupon :=\n    match o.coupon with\n    | some percent => percent > 100\n    | none => false\n  if o.quantity == 0 || badCoupon then none else some o.total\n",
+    "inductive Seat where\n  | standing\n  | seated (row : Nat)\n  | vip\n  deriving Repr, BEq\n\nstructure Order where\n  seat : Seat\n  quantity : Nat\n  coupon : Option Nat\n  deriving Repr, BEq\n\ndef Seat.price (s : Seat) : Nat :=\n  match s with\n  | .standing => 20\n  | .seated row => if row <= 5 then 45 else 35\n  | .vip => 90\n\ndef Order.subtotal (o : Order) : Nat :=\n  o.seat.price * o.quantity\n\ndef Order.discount (o : Order) : Nat :=\n  match o.coupon with\n  | none => 0\n  | some percent => o.subtotal * percent / 100\n\ndef Order.total (o : Order) : Nat :=\n  o.subtotal - o.discount\n\ndef Order.withCoupon (o : Order) (percent : Nat) : Order :=\n  { o with coupon := some percent }\n\ndef Order.checkout (o : Order) : Option Nat :=\n  match o.quantity, o.coupon with\n  | 0, _ => none\n  | _, some percent => if percent > 100 then none else some o.total\n  | _, none => some o.total\n"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "python/syntax-basics/07-exam-format-tag",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Format an optional count tag"
+    }
+  },
+  "examples": [
+    {
+      "expression": "format_tag('tasks', 3)",
+      "expected": "'tasks (3)'"
+    },
+    {
+      "expression": "format_tag('tasks', 0)",
+      "expected": "'tasks (empty)'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "name",
+      "type": "str",
+      "example": "\"tasks\""
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting to handle 0 specially",
+      "code": "def format_tag(name, count):\n    return f\"{name} ({count})\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "When `count` is `0`, this returns `\"(0)\"` instead of `\"(empty)\"`.",
+            "why": "The task asks for the word `empty` whenever `count == 0`.",
+            "hints": [
+              "Look at the second example with `0`.",
+              "Check whether `count == 0` before formatting.",
+              "Return `f\"{name} (empty)\"` when `count == 0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def format_tag(name, count):\n    suffix = \"empty\" if count == 0 else count\n    return f\"{name} ({suffix})\"",
+    "def format_tag(name, count):\n    if count == 0:\n        return name + \" (empty)\"\n    return f\"{name} ({count})\""
+  ]
+}

@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("free_places_after_commands([2, 0, -1, -2], 4)", lambda: mod.free_places_after_commands([2, 0, -1, -2], 4), [2, 2, 2, 4])
+    case("free_places_after_commands([1, 3, -1], 4)", lambda: mod.free_places_after_commands([1, 3, -1], 4), [3, 0, 3])
+    case("free_places_after_commands([], 3)", lambda: mod.free_places_after_commands([], 3), [])
+    case("free_places_after_commands([0, -1, -2], 2)", lambda: mod.free_places_after_commands([0, -1, -2], 2), [2, 2, 2])
+    case("free_places_after_commands([3, 1, 1], 3)", lambda: mod.free_places_after_commands([3, 1, 1], 3), [0, 0, 0])
+    case("free_places_after_commands([1, 2, -1, 0, -2], 4)", lambda: mod.free_places_after_commands([1, 2, -1, 0, -2], 4), [3, 1, 3, 3, 4])
+    case("free_places_after_commands([2, 2, -1, 0], 4)", lambda: mod.free_places_after_commands([2, 2, -1, 0], 4), [2, 0, 2, 2])
+    case("free_places_after_commands([1, 2, 0, 0, -2], 4)", lambda: mod.free_places_after_commands([1, 2, 0, 0, -2], 4), [3, 1, 1, 1, 2])
+    case("free_places_after_commands([2, 1, 2, -1, 0, -2], 5)", lambda: mod.free_places_after_commands([2, 1, 2, -1, 0, -2], 5), [3, 2, 0, 2, 2, 3])

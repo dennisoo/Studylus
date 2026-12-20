@@ -1,0 +1,61 @@
+{
+  "id": "intermediate/recursion/07-exam-count-char",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["intermediate"],
+  "constraints": {
+    "requireRecursion": "count_char"
+  },
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#text"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Count a character recursively"
+    }
+  },
+  "examples": [
+    { "expression": "count_char('banana', 'a')", "expected": "3" },
+    { "expression": "count_char('', 'a')", "expected": "0" }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"banana\""
+    },
+    {
+      "name": "target",
+      "type": "str",
+      "example": "\"a\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using str.count instead of recursion",
+      "code": "def count_char(text, target):\n    return text.count(target)\n",
+      "rule": "recursion-required"
+    },
+    {
+      "label": "Slicing without an empty-string base case triggers RecursionError",
+      "code": "def count_char(text, target):\n    hit = 1 if text.startswith(target) else 0\n    return hit + count_char(text[1:], target)\n",
+      "rule": "missing-base-case"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_char(text, target):\n    if text == \"\":\n        return 0\n    return (1 if text[0] == target else 0) + count_char(text[1:], target)\n",
+    "def count_char(text, target):\n    def walk(index):\n        if index >= len(text):\n            return 0\n        return (1 if text[index] == target else 0) + walk(index + 1)\n    return walk(0)\n"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-functions/02a-predict-defaults",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+  ],
+  "expectedOutput": "12 20 100\n",
+  "i18n": {
+    "en": {
+      "title": "Defaults and local variables",
+      "explanation": "`factor=2` is used for `scale(6)`. Rebinding `base = 0` inside `scale` only changes the local name, leaving outer `base` at `100`."
+    }
+  }
+}

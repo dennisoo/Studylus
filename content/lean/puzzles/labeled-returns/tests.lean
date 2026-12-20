@@ -1,0 +1,6 @@
+#eval Studylus.check "returnLabels [\"ab\", \"bc\", \"ca\", \"ab\"]" (returnLabels ["ab", "bc", "ca", "ab"]) (["bc", "ca", "ab"])
+#eval Studylus.check "returnLabels [\"ab\", \"ba\", \"ac\"]" (returnLabels ["ab", "ba", "ac"]) (["ac"])
+#eval Studylus.check "returnLabels [\"ab\", \"\", \"bc\"]" (returnLabels ["ab", "", "bc"]) ([])
+#eval Studylus.check "returnLabels [\"a\", \"a\", \"ab\", \"bz\"]" (returnLabels ["a", "a", "ab", "bz"]) (["ab", "bz"])
+#eval Studylus.check "returnLabels [\"ab\", \"bc\", \"cb\"]" (returnLabels ["ab", "bc", "cb"]) (["bc"])
+#eval Studylus.check "returnLabels []" (returnLabels []) ([])

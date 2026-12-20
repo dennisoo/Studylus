@@ -1,0 +1,59 @@
+{
+  "id": "python/cards/36-rotate-right",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Rotate list right by k"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rotate_right([1, 2, 3, 4], 1)",
+      "expected": "[4, 1, 2, 3]"
+    },
+    {
+      "expression": "rotate_right([], 3)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[1, 2, 3, 4]"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Computing k % len(items) crashes on empty list",
+      "code": "def rotate_right(items, k):\n    shift = k % len(items)\n    return items[-shift:] + items[:-shift]",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rotate_right(items, k):\n    n = len(items)\n    if n == 0:\n        return []\n    shift = k % n\n    return [items[(i - shift) % n] for i in range(n)]",
+    "def rotate_right(items, k):\n    from collections import deque\n    d = deque(items)\n    d.rotate(k)\n    return list(d)"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repair-invoice-cap",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Cap the extra charge only"
+    }
+  },
+  "examples": [
+    {
+      "expression": "invoice_total([4, 4])",
+      "expected": "16"
+    },
+    {
+      "expression": "invoice_total([6, 7])",
+      "expected": "29"
+    },
+    {
+      "expression": "invoice_total([5])",
+      "expected": "11"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "usages",
+      "type": "list[int]",
+      "example": "[4, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Caps each line separately",
+      "code": "def invoice_total(usages):\n    charge = 0\n    for usage in usages:\n        charge += 2 * usage + min(3, max(0, usage - 4))\n    return charge\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Surcharges from two lines can exceed the invoice cap.",
+            "why": "The cap belongs after adding the surcharges together.",
+            "hints": [
+              "Try two lines with surcharges that together exceed three.",
+              "At what level is the cap applied?",
+              "Sum all surcharge units before taking the cap; keep base charges separate."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def invoice_total(usages):\n    remaining = 3\n    for usage in usages:\n        if usage > 4:\n            remaining -= usage - 4\n            if remaining <= 0:\n                return 2 * sum(usages) + 3\n    return 2 * sum(usages) + 3 - remaining\n",
+    "def invoice_total(usages):\n    from heapq import nlargest\n\n    candidates = (min(value - 4, 3) for value in usages if value > 4)\n    largest = nlargest(3, candidates)\n    return 2 * sum(usages) + min(sum(largest), 3)\n"
+  ]
+}

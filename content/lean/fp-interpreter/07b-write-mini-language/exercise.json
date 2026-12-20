@@ -1,0 +1,165 @@
+{
+  "id": "lean/fp-interpreter/07b-write-mini-language",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Interpreters: programs as data",
+      "title": "Build a small interpreter with functions and fuel"
+    }
+  },
+  "examples": [
+    {
+      "expression": "eval 50 [] staticDemo",
+      "expected": "Outcome.ok (Value.num 6)"
+    },
+    {
+      "expression": "eval 50 [] omega",
+      "expected": "Outcome.outOfFuel"
+    },
+    {
+      "expression": "eval 50 [] twiceDemo",
+      "expected": "Outcome.ok (Value.num 12)"
+    },
+    {
+      "expression": "runProgram (sumTo 4)",
+      "expected": "\"10\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A function sees the environment of its caller",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  | fn (param : String) (body : Expr)\n  | call (f arg : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  | closure (param : String) (body : Expr) (env : List (Prod String Value))\n  deriving Repr, BEq\n\ninductive Outcome where\n  | ok (v : Value)\n  | error (msg : String)\n  | outOfFuel\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (fuel : Nat) (env : Env) (e : Expr) : Outcome :=\n  match fuel with\n  | 0 => .outOfFuel\n  | n + 1 =>\n    match e with\n    | .num k => .ok (.num k)\n    | .bool b => .ok (.bool b)\n    | .var x =>\n      match lookup env x with\n      | some v => .ok v\n      | none => .error (\"unknown variable \" ++ x)\n    | .add a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.num (x + y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .less a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.bool (x < y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .ifElse c t f =>\n      match eval n env c with\n      | .ok (.bool true) => eval n env t\n      | .ok (.bool false) => eval n env f\n      | .ok _ => .error \"expected a boolean\"\n      | other => other\n    | .letIn x v b =>\n      match eval n env v with\n      | .ok r => eval n ((x, r) :: env) b\n      | other => other\n    | .fn p b => .ok (.closure p b env)\n    | .call f a =>\n      match eval n env f with\n      | .ok vf =>\n        match eval n env a with\n        | .ok arg =>\n          match vf with\n          | .closure p b _ => eval n ((p, arg) :: env) b\n          | _ => .error \"expected a function\"\n        | other => other\n      | other => other\n\ndef fn2 (p q : String) (body : Expr) : Expr :=\n  .fn p (.fn q body)\n\ndef call2 (f a b : Expr) : Expr :=\n  .call (.call f a) b\n\ndef Outcome.show (o : Outcome) : String :=\n  match o with\n  | .ok (.num n) => toString n\n  | .ok (.bool b) => toString b\n  | .ok (.closure _ _ _) => \"<function>\"\n  | .error m => \"error: \" ++ m\n  | .outOfFuel => \"out of fuel\"\n\ndef runProgram (e : Expr) : String :=\n  (eval 100 [] e).show\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 80,
+        "i18n": {
+          "en": {
+            "what": "The body of a function runs in the environment of the call, not in the environment stored in the closure.",
+            "why": "The closure stores the environment of the place where the function was written. Names that are visible at the call but not at the definition must stay invisible, and names that were visible at the definition must still be found.",
+            "hints": [
+              "What does `eval 50 [] staticDemo` give? It should be `6`, because `x` was `1` when `f` was written.",
+              "Which environment is used for the body in the arm for `call`: `env` or the one in the closure?",
+              "Match the closure as `.closure p b cenv` and use `(p, arg) :: cenv`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Out of fuel is reported as an error",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  | fn (param : String) (body : Expr)\n  | call (f arg : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  | closure (param : String) (body : Expr) (env : List (Prod String Value))\n  deriving Repr, BEq\n\ninductive Outcome where\n  | ok (v : Value)\n  | error (msg : String)\n  | outOfFuel\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (fuel : Nat) (env : Env) (e : Expr) : Outcome :=\n  match fuel with\n  | 0 => .error \"out of fuel\"\n  | n + 1 =>\n    match e with\n    | .num k => .ok (.num k)\n    | .bool b => .ok (.bool b)\n    | .var x =>\n      match lookup env x with\n      | some v => .ok v\n      | none => .error (\"unknown variable \" ++ x)\n    | .add a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.num (x + y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .less a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.bool (x < y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .ifElse c t f =>\n      match eval n env c with\n      | .ok (.bool true) => eval n env t\n      | .ok (.bool false) => eval n env f\n      | .ok _ => .error \"expected a boolean\"\n      | other => other\n    | .letIn x v b =>\n      match eval n env v with\n      | .ok r => eval n ((x, r) :: env) b\n      | other => other\n    | .fn p b => .ok (.closure p b env)\n    | .call f a =>\n      match eval n env f with\n      | .ok vf =>\n        match eval n env a with\n        | .ok arg =>\n          match vf with\n          | .closure p b cenv => eval n ((p, arg) :: cenv) b\n          | _ => .error \"expected a function\"\n        | other => other\n      | other => other\n\ndef fn2 (p q : String) (body : Expr) : Expr :=\n  .fn p (.fn q body)\n\ndef call2 (f a b : Expr) : Expr :=\n  .call (.call f a) b\n\ndef Outcome.show (o : Outcome) : String :=\n  match o with\n  | .ok (.num n) => toString n\n  | .ok (.bool b) => toString b\n  | .ok (.closure _ _ _) => \"<function>\"\n  | .error m => \"error: \" ++ m\n  | .outOfFuel => \"out of fuel\"\n\ndef runProgram (e : Expr) : String :=\n  (eval 100 [] e).show\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 34,
+        "i18n": {
+          "en": {
+            "what": "When the fuel is gone, the result is an `error` with a text instead of `outOfFuel`.",
+            "why": "A program that is wrong and a program that needs more fuel are different things. Callers have to be able to tell them apart, so the result is its own constructor.",
+            "hints": [
+              "What does `eval 0 [] (Expr.num 1)` give? It should be `Outcome.outOfFuel`.",
+              "Which constructor of `Outcome` stands for \"no fuel left\"?",
+              "The case `0` returns `.outOfFuel`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Both branches are evaluated",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  | fn (param : String) (body : Expr)\n  | call (f arg : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  | closure (param : String) (body : Expr) (env : List (Prod String Value))\n  deriving Repr, BEq\n\ninductive Outcome where\n  | ok (v : Value)\n  | error (msg : String)\n  | outOfFuel\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (fuel : Nat) (env : Env) (e : Expr) : Outcome :=\n  match fuel with\n  | 0 => .outOfFuel\n  | n + 1 =>\n    match e with\n    | .num k => .ok (.num k)\n    | .bool b => .ok (.bool b)\n    | .var x =>\n      match lookup env x with\n      | some v => .ok v\n      | none => .error (\"unknown variable \" ++ x)\n    | .add a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.num (x + y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .less a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.bool (x < y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .ifElse c t f =>\n      match eval n env c with\n      | .ok (.bool true) =>\n        match eval n env f with\n        | .ok _ => eval n env t\n        | other => other\n      | .ok (.bool false) =>\n        match eval n env t with\n        | .ok _ => eval n env f\n        | other => other\n      | .ok _ => .error \"expected a boolean\"\n      | other => other\n    | .letIn x v b =>\n      match eval n env v with\n      | .ok r => eval n ((x, r) :: env) b\n      | other => other\n    | .fn p b => .ok (.closure p b env)\n    | .call f a =>\n      match eval n env f with\n      | .ok vf =>\n        match eval n env a with\n        | .ok arg =>\n          match vf with\n          | .closure p b cenv => eval n ((p, arg) :: cenv) b\n          | _ => .error \"expected a function\"\n        | other => other\n      | other => other\n\ndef fn2 (p q : String) (body : Expr) : Expr :=\n  .fn p (.fn q body)\n\ndef call2 (f a b : Expr) : Expr :=\n  .call (.call f a) b\n\ndef Outcome.show (o : Outcome) : String :=\n  match o with\n  | .ok (.num n) => toString n\n  | .ok (.bool b) => toString b\n  | .ok (.closure _ _ _) => \"<function>\"\n  | .error m => \"error: \" ++ m\n  | .outOfFuel => \"out of fuel\"\n\ndef runProgram (e : Expr) : String :=\n  (eval 100 [] e).show\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 65,
+        "i18n": {
+          "en": {
+            "what": "The branch that is not chosen is evaluated too, and a failure there is reported.",
+            "why": "Only the chosen branch may run. With both branches evaluated, `ifElse true 1 nope` fails and a recursive function would never stop.",
+            "hints": [
+              "What does `eval 9 [] (Expr.ifElse (Expr.bool true) (Expr.num 1) (Expr.var \"nope\"))` give?",
+              "How many branches does your arm evaluate?",
+              "Call `eval` only for the branch that the condition chooses."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The parameters of fn2 are swapped",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  | fn (param : String) (body : Expr)\n  | call (f arg : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  | closure (param : String) (body : Expr) (env : List (Prod String Value))\n  deriving Repr, BEq\n\ninductive Outcome where\n  | ok (v : Value)\n  | error (msg : String)\n  | outOfFuel\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (fuel : Nat) (env : Env) (e : Expr) : Outcome :=\n  match fuel with\n  | 0 => .outOfFuel\n  | n + 1 =>\n    match e with\n    | .num k => .ok (.num k)\n    | .bool b => .ok (.bool b)\n    | .var x =>\n      match lookup env x with\n      | some v => .ok v\n      | none => .error (\"unknown variable \" ++ x)\n    | .add a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.num (x + y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .less a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.bool (x < y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .ifElse c t f =>\n      match eval n env c with\n      | .ok (.bool true) => eval n env t\n      | .ok (.bool false) => eval n env f\n      | .ok _ => .error \"expected a boolean\"\n      | other => other\n    | .letIn x v b =>\n      match eval n env v with\n      | .ok r => eval n ((x, r) :: env) b\n      | other => other\n    | .fn p b => .ok (.closure p b env)\n    | .call f a =>\n      match eval n env f with\n      | .ok vf =>\n        match eval n env a with\n        | .ok arg =>\n          match vf with\n          | .closure p b cenv => eval n ((p, arg) :: cenv) b\n          | _ => .error \"expected a function\"\n        | other => other\n      | other => other\n\ndef fn2 (p q : String) (body : Expr) : Expr :=\n  .fn q (.fn p body)\n\ndef call2 (f a b : Expr) : Expr :=\n  .call (.call f a) b\n\ndef Outcome.show (o : Outcome) : String :=\n  match o with\n  | .ok (.num n) => toString n\n  | .ok (.bool b) => toString b\n  | .ok (.closure _ _ _) => \"<function>\"\n  | .error m => \"error: \" ++ m\n  | .outOfFuel => \"out of fuel\"\n\ndef runProgram (e : Expr) : String :=\n  (eval 100 [] e).show\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 86,
+        "i18n": {
+          "en": {
+            "what": "The outer function takes `q` and the inner function takes `p`.",
+            "why": "`fn2 \"a\" \"b\" body` should take `a` first. With the names swapped, the first argument is bound to `b`.",
+            "hints": [
+              "What does `eval 50 [] (call2 before (Expr.num 1) (Expr.num 2))` give? `before` is `less a b`.",
+              "Which name is bound by the outer `fn`?",
+              "Use `.fn p (.fn q body)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The error text has no prefix",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  | fn (param : String) (body : Expr)\n  | call (f arg : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  | closure (param : String) (body : Expr) (env : List (Prod String Value))\n  deriving Repr, BEq\n\ninductive Outcome where\n  | ok (v : Value)\n  | error (msg : String)\n  | outOfFuel\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (fuel : Nat) (env : Env) (e : Expr) : Outcome :=\n  match fuel with\n  | 0 => .outOfFuel\n  | n + 1 =>\n    match e with\n    | .num k => .ok (.num k)\n    | .bool b => .ok (.bool b)\n    | .var x =>\n      match lookup env x with\n      | some v => .ok v\n      | none => .error (\"unknown variable \" ++ x)\n    | .add a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.num (x + y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .less a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.bool (x < y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .ifElse c t f =>\n      match eval n env c with\n      | .ok (.bool true) => eval n env t\n      | .ok (.bool false) => eval n env f\n      | .ok _ => .error \"expected a boolean\"\n      | other => other\n    | .letIn x v b =>\n      match eval n env v with\n      | .ok r => eval n ((x, r) :: env) b\n      | other => other\n    | .fn p b => .ok (.closure p b env)\n    | .call f a =>\n      match eval n env f with\n      | .ok vf =>\n        match eval n env a with\n        | .ok arg =>\n          match vf with\n          | .closure p b cenv => eval n ((p, arg) :: cenv) b\n          | _ => .error \"expected a function\"\n        | other => other\n      | other => other\n\ndef fn2 (p q : String) (body : Expr) : Expr :=\n  .fn p (.fn q body)\n\ndef call2 (f a b : Expr) : Expr :=\n  .call (.call f a) b\n\ndef Outcome.show (o : Outcome) : String :=\n  match o with\n  | .ok (.num n) => toString n\n  | .ok (.bool b) => toString b\n  | .ok (.closure _ _ _) => \"<function>\"\n  | .error m => m\n  | .outOfFuel => \"out of fuel\"\n\ndef runProgram (e : Expr) : String :=\n  (eval 100 [] e).show\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 96,
+        "i18n": {
+          "en": {
+            "what": "`show` writes only the message of an error.",
+            "why": "The text of an outcome has to say that it is an error, otherwise it looks like a result. The task fixes the prefix `error: `.",
+            "hints": [
+              "What does `runProgram (Expr.var \"x\")` give? It should be `\"error: unknown variable x\"`.",
+              "Which arm of `show` handles `error`?",
+              "Write `\"error: \" ++ m`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The kind of the function is checked before the argument",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  | fn (param : String) (body : Expr)\n  | call (f arg : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  | closure (param : String) (body : Expr) (env : List (Prod String Value))\n  deriving Repr, BEq\n\ninductive Outcome where\n  | ok (v : Value)\n  | error (msg : String)\n  | outOfFuel\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (fuel : Nat) (env : Env) (e : Expr) : Outcome :=\n  match fuel with\n  | 0 => .outOfFuel\n  | n + 1 =>\n    match e with\n    | .num k => .ok (.num k)\n    | .bool b => .ok (.bool b)\n    | .var x =>\n      match lookup env x with\n      | some v => .ok v\n      | none => .error (\"unknown variable \" ++ x)\n    | .add a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.num (x + y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .less a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.bool (x < y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .ifElse c t f =>\n      match eval n env c with\n      | .ok (.bool true) => eval n env t\n      | .ok (.bool false) => eval n env f\n      | .ok _ => .error \"expected a boolean\"\n      | other => other\n    | .letIn x v b =>\n      match eval n env v with\n      | .ok r => eval n ((x, r) :: env) b\n      | other => other\n    | .fn p b => .ok (.closure p b env)\n    | .call f a =>\n      match eval n env f with\n      | .ok (.closure p b cenv) =>\n        match eval n env a with\n        | .ok arg => eval n ((p, arg) :: cenv) b\n        | other => other\n      | .ok _ => .error \"expected a function\"\n      | other => other\n\ndef fn2 (p q : String) (body : Expr) : Expr :=\n  .fn p (.fn q body)\n\ndef call2 (f a b : Expr) : Expr :=\n  .call (.call f a) b\n\ndef Outcome.show (o : Outcome) : String :=\n  match o with\n  | .ok (.num n) => toString n\n  | .ok (.bool b) => toString b\n  | .ok (.closure _ _ _) => \"<function>\"\n  | .error m => \"error: \" ++ m\n  | .outOfFuel => \"out of fuel\"\n\ndef runProgram (e : Expr) : String :=\n  (eval 100 [] e).show\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 76,
+        "i18n": {
+          "en": {
+            "what": "When `f` is not a function, the error is reported before the argument is evaluated.",
+            "why": "The task says that `f` and then `a` are evaluated first, and only then the kind of `f` is checked. If the argument also fails, its failure is the result.",
+            "hints": [
+              "What does `eval 50 [] (Expr.call (Expr.num 1) (Expr.var \"q\"))` give? Compare with the task text.",
+              "In which order do the evaluation of `a` and the check of `vf` happen?",
+              "Evaluate `f`, evaluate `a`, and only then match on the value of `f`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  | fn (param : String) (body : Expr)\n  | call (f arg : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  | closure (param : String) (body : Expr) (env : List (Prod String Value))\n  deriving Repr, BEq\n\ninductive Outcome where\n  | ok (v : Value)\n  | error (msg : String)\n  | outOfFuel\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  (env.find? (fun p => p.1 == x)).map (fun p => p.2)\n\ndef eval (fuel : Nat) (env : Env) (e : Expr) : Outcome :=\n  match fuel with\n  | 0 => .outOfFuel\n  | n + 1 =>\n    match e with\n    | .num k => .ok (.num k)\n    | .bool b => .ok (.bool b)\n    | .var x =>\n      match lookup env x with\n      | some v => .ok v\n      | none => .error (\"unknown variable \" ++ x)\n    | .add a b =>\n      match eval n env a with\n      | .ok left =>\n        match eval n env b with\n        | .ok right =>\n          match left, right with\n          | .num x, .num y => .ok (.num (x + y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .less a b =>\n      match eval n env a with\n      | .ok left =>\n        match eval n env b with\n        | .ok right =>\n          match left, right with\n          | .num x, .num y => .ok (.bool (x < y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .ifElse c t f =>\n      match eval n env c with\n      | .ok (.bool true) => eval n env t\n      | .ok (.bool false) => eval n env f\n      | .ok _ => .error \"expected a boolean\"\n      | other => other\n    | .letIn x v b =>\n      match eval n env v with\n      | .ok r => eval n ((x, r) :: env) b\n      | other => other\n    | .fn p b => .ok (.closure p b env)\n    | .call f a =>\n      match eval n env f with\n      | .ok vf =>\n        match eval n env a with\n        | .ok arg =>\n          match vf with\n          | .closure p b cenv => eval n ((p, arg) :: cenv) b\n          | _ => .error \"expected a function\"\n        | other => other\n      | other => other\n\ndef fn2 (p q : String) (body : Expr) : Expr :=\n  .fn p (.fn q body)\n\ndef call2 (f a b : Expr) : Expr :=\n  .call (.call f a) b\n\ndef Outcome.show (o : Outcome) : String :=\n  match o with\n  | .ok v =>\n    match v with\n    | .num n => toString n\n    | .bool b => toString b\n    | .closure _ _ _ => \"<function>\"\n  | .error m => \"error: \" ++ m\n  | .outOfFuel => \"out of fuel\"\n\ndef runProgram (e : Expr) : String :=\n  Outcome.show (eval 100 [] e)\n",
+    "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  | fn (param : String) (body : Expr)\n  | call (f arg : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  | closure (param : String) (body : Expr) (env : List (Prod String Value))\n  deriving Repr, BEq\n\ninductive Outcome where\n  | ok (v : Value)\n  | error (msg : String)\n  | outOfFuel\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval : Nat -> Env -> Expr -> Outcome\n  | 0, _, _ => .outOfFuel\n  | n + 1, env, e =>\n    match e with\n    | .num k => .ok (.num k)\n    | .bool b => .ok (.bool b)\n    | .var x =>\n      match lookup env x with\n      | some v => .ok v\n      | none => .error (\"unknown variable \" ++ x)\n    | .add a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.num (x + y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .less a b =>\n      match eval n env a with\n      | .ok va =>\n        match eval n env b with\n        | .ok vb =>\n          match va, vb with\n          | .num x, .num y => .ok (.bool (x < y))\n          | _, _ => .error \"expected a number\"\n        | other => other\n      | other => other\n    | .ifElse c t f =>\n      match eval n env c with\n      | .ok (.bool true) => eval n env t\n      | .ok (.bool false) => eval n env f\n      | .ok _ => .error \"expected a boolean\"\n      | other => other\n    | .letIn x v b =>\n      match eval n env v with\n      | .ok r => eval n (List.cons (x, r) env) b\n      | other => other\n    | .fn p b => .ok (.closure p b env)\n    | .call f a =>\n      match eval n env f with\n      | .ok vf =>\n        match eval n env a with\n        | .ok arg =>\n          match vf with\n          | .closure p b cenv => eval n ((p, arg) :: cenv) b\n          | _ => .error \"expected a function\"\n        | other => other\n      | other => other\n\ndef fn2 (p q : String) (body : Expr) : Expr :=\n  Expr.fn p (Expr.fn q body)\n\ndef call2 (f a b : Expr) : Expr :=\n  .call (.call f a) b\n\ndef Outcome.show (o : Outcome) : String :=\n  match o with\n  | .ok (.num n) => toString n\n  | .ok (.bool b) => toString b\n  | .ok (.closure _ _ _) => \"<function>\"\n  | .error m => \"error: \" ++ m\n  | .outOfFuel => \"out of fuel\"\n\ndef runProgram (e : Expr) : String :=\n  (eval 100 [] e).show\n"
+  ]
+}

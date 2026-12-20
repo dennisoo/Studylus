@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/spare-glazing",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Spare glazing"
+    }
+  },
+  "examples": [
+    {
+      "expression": "edgeGlass [[some 0],[some 2],[some 3]]",
+      "expected": "[[true], [false], [true]]"
+    },
+    {
+      "expression": "edgeGlass [[none,some 7],[some 5],[some 6,none]]",
+      "expected": "[[false, false], [true], [true, false]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Marks a tile with two neighbors",
+      "code": "def edgeGlass (board : List (List (Option Nat))) : List (List Bool) := \n  board.zipIdx.map fun (line,r) =>\n    line.zipIdx.map fun (tile,c) =>\n      let above := r > 0 && ((board[r-1]?).bind (fun other => (other[c]?).join)).isSome\n      let below := ((board[r+1]?).bind (fun other => (other[c]?).join)).isSome\n      tile.isSome && (above || below)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Tiles with both vertical neighbors present are marked `true` instead of `false`.",
+            "why": "Using logical OR `above || below` accepts tiles with one or two vertical neighbors instead of requiring strictly one (`above != below`).",
+            "hints": [
+              "Try three present tiles in one column.",
+              "The middle tile has two vertical neighbors.",
+              "Require exactly one of the two neighboring positions to be present."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def edgeGlass (board : List (List (Option Nat))) : List (List Bool) := \n  let present := board.zipIdx.flatMap fun (line,r) =>\n    line.zipIdx.filterMap (fun (item,c) => item.map (fun _ => (r,c)))\n  let sources := present.flatMap fun (r,c) =>\n    if r == 0 then [(r+1,c)] else [(r-1,c),(r+1,c)]\n  board.zipIdx.map fun (line,r) =>\n    (List.range line.length).map fun c => present.contains (r,c) && sources.count (r,c) == 1\n",
+    "def edgeGlass (board : List (List (Option Nat))) : List (List Bool) := \n  let trim := fun (line other : List (Option Nat)) =>\n    let test := line.zip other |>.map (fun (_,v) => v.isSome)\n    test ++ List.replicate (line.length-test.length) false\n  let above := [] :: board\n  let below := board.drop 1 ++ [[]]\n  (board.zip (above.zip below)).map fun (line,up,down) =>\n    (line.zip ((trim line up).zip (trim line down))).map (fun (cell,x,y) =>\n      cell.isSome && (x != y))\n"
+  ]
+}

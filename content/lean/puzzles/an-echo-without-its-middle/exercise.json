@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/an-echo-without-its-middle",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "An echo without its middle"
+    }
+  },
+  "examples": [
+    {
+      "expression": "echoStarts \"ab!xab\" 2 '!'",
+      "expected": "[0]"
+    },
+    {
+      "expression": "echoStarts \"abxab\" 2 '!'",
+      "expected": "[]"
+    },
+    {
+      "expression": "echoStarts \"aaaa\" 1 'a'",
+      "expected": "[0, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Looks for the mark in the last block",
+      "code": "def echoStarts (text : String) (width : Nat) (mark : Char) : List Nat :=\n  let chars := text.toList\n  if width == 0 || 3 * width > chars.length then []\n  else (List.range (chars.length - 3 * width + 1)).filter fun start =>\n    let window := chars.drop start\n    window.take width == (window.drop (2 * width)).take width &&\n      ((window.drop (2 * width)).take width).contains mark\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Looks for the mark in the last block.",
+            "why": "The marker check starts at the second seam, so it tests the last block rather than the middle one.",
+            "hints": [
+              "Try equal outer blocks with the marker only in the middle.",
+              "Which offset starts the block being checked for the marker?",
+              "Check the block one width from the start, not two."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def echoStarts (text : String) (width : Nat) (mark : Char) : List Nat := Id.run do\n  let data := text.toList.toArray\n  let mut last : List Nat := []\n  let mut markTotal := 0\n  if width == 0 || 3 * width > data.size then return []\n  for i in [width:2 * width] do\n    if data[i]! == mark then markTotal := markTotal + 1\n  for start in [:data.size - 3 * width + 1] do\n    if markTotal > 0 && (List.range width).all\n        (fun i => data[start + i]! == data[start + 2 * width + i]!) then\n      last := start :: last\n    if data[start + width]! == mark then markTotal := markTotal - 1\n    if data[start + 2 * width]! == mark then markTotal := markTotal + 1\n  return last.reverse\n",
+    "def echoStarts (text : String) (width : Nat) (mark : Char) : List Nat :=\n  let data := text.toList\n  if width == 0 then [] else\n    let agreement := (data.zip (data.drop (2 * width))).map (fun (a, b) => a == b)\n    let markFlags := (data.drop width).map (· == mark)\n    let hits := (agreement.zipIdx).filterMap fun (_, i) =>\n      let matching := (agreement.drop i).take width\n      if matching.length == width && matching.all id &&\n          ((markFlags.drop i).take width).any id then some i else none\n    hits\n"
+  ]
+}

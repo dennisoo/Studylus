@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-modularity/09b-write-store-library",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Class-Declarations/#class",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Synthesis/#instance-synth"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Modularity: abstraction, interfaces and modules",
+      "title": "A small library of stores"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Store.items (fromList [1, 2, 3] : Line Nat)",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "Store.items (moveAll (fromList [1, 2, 3] : Stack Nat) : Line Nat)",
+      "expected": "[3, 2, 1]"
+    },
+    {
+      "expression": "firstTwo? (fromList [1, 2, 3] : Flip Line Nat)",
+      "expected": "some (3, 2)"
+    },
+    {
+      "expression": "Store.items (merge (fromList [1, 2] : Stack Nat) (fromList [3, 4] : Stack Nat))",
+      "expected": "[3, 4, 2, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A line puts new items in front",
+      "code": "class Store (f : Type -> Type) where\n  empty {α : Type} : f α\n  put {α : Type} : α -> f α -> f α\n  items {α : Type} : f α -> List α\n\nstructure Stack (α : Type) where\n  top : List α\n\ninstance : Store Stack where\n  empty := Stack.mk []\n  put x s := Stack.mk (x :: s.top)\n  items s := s.top\n\nstructure Line (α : Type) where\n  entries : List α\n\nstructure Flip (f : Type -> Type) (α : Type) where\n  inner : f α\n\ninstance : Store Line where\n  empty := Line.mk []\n  put x s := Line.mk (x :: s.entries)\n  items s := s.entries\n\ninstance : Store Array where\n  empty := #[]\n  put x s := s.push x\n  items s := s.toList\n\ninstance {f : Type -> Type} [Store f] : Store (Flip f) where\n  empty := Flip.mk Store.empty\n  put x s := Flip.mk (Store.put x s.inner)\n  items s := (Store.items s.inner).reverse\n\ndef fromList {f : Type -> Type} [Store f] {α : Type} (xs : List α) : f α :=\n  xs.foldl (fun acc x => Store.put x acc) Store.empty\n\ndef size {f : Type -> Type} [Store f] {α : Type} (s : f α) : Nat :=\n  (Store.items s).length\n\ndef moveAll {f g : Type -> Type} [Store f] [Store g] {α : Type} (s : f α) : g α :=\n  fromList (Store.items s)\n\ndef firstTwo? {f : Type -> Type} [Store f] {α : Type} (s : f α) : Option (α × α) :=\n  match Store.items s with\n  | a :: b :: _ => some (a, b)\n  | _ => none\n\ndef merge {f : Type -> Type} [Store f] {α : Type} (a b : f α) : f α :=\n  (Store.items b).foldl (fun acc x => Store.put x acc) a\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "`put` of `Line` puts the item at the front of `entries`, so the line works like a stack.",
+            "why": "A line gives out the **oldest** item first. New items have to go to the end of `entries`.",
+            "hints": [
+              "What are the items of `fromList [1, 2, 3] : Line Nat`? They should be `[1, 2, 3]`.",
+              "Where does `x :: s.entries` put the new item?",
+              "Use `s.entries ++ [x]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`Flip` does not turn the order around",
+      "code": "class Store (f : Type -> Type) where\n  empty {α : Type} : f α\n  put {α : Type} : α -> f α -> f α\n  items {α : Type} : f α -> List α\n\nstructure Stack (α : Type) where\n  top : List α\n\ninstance : Store Stack where\n  empty := Stack.mk []\n  put x s := Stack.mk (x :: s.top)\n  items s := s.top\n\nstructure Line (α : Type) where\n  entries : List α\n\nstructure Flip (f : Type -> Type) (α : Type) where\n  inner : f α\n\ninstance : Store Line where\n  empty := Line.mk []\n  put x s := Line.mk (s.entries ++ [x])\n  items s := s.entries\n\ninstance : Store Array where\n  empty := #[]\n  put x s := s.push x\n  items s := s.toList\n\ninstance {f : Type -> Type} [Store f] : Store (Flip f) where\n  empty := Flip.mk Store.empty\n  put x s := Flip.mk (Store.put x s.inner)\n  items s := Store.items s.inner\n\ndef fromList {f : Type -> Type} [Store f] {α : Type} (xs : List α) : f α :=\n  xs.foldl (fun acc x => Store.put x acc) Store.empty\n\ndef size {f : Type -> Type} [Store f] {α : Type} (s : f α) : Nat :=\n  (Store.items s).length\n\ndef moveAll {f g : Type -> Type} [Store f] [Store g] {α : Type} (s : f α) : g α :=\n  fromList (Store.items s)\n\ndef firstTwo? {f : Type -> Type} [Store f] {α : Type} (s : f α) : Option (α × α) :=\n  match Store.items s with\n  | a :: b :: _ => some (a, b)\n  | _ => none\n\ndef merge {f : Type -> Type} [Store f] {α : Type} (a b : f α) : f α :=\n  (Store.items b).foldl (fun acc x => Store.put x acc) a\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 33,
+        "i18n": {
+          "en": {
+            "what": "`items` of `Flip` returns the items of the inner store as they are.",
+            "why": "The point of the wrapper is the reversed order. Without `reverse` it is the same as the inner store.",
+            "hints": [
+              "What are the items of `fromList [1, 2, 3] : Flip Stack Nat`?",
+              "Which step of the task changes the order?",
+              "Reverse the list of the inner store."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`moveAll` reverses the items",
+      "code": "class Store (f : Type -> Type) where\n  empty {α : Type} : f α\n  put {α : Type} : α -> f α -> f α\n  items {α : Type} : f α -> List α\n\nstructure Stack (α : Type) where\n  top : List α\n\ninstance : Store Stack where\n  empty := Stack.mk []\n  put x s := Stack.mk (x :: s.top)\n  items s := s.top\n\nstructure Line (α : Type) where\n  entries : List α\n\nstructure Flip (f : Type -> Type) (α : Type) where\n  inner : f α\n\ninstance : Store Line where\n  empty := Line.mk []\n  put x s := Line.mk (s.entries ++ [x])\n  items s := s.entries\n\ninstance : Store Array where\n  empty := #[]\n  put x s := s.push x\n  items s := s.toList\n\ninstance {f : Type -> Type} [Store f] : Store (Flip f) where\n  empty := Flip.mk Store.empty\n  put x s := Flip.mk (Store.put x s.inner)\n  items s := (Store.items s.inner).reverse\n\ndef fromList {f : Type -> Type} [Store f] {α : Type} (xs : List α) : f α :=\n  xs.foldl (fun acc x => Store.put x acc) Store.empty\n\ndef size {f : Type -> Type} [Store f] {α : Type} (s : f α) : Nat :=\n  (Store.items s).length\n\ndef moveAll {f g : Type -> Type} [Store f] [Store g] {α : Type} (s : f α) : g α :=\n  fromList (Store.items s).reverse\n\ndef firstTwo? {f : Type -> Type} [Store f] {α : Type} (s : f α) : Option (α × α) :=\n  match Store.items s with\n  | a :: b :: _ => some (a, b)\n  | _ => none\n\ndef merge {f : Type -> Type} [Store f] {α : Type} (a b : f α) : f α :=\n  (Store.items b).foldl (fun acc x => Store.put x acc) a\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 42,
+        "i18n": {
+          "en": {
+            "what": "`moveAll` puts the items into the new store from the last to the first.",
+            "why": "The task says: take the items in the order of `Store.items s`, and put them in, first item first. Reversing it changes the order in the new store.",
+            "hints": [
+              "What are the items of `moveAll (fromList [1, 2, 3] : Stack Nat) : Line Nat`? They should be `[3, 2, 1]`.",
+              "In which order does your function put the items in?",
+              "Do not reverse. `fromList (Store.items s)` is enough."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`firstTwo?` looks at the end",
+      "code": "class Store (f : Type -> Type) where\n  empty {α : Type} : f α\n  put {α : Type} : α -> f α -> f α\n  items {α : Type} : f α -> List α\n\nstructure Stack (α : Type) where\n  top : List α\n\ninstance : Store Stack where\n  empty := Stack.mk []\n  put x s := Stack.mk (x :: s.top)\n  items s := s.top\n\nstructure Line (α : Type) where\n  entries : List α\n\nstructure Flip (f : Type -> Type) (α : Type) where\n  inner : f α\n\ninstance : Store Line where\n  empty := Line.mk []\n  put x s := Line.mk (s.entries ++ [x])\n  items s := s.entries\n\ninstance : Store Array where\n  empty := #[]\n  put x s := s.push x\n  items s := s.toList\n\ninstance {f : Type -> Type} [Store f] : Store (Flip f) where\n  empty := Flip.mk Store.empty\n  put x s := Flip.mk (Store.put x s.inner)\n  items s := (Store.items s.inner).reverse\n\ndef fromList {f : Type -> Type} [Store f] {α : Type} (xs : List α) : f α :=\n  xs.foldl (fun acc x => Store.put x acc) Store.empty\n\ndef size {f : Type -> Type} [Store f] {α : Type} (s : f α) : Nat :=\n  (Store.items s).length\n\ndef moveAll {f g : Type -> Type} [Store f] [Store g] {α : Type} (s : f α) : g α :=\n  fromList (Store.items s)\n\ndef firstTwo? {f : Type -> Type} [Store f] {α : Type} (s : f α) : Option (α × α) :=\n  match (Store.items s).reverse with\n  | a :: b :: _ => some (a, b)\n  | _ => none\n\ndef merge {f : Type -> Type} [Store f] {α : Type} (a b : f α) : f α :=\n  (Store.items b).foldl (fun acc x => Store.put x acc) a\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 45,
+        "i18n": {
+          "en": {
+            "what": "`firstTwo?` takes the two items that leave **last**, not the first two.",
+            "why": "\"First\" means the order of `Store.items s`: the item that leaves first is the head of that list.",
+            "hints": [
+              "What is `firstTwo?` of `fromList [1, 2, 3] : Line Nat`? It should be `some (1, 2)`.",
+              "Which end of the list do you match?",
+              "Match the list of `Store.items s` as it is."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "An array lists its items backwards",
+      "code": "class Store (f : Type -> Type) where\n  empty {α : Type} : f α\n  put {α : Type} : α -> f α -> f α\n  items {α : Type} : f α -> List α\n\nstructure Stack (α : Type) where\n  top : List α\n\ninstance : Store Stack where\n  empty := Stack.mk []\n  put x s := Stack.mk (x :: s.top)\n  items s := s.top\n\nstructure Line (α : Type) where\n  entries : List α\n\nstructure Flip (f : Type -> Type) (α : Type) where\n  inner : f α\n\ninstance : Store Line where\n  empty := Line.mk []\n  put x s := Line.mk (s.entries ++ [x])\n  items s := s.entries\n\ninstance : Store Array where\n  empty := #[]\n  put x s := s.push x\n  items s := s.toList.reverse\n\ninstance {f : Type -> Type} [Store f] : Store (Flip f) where\n  empty := Flip.mk Store.empty\n  put x s := Flip.mk (Store.put x s.inner)\n  items s := (Store.items s.inner).reverse\n\ndef fromList {f : Type -> Type} [Store f] {α : Type} (xs : List α) : f α :=\n  xs.foldl (fun acc x => Store.put x acc) Store.empty\n\ndef size {f : Type -> Type} [Store f] {α : Type} (s : f α) : Nat :=\n  (Store.items s).length\n\ndef moveAll {f g : Type -> Type} [Store f] [Store g] {α : Type} (s : f α) : g α :=\n  fromList (Store.items s)\n\ndef firstTwo? {f : Type -> Type} [Store f] {α : Type} (s : f α) : Option (α × α) :=\n  match Store.items s with\n  | a :: b :: _ => some (a, b)\n  | _ => none\n\ndef merge {f : Type -> Type} [Store f] {α : Type} (a b : f α) : f α :=\n  (Store.items b).foldl (fun acc x => Store.put x acc) a\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 28,
+        "i18n": {
+          "en": {
+            "what": "`items` of the array instance reverses the list.",
+            "why": "After the puts `1`, `2`, `3` an array leaves the oldest item first, like a line: `[1, 2, 3]`.",
+            "hints": [
+              "What are the items of `fromList [1, 2, 3] : Array Nat`?",
+              "Which instance works on an `Array`?",
+              "Return `s.toList`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "class Store (f : Type -> Type) where\n  empty {α : Type} : f α\n  put {α : Type} : α -> f α -> f α\n  items {α : Type} : f α -> List α\n\nstructure Stack (α : Type) where\n  top : List α\n\ninstance : Store Stack where\n  empty := Stack.mk []\n  put x s := Stack.mk (x :: s.top)\n  items s := s.top\n\nstructure Line (α : Type) where\n  entries : List α\n\nstructure Flip (f : Type -> Type) (α : Type) where\n  inner : f α\n\ninstance : Store Line where\n  empty := Line.mk []\n  put x s := Line.mk (s.entries.concat x)\n  items s := s.entries\n\ninstance : Store Array where\n  empty := #[]\n  put x s := s.push x\n  items s := s.toList\n\ninstance {f : Type -> Type} [Store f] : Store (Flip f) where\n  empty := Flip.mk Store.empty\n  put x s := Flip.mk (Store.put x s.inner)\n  items s := (Store.items s.inner).reverse\n\ndef fromList {f : Type -> Type} [Store f] {α : Type} (xs : List α) : f α :=\n  go xs Store.empty\nwhere\n  go : List α -> f α -> f α\n    | [], acc => acc\n    | x :: rest, acc => go rest (Store.put x acc)\n\ndef size {f : Type -> Type} [Store f] {α : Type} (s : f α) : Nat :=\n  (Store.items s).length\n\ndef moveAll {f g : Type -> Type} [Store f] [Store g] {α : Type} (s : f α) : g α :=\n  fromList (Store.items s)\n\ndef firstTwo? {f : Type -> Type} [Store f] {α : Type} (s : f α) : Option (α × α) :=\n  match Store.items s with\n  | a :: b :: _ => some (a, b)\n  | _ => none\n\ndef merge {f : Type -> Type} [Store f] {α : Type} (a b : f α) : f α :=\n  (Store.items b).foldl (fun acc x => Store.put x acc) a\n",
+    "class Store (f : Type -> Type) where\n  empty {α : Type} : f α\n  put {α : Type} : α -> f α -> f α\n  items {α : Type} : f α -> List α\n\nstructure Stack (α : Type) where\n  top : List α\n\ninstance : Store Stack where\n  empty := Stack.mk []\n  put x s := Stack.mk (x :: s.top)\n  items s := s.top\n\nstructure Line (α : Type) where\n  entries : List α\n\nstructure Flip (f : Type -> Type) (α : Type) where\n  inner : f α\n\ninstance : Store Line where\n  empty := Line.mk []\n  put x s := Line.mk (s.entries ++ [x])\n  items s := s.entries\n\ninstance : Store Array where\n  empty := #[]\n  put x s := s.push x\n  items s := s.toList\n\ninstance {f : Type -> Type} [Store f] : Store (Flip f) where\n  empty := Flip.mk Store.empty\n  put x s := Flip.mk (Store.put x s.inner)\n  items s := (Store.items s.inner).reverse\n\ndef fromList {f : Type -> Type} [Store f] {α : Type} (xs : List α) : f α :=\n  xs.foldl (fun acc x => Store.put x acc) Store.empty\n\ndef size {f : Type -> Type} [Store f] {α : Type} (s : f α) : Nat :=\n  (Store.items s).foldl (fun n _ => n + 1) 0\n\ndef moveAll {f g : Type -> Type} [Store f] [Store g] {α : Type} (s : f α) : g α :=\n  fromList (Store.items s)\n\ndef firstTwo? {f : Type -> Type} [Store f] {α : Type} (s : f α) : Option (α × α) :=\n  match Store.items s with\n  | a :: b :: _ => some (a, b)\n  | _ => none\n\ndef mergeItems {f : Type -> Type} [Store f] {α : Type} : List α -> f α -> f α\n  | [], acc => acc\n  | x :: rest, acc => mergeItems rest (Store.put x acc)\n\ndef merge {f : Type -> Type} [Store f] {α : Type} (a b : f α) : f α :=\n  mergeItems (Store.items b) a\n"
+  ]
+}

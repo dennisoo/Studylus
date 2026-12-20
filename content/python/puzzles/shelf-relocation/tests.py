@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("move('a.b.c')", lambda: mod.move('a.b.c'), 4)
+    case("move('.a.')", lambda: mod.move('.a.'), 2)
+    case("move('')", lambda: mod.move(''), 0)
+    case("move('aaa')", lambda: mod.move('aaa'), 0)
+    case("move('...')", lambda: mod.move('...'), 0)
+    case("move('ab..')", lambda: mod.move('ab..'), 2)
+    case("move('a.bab.')", lambda: mod.move('a.bab.'), 3)
+    case("move('.a.a.')", lambda: mod.move('.a.a.'), 4)
+    case("move('aaa.a')", lambda: mod.move('aaa.a'), 3)

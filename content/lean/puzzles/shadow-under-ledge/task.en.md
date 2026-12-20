@@ -1,0 +1,1 @@
+Use `shadowCount board minimum` to count vertical pairs where the upper tile is strictly taller and the difference is at least `minimum`. A pair consists of tiles in consecutive rows at the same column. Ignore missing positions in ragged rows. Report how many qualifying pairs have an even lower height, then how many have an odd lower height.

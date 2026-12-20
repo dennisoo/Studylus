@@ -1,0 +1,142 @@
+{
+  "unknown-identifier": {
+    "what": "Lean does not know the name `{detail}` here.",
+    "why": "Every name has to be defined before it is used: above this line, as a parameter of the function, or bound by a pattern in `match`. Names are case-sensitive.",
+    "hints": [
+      "Is the name spelled exactly like where it is defined, including upper and lower case?",
+      "Is it defined further down? Lean reads the file from top to bottom, so move the definition up.",
+      "Inside a function, only its parameters and names from `let` or `match` patterns are visible. Add `{detail}` as a parameter or bind it in a pattern."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Namespaces-and-Sections/#namespaces-sections"
+  },
+  "syntax-error": {
+    "what": "Lean could not read the code here.",
+    "why": "Before Lean checks types, it has to understand the shape of the code. Something is missing or in the wrong place, often on the line above the marked one.",
+    "hints": [
+      "Look at the end of the line above: is an expression unfinished, like `n *` or `if c then x` without `else`?",
+      "Check brackets and quotes: every `(` needs a `)`, every `\"` a second `\"`.",
+      "In Lean, `if` always needs `then` and `else`, and a `match` case is written `| pattern => result`."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Terms/#terms"
+  },
+  "missing-cases": {
+    "what": "This `match` does not handle every possible value.",
+    "why": "Lean functions must give a result for every input. Lean lists the missing cases in the message, e.g. `(Nat.succ _)` means every number greater than 0.",
+    "hints": [
+      "Read the message: which pattern is missing?",
+      "Lists have two cases, `[]` and `x :: xs`. Natural numbers have `0` and `n + 1`.",
+      "Add a line `| missingPattern => ...` or, if all other values behave the same, a catch-all `| _ => ...` at the end."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching"
+  },
+  "termination": {
+    "what": "Lean cannot see that this recursion ever ends.",
+    "why": "A recursive function must stop. Lean accepts it automatically when every recursive call gets a smaller part of the input, e.g. the tail `xs` of `x :: xs` or `n` from `n + 1`.",
+    "hints": [
+      "What does the recursive call get? Is it really smaller than the input?",
+      "Match on the input and call the function on the part from the pattern, e.g. `| n + 1 => f n`.",
+      "If the argument shrinks in another way, add `termination_by` with a measure that gets smaller. `partial def` also works, but then Lean no longer guarantees that the function ends."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions"
+  },
+  "missing-instance": {
+    "what": "Lean does not know how to do this with these types: `{detail}`.",
+    "why": "Operators such as `+`, `*`, `++` and `==` are defined separately for each type (as type class instances). `HAdd String Nat Nat` means: there is no `+` that adds a `Nat` to a `String`. Most often the two sides simply have different types.",
+    "hints": [
+      "Read the types in the message: which values are combined here, and what type does each one have?",
+      "Bring both sides to the same type, e.g. `toString n` to turn a number into text, or `(n : Int)` to use a `Nat` as an `Int`.",
+      "For your own `structure` or `inductive`, `==` needs `deriving BEq` after the definition."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Type-Classes/#type-classes"
+  },
+  "type-mismatch": {
+    "what": "The value here has a different type than Lean expects.",
+    "why": "Every expression in Lean has one type, and a function only accepts arguments of the types in its signature. The message shows both: what the value has and what was expected.",
+    "hints": [
+      "Read the message: which type does the value have, and which one is expected?",
+      "Common pairs: `Nat` and `Int` (use `Int.ofNat n` or `(n : Int)`), `String` and `Char` (`\"a\"` versus `'a'`), a single value and a list.",
+      "Check the declared result type after the last `:` of the `def`. Does every branch return that type?"
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/The-Type-System/#type-system"
+  },
+  "lean-error": {
+    "what": "Lean reports a problem here: {detail}",
+    "why": "Lean checks the whole file before running anything. As long as a definition has an error, the tests cannot use it.",
+    "hints": [
+      "Read the complete message in the editor: hover over the red underline.",
+      "Fix the first error in the file first, later errors are often caused by it.",
+      "Compare with the examples in the lesson of this topic."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Error-Explanations/#The-Lean-Language-Reference--Error-Explanations"
+  },
+  "uses-sorry": {
+    "what": "There is still a `sorry` in this definition.",
+    "why": "`sorry` is a placeholder: Lean accepts the definition while you work on it, but refuses to evaluate it. The tests fail until it is replaced by real code.",
+    "hints": [
+      "Replace `sorry` with the expression that computes the result.",
+      "Start with the simplest input from the examples. What should the result be?",
+      "If the function works on a list or a number, start with `match` and one line per case."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Terms/Holes/#holes"
+  },
+  "unused-variable": {
+    "what": "The variable `{detail}` is never used.",
+    "why": "Lean's linter warns about parameters and names that the result does not depend on. Often this means the code computes with the wrong value.",
+    "hints": [
+      "Should the result depend on `{detail}`? Then use it in the expression.",
+      "Maybe another name is used by mistake where `{detail}` was meant.",
+      "If the value is really not needed, write `_` instead of the name, e.g. `| _ :: xs => ...`."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Linters-and-Code-Quality/#linters"
+  },
+  "function-missing": {
+    "what": "There is no definition named `{detail}`.",
+    "why": "The tests call your function by this exact name. Lean names are case-sensitive.",
+    "hints": [
+      "Compare the name in your code with the name in the task.",
+      "Is the definition inside a `namespace`? Then its full name has the namespace in front.",
+      "Start with `def {detail} ... := ...`."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Definitions/#definitions"
+  },
+  "endless-loop": {
+    "what": "Lean did not finish in time.",
+    "why": "A function marked `partial` can call itself forever, because Lean does not check that it stops. Without `partial`, the computation may simply be far too large.",
+    "hints": [
+      "Does every recursive call get closer to a case that stops without calling the function again?",
+      "Try the smallest input by hand. Does the recursion reach the base case?",
+      "Remove `partial` and see whether Lean can prove that the recursion ends. Its message shows which call is the problem."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#partial-functions"
+  },
+  "deep-recursion": {
+    "what": "This recursion goes too deep, so Lean had to stop.",
+    "why": "Every call that still has work to do after the recursive call, like the `x +` in `x + sum xs`, has to wait and takes up memory. With a very long list or a large number there are too many waiting calls. If the recursion never ends, the same happens.",
+    "hints": [
+      "Does the recursion end at all? Try a small input first.",
+      "Is anything left to do after the recursive call returns, such as `1 +` or `x ::`?",
+      "Carry the result so far along in an extra argument, an accumulator, so that the recursive call is the last thing the function does."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions"
+  },
+  "counter-example": {
+    "what": "The property on this line is not confirmed: Plausible found a counterexample or no suitable values.",
+    "why": "Plausible tests a property with many random values. A counterexample is an input for which the property is false. \"Gave up\" means that no random value fulfilled the precondition before `→`, so the property was not tested at all. This does not stop your solution from passing.",
+    "hints": [
+      "Read the message: which values did Plausible find? Work out both sides of the property by hand for exactly these values.",
+      "Decide which of the two is wrong: the function, or the property that describes it.",
+      "If Plausible gave up, use a weaker precondition or a generator that only builds suitable values."
+    ],
+    "source": "https://github.com/leanprover-community/plausible"
+  },
+  "forbidden-shortcut": {
+    "what": "This line uses `{detail}`, which this task asks you not to use.",
+    "why": "The task practises building this step yourself with the technique of the topic, such as pattern matching and recursion or a fold, instead of calling the finished library function.",
+    "hints": [
+      "Re-read the restriction in the task: which technique should you use?",
+      "Which cases does the input have, e.g. `[]` and `x :: xs` for a list? What is the result in each case?",
+      "Replace `{detail}` with your own `match` and recursive call, or with the fold or map the task asks for."
+    ],
+    "source": "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching"
+  }
+}

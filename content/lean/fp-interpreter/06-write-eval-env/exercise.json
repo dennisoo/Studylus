@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-interpreter/06-write-eval-env",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Interpreters: programs as data",
+      "title": "Variables and let: evaluate with an environment"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lookup [(\"x\", 7), (\"x\", 9)] \"x\"",
+      "expected": "some 7"
+    },
+    {
+      "expression": "eval [] e3",
+      "expected": "some 3"
+    },
+    {
+      "expression": "eval [] e5",
+      "expected": "none"
+    },
+    {
+      "expression": "evalAll [] [e1, e2]",
+      "expected": "some [14, 25]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The oldest binding wins",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest =>\n    match lookup rest x with\n    | some r => some r\n    | none => if x == y then some v else none\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x + y)\n  | .mul a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x * y)\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef evalAll (env : Env) (es : List Expr) : Option (List Int) :=\n  match es with\n  | [] => some []\n  | e :: rest =>\n    match eval env e with\n    | none => none\n    | some x =>\n      match evalAll env rest with\n      | none => none\n      | some xs => some (x :: xs)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "This searches the rest of the list first, so an older binding with the same name hides a newer one.",
+            "why": "The environment has the newest binding at the front. The first pair with the right name has to win, so look at the front pair before you look at the rest.",
+            "hints": [
+              "What does `lookup [(\"x\", 7), (\"x\", 9)] \"x\"` give? It should be `some 7`.",
+              "Which pair is checked first in your function: the front one or the ones further back?",
+              "Compare `x` with the name of the front pair first. Only if it differs, look in `rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The new binding is put at the end",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x + y)\n  | .mul a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x * y)\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval (env ++ [(x, r)]) b\n\ndef evalAll (env : Env) (es : List Expr) : Option (List Int) :=\n  match es with\n  | [] => some []\n  | e :: rest =>\n    match eval env e with\n    | none => none\n    | some x =>\n      match evalAll env rest with\n      | none => none\n      | some xs => some (x :: xs)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 37,
+        "i18n": {
+          "en": {
+            "what": "The new pair is added at the end of the environment, not at the front.",
+            "why": "`lookup` takes the first pair that matches. A pair at the end is only found if no older pair has the same name, so an inner `letIn x` cannot hide an outer `x`.",
+            "hints": [
+              "What does `eval [] e3` give? It should be `some 3`.",
+              "In which position of the list is the new pair, and which pair does `lookup` find first?",
+              "Put the pair in front: `(x, r) :: env`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The body does not see the new binding",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x + y)\n  | .mul a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x * y)\n  | .letIn _ v b =>\n    match eval env v with\n    | none => none\n    | some _ => eval env b\n\ndef evalAll (env : Env) (es : List Expr) : Option (List Int) :=\n  match es with\n  | [] => some []\n  | e :: rest =>\n    match eval env e with\n    | none => none\n    | some x =>\n      match evalAll env rest with\n      | none => none\n      | some xs => some (x :: xs)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 37,
+        "i18n": {
+          "en": {
+            "what": "The body is calculated with the old environment, so the name from `letIn` is unknown there.",
+            "why": "`r` is the value of the name `x`. It only helps if it is in the environment that `b` is calculated with.",
+            "hints": [
+              "What does `eval [] e2` give? It should be `some 25`.",
+              "Which environment is passed to the call for the body `b`?",
+              "Pass `(x, r) :: env` to the call for the body."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A failing expression is skipped in the list",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x + y)\n  | .mul a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x * y)\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef evalAll (env : Env) (es : List Expr) : Option (List Int) :=\n  match es with\n  | [] => some []\n  | e :: rest =>\n    match eval env e with\n    | none => evalAll env rest\n    | some x =>\n      match evalAll env rest with\n      | none => none\n      | some xs => some (x :: xs)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 44,
+        "i18n": {
+          "en": {
+            "what": "An expression that fails is skipped, and the others are returned.",
+            "why": "`evalAll` must fail as a whole if one of the expressions fails. A shorter list would hide the failure and shift all later results.",
+            "hints": [
+              "What does `evalAll [] [e1, Expr.var \"q\", e2]` give? It should be `none`.",
+              "What does your function return for the first element when `eval env e` is `none`?",
+              "In the `none` case return `none`, without looking at `rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A product that adds",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x + y)\n  | .mul a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x + y)\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef evalAll (env : Env) (es : List Expr) : Option (List Int) :=\n  match es with\n  | [] => some []\n  | e :: rest =>\n    match eval env e with\n    | none => none\n    | some x =>\n      match evalAll env rest with\n      | none => none\n      | some xs => some (x :: xs)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 33,
+        "i18n": {
+          "en": {
+            "what": "The arm for `mul` adds the two results.",
+            "why": "A product must multiply. The arm was probably copied from `add` and not changed.",
+            "hints": [
+              "What does `eval [(\"x\", 2), (\"y\", 5)] (Expr.mul (Expr.var \"x\") (Expr.var \"y\"))` give? It should be `some 10`.",
+              "Look at the last line of the `mul` arm.",
+              "Use `x * y`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  List.lookup x env\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x + y)\n    | _, _ => none\n  | .mul a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x * y)\n    | _, _ => none\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef evalAll (env : Env) (es : List Expr) : Option (List Int) :=\n  es.foldr (fun e acc =>\n    match eval env e, acc with\n    | some x, some xs => some (x :: xs)\n    | _, _ => none) (some [])\n",
+    "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env.find? (fun p => p.1 == x) with\n  | some p => some p.2\n  | none => none\n\ndef eval (env : Env) : Expr -> Option Int\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x + y)\n  | .mul a b =>\n    match eval env a with\n    | none => none\n    | some x =>\n      match eval env b with\n      | none => none\n      | some y => some (x * y)\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef evalAll (env : Env) (es : List Expr) : Option (List Int) :=\n  match es with\n  | [] => some []\n  | e :: rest =>\n    match eval env e with\n    | none => none\n    | some x =>\n      match evalAll env rest with\n      | none => none\n      | some xs => some (x :: xs)\n"
+  ]
+}

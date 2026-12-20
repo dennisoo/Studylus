@@ -1,0 +1,126 @@
+{
+  "id": "lean/fp-concurrency/10-exam-worker-pool",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/",
+    "https://lean-lang.org/doc/reference/latest/IO/Mutable-References/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Concurrency (bonus)",
+      "title": "A pool of workers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "outcome (takeTwice [4, 5, 6])",
+      "expected": "Except.ok (some 4, some 5, [6])"
+    },
+    {
+      "expression": "outcome (runPool 3 [slow 300 1, slow 150 2, slow 5 3])",
+      "expected": "Except.ok [Except.ok 1, Except.ok 2, Except.ok 3]"
+    },
+    {
+      "expression": "outcome (runPool 1 [pure 1, broken \"x\", pure 3])",
+      "expected": "Except.ok [Except.ok 1, Except.error \"x\", Except.ok 3]"
+    },
+    {
+      "expression": "outcome (runPool 0 [pure 7])",
+      "expected": "Except.ok [Except.ok 7]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Every job gets its own worker",
+      "code": "def takeNext {β : Type} (queue : IO.Ref (List β)) : IO (Option β) :=\n  queue.modifyGet (fun items =>\n    match items with\n    | [] => (none, [])\n    | item :: rest => (some item, rest))\n\ndef attempt {α : Type} (job : IO α) : IO (Except String α) := do\n  try\n    return .ok (<- job)\n  catch e =>\n    return .error (toString e)\n\npartial def worker {α : Type} (queue : IO.Ref (List (Nat × IO α)))\n    (results : IO.Ref (List (Nat × Except String α))) : IO Unit := do\n  match (<- takeNext queue) with\n  | none => return ()\n  | some (number, job) => do\n    let result <- attempt job\n    results.modify (fun done => (number, result) :: done)\n    worker queue results\n\ndef runPool {α : Type} (workers : Nat) (jobs : List (IO α)) : IO (List (Except String α)) := do\n  let numbers := List.range jobs.length\n  let queue <- IO.mkRef (numbers.zip jobs)\n  let results <- IO.mkRef []\n  let tasks <- (List.range jobs.length).mapM (fun _ => IO.asTask (worker queue results) .dedicated)\n  for task in tasks do\n    IO.ofExcept (<- IO.wait task)\n  let done <- results.get\n  return numbers.filterMap (fun number => done.lookup number)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 26,
+        "i18n": {
+          "en": {
+            "what": "The number of workers is the number of jobs, so all jobs run at the same time.",
+            "why": "The pool is there to set a limit. The argument `workers` says how many jobs may run at once.",
+            "hints": [
+              "How many jobs run at the same time in a pool with 2 workers?",
+              "How many tasks does `runPool` start?",
+              "Start `max workers 1` tasks. All of them share the same queue."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The results are in the order in which they were finished",
+      "code": "def takeNext {β : Type} (queue : IO.Ref (List β)) : IO (Option β) :=\n  queue.modifyGet (fun items =>\n    match items with\n    | [] => (none, [])\n    | item :: rest => (some item, rest))\n\ndef attempt {α : Type} (job : IO α) : IO (Except String α) := do\n  try\n    return .ok (<- job)\n  catch e =>\n    return .error (toString e)\n\npartial def worker {α : Type} (queue : IO.Ref (List (Nat × IO α)))\n    (results : IO.Ref (List (Nat × Except String α))) : IO Unit := do\n  match (<- takeNext queue) with\n  | none => return ()\n  | some (number, job) => do\n    let result <- attempt job\n    results.modify (fun done => (number, result) :: done)\n    worker queue results\n\ndef runPool {α : Type} (workers : Nat) (jobs : List (IO α)) : IO (List (Except String α)) := do\n  let numbers := List.range jobs.length\n  let queue <- IO.mkRef (numbers.zip jobs)\n  let results <- IO.mkRef []\n  let tasks <- (List.range (max workers 1)).mapM (fun _ => IO.asTask (worker queue results) .dedicated)\n  for task in tasks do\n    IO.ofExcept (<- IO.wait task)\n  let done <- results.get\n  return done.reverse.map (fun (_, result) => result)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 30,
+        "i18n": {
+          "en": {
+            "what": "The result of the fastest job comes first.",
+            "why": "The workers store the results when they are ready. That is why each result has the number of its job.",
+            "hints": [
+              "What is `outcome (runPool 3 [slow 300 1, slow 150 2, slow 5 3])`?",
+              "What is the number next to each result good for?",
+              "Go through the numbers of the jobs in order and look up the result of each one."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A failed job ends its worker",
+      "code": "def takeNext {β : Type} (queue : IO.Ref (List β)) : IO (Option β) :=\n  queue.modifyGet (fun items =>\n    match items with\n    | [] => (none, [])\n    | item :: rest => (some item, rest))\n\ndef attempt {α : Type} (job : IO α) : IO (Except String α) := do\n  try\n    return .ok (<- job)\n  catch e =>\n    return .error (toString e)\n\npartial def worker {α : Type} (queue : IO.Ref (List (Nat × IO α)))\n    (results : IO.Ref (List (Nat × Except String α))) : IO Unit := do\n  match (<- takeNext queue) with\n  | none => return ()\n  | some (number, job) => do\n    let result <- attempt job\n    results.modify (fun done => (number, result) :: done)\n    match result with\n    | .ok _ => worker queue results\n    | .error _ => return ()\n\ndef runPool {α : Type} (workers : Nat) (jobs : List (IO α)) : IO (List (Except String α)) := do\n  let numbers := List.range jobs.length\n  let queue <- IO.mkRef (numbers.zip jobs)\n  let results <- IO.mkRef []\n  let tasks <- (List.range (max workers 1)).mapM (fun _ => IO.asTask (worker queue results) .dedicated)\n  for task in tasks do\n    IO.ofExcept (<- IO.wait task)\n  let done <- results.get\n  return numbers.filterMap (fun number => done.lookup number)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "After an error the worker stops, and the jobs behind it are not run.",
+            "why": "One job that fails must not affect the others. The error is stored as a result, and the worker goes on.",
+            "hints": [
+              "What is `outcome (runPool 1 [pure 1, broken \"x\", pure 3])`?",
+              "Who runs the third job if the only worker has stopped?",
+              "Call `worker queue results` in both cases."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "With zero workers nothing is run",
+      "code": "def takeNext {β : Type} (queue : IO.Ref (List β)) : IO (Option β) :=\n  queue.modifyGet (fun items =>\n    match items with\n    | [] => (none, [])\n    | item :: rest => (some item, rest))\n\ndef attempt {α : Type} (job : IO α) : IO (Except String α) := do\n  try\n    return .ok (<- job)\n  catch e =>\n    return .error (toString e)\n\npartial def worker {α : Type} (queue : IO.Ref (List (Nat × IO α)))\n    (results : IO.Ref (List (Nat × Except String α))) : IO Unit := do\n  match (<- takeNext queue) with\n  | none => return ()\n  | some (number, job) => do\n    let result <- attempt job\n    results.modify (fun done => (number, result) :: done)\n    worker queue results\n\ndef runPool {α : Type} (workers : Nat) (jobs : List (IO α)) : IO (List (Except String α)) := do\n  let numbers := List.range jobs.length\n  let queue <- IO.mkRef (numbers.zip jobs)\n  let results <- IO.mkRef []\n  let tasks <- (List.range workers).mapM (fun _ => IO.asTask (worker queue results) .dedicated)\n  for task in tasks do\n    IO.ofExcept (<- IO.wait task)\n  let done <- results.get\n  return numbers.filterMap (fun number => done.lookup number)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 26,
+        "i18n": {
+          "en": {
+            "what": "With `0` workers no task is started, and no job is run.",
+            "why": "The task asks for one worker in this case.",
+            "hints": [
+              "What is `outcome (runPool 0 [pure 7])`?",
+              "How many tasks are started?",
+              "Use `max workers 1`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def takeNext {β : Type} (queue : IO.Ref (List β)) : IO (Option β) :=\n  queue.modifyGet (fun items =>\n    match items with\n    | [] => (none, [])\n    | item :: rest => (some item, rest))\n\ndef attempt {α : Type} (job : IO α) : IO (Except String α) := do\n  tryCatch (Except.ok <$> job) (fun e => pure (.error (toString e)))\n\npartial def worker {α : Type} (queue : IO.Ref (List (Nat × IO α)))\n    (results : IO.Ref (List (Nat × Except String α))) : IO Unit := do\n  if let some (number, job) := (<- takeNext queue) then\n    let result <- attempt job\n    results.modify (fun done => (number, result) :: done)\n    worker queue results\n\ndef runPool {α : Type} (workers : Nat) (jobs : List (IO α)) : IO (List (Except String α)) := do\n  let numbers := List.range jobs.length\n  let queue <- IO.mkRef (numbers.zip jobs)\n  let results <- IO.mkRef []\n  let tasks <- (List.range (max workers 1)).mapM (fun _ => IO.asTask (worker queue results) .dedicated)\n  for task in tasks do\n    IO.ofExcept (<- IO.wait task)\n  let done <- results.get\n  return numbers.filterMap (fun number => done.lookup number)\n",
+    "def takeNext {β : Type} (queue : IO.Ref (List β)) : IO (Option β) :=\n  queue.modifyGet (fun items =>\n    match items with\n    | [] => (none, [])\n    | item :: rest => (some item, rest))\n\ndef attempt {α : Type} (job : IO α) : IO (Except String α) := do\n  try\n    return .ok (<- job)\n  catch e =>\n    return .error (toString e)\n\npartial def worker {α : Type} (queue : IO.Ref (List (Nat × IO α)))\n    (results : IO.Ref (List (Nat × Except String α))) : IO Unit := do\n  match (<- takeNext queue) with\n  | none => return ()\n  | some (number, job) => do\n    let result <- attempt job\n    results.modify (fun done => (number, result) :: done)\n    worker queue results\n\ndef runPool {α : Type} (workers : Nat) (jobs : List (IO α)) : IO (List (Except String α)) := do\n  let numbers := List.range jobs.length\n  let queue <- IO.mkRef (numbers.zip jobs)\n  let results <- IO.mkRef []\n  let count := if workers == 0 then 1 else workers\n  let tasks <- (List.replicate count (worker queue results)).mapM (fun act => IO.asTask act .dedicated)\n  for task in tasks do\n    IO.ofExcept (<- IO.wait task)\n  let done := (<- results.get).mergeSort (fun p q => p.1 <= q.1)\n  return done.map (fun p => p.2)\n"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/filling-the-sill",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Filling the sill"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sillFill([\"a.a\", \"...\", \"...\"])",
+      "expected": "[\"a.a\", \".a.\", \"...\"]"
+    },
+    {
+      "expression": "sillFill([\"b.a\", \"...\", \"a.b\"])",
+      "expected": "[\"b.a\", \".a.\", \"a.b\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"a.a\", \"...\", \"...\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets newly filled dots influence later ones",
+      "code": "function sillFill(board) {\n  const source = board.map((row) => [...row]);\n  const result = source;\n  const corners = [[-1,-1],[-1,1],[1,-1],[1,1]];\n  const sides = [[-1,0],[1,0],[0,-1],[0,1]];\n  for (const [row,line] of source.entries()) {\n    for (const [col,cell] of line.entries()) {\n      if (cell !== \".\") continue;\n      const votes = new Map();\n      for (const [dy,dx] of corners) {\n        const letter = source[row + dy]?.[col + dx];\n        if (letter && letter !== \".\") votes.set(letter,(votes.get(letter) ?? 0) + 1);\n      }\n      const possible = [...votes].filter(([letter,count]) => count >= 2 &&\n        sides.every(([dy,dx]) => source[row + dy]?.[col + dx] !== letter)).map(([letter]) => letter).sort();\n      if (possible.length) result[row][col] = possible[0];\n    }\n  }\n  return result.map((row) => row.join(\"\"));\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A fill can spread farther than one simultaneous step.",
+            "why": "The result grid is also used as the source for neighbor checks.",
+            "hints": [
+              "Try a row where an early fill reaches a later dot's diagonal.",
+              "Which grid should every decision see?",
+              "Write fills separately from the unmodified snapshot."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sillFill(board) {\n  const candidates = new Map();\n  const width = board[0]?.length ?? 0;\n  for (const [row,line] of board.entries()) {\n    for (const [col,letter] of [...line].entries()) {\n      if (letter === \".\") continue;\n      for (const x of [col - 1,col + 1]) {\n        for (const y of [row - 1,row + 1]) {\n          if (board[y]?.[x] !== \".\") continue;\n          if ([board[y - 1]?.[x],board[y + 1]?.[x],board[y][x - 1],board[y][x + 1]].includes(letter)) continue;\n          const id = y * width + x;\n          if (!candidates.has(id)) candidates.set(id,new Map());\n          const letters = candidates.get(id);\n          letters.set(letter,(letters.get(letter) ?? 0) + 1);\n        }\n      }\n    }\n  }\n  return board.map((row,y) => [...row].map((cell,x) => {\n    const votes = candidates.get(y * width + x);\n    return votes ? [...votes.keys()].filter((letter) => votes.get(letter) >= 2).sort()[0] ?? cell : cell;\n  }).join(\"\"));\n}\n",
+    "function sillFill(board) {\n  const height = board.length;\n  const width = board[0]?.length ?? 0;\n  const output = board.map((row) => [...row]);\n  for (const letter of \"abcdefghijklmnopqrstuvwxyz\") {\n    const masks = board.map((row) => [...row].reduce((bits,cell,index) =>\n      cell === letter ? bits | 1n << BigInt(index) : bits,0n));\n    for (let row = 0; row < height; row += 1) {\n      const above = masks[row - 1] ?? 0n;\n      const below = masks[row + 1] ?? 0n;\n      const here = masks[row];\n      const corners = [above << 1n,above >> 1n,below << 1n,below >> 1n];\n      let seen = 0n;\n      let eligible = 0n;\n      for (const mask of corners) {\n        eligible |= mask & seen;\n        seen |= mask;\n      }\n      eligible &= ~(above | below | (here << 1n) | (here >> 1n));\n      for (let col = 0; col < width; col += 1) {\n        if (output[row][col] === \".\" && ((eligible >> BigInt(col)) & 1n)) output[row][col] = letter;\n      }\n    }\n  }\n  return output.map((line) => line.join(\"\"));\n}\n"
+  ]
+}

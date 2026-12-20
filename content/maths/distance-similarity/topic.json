@@ -1,0 +1,34 @@
+{
+  "id": "maths/distance-similarity",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "prerequisites": [
+    "maths/vectors"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Distance and similarity",
+      "summary": "How far apart are two points, and how alike are two directions? Straight lines, city blocks, angles, and why the units of your numbers matter."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-rankings",
+    "02b-predict-cosine"
+  ],
+  "write": [
+    "03-manhattan",
+    "04-closest",
+    "05-fix-euclidean"
+  ],
+  "prove": [
+    "06-exam-cosine",
+    "07-exam-pairwise"
+  ]
+}

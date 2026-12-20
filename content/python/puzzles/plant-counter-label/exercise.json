@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/plant-counter-label",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.join"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Labels for the unmarked pots"
+    }
+  },
+  "examples": [
+    {
+      "expression": "labels('B..A.')",
+      "expected": "'ABB'"
+    },
+    {
+      "expression": "labels('...A..')",
+      "expected": "'ABABA'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "pots",
+      "type": "str",
+      "example": "'B..A.'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Advances from the expected label",
+      "code": "def labels(pots):\n    due = \"A\"\n    added = []\n    for mark in pots:\n        if mark == \".\":\n            mark = due\n            added.append(mark)\n        due = \"B\" if due == \"A\" else \"A\"\n    return \"\".join(added)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A pot that was already marked can leave the wrong label due for the next blank.",
+            "why": "The previous expectation may not match the label actually on the pot.",
+            "hints": [
+              "Start with a pot that already has B on it.",
+              "Which value names the label that the gardener sees?",
+              "Set the next choice to the opposite of the actual label."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def labels(pots):\n    import re\n\n    parts = []\n    for match in re.finditer(r\"(^|[AB])([.]+)\", pots):\n        size = len(match[2])\n        pair = \"BA\" if match[1] == \"A\" else \"AB\"\n        parts.append((pair * ((size + 1) // 2))[:size])\n    return \"\".join(parts)\n",
+    "def labels(pots):\n    # The latest real label fixes the parity for every following blank.\n    anchor = -1\n    prior = \"B\"\n    result = []\n    for i, pot in enumerate(pots):\n        if pot != \".\":\n            anchor, prior = i, pot\n        else:\n            index = (\"AB\".index(prior) + i - anchor) % 2\n            result.append(\"AB\"[index])\n    return \"\".join(result)\n"
+  ]
+}

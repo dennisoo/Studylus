@@ -1,0 +1,73 @@
+{
+  "id": "python/cards/35-is-anagram",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#sorted"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Anagram check"
+    }
+  },
+  "examples": [
+    {
+      "expression": "is_anagram('Listen', 'Silent')",
+      "expected": "True"
+    },
+    {
+      "expression": "is_anagram('rat', 'car')",
+      "expected": "False"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "str",
+      "example": "\"Listen\""
+    },
+    {
+      "name": "b",
+      "type": "str",
+      "example": "\"Silent\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using set() ignores letter frequencies like aab vs abb",
+      "code": "def is_anagram(a, b):\n    return set(a.lower()) == set(b.lower())",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Comparing `set(...)` ignores how many times each letter appears (e.g. `\"aab\"` vs `\"abb\"`).",
+            "why": "Anagrams must match both the characters and their counts.",
+            "hints": [
+              "Test `\"aab\"` and `\"abb\"` mentally.",
+              "Sort the characters (or count them) instead of converting to a set.",
+              "Use `sorted(s.replace(\" \", \"\").lower())` on both strings."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def is_anagram(a, b):\n    left = sorted(a.replace(\" \", \"\").lower())\n    right = sorted(b.replace(\" \", \"\").lower())\n    return left == right",
+    "def is_anagram(a, b):\n    from collections import Counter\n    return Counter(a.replace(\" \", \"\").lower()) == Counter(b.replace(\" \", \"\").lower())"
+  ]
+}

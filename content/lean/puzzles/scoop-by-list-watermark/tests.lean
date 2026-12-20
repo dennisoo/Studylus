@@ -1,0 +1,6 @@
+#eval Studylus.check "watermarkHits [-3,0,4,-1,2]" (watermarkHits [-3,0,4,-1,2]) (2)
+#eval Studylus.check "watermarkHits [1,-5,2,6]" (watermarkHits [1,-5,2,6]) (1)
+#eval Studylus.check "watermarkHits [0,0,7]" (watermarkHits [0,0,7]) (0)
+#eval Studylus.check "watermarkHits [2,2,2]" (watermarkHits [2,2,2]) (0)
+#eval Studylus.check "watermarkHits [-2,0,1,0,2]" (watermarkHits [-2,0,1,0,2]) (1)
+#eval Studylus.check "watermarkHits []" (watermarkHits []) (0)

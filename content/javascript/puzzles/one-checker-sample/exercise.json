@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/one-checker-sample",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "One checker sample"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tileMate([[3,4],[5,6]], 0, 1, \"both\")",
+      "expected": "[5]"
+    },
+    {
+      "expression": "tileMate([[1,2,3],[4,5,6]], 1, 2, \"row\")",
+      "expected": "[3]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "number[][]",
+      "example": "[[3,4],[5,6]]"
+    },
+    {
+      "name": "row",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "col",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "flip",
+      "type": "string",
+      "example": "\"both\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always moves forward",
+      "code": "function tileMate(grid, row, col, flip) {\n  if (grid[row]?.[col] === undefined) return [];\n  const mate = index => index + 1;\n  const targetRow = flip === \"col\" ? row : mate(row);\n  const targetCol = flip === \"row\" ? col : mate(col);\n  const value = grid[targetRow]?.[targetCol];\n  return value === undefined ? [] : [value];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The other half of a tile is always treated as the next index.",
+            "why": "A cell at the second index of a tile must move back.",
+            "hints": [
+              "Try the second column of a two-column tile.",
+              "Is the mate always at a greater index?",
+              "Choose the neighbor using the index within the tile."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function tileMate(grid, row, col, flip) {\n  if (grid[row]?.[col] === undefined) return [];\n  const tileRow = row - row % 2;\n  const tileCol = col - col % 2;\n  for (let r = tileRow; r < tileRow + 2; r++) {\n    for (let c = tileCol; c < tileCol + 2; c++) {\n      if ((r !== row) !== (flip !== \"col\")) continue;\n      if ((c !== col) !== (flip !== \"row\")) continue;\n      return grid[r]?.[c] === undefined ? [] : [grid[r][c]];\n    }\n  }\n  return [];\n}\n",
+    "function tileMate(grid, row, col, flip) {\n  if (!grid[row] || col < 0 || col >= grid[row].length) return [];\n  const r = Math.floor(row / 2) * 2;\n  const c = Math.floor(col / 2) * 2;\n  const tile = [grid[r]?.[c], grid[r]?.[c + 1], grid[r + 1]?.[c], grid[r + 1]?.[c + 1]];\n  const slot = (row - r) * 2 + col - c;\n  const partner = tile[slot ^ {row: 2, col: 1, both: 3}[flip]];\n  return partner === undefined ? [] : [partner];\n}\n"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/stained-paper-frames",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Stained paper frames"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stained []",
+      "expected": "0"
+    },
+    {
+      "expression": "stained [[1,1,1,2,2,2],[1,8,1,2,8,2],[1,1,1,2,2,2]]",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows squares to share a border cell",
+      "code": "def stained (board : List (List Nat)) : Nat := \n  let h := board.length\n  let w := board.headD [] |>.length\n  let tile := fun r c => (board[r]?.getD [])[c]?.getD 0\n  let locations := (List.range (h-2)).flatMap fun r =>\n    (List.range (w-2)).map fun c => (r,c)\n  let frames := locations.filterMap fun (r,c) =>\n    let edges := [(0,0),(0,1),(0,2),(1,0),(1,2),(2,0),(2,1),(2,2)]\n    if edges.all (fun (dr,dc) => tile (r+dr) (c+dc) == tile r c) then\n      some (r,c,tile (r+1) (c+1))\n    else none\n  frames.zipIdx.foldl (fun total ((r,c,key),i) =>\n    total + (frames.drop (i+1)).countP (fun (a,b,value) =>\n      key == value && (r+2 <= a || a+2 <= r || c+2 <= b || b+2 <= c))) 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "Two 3 by 3 frames that share a border row or column are counted as disjoint.",
+            "why": "Using `r+2 <= a` (and similarly for `c`) treats frames whose edges overlap on one row or column as non-overlapping; disjoint 3 by 3 frames need a gap of at least 3 (`r+2 < a`).",
+            "hints": [
+              "Try two frames whose rightmost and leftmost columns coincide.",
+              "A shared column still contains cells of both frames.",
+              "Use a strict separation test on either coordinate."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stained (board : List (List Nat)) : Nat := Id.run do\n  let tile := fun r c => (board[r]?.getD [])[c]?.getD 0\n  let mut seen : List (Nat × Nat × Nat) := []\n  let mut total := 0\n  for r in List.range (board.length-2) do\n    for c in List.range ((board.headD []).length-2) do\n      let top := (board[r]?.getD []).drop c |>.take 3\n      let bottom := (board[r+2]?.getD []).drop c |>.take 3\n      let sides := [tile (r+1) c,tile (r+1) (c+2)]\n      if (top ++ bottom ++ sides).all (· == tile r c) then\n        let key := tile (r+1) (c+1)\n        total := total + seen.countP (fun (value,a,b) =>\n          value == key && (r-a >= 3 || c-b >= 3 || b-c >= 3))\n        seen := (key,r,c) :: seen\n  return total\n",
+    "def stained (board : List (List Nat)) : Nat := \n  let h := board.length\n  let w := board.headD [] |>.length\n  let tile := fun r c => (board[r]?.getD [])[c]?.getD 0\n  let locations := (List.range (h-2)).flatMap fun r =>\n    (List.range (w-2)).map fun c => (r,c)\n  let frames := locations.filterMap fun (r,c) =>\n    let edges := [(0,0),(0,1),(0,2),(1,0),(1,2),(2,0),(2,1),(2,2)]\n    if edges.all (fun (dr,dc) => tile (r+dr) (c+dc) == tile r c) then\n      some (r,c,tile (r+1) (c+1))\n    else none\n  let centers := (frames.map fun (_,_,v) => v).eraseDups\n  centers.foldl (fun sum center =>\n    let same := frames.filter fun (_,_,v) => v == center\n    let full := same.length * (same.length - 1) / 2\n    let blocked := same.foldl (fun n (r,c,_) =>\n      n + same.countP (fun (a,b,_) =>\n        (r < a || (r == a && c < b)) &&\n          max r a - min r a <= 2 && max c b - min c b <= 2)) 0\n    sum + (full-blocked)) 0\n"
+  ]
+}

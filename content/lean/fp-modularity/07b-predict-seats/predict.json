@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-modularity/07b-predict-seats",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#structure-constructors",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "expectedOutput": "\"6\"\n\"0\"\n\"refused\"\n\"10\"\n\"10\"\n",
+  "i18n": {
+    "en": {
+      "title": "Seats that stay between 0 and 10",
+      "explanation": "Line 1: booking 4 seats leaves 6 free. Line 2: 4 and then 6 seats makes 10 taken, which is allowed (`<= 10`), so 0 are free. Line 3: 4 and then 7 would be 11 taken, so the second booking is `none` and the answer is `refused`. Line 4: cancelling 3 of 0 taken seats stays at 0 because `Nat` subtraction stops at 0, so 10 are free. Line 5: after booking 4 the cancel of 25 also stops at 0, so 10 are free. No function can make a value with more than 10 taken seats, because `book?` checks the limit and `cancel` only lowers the number."
+    }
+  }
+}

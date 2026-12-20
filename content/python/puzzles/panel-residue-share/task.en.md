@@ -1,0 +1,1 @@
+`largest_differing_multiple(budget, step)` takes a nonnegative budget and a positive step. Return the greatest nonnegative multiple of `step` not exceeding `budget` whose last decimal digit differs from the last digit of `budget`. Return -1 when no multiple qualifies. Zero is a multiple and has last digit zero.

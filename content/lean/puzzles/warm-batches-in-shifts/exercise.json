@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/warm-batches-in-shifts",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Warm batches in shifts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "warmFinish [(6,4),(6,2)] 2 3 1",
+      "expected": "[6, 8]"
+    },
+    {
+      "expression": "warmFinish [(0,2),(4,2),(4,2)] 1 2 1",
+      "expected": "[1, 3, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Misses an exact handoff",
+      "code": "def warmFinish (batches : List (Nat × Nat)) (slow fast credit : Nat) : List Nat := \n  let (_,_,_,out) := batches.foldl (fun (heatDone,glazeDone,boost,out) (heat,glaze) =>\n    let speed := if boost then fast else slow\n    let ready := heatDone + (heat+speed-1)/speed\n    let starts := max ready glazeDone\n    let immediate := ready > glazeDone\n    let endTime := starts + (if immediate then glaze-credit else glaze)\n    (ready,endTime,immediate,endTime::out)) (0,0,false,[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Fails to treat a batch as starting glazing immediately when the glazer becomes free at the exact minute heating finishes.",
+            "why": "Using `ready > glazeDone` instead of `ready >= glazeDone` (or `starts == ready`) misses exact handoffs, including at time zero.",
+            "hints": [
+              "Try zero heating work for the first batch.",
+              "Both machines are free at time zero.",
+              "A start equal to the heating finish can still qualify as immediate."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def warmFinish (batches : List (Nat × Nat)) (slow fast credit : Nat) : List Nat := \n  let rec play (jobs : List (Nat × Nat)) (clock remaining speed : Nat) : List Nat :=\n    match jobs with\n    | [] => []\n    | (heat, glaze) :: rest =>\n      let heating := heat / speed + (if heat % speed == 0 then 0 else 1)\n      let queue := remaining - heating\n      let fresh := queue == 0\n      let work := if fresh then glaze-credit else glaze\n      let finish := clock + heating + queue + work\n      finish :: play rest (clock+heating) (queue+work) (if fresh then fast else slow)\n  play batches 0 0 slow\n",
+    "def warmFinish (batches : List (Nat × Nat)) (slow fast credit : Nat) : List Nat := Id.run do\n  let mut time := 0\n  let mut onGlazer := 0\n  let mut speed := slow\n  let mut answers := #[]\n  for (heat, glaze) in batches do\n    let mut remaining := heat\n    for _ in List.range heat do\n      if remaining == 0 then break\n      remaining := remaining - speed\n      onGlazer := onGlazer - 1\n      time := time + 1\n    let immediate := onGlazer == 0\n    onGlazer := onGlazer + (if immediate then glaze-credit else glaze)\n    answers := answers.push (time + onGlazer)\n    speed := if immediate then fast else slow\n  return answers.toList\n"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "python/kl-numpy/02a-predict-broadcasting",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "packages": ["numpy"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://numpy.org/doc/stable/user/basics.broadcasting.html"
+  ],
+  "expectedOutput": "[80, 95]\n",
+  "i18n": {
+    "en": {
+      "title": "Boolean mask and broadcast addition",
+      "explanation": "`scores >= 60` keeps `[75, 90]`, and `+ 5` broadcasts across both elements to produce `[80, 95]`."
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/ink-change-coupons",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Ink change coupons"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ink('a B-c D')",
+      "expected": "2"
+    },
+    {
+      "expression": "ink('a b C')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'a B-c D'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Clears the previous-letter state on ordinary spaces",
+      "code": "def ink(text):\n    remembered = ''\n    count = 0\n    for char in text:\n        if char.isascii() and char.isalpha():\n            if remembered and char.isupper() != remembered.isupper():\n                count += 1\n            remembered = char\n        else:\n            remembered = ''\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Clears the previous-letter state on ordinary spaces.",
+            "why": "Spaces are neither letters nor resetting punctuation in this task.",
+            "hints": [
+              "Try opposite cases with a single ordinary space between them.",
+              "Which characters are supposed to clear the remembered letter?",
+              "Leave the remembered case unchanged when a space appears."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def ink(text):\n    import re\n\n    blocks = re.findall(r'[A-Za-z]+', text.replace(' ', ''))\n    return sum(\n        a.islower() != b.islower()\n        for word in blocks\n        for a, b in zip(word, word[1:])\n    )\n",
+    "def ink(text):\n    positions = [i for i, c in enumerate(text) if c.isascii() and c.isalpha()]\n    return sum(\n        text[a].isupper() != text[b].isupper() and not text[a + 1:b].strip(' ')\n        for a, b in zip(positions, positions[1:])\n    )\n"
+  ]
+}

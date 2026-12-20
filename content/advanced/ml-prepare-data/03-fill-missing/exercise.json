@@ -1,0 +1,93 @@
+{
+  "id": "advanced/ml-prepare-data/03-fill-missing",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.impute.SimpleImputer.html",
+    "https://docs.python.org/3/library/statistics.html#statistics.median"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Prepare data for a model",
+      "title": "Fill the gaps with the training median"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fill_missing([1, None, 3], [None, 5])",
+      "expected": "([1, 2.0, 3], [2.0, 5])"
+    },
+    {
+      "expression": "fill_missing([1, 2, 100, None], [10, None, 20])",
+      "expected": "([1, 2, 100, 2.0], [10, 2.0, 20])"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "train",
+      "type": "list[float | None]",
+      "example": "[1.0, None, 3.0]"
+    },
+    {
+      "name": "test",
+      "type": "list[float | None]",
+      "example": "[None, 2.0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Mean instead of median",
+      "code": "def fill_missing(train, test):\n    known = [value for value in train if value is not None]\n    typical = sum(known) / len(known)\n    return [typical if value is None else value for value in train], [typical if value is None else value for value in test]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This fills with the mean.",
+            "why": "One large value such as 100 pulls the mean to 34.3, while the median stays at 2. The task asks for the median.",
+            "hints": [
+              "Work out the filled value for `[1, 2, 100, None]` by hand.",
+              "The mean is sensitive to outliers. Which value is not?",
+              "Sort the known values and take the middle one, or use `statistics.median`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Median of train and test together",
+      "code": "from statistics import median\n\n\ndef fill_missing(train, test):\n    known = [value for value in train + test if value is not None]\n    typical = float(median(known))\n    return [typical if value is None else value for value in train], [typical if value is None else value for value in test]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The test values are part of the median.",
+            "why": "In a real project, the test rows are not known when the model is prepared. Using them is data leakage, and the filled number is different: 10.0 instead of 2.0 here.",
+            "hints": [
+              "Which list does the task allow for the median?",
+              "Look at the line that builds `known`.",
+              "Take the known values of `train` only."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import numpy as np\n\n\ndef fill_missing(train, test):\n    typical = float(np.nanmedian([np.nan if value is None else value for value in train]))\n    return [typical if value is None else value for value in train], [typical if value is None else value for value in test]\n",
+    "def fill_missing(train, test):\n    known = sorted(value for value in train if value is not None)\n    middle = len(known) // 2\n    if len(known) % 2 == 1:\n        typical = float(known[middle])\n    else:\n        typical = (known[middle - 1] + known[middle]) / 2\n    new_train = []\n    for value in train:\n        new_train.append(typical if value is None else value)\n    new_test = []\n    for value in test:\n        new_test.append(typical if value is None else value)\n    return new_train, new_test\n"
+  ]
+}

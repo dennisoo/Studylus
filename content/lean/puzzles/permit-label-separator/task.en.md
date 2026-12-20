@@ -1,0 +1,1 @@
+`permitParts label` returns the parts before and after the last qualifying dot. A dot qualifies only if the previous character is an ASCII digit and the next character is an ASCII letter. Leave that dot out of the returned parts. All other characters remain. Return `none` if there is no qualifying dot.

@@ -1,0 +1,70 @@
+{
+  "id": "javascript/puzzles/hollow-pair-labels",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/includes"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Hollow pair labels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "hollowPairs(\"abbcc\")",
+      "expected": "1"
+    },
+    {
+      "expression": "hollowPairs(\"bbb\")",
+      "expected": "2"
+    },
+    {
+      "expression": "hollowPairs(\"aa\")",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"abbcc\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores vowels before a pair",
+      "code": "function hollowPairs(line) {\n  let count = 0;\n  const vowels = \"aeiou\";\n  for (let index = 0; index + 1 < line.length; index += 1) {\n    if (line[index] === line[index + 1] && !vowels.includes(line[index]) &&\n        \n        (index + 2 === line.length || !vowels.includes(line[index + 2]))) count += 1;\n  }\n  return count;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A pair touching a preceding vowel can count.",
+            "why": "The condition no longer inspects the left neighbor.",
+            "hints": [
+              "Try an equal pair just after a vowel.",
+              "Which side of the pair is not checked?",
+              "Reject a pair if its immediate left neighbor is a vowel, when that neighbor exists."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function hollowPairs(line) {\n  return [...line.matchAll(/(?=([^aeiou])\\1(?![aeiou]))/g)].filter(\n    (hit) => hit.index === 0 || !/[aeiou]/.test(line[hit.index - 1]),\n  ).length;\n}\n",
+    "function hollowPairs(line) {\n  let count = 0;\n  for (const run of line.matchAll(/([^aeiou])\\1*/g)) {\n    const start = run.index;\n    const end = start + run[0].length;\n    const left = start > 0 && /[aeiou]/.test(line[start - 1]);\n    const right = end < line.length && /[aeiou]/.test(line[end]);\n    count += Math.max(0, run[0].length - 1 - Number(left) - Number(right));\n  }\n  return count;\n}\n"
+  ]
+}

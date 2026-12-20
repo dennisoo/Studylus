@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-concurrency/03-tasks-with-effects",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/",
+    "https://lean-lang.org/doc/reference/latest/IO/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Running actions side by side",
+      "term": "asynchronous action",
+      "termSummary": "`IO.asTask act` starts an action in its own task and goes on at once. `IO.wait task` waits and gives an `Except`, because the action may have failed: an error in a task is lost if nobody looks at the result. Start all actions first, then wait for all. The order in which the effects of different tasks happen is not fixed. Only `wait` creates an order.",
+      "tryPrompt": "In the demo, let `fetch` fail for an empty name with `throw (IO.userError \"no name\")` and add `\"\"` to the list. What does the whole program show? Then handle the error with a `match`, so that the other results are still shown.",
+      "stepNotes": {},
+      "simplified": "Cancelling tasks (`IO.cancel`), continuing with `IO.mapTask` and `IO.bindTask`, and the library for asynchronous programming are not covered."
+    }
+  }
+}

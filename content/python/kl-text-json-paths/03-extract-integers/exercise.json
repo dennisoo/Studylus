@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-text-json-paths/03-extract-integers",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/re.html#re.findall"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text, JSON, regex & paths",
+      "title": "Extract signed integers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "extract_integers('temp: -4C, delta: 12, id: 7')",
+      "expected": "[-4, 12, 7]"
+    },
+    {
+      "expression": "extract_integers('none here')",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"temp: -4C, delta: 12, id: 7\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Matching only unsigned digits and losing minus signs",
+      "code": "import re\n\ndef extract_integers(text: str) -> list[int]:\n    return [int(m) for m in re.findall(r\"\\d+\", text)]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The pattern `r\"\\d+\"` ignores the leading `-` on negative integers.",
+            "why": "Without an optional sign before the digits, `-4` is parsed as positive `4`.",
+            "hints": [
+              "What happens to `'-4C'` when the regex only matches digits?",
+              "Make a leading minus sign optional at the start of the regex.",
+              "Use `r\"-?\\d+\"` with `re.findall`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["re.findall"],
+  "alternatives": [
+    "import re\n\ndef extract_integers(text: str) -> list[int]:\n    return [int(match.group(0)) for match in re.finditer(r\"-?\\d+\", text)]",
+    "import re\n\ndef extract_integers(text: str) -> list[int]:\n    out: list[int] = []\n    for token in re.findall(r\"-?\\d+\", text):\n        out.append(int(token))\n    return out"
+  ]
+}

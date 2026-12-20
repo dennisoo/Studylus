@@ -1,0 +1,22 @@
+{
+  "id": "maths/mean-spread/02a-predict-outlier",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/statistics.html#statistics.median"
+  ],
+  "expectedOutput": "12.0\n6\n6.4\n6\n",
+  "i18n": {
+    "en": {
+      "title": "One long way to school",
+      "explanation": "The sum is 60, so the mean is $60 / 5 = 12$, which Python prints as `12.0`. The sorted list is `[4, 6, 6, 8, 36]`, and the middle value at index 2 is 6. After the change the values are 4, 6, 6, 8, and 8. The sum is 32 and the mean is 6.4, but the middle value is still 6. The outlier moved the mean a lot and the median not at all."
+    }
+  }
+}

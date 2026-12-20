@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/first-sticky-instrument-reading",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "First sticky instrument reading"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stickyReading 1 5",
+      "expected": "some (4, 1)"
+    },
+    {
+      "expression": "stickyReading 0 5",
+      "expected": "some (5, 2)"
+    },
+    {
+      "expression": "stickyReading 0 0",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reports the previous step as the repeated step",
+      "code": "def stickyReading (start modulus : Nat) : Option (Nat × Nat) :=\n  if modulus == 0 then none else Id.run do\n    let mut reading := start % modulus\n    let mut seen := Array.replicate modulus false\n    for index in [:modulus + 1] do\n      if seen[reading]! then return some (index - 1, reading)\n      seen := seen.set! reading true\n      reading := (if reading % 2 == 0 then reading + 2 else 2 * reading + 1) % modulus\n    return none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Reports the previous step as the repeated step.",
+            "why": "The loop examines the current reading but reports its predecessor's step.",
+            "hints": [
+              "Try a reading that repeats at step one.",
+              "Does the result report the step before the repeated value or its own step?",
+              "Return the index of the repeated entry being inspected."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stickyReading (start modulus : Nat) : Option (Nat × Nat) :=\n  if modulus == 0 then none\n  else\n    let next := fun x => (if x % 2 == 0 then x + 2 else 2 * x + 1) % modulus\n    let rec gen (steps x : Nat) : List Nat :=\n      match steps with\n      | 0 => []\n      | steps + 1 => x :: gen steps (next x)\n    let stream := gen (modulus + 1) (start % modulus)\n    stream.zipIdx.findSome? fun (x, i) =>\n      if (stream.take i).contains x then some (i, x) else none\n",
+    "def stickyReading (start modulus : Nat) : Option (Nat × Nat) :=\n  if modulus == 0 then none else Id.run do\n    let next := fun x => (if x % 2 == 0 then x + 2 else 2 * x + 1) % modulus\n    let first := start % modulus\n    let mut slow := next first\n    let mut fast := next (next first)\n    for _ in [:modulus] do\n      if slow == fast then break\n      slow := next slow\n      fast := next (next fast)\n    slow := first\n    let mut tail := 0\n    for _ in [:modulus] do\n      if slow == fast then break\n      slow := next slow\n      fast := next fast\n      tail := tail + 1\n    fast := next slow\n    let mut period := 1\n    for _ in [:modulus] do\n      if slow == fast then break\n      fast := next fast\n      period := period + 1\n    return some (tail + period, slow)\n"
+  ]
+}

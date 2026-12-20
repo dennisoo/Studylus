@@ -1,0 +1,19 @@
+{
+  "id": "python/kl-pandas",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pillar": "libraries",
+  "packages": ["pandas"],
+  "prerequisites": ["python/kl-numpy"],
+  "i18n": {
+    "en": {
+      "title": "pandas DataFrames & grouping",
+      "summary": "Filter tabular data, aggregate with groupby, handle missing values, and update columns safely under Copy-on-Write."
+    }
+  },
+  "understand": ["01-understand"],
+  "predict": ["02a-predict-filter-columns", "02b-predict-groupby-fillna"],
+  "write": ["03-filter-high-scores", "04-sales-by-region", "05-fix-chained-assignment"],
+  "prove": ["06-exam-fill-missing-avg", "07-exam-top-category"]
+}

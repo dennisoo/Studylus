@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/limited-jump-rewards",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "The smoothest repair"
+    }
+  },
+  "examples": [
+    {
+      "expression": "repairGap([0,8,2,4,6], 1)",
+      "expected": "2"
+    },
+    {
+      "expression": "repairGap([3,100,3], 1)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "levels",
+      "type": "number[]",
+      "example": "[0,8,2,4,6]"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Hides the step across the cut",
+      "code": "function repairGap(levels, width) {\n  const n = levels.length;\n  const suffix = Array(n).fill(0);\n  for (let i = n - 2; i >= 0; i--) {\n    suffix[i] = Math.max(suffix[i + 1], Math.abs(levels[i] - levels[i + 1]));\n  }\n  let prefix = 0;\n  let best = Infinity;\n  for (let left = 0; left + width + 1 < n; left++) {\n    const right = left + width + 1;\n    const bridge = Math.abs(levels[right - 1] - levels[right]);\n    best = Math.min(best, Math.max(prefix, bridge, suffix[right]));\n    prefix = Math.max(prefix, Math.abs(levels[left + 1] - levels[left]));\n  }\n  return best;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A repair can appear smoother than it really is.",
+            "why": "The calculation measures an old step to a level that was removed.",
+            "hints": [
+              "Try removing every level except the endpoints.",
+              "Which step remains between those two levels?",
+              "Measure the new step directly between the last level on the left and the first on the right."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function repairGap(levels, width) {\n  const gaps = levels.slice(1).map((value, i) => Math.abs(value - levels[i]));\n  function possible(limit) {\n    let first = gaps.length;\n    let last = -1;\n    for (let i = 0; i < gaps.length; i++) {\n      if (gaps[i] > limit) {\n        first = Math.min(first, i);\n        last = i;\n      }\n    }\n    for (let left = Math.max(0, last - width); left <= first && left + width < gaps.length; left++) {\n      if (Math.abs(levels[left] - levels[left + width + 1]) <= limit) {\n        return true;\n      }\n    }\n    return false;\n  }\n  let low = 0;\n  let high = 2000000;\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (possible(mid)) {\n      high = mid;\n    } else {\n      low = mid + 1;\n    }\n  }\n  return low;\n}",
+    "function repairGap(levels, width) {\n  const n = levels.length;\n  const gaps = levels.slice(1).map((v, i) => Math.abs(v - levels[i]));\n  const order = [...gaps.keys()].sort((a, b) => gaps[b] - gaps[a]);\n  const starts = n - width - 1;\n  const outside = Array(starts).fill(0);\n  let first = 0;\n  let last = starts - 1;\n  for (const edge of order) {\n    while (first <= last && first + width < edge) {\n      outside[first++] = gaps[edge];\n    }\n    while (first <= last && last > edge) {\n      outside[last--] = gaps[edge];\n    }\n  }\n  return outside.reduce((best, value, i) =>\n    Math.min(best, Math.max(value, Math.abs(levels[i] - levels[i + width + 1]))), Infinity\n  );\n}"
+  ]
+}

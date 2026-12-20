@@ -1,0 +1,90 @@
+{
+  "id": "python/kl-matplotlib/04-draw-totals",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.bar.html",
+    "https://docs.python.org/3/howto/sorting.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Matplotlib: draw and read charts",
+      "title": "Bars from largest to smallest"
+    }
+  },
+  "examples": [
+    {
+      "expression": "[t.get_text() for t in draw_totals({\"tea\": 3, \"milk\": 5, \"cake\": 1}).get_xticklabels()]",
+      "expected": "['milk', 'tea', 'cake']"
+    },
+    {
+      "expression": "[float(p.get_height()) for p in draw_totals({\"tea\": 3, \"milk\": 5, \"cake\": 1}).patches]",
+      "expected": "[5.0, 3.0, 1.0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "totals",
+      "type": "dict[str, float]",
+      "example": "{\"tea\": 3, \"milk\": 5, \"cake\": 1}"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sorted the wrong way round",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef draw_totals(totals):\n    pairs = sorted(totals.items(), key=lambda pair: pair[1])\n    fig, ax = plt.subplots()\n    ax.bar([name for name, _ in pairs], [value for _, value in pairs])\n    return ax\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`sorted` starts with the smallest value.",
+            "why": "The first bar is then the smallest one, but the task asks for the largest first.",
+            "hints": [
+              "Which bar is on the left in your chart?",
+              "`sorted` has an option that reverses the order.",
+              "Add `reverse=True` to the `sorted` call."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Values sorted, names not",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef draw_totals(totals):\n    values = sorted(totals.values(), reverse=True)\n    fig, ax = plt.subplots()\n    ax.bar(list(totals), values)\n    return ax\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The values are sorted, but the names still come in the original order.",
+            "why": "Each bar now stands above a wrong name: the chart says that the wrong category has the largest total.",
+            "hints": [
+              "Compare the names under the bars with the totals in the dictionary.",
+              "Sorting the values alone separates them from their names. Sort the pairs together.",
+              "Sort `totals.items()` with `key=lambda pair: pair[1]` and `reverse=True`, then split it into names and values."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import matplotlib.pyplot as plt\n\n\ndef draw_totals(totals):\n    names = sorted(totals, key=totals.get, reverse=True)\n    fig, ax = plt.subplots()\n    ax.bar(names, [totals[name] for name in names])\n    return ax\n",
+    "import matplotlib.pyplot as plt\n\n\ndef draw_totals(totals):\n    fig, ax = plt.subplots()\n    names = list(totals)\n    for _ in range(len(names)):\n        best = max(names, key=lambda name: totals[name])\n        names.remove(best)\n        ax.bar(best, totals[best])\n    return ax\n"
+  ]
+}

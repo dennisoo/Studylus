@@ -1,0 +1,6 @@
+#eval Studylus.check "badgeReceipts [Sum.inl (2,10),Sum.inl (2,11),Sum.inr 2]" (badgeReceipts [Sum.inl (2,10),Sum.inl (2,11),Sum.inr 2]) ([10])
+#eval Studylus.check "badgeReceipts [Sum.inl (2,10),Sum.inl (3,12),Sum.inl (2,11),Sum.inr 2]" (badgeReceipts [Sum.inl (2,10),Sum.inl (3,12),Sum.inl (2,11),Sum.inr 2]) ([12, 11])
+#eval Studylus.check "badgeReceipts [Sum.inr 2,Sum.inl (2,10)]" (badgeReceipts [Sum.inr 2,Sum.inl (2,10)]) ([10])
+#eval Studylus.check "badgeReceipts [Sum.inl (2,10),Sum.inl (3,12),Sum.inr 2]" (badgeReceipts [Sum.inl (2,10),Sum.inl (3,12),Sum.inr 2]) ([12])
+#eval Studylus.check "badgeReceipts [Sum.inl (2,10),Sum.inl (3,11),Sum.inl (2,12),Sum.inl (2,13),Sum.inr 2,Sum.inr 2]" (badgeReceipts [Sum.inl (2,10),Sum.inl (3,11),Sum.inl (2,12),Sum.inl (2,13),Sum.inr 2,Sum.inr 2]) ([11, 12])
+#eval Studylus.check "badgeReceipts []" (badgeReceipts []) ([])

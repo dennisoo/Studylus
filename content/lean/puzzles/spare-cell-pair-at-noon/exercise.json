@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/spare-cell-pair-at-noon",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Spare cell pair at noon"
+    }
+  },
+  "examples": [
+    {
+      "expression": "freeSeats [[false,true,true,false],[true,false,true,false]] 2 1 1",
+      "expected": "some (1, 1, 3)"
+    },
+    {
+      "expression": "freeSeats [[false,false]] 0 0 1",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects an occupied count at the minimum",
+      "code": "def freeSeats (board : List (List Bool)) (distance low high : Nat) : Option (Nat × Nat × Nat) := \n  if distance == 0 then none else\n    board.zipIdx.findSome? fun (row,r) =>\n      (row.zipIdx.find? (fun (first,c) =>\n        let inside := ((row.drop (c+1)).take (distance-1)).count true\n        !first && row[c+distance]? == some false && low < inside && inside <= high)).map\n        (fun (_,c) => (r,c,c+distance))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Pairs whose occupied interior count equals `low` are rejected.",
+            "why": "Using strict `low < inside` instead of `low <= inside` excludes valid pairs at the inclusive lower bound.",
+            "hints": [
+              "Try a pair with exactly the minimum allowed occupied interior.",
+              "The lower boundary is inclusive.",
+              "Accept occupancy counts equal to the lower limit."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def freeSeats (board : List (List Bool)) (distance low high : Nat) : Option (Nat × Nat × Nat) := Id.run do\n  if distance == 0 then return none\n  for (row,r) in board.zipIdx do\n    let mut count := ((row.drop 1).take (distance-1)).count true\n    for c in List.range (row.length-distance) do\n      if row[c]? == some false && row[c+distance]? == some false && low <= count && count <= high then\n        return some (r,c,c+distance)\n      if distance > 1 then\n        count := count - ((row[c+1]?.getD false).toNat)\n        count := count + ((row[c+distance]?.getD false).toNat)\n  return none\n",
+    "def freeSeats (board : List (List Bool)) (distance low high : Nat) : Option (Nat × Nat × Nat) := \n  if distance == 0 then none else\n    board.zipIdx.findSome? fun (line,r) =>\n      let (taken,free) := line.zipIdx.partition (fun p => p.1)\n      let taken := taken.map Prod.snd\n      let free := free.map Prod.snd\n      free.findSome? fun c =>\n        let other := c+distance\n        let count := taken.countP (fun i => c < i && i < other)\n        if free.contains other && low <= count && count <= high then some (r,c,other) else none\n"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/21-total-travel",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "accumulators",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Accumulators",
+      "title": "Total travel"
+    }
+  },
+  "examples": [
+    {
+      "expression": "totalTravel 2 [-4]",
+      "expected": "6"
+    },
+    {
+      "expression": "totalTravel 3 [-2, 0, -2, 4]",
+      "expected": "11"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Backward motion disappears",
+      "code": "def totalTravel (start : Nat) (steps : List Int) : Nat :=\n  let rec walk (left : List Int) (total : Nat) : Nat :=\n    match left with\n    | [] => total\n    | x :: xs => walk xs (total + x.toNat)\n  walk steps start\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Converting a negative integer to a natural with `toNat` gives zero.",
+            "why": "Walking backward still adds to the total distance traveled.",
+            "hints": [
+              "What distance does a single step of -4 cover?",
+              "Its direction changes, but its size does not.",
+              "Look for the absolute size of an integer as a natural number."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def totalTravel (start : Nat) (steps : List Int) : Nat :=\n  steps.foldl (fun total x => total + x.natAbs) start",
+    "def totalTravel (start : Nat) (steps : List Int) : Nat :=\n  (steps.map Int.natAbs).foldl (· + ·) start"
+  ]
+}

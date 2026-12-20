@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/26-pane-summary",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "classes-monads",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Classes & monads",
+      "title": "Pane summary"
+    }
+  },
+  "examples": [
+    {
+      "expression": "HasCaption.caption (Pane.mk \"Map\" none)",
+      "expected": "\"Map\""
+    },
+    {
+      "expression": "HasCaption.caption (Pane.mk \"Map\" (some \" \"))",
+      "expected": "\" \""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An untitled fallback for every pane",
+      "code": "structure Pane where\n  title : String\n  activeTab : Option String\n  deriving Repr, BEq\n\nclass HasCaption (α : Type) where\n  caption : α -> String\n\ninstance : HasCaption Pane :=\n  { caption := fun pane => pane.activeTab.getD \"\" }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A pane with no active tab always gives the empty string.",
+            "why": "The fallback comes from that particular pane's title.",
+            "hints": [
+              "Try a pane called Map with no tab.",
+              "Which of its fields already has the fallback text?",
+              "Pass that field to `getD`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Pane where\n  title : String\n  activeTab : Option String\n  deriving Repr, BEq\n\nclass HasCaption (α : Type) where\n  caption : α -> String\n\ninstance : HasCaption Pane :=\n  { caption := fun pane =>\n      match pane.activeTab with\n      | none => pane.title\n      | some text => text }",
+    "structure Pane where\n  title : String\n  activeTab : Option String\n  deriving Repr, BEq\n\nclass HasCaption (α : Type) where\n  caption : α -> String\n\ninstance : HasCaption Pane where\n  caption\n    | { title, activeTab := none } => title\n    | { activeTab := some text, .. } => text"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/ink-budget-by-paragraph",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Ink budget by paragraph"
+    }
+  },
+  "examples": [
+    {
+      "expression": "inkPrefix(\"a b a c\", [[\"a\", 1], [\"b\", 2], [\"c\", 1]])",
+      "expected": "4"
+    },
+    {
+      "expression": "inkPrefix(\"   x\", [])",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"a b a c\""
+    },
+    {
+      "name": "quotas",
+      "type": "[string,number][]",
+      "example": "[[\"a\", 1], [\"b\", 2], [\"c\", 1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows a character after its quota is gone",
+      "code": "function inkPrefix(line, quotas) {\n  const spare = new Map(quotas);\n  for (const [index,letter] of [...line].entries()) {\n    if (letter === \" \") continue;\n    const count = spare.get(letter) ?? 0;\n    if (count < 0) return index;\n    spare.set(letter,count - 1);\n  }\n  return line.length;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A prefix can be one character too long.",
+            "why": "The test waits for a negative balance before stopping.",
+            "hints": [
+              "Try an unlisted letter at the beginning.",
+              "What does a zero remaining quota mean before using a letter?",
+              "Stop before consuming a letter when its remaining allowance is zero."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function inkPrefix(line, quotas) {\n  const caps = new Map(quotas);\n  const positions = new Map();\n  for (const [index,letter] of [...line].entries()) {\n    if (letter !== \" \") {\n      if (!positions.has(letter)) positions.set(letter,[]);\n      positions.get(letter).push(index);\n    }\n  }\n  let end = line.length;\n  for (const [letter,occurrences] of positions) {\n    const extra = occurrences[caps.get(letter) ?? 0] ?? line.length;\n    if (extra < end) end = extra;\n  }\n  return end;\n}\n",
+    "function inkPrefix(line, quotas) {\n  const legal = new Map(quotas);\n  function acceptable(size) {\n    const counts = new Map();\n    for (const letter of line.slice(0,size)) {\n      if (letter !== \" \") counts.set(letter,(counts.get(letter) ?? 0) + 1);\n    }\n    for (const [letter,count] of counts) if (count > (legal.get(letter) ?? 0)) return false;\n    return true;\n  }\n  let low = 0;\n  let high = line.length + 1;\n  while (low + 1 < high) {\n    const middle = Math.floor((low + high) / 2);\n    if (acceptable(middle)) low = middle;\n    else high = middle;\n  }\n  return low;\n}\n"
+  ]
+}

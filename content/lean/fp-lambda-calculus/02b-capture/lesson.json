@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-lambda-calculus/02b-capture",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://plato.stanford.edu/entries/lambda-calculus/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Variable capture and fresh names",
+      "term": "Capture-avoiding substitution",
+      "termSummary": "Putting a term with free variables under a binder of the same name captures them. The repair is to rename the binder to a fresh name first. Doing the renaming and the replacing in one pass, with a list of pairs, keeps the recursion structural.",
+      "tryPrompt": "Add `#eval ((lam \"a\" (app (var \"a\") (var \"x\"))).subst \"x\" (var \"a\")).render` and predict the output first: which name will the binder get?",
+      "stepNotes": {},
+      "simplified": "The fresh names `y'`, `y''` are our own choice; any name that is not in the way is as good, and the result is only unique up to renaming bound variables. The lesson does not prove that `substAll` is correct, it explains why each step is needed."
+    }
+  }
+}

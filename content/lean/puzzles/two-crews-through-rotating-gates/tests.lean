@@ -1,0 +1,6 @@
+#eval Studylus.check "gateMeeting [(0,2,false,false),(1,2,false,true)] [] 0 1 4" (gateMeeting [(0,2,false,false),(1,2,false,true)] [] 0 1 4) (some 1)
+#eval Studylus.check "gateMeeting [(0,2,true,false),(1,2,true,true)] [0,1] 0 1 4" (gateMeeting [(0,2,true,false),(1,2,true,true)] [0,1] 0 1 4) (some 2)
+#eval Studylus.check "gateMeeting [] [0] 0 0 0" (gateMeeting [] [0] 0 0 0) (none)
+#eval Studylus.check "gateMeeting [(0,2,false,false),(1,2,false,false)] [] 0 1 4" (gateMeeting [(0,2,false,false),(1,2,false,false)] [] 0 1 4) (none)
+#eval Studylus.check "gateMeeting [(0,2,true,false),(1,2,true,true)] [0] 0 1 4" (gateMeeting [(0,2,true,false),(1,2,true,true)] [0] 0 1 4) (none)
+#eval Studylus.check "gateMeeting [(0,3,false,true),(1,2,false,false),(3,2,true,true),(2,2,true,false)] [] 0 1 3" (gateMeeting [(0,3,false,true),(1,2,false,false),(3,2,true,true),(2,2,true,false)] [] 0 1 3) (some 2)

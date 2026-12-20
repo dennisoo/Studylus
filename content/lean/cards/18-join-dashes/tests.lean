@@ -1,0 +1,6 @@
+#eval Studylus.check "joinDashes []" (joinDashes []) ""
+#eval Studylus.check "joinDashes [\"ink\"]" (joinDashes ["ink"]) "ink"
+#eval Studylus.check "joinDashes [\"ink\", \"\"]" (joinDashes ["ink", ""]) "ink-"
+#eval Studylus.check "joinDashes [\"\", \"ink\"]" (joinDashes ["", "ink"]) "-ink"
+#eval Studylus.check "joinDashes [\"\", \"\"]" (joinDashes ["", ""]) "-"
+#eval Studylus.check "joinDashes [\"a\", \"\", \"a\", \"x-y\"]" (joinDashes ["a", "", "a", "x-y"]) "a--a-x-y"

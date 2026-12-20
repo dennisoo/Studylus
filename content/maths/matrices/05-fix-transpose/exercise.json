@@ -1,0 +1,93 @@
+{
+  "id": "maths/matrices/05-fix-transpose",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "maths-introduction"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions",
+    "https://numpy.org/doc/stable/reference/generated/numpy.transpose.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Matrices: tables of numbers",
+      "title": "Fix the transpose"
+    }
+  },
+  "examples": [
+    {
+      "expression": "transpose([[1, 2], [3, 4]])",
+      "expected": "[[1, 3], [2, 4]]"
+    },
+    {
+      "expression": "transpose([[1, 2, 3], [4, 5, 6]])",
+      "expected": "[[1, 4], [2, 5], [3, 6]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "m",
+      "type": "list[list[float]]",
+      "example": "[[1, 2, 3], [4, 5, 6]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Same size for rows and columns",
+      "code": "def transpose(m):\n    size = len(m)\n    result = []\n    for j in range(size):\n        result.append([m[i][j] for i in range(size)])\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The loops run `len(m)` times, which is the number of rows.",
+            "why": "The result needs one row per **column** of the input. For a $2 \\times 3$ matrix the loop stops after 2 columns and the third is lost. For a $3 \\times 2$ matrix it reads a column that does not exist.",
+            "hints": [
+              "Try the function with `[[1, 2, 3], [4, 5, 6]]`. How many rows should come out?",
+              "How many columns does a row have?",
+              "Loop with `range(len(m[0]))` and collect `row[j]` from every row."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Reverses each row",
+      "code": "def transpose(m):\n    return [row[::-1] for row in m]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This reverses every row but keeps the shape.",
+            "why": "A transpose changes the shape from $\\text{rows} \\times \\text{columns}$ to $\\text{columns} \\times \\text{rows}$.",
+            "hints": [
+              "Compare the shape of your result with the shape of the input.",
+              "Entry `[i][j]` has to become entry `[j][i]`.",
+              "Collect column `j` as a new row."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def transpose(m):\n    return [list(column) for column in zip(*m)]\n",
+    "def transpose(m):\n    return [[m[i][j] for i in range(len(m))] for j in range(len(m[0]))]\n"
+  ]
+}

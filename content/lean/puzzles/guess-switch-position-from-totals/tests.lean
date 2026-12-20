@@ -1,0 +1,7 @@
+#eval Studylus.check "restoreReadings [none,some 2,none] [1,3,4] 6 19 9" (restoreReadings [none,some 2,none] [1,3,4] 6 19 9) (some (1, 3))
+#eval Studylus.check "restoreReadings [none,none] [2,2] 5 10 5" (restoreReadings [none,none] [2,2] 5 10 5) (some (2, 3))
+#eval Studylus.check "restoreReadings [] [] 0 0 2" (restoreReadings [] [] 0 0 2) (none)
+#eval Studylus.check "restoreReadings [none,none] [1,3] (-4) (-10) 9" (restoreReadings [none,none] [1,3] (-4) (-10) 9) (some (-1,-3))
+#eval Studylus.check "restoreReadings [none,none] [0,0] (-5) 0 3" (restoreReadings [none,none] [0,0] (-5) 0 3) (some (-3,-2))
+#eval Studylus.check "restoreReadings [none,none] [1,1] 3 2 3" (restoreReadings [none,none] [1,1] 3 2 3) (none)
+#eval Studylus.check "restoreReadings [none,none] [1,1] 8 8 3" (restoreReadings [none,none] [1,1] 8 8 3) (none)

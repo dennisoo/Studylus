@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/notes-that-omit-vowels",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Notes that omit vowels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "quietLengths [\"try\",\"one\",\"halt\",\"dry\"] ['o','e'] \"halt\"",
+      "expected": "[3]"
+    },
+    {
+      "expression": "quietLengths [\"\",\"A\",\"a\"] ['a'] \"x\"",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "quietLengths [\"stop\",\"dry\"] [] \"stop\"",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Skips a stop word and carries on",
+      "code": "def quietLengths (words : List String) (forbidden : List Char) (stop : String) : List Nat :=\n  let rec scan : List String → List Nat\n    | [] => []\n    | word :: rest =>\n      if word == stop then scan rest\n      else if word.toList.any forbidden.contains then scan rest\n      else word.toList.length :: scan rest\n  scan words\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Skips a stop word and carries on.",
+            "why": "The stop branch skips the word and processes the remainder instead of finishing the search.",
+            "hints": [
+              "Try a stop word that itself contains a forbidden character.",
+              "Is it allowed to look at later words?",
+              "End processing as soon as the exact stop word is reached."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def quietLengths (words : List String) (forbidden : List Char) (stop : String) : List Nat :=\n  let boundary := (words.idxOf? stop).getD words.length\n  (words.zipIdx).filterMap fun (word, i) =>\n    if i < boundary && forbidden.all (fun c => !word.toList.contains c) then\n      some word.toList.length\n    else none\n",
+    "def quietLengths (words : List String) (forbidden : List Char) (stop : String) : List Nat :=\n  words.foldr (fun word lengths =>\n    if word == stop then []\n    else\n      let distinct := word.toList.eraseDups\n      if (distinct.filter forbidden.contains).isEmpty then word.toList.length :: lengths\n      else lengths) []\n"
+  ]
+}

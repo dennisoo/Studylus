@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/stencil-floor-tickets",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Stencil floor tickets"
+    }
+  },
+  "examples": [
+    {
+      "expression": "floorTicket [[4,2],[5,7]] 0 0 true",
+      "expected": "Sum.inr 16"
+    },
+    {
+      "expression": "floorTicket [[4],[5,7]] 0 0 false",
+      "expected": "Sum.inl 1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Visits the wrong middle tile",
+      "code": "def floorTicket (board : List (List Nat)) (r c : Nat) (downFirst : Bool) : Sum Nat Nat := \n  let point := fun a b => board[a]?.bind (fun row => row[b]?)\n  match point r c with\n  | none => .inl 0\n  | some a =>\n    let next := if !downFirst then point (r+1) c else point r (c+1)\n    match next with\n    | none => .inl 1\n    | some b =>\n      match point (r+1) (c+1) with\n      | none => .inl 2\n      | some v => .inr (a+b+v)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The second visited tile is chosen in the opposite direction from `downFirst`.",
+            "why": "Negating `!downFirst` moves right when `downFirst` is `true` and down when `downFirst` is `false`.",
+            "hints": [
+              "Use different heights on the right and below the anchor.",
+              "The orientation only changes the second visit.",
+              "Choose the below tile when downFirst is true."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def floorTicket (board : List (List Nat)) (r c : Nat) (downFirst : Bool) : Sum Nat Nat := \n  let visits := if downFirst then [(r,c),(r+1,c),(r+1,c+1)] else [(r,c),(r,c+1),(r+1,c+1)]\n  let traced := visits.map (fun (y,x) => (board.drop y).head?.bind (fun row => (row.drop x).head?))\n  match traced.findIdx? Option.isNone with\n  | some i => .inl i\n  | none => .inr (traced.foldl (fun total v => total+v.getD 0) 0)\n",
+    "def floorTicket (board : List (List Nat)) (r c : Nat) (downFirst : Bool) : Sum Nat Nat := Id.run do\n  let keyed := board.zipIdx.flatMap fun (line,y) =>\n    line.zipIdx.map (fun (v,x) => ((y,x),v))\n  let path := [(r,c), (if downFirst then (r+1,c) else (r,c+1)), (r+1,c+1)]\n  let mut total := 0\n  for (p,i) in path.zipIdx do\n    if let some (_,n) := keyed.find? (fun entry => entry.1 == p) then total := total+n\n    else return Sum.inl i\n  return Sum.inr total\n"
+  ]
+}

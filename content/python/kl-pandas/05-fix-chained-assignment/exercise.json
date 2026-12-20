@@ -1,0 +1,65 @@
+{
+  "id": "python/kl-pandas/05-fix-chained-assignment",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": ["keep-learning"],
+  "packages": ["pandas"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://pandas.pydata.org/docs/user_guide/copy_on_write.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "pandas DataFrames & grouping",
+      "title": "Fix chained DataFrame assignment"
+    }
+  },
+  "examples": [
+    {
+      "expression": "clamp_negative_qty([{'item': 'pen', 'qty': -3}, {'item': 'book', 'qty': 4}])",
+      "expected": "[0, 4]"
+    },
+    {
+      "expression": "clamp_negative_qty([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[dict[str, str | int]]",
+      "example": "[{\"item\": \"pen\", \"qty\": -3}, {\"item\": \"book\", \"qty\": 4}]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using chained indexing df[mask]['qty'] = 0 under Copy-on-Write",
+      "code": "import pandas as pd\n\ndef clamp_negative_qty(rows):\n    if not rows:\n        return []\n    df = pd.DataFrame(rows)\n    df[df[\"qty\"] < 0][\"qty\"] = 0\n    return df[\"qty\"].tolist()",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Chained indexing `df[df[\"qty\"] < 0][\"qty\"] = 0` writes to a temporary slice instead of `df`.",
+            "why": "Under pandas Copy-on-Write, chained assignment never updates the original DataFrame.",
+            "hints": [
+              "Look at the two pairs of square brackets in `df[...][\"qty\"] = 0`.",
+              "Combine the row filter and column name into a single `.loc[rows, col]` assignment.",
+              "Replace line 7 with `df.loc[df[\"qty\"] < 0, \"qty\"] = 0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import pandas as pd\n\ndef clamp_negative_qty(rows):\n    if not rows:\n        return []\n    df = pd.DataFrame(rows)\n    return df[\"qty\"].clip(lower=0).tolist()",
+    "import pandas as pd\n\ndef clamp_negative_qty(rows):\n    if not rows:\n        return []\n    df = pd.DataFrame(rows)\n    df = df.assign(qty=df[\"qty\"].where(df[\"qty\"] >= 0, 0))\n    return df[\"qty\"].tolist()"
+  ]
+}

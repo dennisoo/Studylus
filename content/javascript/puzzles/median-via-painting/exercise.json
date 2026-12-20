@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/median-via-painting",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Strongest pair of panes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pairedPanes([[9,9,1,1]], 1, 2)",
+      "expected": "1"
+    },
+    {
+      "expression": "pairedPanes([[0,9,1,8,7,9],[7,7,2,8,0,1],[9,8,7,2,6,6]], 3, 1)",
+      "expected": "7"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "number[][]",
+      "example": "[[9,9,1,1]]"
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Chooses the upper middle",
+      "code": "function pairedPanes(grid, height, width) {\n  const rows = grid.length;\n  const cols = grid[0]?.length ?? 0;\n  if (height > rows || 2 * width > cols) return null;\n  const rank = Math.floor(height * width / 2);\n  let best = 0;\n  for (let r = 0; r + height <= rows; r++) {\n    const counts = Array(10).fill(0);\n    const addCol = (c, sign) => {\n      for (let y = r; y < r + height; y++) counts[grid[y][c]] += sign;\n    };\n    const scores = [];\n    for (let c = 0; c < cols; c++) {\n      addCol(c, 1);\n      if (c >= width) addCol(c - width, -1);\n      if (c + 1 < width) continue;\n      let below = 0;\n      const score = counts.findIndex(count => (below += count) > rank);\n      scores.push(score);\n      const left = scores.length - 1 - width;\n      if (left >= 0) best = Math.max(best, Math.min(scores[left], score));\n    }\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Even-sized panes can receive too high a score.",
+            "why": "The score is defined using the lower of the two middle positions.",
+            "hints": [
+              "Try a two-cell pane with very different values.",
+              "Which sorted value does its zero-based rank select?",
+              "For an even count, use the index just before half the count."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function pairedPanes(grid, height, width) {\n  const cols = grid[0]?.length ?? 0;\n  if (height > grid.length || 2 * width > cols) return null;\n  for (let cut = 9; cut >= 0; cut--) {\n    const sums = [Array(cols + 1).fill(0)];\n    for (const row of grid) {\n      let count = 0;\n      const prev = sums.at(-1);\n      sums.push([0, ...row.map((v, c) => {\n        count += Number(v >= cut);\n        return count + prev[c + 1];\n      })]);\n    }\n    for (let r = height; r <= grid.length; r++) {\n      const strong = c => {\n        const n = sums[r][c + width] - sums[r][c] - sums[r - height][c + width] + sums[r - height][c];\n        return n > height * width / 2;\n      };\n      for (let c = 0; c + 2 * width <= cols; c++) {\n        if (strong(c) && strong(c + width)) return cut;\n      }\n    }\n  }\n  return 0;\n}\n",
+    "function pairedPanes(grid, height, width) {\n  const cols = grid[0]?.length ?? 0;\n  if (height > grid.length || 2 * width > cols) return null;\n  const slices = grid.map(row => {\n    const starts = [];\n    for (let c = 0; c + width <= cols; c++) {\n      starts.push(row.slice(c, c + width).sort((a, b) => a - b));\n    }\n    return starts;\n  });\n  const median = (top, left) => {\n    const wanted = Math.ceil(width * height / 2);\n    let low = 0;\n    let high = 9;\n    while (low < high) {\n      const test = Math.floor((low + high) / 2);\n      let atMost = 0;\n      for (let y = top; y < top + height; y++) {\n        const row = slices[y][left];\n        let first = 0;\n        let end = width;\n        while (first < end) {\n          const mid = Math.floor((first + end) / 2);\n          if (row[mid] <= test) first = mid + 1;\n          else end = mid;\n        }\n        atMost += first;\n      }\n      if (atMost >= wanted) high = test;\n      else low = test + 1;\n    }\n    return low;\n  };\n  let best = 0;\n  for (let top = 0; top + height <= grid.length; top++) {\n    const values = [...slices[top].keys()].map(i => median(top, i));\n    for (let x = width; x < values.length; x++) best = Math.max(best, Math.min(values[x - width], values[x]));\n  }\n  return best;\n}\n"
+  ]
+}

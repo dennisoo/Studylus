@@ -1,0 +1,2 @@
+function shortKey(note, other) {
+}

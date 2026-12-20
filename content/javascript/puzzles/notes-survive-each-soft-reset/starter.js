@@ -1,0 +1,2 @@
+function notes(initial, events) {
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/recover-phase-by-sightings",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Recover phase by sightings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sightPhases [2,3,2] [(0,some 2),(3,some 2),(1,none)]",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "sightPhases [5,5] [(2,some 5),(2,some 5),(4,none)]",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats duplicate observations as evidence of a repeat",
+      "code": "def sightPhases (cycle : List Nat) (sightings : List (Nat × Option Nat)) : List Nat := \n  let known := sightings.filterMap (fun (t,v) => v.map (t,·))\n  let size := cycle.length\n  if size == 0 || !(known.zipIdx).any (fun ((t,_),i) =>\n      (known.drop (i+1)).any (fun (u,_) => u%size == t%size)) then [] else\n    (List.range size).filter fun offset =>\n      known.all (fun (t,v) => cycle[(offset+t)%size]? == some v)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Counts two sightings at the same timestamp as evidence of a repeat.",
+            "why": "Comparing only `u % size == t % size` across list positions accepts duplicate timestamps instead of requiring `u != t`.",
+            "hints": [
+              "Try recording one known timestamp twice.",
+              "A second sighting must be a different point in time.",
+              "Require distinct timestamps with equal cycle remainders."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sightPhases (cycle : List Nat) (sightings : List (Nat × Option Nat)) : List Nat := \n  let width := cycle.length\n  let groups := (List.range width).map (fun r =>\n    let values := sightings.filterMap (fun (t,v) => if t%width == r then v.map (t,·) else none)\n    (r,values))\n  let repeats := groups.any (fun (_,values) => ((values.map Prod.fst).eraseDups).length >= 2)\n  if !repeats then [] else\n    let candidates := groups.foldl (fun (offsets : List Nat) (r,known) =>\n      match (known.map Prod.snd).eraseDups with\n      | [] => offsets\n      | [v] => offsets.filter (fun i => cycle[(i+r)%width]? == some v)\n      | _ => []) (List.range width)\n    candidates\n",
+    "def sightPhases (cycle : List Nat) (sightings : List (Nat × Option Nat)) : List Nat := \n  let width := cycle.length\n  let known := sightings.filterMap (fun (t,v) => v.map (t,·)) |>.eraseDups\n  let times := (known.map Prod.fst).eraseDups\n  let residues := (times.map (· % width)).eraseDups\n  if width == 0 || times.length == residues.length then [] else\n    let options := known.map (fun (t,v) =>\n      cycle.zipIdx.filterMap (fun (item,i) =>\n        if item == v then some ((i+width-t%width)%width) else none))\n    (List.range width).filter (fun offset => options.all (fun allowed => allowed.contains offset))\n"
+  ]
+}

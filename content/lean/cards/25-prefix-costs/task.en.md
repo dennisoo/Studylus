@@ -1,0 +1,1 @@
+Write `prefixCosts costs`. Start at zero and return the running total after each cost, in input order. Do not output the initial zero. A negative cost lowers the total; a zero cost repeats it. An empty list gives an empty list. Try a tail-recursive loop. The list can be very long (100000 entries), so no call may wait for the result of the next one.

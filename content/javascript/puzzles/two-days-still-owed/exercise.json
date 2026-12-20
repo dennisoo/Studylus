@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/two-days-still-owed",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Two days still owed"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stillOwed([1, 2, -1, -2, -1])",
+      "expected": "1"
+    },
+    {
+      "expression": "stillOwed([2, -2, 2, -2])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "number[]",
+      "example": "[1, 2, -1, -2, -1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Closes a debt on the first notice",
+      "code": "function stillOwed(events) {\n  const open = new Map();\n  for (const event of events) {\n    if (event > 0) open.set(event,0);\n    else if (open.has(-event)) {\n      const notices = open.get(-event) + 1;\n      if (notices === 1) open.delete(-event);\n      else open.set(-event,notices);\n    }\n  }\n  return open.size;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Some open debts disappear too soon.",
+            "why": "The closure threshold is one notice instead of two.",
+            "hints": [
+              "Try a debt followed by only one notice.",
+              "How many notices are needed after opening or restarting?",
+              "Leave the debt open until the count reaches two."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function stillOwed(events) {\n  const histories = new Map();\n  for (const event of events) {\n    const id = Math.abs(event);\n    if (!histories.has(id)) histories.set(id,[]);\n    histories.get(id).push(event > 0);\n  }\n  let owed = 0;\n  for (const record of histories.values()) {\n    const last = record.lastIndexOf(true);\n    if (last >= 0 && record.length - last - 1 < 2) owed += 1;\n  }\n  return owed;\n}\n",
+    "function stillOwed(events) {\n  const noticed = new Map();\n  const counted = new Set();\n  let total = 0;\n  for (let index = events.length - 1; index >= 0; index -= 1) {\n    const event = events[index];\n    const id = Math.abs(event);\n    if (counted.has(id)) continue;\n    if (event > 0) {\n      if ((noticed.get(id) ?? 0) < 2) total += 1;\n      counted.add(id);\n    } else noticed.set(id,(noticed.get(id) ?? 0) + 1);\n  }\n  return total;\n}\n"
+  ]
+}

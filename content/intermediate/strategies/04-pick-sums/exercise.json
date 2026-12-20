@@ -1,0 +1,94 @@
+{
+  "id": "intermediate/strategies/04-pick-sums",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/backtrack.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "Find all sums"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pick_sums([3, 4, 2, 1], 5)",
+      "expected": "[[3, 2], [4, 1]]"
+    },
+    {
+      "expression": "pick_sums([5], 3)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, 4, 2, 1]"
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stores the same list every time",
+      "code": "def pick_sums(numbers, target):\n    results = []\n    picked = []\n\n    def choose(position):\n        if position == len(numbers):\n            if sum(picked) == target:\n                results.append(picked)\n            return\n        picked.append(numbers[position])\n        choose(position + 1)\n        picked.pop()\n        choose(position + 1)\n\n    choose(0)\n    return results\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "This stores `picked` itself and not its current content.",
+            "why": "There is only one `picked`. It changes after you store it, and it is empty at the end. So all results are empty too.",
+            "hints": [
+              "What do the stored selections look like at the end?",
+              "How many different lists do your results contain?",
+              "Store a copy: `picked.copy()`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Does not undo the choice",
+      "code": "def pick_sums(numbers, target):\n    results = []\n    picked = []\n\n    def choose(position):\n        if position == len(numbers):\n            if sum(picked) == target:\n                results.append(picked.copy())\n            return\n        picked.append(numbers[position])\n        choose(position + 1)\n        choose(position + 1)\n\n    choose(0)\n    return results\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "The second call should go on without the number, but the number is still in `picked`.",
+            "why": "All calls share `picked`. After the first call, it has to look exactly as it did before the choice.",
+            "hints": [
+              "What is in `picked` when the second call starts?",
+              "Which step is missing between the two calls?",
+              "Remove the number with `picked.pop()` before the second call."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pick_sums(numbers, target):\n    if target < 0:\n        return []\n    if not numbers:\n        return [[]] if target == 0 else []\n    first, *rest = numbers\n    taken = [[first, *others] for others in pick_sums(rest, target - first)]\n    return taken + pick_sums(rest, target)\n",
+    "def pick_sums(numbers, target):\n    results = []\n\n    def choose(position, picked, missing):\n        if missing == 0:\n            results.append(picked)\n            return\n        for i in range(position, len(numbers)):\n            if numbers[i] <= missing:\n                choose(i + 1, [*picked, numbers[i]], missing - numbers[i])\n\n    choose(0, [], target)\n    return results\n"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "python/cards/07-default-greet",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Greeting with default title"
+    }
+  },
+  "examples": [
+    {
+      "expression": "make_greeting('Ada')",
+      "expected": "'Hello, Ada!'"
+    },
+    {
+      "expression": "make_greeting('Ada', greeting='Hi')",
+      "expected": "'Hi, Ada!'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "name",
+      "type": "str",
+      "example": "\"Ada\""
+    },
+    {
+      "name": "greeting",
+      "type": "str",
+      "example": "\"Hello\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Printing instead of returning",
+      "code": "def make_greeting(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")",
+      "rule": "print-instead-of-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def make_greeting(name, greeting=\"Hello\"):\n    return greeting + \", \" + name + \"!\"",
+    "def make_greeting(name, greeting=\"Hello\"):\n    text = f\"{greeting}, {name}!\"\n    return text"
+  ]
+}

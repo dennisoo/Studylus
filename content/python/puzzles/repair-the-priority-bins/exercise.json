@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/repair-the-priority-bins",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Repair the priority bins"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bins([3, 2, 1, 0], 1, 2)",
+      "expected": "[1, 0, 2, 3]"
+    },
+    {
+      "expression": "bins([2, 0, -1, 1], 1, 2)",
+      "expected": "[0, 2, -1, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[int]",
+      "example": "[3, 2, 1, 0]"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "example": "1"
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Moves the exact lower threshold into the middle group",
+      "code": "def bins(values, low, high):\n    result = []\n    first, second, third = [], [], []\n    for value in values:\n        if value < 0:\n            result.extend(first + second + third + [value])\n            first, second, third = [], [], []\n        elif value < low:\n            first.append(value)\n        elif value <= high:\n            second.append(value)\n        else:\n            third.append(value)\n    return result + first + second + third\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Moves the exact lower threshold into the middle group.",
+            "why": "A value exactly at the lower threshold belongs in the lowest group.",
+            "hints": [
+              "Try a value that equals the lower threshold next to a smaller value.",
+              "Which group includes the boundary?",
+              "Put equality in the lower bucket."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bins(values, low, high):\n    from itertools import groupby\n\n    result = []\n    for marker, group in groupby(values, lambda n: n < 0):\n        if marker:\n            result.extend(group)\n        else:\n            result.extend(sorted(group, key=lambda n: (n > low) + (n > high)))\n    return result\n",
+    "def bins(values, low, high):\n    result = values.copy()\n    ends = [i for i, value in enumerate(values) if value < 0] + [len(values)]\n    start = 0\n    for end in ends:\n        row = values[start:end]\n        counts = [n for n in row if n <= low], [n for n in row if low < n <= high]\n        at = [start, start + len(counts[0]), start + len(counts[0]) + len(counts[1])]\n        for value in row:\n            bucket = (value > low) + (value > high)\n            result[at[bucket]] = value\n            at[bucket] += 1\n        start = end + 1\n    return result\n"
+  ]
+}

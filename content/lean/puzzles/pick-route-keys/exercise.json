@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/pick-route-keys",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/4.27.0/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Pick route keys"
+    }
+  },
+  "examples": [
+    {
+      "expression": "routeKeys 0 []",
+      "expected": "some []"
+    },
+    {
+      "expression": "routeKeys 1 [[(\"a\",false),(\"b\",true)],[(\"c\",false)]]",
+      "expected": "some [\"b\", \"c\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Leftover keys are allowed",
+      "code": "def routeKeys (keys : Nat) (stages : List (List (String × Bool))) : Option (List String) :=\n  let rec seek (left : Nat) : List (List (String × Bool)) -> Option (List String)\n    | [] => some []\n    | options :: rest =>\n      options.findSome? fun (label, paid) =>\n        if paid && left == 0 then none\n        else (seek (if paid then left - 1 else left) rest).map (label :: ·)\n  seek keys stages\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A route can finish with unused keys.",
+            "why": "The budget is exact, not only an upper bound.",
+            "hints": [
+              "Try an empty trip with one key.",
+              "What must happen at the last junction?",
+              "At the end, check the number of keys as well as the route length."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def routeKeys (keys : Nat) (stages : List (List (String × Bool))) : Option (List String) :=\n  let paths := stages.foldr (fun options tails =>\n    options.flatMap fun (label, paid) =>\n      tails.map fun (used, names) => (used + (if paid then 1 else 0), label :: names))\n    [(0, ([] : List String))]\n  (paths.find? fun p => p.1 == keys).map Prod.snd\n",
+    "def routeKeys (keys : Nat) (stages : List (List (String × Bool))) : Option (List String) :=\n  let advance := fun (paths : List (Nat × List String)) (options : List (String × Bool)) =>\n    paths.flatMap fun (left, reversed) =>\n      options.filterMap fun (label, paid) =>\n        if paid && left == 0 then none\n        else some (if paid then left - 1 else left, label :: reversed)\n  ((stages.foldl advance [(keys, [])]).find? (fun p => p.1 == 0)).map (fun p => p.2.reverse)\n"
+  ]
+}

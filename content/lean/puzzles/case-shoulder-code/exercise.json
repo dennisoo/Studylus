@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/case-shoulder-code",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Letter shoulders"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shoulders \"Ab\" 0",
+      "expected": "1"
+    },
+    {
+      "expression": "shoulders \"a猫Y\" 1",
+      "expected": "12"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A left neighbor at the beginning",
+      "code": "def shoulders (text : String) (index : Nat) : Nat :=\n  let chars := text.toList\n  let code := fun c => if Char.isUpper c then 2 else if Char.isLower c then 1 else 0\n  if index >= chars.length then 0 else\n    let left := (chars[index - 1]?).elim 0 code\n    10 * left + (chars[index + 1]?).elim 0 code",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The first character is used as its own neighbor.",
+            "why": "Subtracting one from zero in Nat gives zero.",
+            "hints": [
+              "Begin with a one-letter label.",
+              "Which neighbors exist at index zero?",
+              "Account for the missing left side before indexing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shoulders (text : String) (index : Nat) : Nat :=\n  let score := fun c => if ('A' <= c && c <= 'Z') then 2 else\n    if ('a' <= c && c <= 'z') then 1 else 0\n  let rec scan (left : Nat) : List Char -> Nat -> Nat\n    | [], _ => 0\n    | _ :: rest, 0 => 10 * left + (rest.head?.map score).getD 0\n    | c :: rest, n + 1 => scan (score c) rest n\n  scan 0 text.toList index",
+    "def shoulders (text : String) (index : Nat) : Nat :=\n  let chars := text.toList\n  if index >= chars.length then 0 else\n    (chars.zipIdx).foldl (fun total entry =>\n      let val := if entry.1.isLower then 1 else if entry.1.isUpper then 2 else 0\n      if entry.2 + 1 == index then total + val * 10\n      else if entry.2 == index + 1 then total + val else total) 0"
+  ]
+}

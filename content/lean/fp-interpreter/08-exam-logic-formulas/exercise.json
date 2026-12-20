@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-interpreter/08-exam-logic-formulas",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Interpreters: programs as data",
+      "title": "Truth tables: evaluate, list names, try all assignments"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pq.vars",
+      "expected": "[\"p\", \"q\"]"
+    },
+    {
+      "expression": "Formula.eval [(\"p\", true), (\"q\", false)] pq",
+      "expected": "false"
+    },
+    {
+      "expression": "excluded.isTautology",
+      "expected": "true"
+    },
+    {
+      "expression": "Formula.equivalent pq contra",
+      "expected": "true"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Implication as \"or\"",
+      "code": "inductive Formula where\n  | var (name : String)\n  | neg (f : Formula)\n  | conj (a b : Formula)\n  | disj (a b : Formula)\n  | imp (a b : Formula)\n  deriving Repr, BEq\n\nabbrev Assignment := List (Prod String Bool)\n\ndef Formula.eval (asg : Assignment) (f : Formula) : Bool :=\n  match f with\n  | .var x =>\n    match asg.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => false\n  | .neg a => !(a.eval asg)\n  | .conj a b => a.eval asg && b.eval asg\n  | .disj a b => a.eval asg || b.eval asg\n  | .imp a b => a.eval asg || b.eval asg\n\ndef Formula.vars (f : Formula) : List String :=\n  match f with\n  | .var x => [x]\n  | .neg a => a.vars\n  | .conj a b => (a.vars ++ b.vars).eraseDups\n  | .disj a b => (a.vars ++ b.vars).eraseDups\n  | .imp a b => (a.vars ++ b.vars).eraseDups\n\ndef assignments (names : List String) : List Assignment :=\n  match names with\n  | [] => [[]]\n  | x :: rest =>\n    let more := assignments rest\n    more.map (fun a => (x, true) :: a) ++ more.map (fun a => (x, false) :: a)\n\ndef Formula.isTautology (f : Formula) : Bool :=\n  (assignments f.vars).all (fun a => f.eval a)\n\ndef Formula.equivalent (f g : Formula) : Bool :=\n  (assignments (Formula.conj f g).vars).all (fun a => f.eval a == g.eval a)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "`imp a b` is calculated as \"a or b\".",
+            "why": "An implication is only false when the left side is true and the right side is false. \"a or b\" is already true when only `a` is true.",
+            "hints": [
+              "What does `Formula.eval [(\"p\", true), (\"q\", false)] pq` give? It should be `false`.",
+              "For which values of `a` is `imp a b` true even if `b` is false?",
+              "Use `!(a.eval asg) || b.eval asg`: not `a`, or `b`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A name is listed twice",
+      "code": "inductive Formula where\n  | var (name : String)\n  | neg (f : Formula)\n  | conj (a b : Formula)\n  | disj (a b : Formula)\n  | imp (a b : Formula)\n  deriving Repr, BEq\n\nabbrev Assignment := List (Prod String Bool)\n\ndef Formula.eval (asg : Assignment) (f : Formula) : Bool :=\n  match f with\n  | .var x =>\n    match asg.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => false\n  | .neg a => !(a.eval asg)\n  | .conj a b => a.eval asg && b.eval asg\n  | .disj a b => a.eval asg || b.eval asg\n  | .imp a b => !(a.eval asg) || b.eval asg\n\ndef Formula.vars (f : Formula) : List String :=\n  match f with\n  | .var x => [x]\n  | .neg a => a.vars\n  | .conj a b => a.vars ++ b.vars\n  | .disj a b => a.vars ++ b.vars\n  | .imp a b => a.vars ++ b.vars\n\ndef assignments (names : List String) : List Assignment :=\n  match names with\n  | [] => [[]]\n  | x :: rest =>\n    let more := assignments rest\n    more.map (fun a => (x, true) :: a) ++ more.map (fun a => (x, false) :: a)\n\ndef Formula.isTautology (f : Formula) : Bool :=\n  (assignments f.vars).all (fun a => f.eval a)\n\ndef Formula.equivalent (f g : Formula) : Bool :=\n  (assignments (Formula.conj f g).vars).all (fun a => f.eval a == g.eval a)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 26,
+        "i18n": {
+          "en": {
+            "what": "The lists of both sides are joined without removing names that occur in both.",
+            "why": "The task asks for each name once. A name that occurs twice would also make `assignments` produce more assignments than needed.",
+            "hints": [
+              "What does `excluded.vars` give? It should be `[\"p\"]`.",
+              "What happens to a name that is in the list of both sides?",
+              "Remove repeated names after joining, for example with `List.eraseDups`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "false comes before true",
+      "code": "inductive Formula where\n  | var (name : String)\n  | neg (f : Formula)\n  | conj (a b : Formula)\n  | disj (a b : Formula)\n  | imp (a b : Formula)\n  deriving Repr, BEq\n\nabbrev Assignment := List (Prod String Bool)\n\ndef Formula.eval (asg : Assignment) (f : Formula) : Bool :=\n  match f with\n  | .var x =>\n    match asg.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => false\n  | .neg a => !(a.eval asg)\n  | .conj a b => a.eval asg && b.eval asg\n  | .disj a b => a.eval asg || b.eval asg\n  | .imp a b => !(a.eval asg) || b.eval asg\n\ndef Formula.vars (f : Formula) : List String :=\n  match f with\n  | .var x => [x]\n  | .neg a => a.vars\n  | .conj a b => (a.vars ++ b.vars).eraseDups\n  | .disj a b => (a.vars ++ b.vars).eraseDups\n  | .imp a b => (a.vars ++ b.vars).eraseDups\n\ndef assignments (names : List String) : List Assignment :=\n  match names with\n  | [] => [[]]\n  | x :: rest =>\n    let more := assignments rest\n    more.map (fun a => (x, false) :: a) ++ more.map (fun a => (x, true) :: a)\n\ndef Formula.isTautology (f : Formula) : Bool :=\n  (assignments f.vars).all (fun a => f.eval a)\n\ndef Formula.equivalent (f g : Formula) : Bool :=\n  (assignments (Formula.conj f g).vars).all (fun a => f.eval a == g.eval a)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 35,
+        "i18n": {
+          "en": {
+            "what": "In every step the assignments with `false` are put before those with `true`.",
+            "why": "The task fixes the order: `true` first. The set of assignments is the same, but the list is in a different order.",
+            "hints": [
+              "What does `assignments [\"p\"]` give? Compare it with the task.",
+              "Which of the two `map` calls comes first?",
+              "Put the `map` with `true` first."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "One assignment is enough",
+      "code": "inductive Formula where\n  | var (name : String)\n  | neg (f : Formula)\n  | conj (a b : Formula)\n  | disj (a b : Formula)\n  | imp (a b : Formula)\n  deriving Repr, BEq\n\nabbrev Assignment := List (Prod String Bool)\n\ndef Formula.eval (asg : Assignment) (f : Formula) : Bool :=\n  match f with\n  | .var x =>\n    match asg.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => false\n  | .neg a => !(a.eval asg)\n  | .conj a b => a.eval asg && b.eval asg\n  | .disj a b => a.eval asg || b.eval asg\n  | .imp a b => !(a.eval asg) || b.eval asg\n\ndef Formula.vars (f : Formula) : List String :=\n  match f with\n  | .var x => [x]\n  | .neg a => a.vars\n  | .conj a b => (a.vars ++ b.vars).eraseDups\n  | .disj a b => (a.vars ++ b.vars).eraseDups\n  | .imp a b => (a.vars ++ b.vars).eraseDups\n\ndef assignments (names : List String) : List Assignment :=\n  match names with\n  | [] => [[]]\n  | x :: rest =>\n    let more := assignments rest\n    more.map (fun a => (x, true) :: a) ++ more.map (fun a => (x, false) :: a)\n\ndef Formula.isTautology (f : Formula) : Bool :=\n  (assignments f.vars).any (fun a => f.eval a)\n\ndef Formula.equivalent (f g : Formula) : Bool :=\n  (assignments (Formula.conj f g).vars).all (fun a => f.eval a == g.eval a)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 38,
+        "i18n": {
+          "en": {
+            "what": "The formula counts as a tautology if it is true under at least one assignment.",
+            "why": "A tautology is true under **every** assignment. `any` asks for one, `all` asks for every one.",
+            "hints": [
+              "What does `p.isTautology` give? It should be `false`.",
+              "Which function checks that a test holds for every element of a list?",
+              "Use `List.all`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the names of the first formula",
+      "code": "inductive Formula where\n  | var (name : String)\n  | neg (f : Formula)\n  | conj (a b : Formula)\n  | disj (a b : Formula)\n  | imp (a b : Formula)\n  deriving Repr, BEq\n\nabbrev Assignment := List (Prod String Bool)\n\ndef Formula.eval (asg : Assignment) (f : Formula) : Bool :=\n  match f with\n  | .var x =>\n    match asg.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => false\n  | .neg a => !(a.eval asg)\n  | .conj a b => a.eval asg && b.eval asg\n  | .disj a b => a.eval asg || b.eval asg\n  | .imp a b => !(a.eval asg) || b.eval asg\n\ndef Formula.vars (f : Formula) : List String :=\n  match f with\n  | .var x => [x]\n  | .neg a => a.vars\n  | .conj a b => (a.vars ++ b.vars).eraseDups\n  | .disj a b => (a.vars ++ b.vars).eraseDups\n  | .imp a b => (a.vars ++ b.vars).eraseDups\n\ndef assignments (names : List String) : List Assignment :=\n  match names with\n  | [] => [[]]\n  | x :: rest =>\n    let more := assignments rest\n    more.map (fun a => (x, true) :: a) ++ more.map (fun a => (x, false) :: a)\n\ndef Formula.isTautology (f : Formula) : Bool :=\n  (assignments f.vars).all (fun a => f.eval a)\n\ndef Formula.equivalent (f g : Formula) : Bool :=\n  (assignments f.vars).all (fun a => f.eval a == g.eval a)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 41,
+        "i18n": {
+          "en": {
+            "what": "Only the names of `f` get values. A name that only occurs in `g` is always `false`.",
+            "why": "Then `g` is never tested with its own names set to `true`, and two formulas can look equal although they are not.",
+            "hints": [
+              "What does `Formula.equivalent p (Formula.disj p q)` give? It should be `false`.",
+              "Which names does `assignments` get in your code?",
+              "Take the names of both formulas, for example `(Formula.conj f g).vars`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Formula where\n  | var (name : String)\n  | neg (f : Formula)\n  | conj (a b : Formula)\n  | disj (a b : Formula)\n  | imp (a b : Formula)\n  deriving Repr, BEq\n\nabbrev Assignment := List (Prod String Bool)\n\ndef Formula.eval (asg : Assignment) (f : Formula) : Bool :=\n  match f with\n  | .var x =>\n    match asg.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => false\n  | .neg a => !(a.eval asg)\n  | .conj a b => a.eval asg && b.eval asg\n  | .disj a b => a.eval asg || b.eval asg\n  | .imp a b => !(a.eval asg) || b.eval asg\n\ndef Formula.vars (f : Formula) : List String :=\n  match f with\n  | .var x => [x]\n  | .neg a => a.vars\n  | .conj a b => a.vars ++ b.vars.filter (fun y => !a.vars.contains y)\n  | .disj a b => a.vars ++ b.vars.filter (fun y => !a.vars.contains y)\n  | .imp a b => a.vars ++ b.vars.filter (fun y => !a.vars.contains y)\n\ndef assignments (names : List String) : List Assignment :=\n  names.foldr (fun x acc => acc.map (fun a => (x, true) :: a) ++ acc.map (fun a => (x, false) :: a)) [[]]\n\ndef Formula.isTautology (f : Formula) : Bool :=\n  (assignments f.vars).all (fun a => f.eval a)\n\ndef Formula.equivalent (f g : Formula) : Bool :=\n  (assignments (Formula.conj f g).vars).all (fun a => f.eval a == g.eval a)\n",
+    "inductive Formula where\n  | var (name : String)\n  | neg (f : Formula)\n  | conj (a b : Formula)\n  | disj (a b : Formula)\n  | imp (a b : Formula)\n  deriving Repr, BEq\n\nabbrev Assignment := List (Prod String Bool)\n\ndef Formula.eval (asg : Assignment) (f : Formula) : Bool :=\n  match f with\n  | .var x => (asg.find? (fun p => p.1 == x)).map (fun p => p.2) |>.getD false\n  | .neg a => !(a.eval asg)\n  | .conj a b => a.eval asg && b.eval asg\n  | .disj a b => a.eval asg || b.eval asg\n  | .imp a b => !(a.eval asg) || b.eval asg\n\ndef Formula.vars (f : Formula) : List String :=\n  match f with\n  | .var x => [x]\n  | .neg a => a.vars\n  | .conj a b => (a.vars ++ b.vars).eraseDups\n  | .disj a b => (a.vars ++ b.vars).eraseDups\n  | .imp a b => (a.vars ++ b.vars).eraseDups\n\ndef assignments (names : List String) : List Assignment :=\n  match names with\n  | [] => [[]]\n  | x :: rest =>\n    let more := assignments rest\n    more.map (fun a => (x, true) :: a) ++ more.map (fun a => (x, false) :: a)\n\ndef Formula.equivalent (f g : Formula) : Bool :=\n  (assignments (Formula.conj f g).vars).all (fun a => f.eval a == g.eval a)\n\ndef Formula.isTautology (f : Formula) : Bool :=\n  match assignments f.vars with\n  | [] => true\n  | a :: rest => f.eval a && (rest.all (fun b => f.eval b))\n"
+  ]
+}

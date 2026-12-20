@@ -1,0 +1,50 @@
+{
+  "id": "python/conditions/06-exam-water-state",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Conditions",
+      "title": "Water state"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 0", "expected": "ice" },
+    { "expression": "Input: 25", "expected": "water" },
+    { "expression": "Input: 100", "expected": "steam" }
+  ],
+  "inputs": [
+    {
+      "name": "temp",
+      "type": "str",
+      "example": "\"25\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using < 0 excludes freezing point 0",
+      "code": "temp = int(input())\nif temp < 0:\n    print(\"ice\")\nelif temp >= 100:\n    print(\"steam\")\nelse:\n    print(\"water\")\n",
+      "rule": "wrong-boundary"
+    },
+    {
+      "label": "Forgetting int() around input()",
+      "code": "temp = input()\nif temp <= 0:\n    print(\"ice\")\nelif temp >= 100:\n    print(\"steam\")\nelse:\n    print(\"water\")\n",
+      "rule": "input-not-converted"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "temp = int(input())\nif temp >= 100:\n    print(\"steam\")\nelif temp <= 0:\n    print(\"ice\")\nelse:\n    print(\"water\")\n",
+    "temp = int(input())\nif 0 < temp < 100:\n    print(\"water\")\nelif temp <= 0:\n    print(\"ice\")\nelse:\n    print(\"steam\")\n"
+  ]
+}

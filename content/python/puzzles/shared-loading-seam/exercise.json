@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/shared-loading-seam",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/itertools.html#itertools.accumulate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Shared loading seam"
+    }
+  },
+  "examples": [
+    {
+      "expression": "seam([1], [1], 0)",
+      "expected": "(0, 1)"
+    },
+    {
+      "expression": "seam([3, 3], [], 0)",
+      "expected": "(1, 0)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "list[int]",
+      "example": "[1]"
+    },
+    {
+      "name": "b",
+      "type": "list[int]",
+      "example": "[1]"
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Resolves the last tie toward a",
+      "code": "from itertools import accumulate\n\n\ndef seam(a, b, keep):\n    left = list(accumulate(a, initial=0))\n    right = list(accumulate(b, initial=0))\n    total = left[-1] + right[-1]\n    j = len(b)\n    best = None\n    for i in range(keep, len(left)):\n        while j > keep and 2 * (left[i] + right[j]) > total:\n            j -= 1\n        for k in {j, min(j + 1, len(b))}:\n            score = (abs(2 * (left[i] + right[k]) - total), i + k, -i)\n            if best is None or score < best[0]:\n                best = (score, (i, k))\n    return best[1]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "After two ties it prefers a larger first cut.",
+            "why": "The last score field is minimized along with the first two.",
+            "hints": [
+              "Compare one equal box in each list.",
+              "Two cuts take the same weight and number of boxes.",
+              "Check the direction of the last comparison."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from bisect import bisect_left\nfrom itertools import accumulate\n\n\ndef seam(a, b, keep):\n    right = list(accumulate(b, initial=0))\n    total = sum(a) + right[-1]\n    best = None\n    for i, load in enumerate(accumulate(a, initial=0)):\n        if i < keep:\n            continue\n        j = bisect_left(right, (total + 1) // 2 - load, keep)\n        for k in (j - 1, j):\n            if keep <= k < len(right):\n                candidate = (abs(2 * (load + right[k]) - total), i + k, i, k)\n                if best is None or candidate < best:\n                    best = candidate\n    return best[2:]\n",
+    "from itertools import accumulate\n\n\ndef seam(a, b, keep):\n    total = sum(a) + sum(b)\n    events = [(2 * x, 0, i) for i, x in enumerate(accumulate(a, initial=0))\n              if i >= keep]\n    events += [(total - 2 * x, 1, i) for i, x in enumerate(accumulate(b, initial=0))\n               if i >= keep]\n    previous = {}\n    best = None\n    for value, side, index in sorted(events):\n        if 1 - side in previous:\n            other_value, other = previous[1 - side]\n            i, j = (index, other) if side == 0 else (other, index)\n            candidate = (value - other_value, i + j, i, j)\n            if best is None or candidate < best:\n                best = candidate\n        previous[side] = (value, index)\n    return best[2:]\n"
+  ]
+}

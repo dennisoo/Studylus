@@ -1,0 +1,121 @@
+{
+  "id": "lean/fp-accumulators/06b-write-fast-reverse-onto",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Accumulators: recursion that does not pile up",
+      "title": "Fast reverse with an accumulator"
+    }
+  },
+  "examples": [
+    {
+      "expression": "reverseOnto [9, 8] [1, 2, 3]",
+      "expected": "[3, 2, 1, 9, 8]"
+    },
+    {
+      "expression": "fastReverse [4]",
+      "expected": "[4]"
+    },
+    {
+      "expression": "countUp 4",
+      "expected": "[0, 1, 2, 3]"
+    },
+    {
+      "expression": "(countUp 1000000).length",
+      "expected": "1000000"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "countUp walks upwards and leaves the work waiting",
+      "code": "-- Step 1\ndef reverseOnto {α : Type} (acc : List α) (xs : List α) : List α :=\n  match xs with\n  | [] => acc\n  | x :: rest => reverseOnto (x :: acc) rest\n\n-- Step 2\ndef fastReverse {α : Type} (xs : List α) : List α :=\n  reverseOnto [] xs\n\n-- Step 3\ndef countUp (n : Nat) : List Nat :=\n  countFrom 0 n\nwhere\n  countFrom (i : Nat) (n : Nat) : List Nat :=\n    if i < n then i :: countFrom (i + 1) n else []\n  termination_by n - i\n",
+      "rule": "deep-recursion"
+    },
+    {
+      "label": "fastReverse starts with the arguments swapped",
+      "code": "-- Step 1\ndef reverseOnto {α : Type} (acc : List α) (xs : List α) : List α :=\n  match xs with\n  | [] => acc\n  | x :: rest => reverseOnto (x :: acc) rest\n\n-- Step 2\ndef fastReverse {α : Type} (xs : List α) : List α :=\n  reverseOnto xs []\n\n-- Step 3\ndef countUp (n : Nat) : List Nat :=\n  go [] n\nwhere\n  go (acc : List Nat) : Nat -> List Nat\n    | 0 => acc\n    | k + 1 => go (k :: acc) k\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The list is given as the accumulator and the accumulator as the list. Nothing is reversed: `reverseOnto xs []` just returns `xs`.",
+            "why": "In `reverseOnto acc xs` the first argument is the accumulator that collects the answer and the second is the list that is walked through. The call has to start with an empty accumulator and the list to walk through.",
+            "hints": [
+              "`fastReverse [1, 2, 3]` should be `[3, 2, 1]`. What do you get?",
+              "Look at the order of the two arguments in the signature in Step 1. Which one is the accumulator?",
+              "Call `reverseOnto [] xs`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The base case forgets the accumulator",
+      "code": "-- Step 1\ndef reverseOnto {α : Type} (acc : List α) (xs : List α) : List α :=\n  match xs with\n  | [] => []\n  | x :: rest => reverseOnto (x :: acc) rest\n\n-- Step 2\ndef fastReverse {α : Type} (xs : List α) : List α :=\n  reverseOnto [] xs\n\n-- Step 3\ndef countUp (n : Nat) : List Nat :=\n  go [] n\nwhere\n  go (acc : List Nat) : Nat -> List Nat\n    | 0 => acc\n    | k + 1 => go (k :: acc) k\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This returns the empty list when the list is used up, so everything collected in the accumulator is thrown away.",
+            "why": "When `xs` is empty, all items are already in `acc`, reversed. That is the answer, together with what was in `acc` from the start.",
+            "hints": [
+              "What does `reverseOnto [5] []` give? It should be `[5]`.",
+              "What happens to `acc` when `xs` is empty?",
+              "Return `acc` in the base case."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "countUp starts one too high",
+      "code": "-- Step 1\ndef reverseOnto {α : Type} (acc : List α) (xs : List α) : List α :=\n  match xs with\n  | [] => acc\n  | x :: rest => reverseOnto (x :: acc) rest\n\n-- Step 2\ndef fastReverse {α : Type} (xs : List α) : List α :=\n  reverseOnto [] xs\n\n-- Step 3\ndef countUp (n : Nat) : List Nat :=\n  go [] n\nwhere\n  go (acc : List Nat) : Nat -> List Nat\n    | 0 => acc\n    | k + 1 => go ((k + 1) :: acc) k\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "This puts `k + 1` in the list, the number the pattern started with, so the list is `[1, ..., n]` instead of `[0, ..., n - 1]`.",
+            "why": "The pattern `k + 1` matches the current number `n`, and `k` is one less. The list should end with `n - 1`, which is `k`.",
+            "hints": [
+              "`countUp 4` should be `[0, 1, 2, 3]`. What do you get?",
+              "In the arm for `k + 1`, which of `k` and `k + 1` is the first number to put into the list?",
+              "Put `k` in front of the accumulator."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "-- Step 1\ndef reverseOnto {α : Type} (acc : List α) : List α -> List α\n  | [] => acc\n  | x :: rest => reverseOnto (x :: acc) rest\n\n-- Step 2\ndef fastReverse {α : Type} (xs : List α) : List α :=\n  go [] xs\nwhere\n  go (acc : List α) : List α -> List α\n    | [] => acc\n    | x :: rest => go (x :: acc) rest\n\n-- Step 3\ndef countUp (n : Nat) : List Nat :=\n  go [] n\nwhere\n  go (acc : List Nat) : Nat -> List Nat\n    | 0 => acc\n    | k + 1 => go (k :: acc) k",
+    "-- Step 1\ndef reverseOnto {α : Type} (acc : List α) (xs : List α) : List α :=\n  match xs with\n  | [] => acc\n  | x :: rest => reverseOnto (x :: acc) rest\n\n-- Step 2\ndef fastReverse {α : Type} (xs : List α) : List α :=\n  reverseOnto [] xs\n\n-- Step 3\ndef countUp (n : Nat) : List Nat :=\n  go [] n\nwhere\n  go (acc : List Nat) (k : Nat) : List Nat :=\n    if k = 0 then acc else go ((k - 1) :: acc) (k - 1)\n  termination_by k"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "++",
+      "List.reverse",
+      "List.reverseAux",
+      "List.foldl",
+      "List.range"
+    ]
+  }
+}

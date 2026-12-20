@@ -1,0 +1,6 @@
+#eval Studylus.check "glazeLog 2 [(true,0,4),(true,1,7),(false,0,0),(false,2,0)]" (glazeLog 2 [(true,0,4),(true,1,7),(false,0,0),(false,2,0)]) ([[0, 1], [0, 1]])
+#eval Studylus.check "glazeLog 1 [(true,0,1),(false,1,9),(false,99,0)]" (glazeLog 1 [(true,0,1),(false,1,9),(false,99,0)]) ([[], []])
+#eval Studylus.check "glazeLog 3 []" (glazeLog 3 []) ([])
+#eval Studylus.check "glazeLog 2 [(true,4,9),(true,0,1),(false,1,7),(false,2,7),(false,3,7)]" (glazeLog 2 [(true,4,9),(true,0,1),(false,1,7),(false,2,7),(false,3,7)]) ([[0],[0],[0]])
+#eval Studylus.check "glazeLog 0 [(true,0,5),(false,0,0)]" (glazeLog 0 [(true,0,5),(false,0,0)]) ([[]])
+#eval Studylus.check "glazeLog 2 [(true,0,5),(true,1,3),(true,0,8),(false,1,0)]" (glazeLog 2 [(true,0,5),(true,1,3),(true,0,8),(false,1,0)]) ([[0,1]])

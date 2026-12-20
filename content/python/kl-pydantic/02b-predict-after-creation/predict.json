@@ -1,0 +1,26 @@
+{
+  "id": "python/kl-pydantic/02b-predict-after-creation",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pydantic"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pydantic.dev/latest/concepts/fields/",
+    "https://docs.pydantic.dev/latest/concepts/models/",
+    "https://docs.pydantic.dev/latest/api/config/"
+  ],
+  "expectedOutput": "[]\n42\n['pen']\n",
+  "i18n": {
+    "en": {
+      "title": "When does Pydantic check?",
+      "explanation": "Pydantic copies a list that is used as a default value, so each cart has its own. `second.items` stays empty. The check runs when the object is **created**. A later assignment like `first.owner = 42` is not checked, unless you turn that on with `model_config = ConfigDict(validate_assignment=True)`."
+    }
+  }
+}

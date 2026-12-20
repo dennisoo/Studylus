@@ -1,0 +1,72 @@
+{
+  "id": "python/puzzles/smallest-boundary-fill",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str",
+    "https://docs.python.org/3.14/library/functools.html#functools.cache"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Smallest boundary fill"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fill('??', 'bc')",
+      "expected": "'bc'"
+    },
+    {
+      "expression": "fill('???', 'ab ba')",
+      "expected": "'aba'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "mask",
+      "type": "str",
+      "example": "'??'"
+    },
+    {
+      "name": "links",
+      "type": "str",
+      "example": "'bc'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Chooses a letter without checking the rest",
+      "code": "def fill(mask, links):\n    pairs = set(links.split())\n    out = \"\"\n    for symbol in mask:\n        choices = \"abc\" if symbol == \"?\" else symbol\n        good = [c for c in choices if not out or out[-1] + c in pairs]\n        if not good:\n            return \"\"\n        out += min(good)\n    return out\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "An early small letter can block a complete answer.",
+            "why": "A pair that works now can still leave no valid continuation.",
+            "hints": [
+              "Can the first candidate lead to a dead end?",
+              "Try two blanks and only one allowed pair.",
+              "Keep a candidate only if its suffix can be completed."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from functools import cache\n\n\ndef fill(mask, links):\n    pairs = set(links.split())\n\n    @cache\n    def suffix(i, prev):\n        if i == len(mask):\n            return \"\"\n        for char in \"abc\" if mask[i] == \"?\" else mask[i]:\n            if prev and prev + char not in pairs:\n                continue\n            tail = suffix(i + 1, char)\n            if tail is not None:\n                return char + tail\n        return None\n\n    return suffix(0, \"\") or \"\"\n",
+    "def fill(mask, links):\n    pairs = set(links.split())\n    prefixes = {\"\": \"\"}\n    for symbol in mask:\n        fresh = {}\n        for previous, prefix in prefixes.items():\n            for char in \"abc\" if symbol == \"?\" else symbol:\n                if not previous or previous + char in pairs:\n                    attempt = prefix + char\n                    if char not in fresh or attempt < fresh[char]:\n                        fresh[char] = attempt\n        prefixes = fresh\n    return min(prefixes.values(), default=\"\")\n"
+  ]
+}

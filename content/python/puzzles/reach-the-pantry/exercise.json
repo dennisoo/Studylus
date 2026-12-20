@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/reach-the-pantry",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "One turn on a marked path"
+    }
+  },
+  "examples": [
+    {
+      "expression": "best_pantry_start('...')",
+      "expected": "1"
+    },
+    {
+      "expression": "best_pantry_start('#.')",
+      "expected": "1"
+    },
+    {
+      "expression": "best_pantry_start('##')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "path",
+      "type": "str",
+      "example": "'...'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Never tries reversing",
+      "code": "def best_pantry_start(path):\n    high, answer = -1, -1\n    for i, tile in enumerate(path):\n        if tile != '.':\n            continue\n        pos, change, count = i, 1, 0\n        while pos + change < len(path) and path[pos + change] == '.':\n            pos += change\n            change = 3 - change\n            count += 1\n        if count > high:\n            high, answer = count, i\n    return answer\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A better start can depend on a turn.",
+            "why": "Only the forward walk is explored.",
+            "hints": [
+              "Try a start from which an early turn reaches a dot behind the starting point.",
+              "How many times may direction change?",
+              "Test one leftward continuation before each possible rightward step, including the first."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def best_pantry_start(path):\n    size = len(path)\n    left = [[0, 0] for _ in path]\n    right = [[0, 0] for _ in path]\n    for i, tile in enumerate(path):\n        if tile == '.':\n            for j in (0, 1):\n                dest = i - j - 1\n                if dest >= 0 and path[dest] == '.':\n                    left[i][j] = 1 + left[dest][1 - j]\n    for i in range(size - 1, -1, -1):\n        if path[i] == '.':\n            for j in (0, 1):\n                dest = i + j + 1\n                right[i][j] = left[i][j]\n                if dest < size and path[dest] == '.':\n                    right[i][j] = max(right[i][j], 1 + right[dest][1 - j])\n    return max((i for i in range(size) if path[i] == '.'),\n               key=lambda i: (right[i][0], -i), default=-1)\n",
+    "def best_pantry_start(path):\n    jumps = {(i, step, sign): i + sign * step\n             for i, tile in enumerate(path) if tile == '.'\n             for step in (1, 2) for sign in (-1, 1)\n             if 0 <= i + sign * step < len(path) and path[i + sign * step] == '.'}\n    result = -1\n    high = -1\n    for start, tile in enumerate(path):\n        if tile != '.':\n            continue\n        waiting = [(start, 1, 1, 0)]\n        seen = {}\n        score = 0\n        while waiting:\n            pos, step, direction, length = waiting.pop()\n            key = pos, step, direction\n            if seen.get(key, -1) >= length:\n                continue\n            seen[key] = length\n            score = max(score, length)\n            if key in jumps:\n                waiting.append((jumps[key], 3 - step, direction, length + 1))\n            if direction == 1:\n                waiting.append((pos, step, -1, length))\n        if score > high:\n            result, high = start, score\n    return result\n"
+  ]
+}

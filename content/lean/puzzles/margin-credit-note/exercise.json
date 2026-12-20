@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/margin-credit-note",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Margin credit note"
+    }
+  },
+  "examples": [
+    {
+      "expression": "creditBreak [(1, 1), (1, 2), (2, 0)] 3",
+      "expected": "none"
+    },
+    {
+      "expression": "creditBreak [(1, 1), (1, 2), (2, -2)] 3",
+      "expected": "some 2"
+    },
+    {
+      "expression": "creditBreak [(1, 5)] 4",
+      "expected": "some 0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reports an equal difference too",
+      "code": "def creditBreak (notes : List (Nat × Int)) (tolerance : Nat) : Option Nat :=\n  let rec scan (rest : List (Nat × Int)) (label start index : Nat) (total prior : Int) :\n      Option Nat :=\n    match rest with\n    | [] => if (total - prior).natAbs ≥ tolerance then some start else none\n    | (nextLabel, credit) :: tail =>\n      if nextLabel == label then scan tail label start (index + 1) (total + credit) prior\n      else if (total - prior).natAbs ≥ tolerance then some start\n      else scan tail nextLabel index (index + 1) credit (prior + total)\n  match notes with\n  | [] => none\n  | (label, credit) :: tail => scan tail label 0 1 credit 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Reports an equal difference too.",
+            "why": "Using ≥ instead of > triggers a break when the difference equals tolerance.",
+            "hints": [
+              "Try a block whose difference is equal to the tolerance.",
+              "Compare the boundary against the phrase more than.",
+              "Only report a block when the difference exceeds the tolerance."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def creditBreak (notes : List (Nat × Int)) (tolerance : Nat) : Option Nat :=\n  let blocks := notes.splitBy (fun a b => a.1 == b.1)\n  let (_, _, answer) := blocks.foldl (fun (prior, index, answer) block =>\n    let sum := (block.map Prod.snd).sum\n    let next := if answer.isNone && (sum - prior).natAbs > tolerance then some index else answer\n    (prior + sum, index + block.length, next)) ((0, 0, none) : Int × Nat × Option Nat)\n  answer\n",
+    "def creditBreak (notes : List (Nat × Int)) (tolerance : Nat) : Option Nat := Id.run do\n  let notes := notes.toArray\n  for start in [:notes.size] do\n    if start == 0 || notes[start - 1]!.1 != notes[start]!.1 then\n      let prior := ((notes.extract 0 start).toList.map Prod.snd).sum\n      let block := ((notes.extract start notes.size).toList.takeWhile\n        (fun note => note.1 == notes[start]!.1))\n      let total := (block.map Prod.snd).sum\n      if (total - prior).natAbs > tolerance then return some start\n  return none\n"
+  ]
+}

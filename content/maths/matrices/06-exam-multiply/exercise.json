@@ -1,0 +1,118 @@
+{
+  "id": "maths/matrices/06-exam-multiply",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "maths-introduction"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://openstax.org/books/college-algebra-2e/pages/7-5-matrices-and-matrix-operations",
+    "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html",
+    "https://docs.python.org/3/library/exceptions.html#ValueError"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Matrices: tables of numbers",
+      "title": "Multiply two matrices"
+    }
+  },
+  "examples": [
+    {
+      "expression": "multiply([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]])",
+      "expected": "[[58, 64], [139, 154]]"
+    },
+    {
+      "expression": "multiply([[1, 2], [3, 4]], [[0, 1], [1, 0]])",
+      "expected": "[[2, 1], [4, 3]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "list[list[float]]",
+      "example": "[[1, 2, 3], [4, 5, 6]]"
+    },
+    {
+      "name": "b",
+      "type": "list[list[float]]",
+      "example": "[[7, 8], [9, 10], [11, 12]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No shape check",
+      "code": "def multiply(a, b):\n    columns = list(zip(*b))\n    return [[sum(x * y for x, y in zip(row, col)) for col in columns] for row in a]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Nothing checks whether the shapes fit.",
+            "why": "`zip` stops at the shorter list, so `multiply([[1, 2, 3]], [[1], [2]])` quietly returns a wrong answer instead of an error.",
+            "hints": [
+              "Does a $1 \\times 3$ matrix times a $2 \\times 1$ matrix exist?",
+              "Compare the columns of `a` with the rows of `b`.",
+              "Start with `if len(a[0]) != len(b): raise ValueError(...)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Rows of B instead of columns",
+      "code": "def multiply(a, b):\n    if len(a[0]) != len(b):\n        raise ValueError(\"shapes do not fit\")\n    return [[sum(x * y for x, y in zip(row, col)) for col in b] for row in a]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`col` loops over the rows of `b`.",
+            "why": "Each entry needs a row of `a` and a **column** of `b`. A row of `b` has the wrong length whenever `b` is not square.",
+            "hints": [
+              "For a $2 \\times 3$ times $3 \\times 2$ matrix, how many numbers should each result row have?",
+              "The result row has one number per column of `b`.",
+              "`zip(*b)` gives the columns of `b`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Multiplies entry by entry",
+      "code": "def multiply(a, b):\n    if len(a[0]) != len(b):\n        raise ValueError(\"shapes do not fit\")\n    return [[x * y for x, y in zip(row_a, row_b)] for row_a, row_b in zip(a, b)]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This multiplies matching entries only and does not add them up.",
+            "why": "A matrix product adds up a whole row times column. Entry by entry multiplication is a different operation.",
+            "hints": [
+              "Work out entry `[0][0]` of `[[1, 2], [3, 4]]` times `[[1, 0], [0, 1]]` by hand.",
+              "Each result entry is a sum of products.",
+              "Pair row `i` of `a` with column `j` of `b` and add."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def multiply(a, b):\n    if len(a[0]) != len(b):\n        raise ValueError(\"shapes do not fit\")\n    result = []\n    for row in a:\n        new_row = []\n        for j in range(len(b[0])):\n            total = 0\n            for k in range(len(b)):\n                total += row[k] * b[k][j]\n            new_row.append(total)\n        result.append(new_row)\n    return result\n",
+    "def multiply(a, b):\n    if len(a[0]) != len(b):\n        raise ValueError(\"shapes do not fit\")\n    return [[sum(row[k] * b[k][j] for k in range(len(b))) for j in range(len(b[0]))] for row in a]\n"
+  ]
+}

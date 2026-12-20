@@ -1,0 +1,39 @@
+{
+  "id": "intermediate/sorting-searching/01-python-understand",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/howto/sorting.html",
+    "https://docs.python.org/3/library/stdtypes.html#list.sort",
+    "https://docs.python.org/3/library/bisect.html",
+    "https://xlinux.nist.gov/dads/HTML/insertionSort.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Searching and sorting in Python",
+      "term": "sorted, key, and bisect",
+      "termSummary": "`sorted` returns a new list, `list.sort` changes the list itself. `key` decides what is compared. `bisect_left` finds a position in a sorted list by halving.",
+      "tryPrompt": "Change the list to `[1, 2, 5, 9]` and click Show steps. How many steps does it take now, compared with `[9, 5, 2, 1]`?",
+      "stepNotes": {
+        "1": "Only the first value counts as sorted at the start.",
+        "2": "Take the remaining values one after the other.",
+        "3": "Remember the value that has to be inserted.",
+        "4": "Start comparing with the neighbour on the left.",
+        "5": "Is there still a value on the left, and is it larger?",
+        "6": "Move it one place to the right.",
+        "7": "Go on one place further left.",
+        "8": "The gap is in the right place. Put the value there.",
+        "9": "All values are in order."
+      }
+    }
+  }
+}

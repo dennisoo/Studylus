@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/alternating-audit-marks",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Alternating audit marks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "auditMarks 4 2 [(3,5),(8,7),(2,3)]",
+      "expected": "(4, 5, false)"
+    },
+    {
+      "expression": "auditMarks 0 2 [(0,0)]",
+      "expected": "(0, 2, true)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Switches after a rejected debit",
+      "code": "def auditMarks (left right : Nat) (moves : List (Nat × Nat)) : Nat × Nat × Bool := \n  moves.foldl (fun (a,b,side) (debit,credit) =>\n    if side then\n      if b < debit then (a,b,false) else (a+credit,b-debit,false)\n    else\n      if a < debit then (a,b,true) else (a-debit,b+credit,true)) (left,right,false)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Switches the primary ledger even when a debit is rejected.",
+            "why": "A rejected request does not complete a transfer.",
+            "hints": [
+              "Try an unaffordable debit followed by an affordable one.",
+              "A rejected request does not complete a transfer.",
+              "Retain the primary selector when returning unchanged balances."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def auditMarks (left right : Nat) (moves : List (Nat × Nat)) : Nat × Nat × Bool := \n  let rec follow (requests : List (Nat × Nat)) (active other successes : Nat) :\n      Nat × Nat × Bool :=\n    match requests with\n    | [] =>\n      if successes % 2 == 0 then (active,other,false) else (other,active,true)\n    | (pay,gain) :: tail =>\n      if pay <= active then follow tail (other+gain) (active-pay) (successes+1)\n      else follow tail active other successes\n  follow moves left right 0\n",
+    "def auditMarks (left right : Nat) (moves : List (Nat × Nat)) : Nat × Nat × Bool := Id.run do\n  let mut entries := #[left,right]\n  let mut primary := 0\n  for (pay,gain) in moves do\n    let amount := entries[primary]!\n    if amount >= pay then\n      let other := 1-primary\n      entries := entries.set! primary (amount-pay)\n      entries := entries.modify other (· + gain)\n      primary := other\n  return (entries[0]!,entries[1]!,primary == 1)\n"
+  ]
+}

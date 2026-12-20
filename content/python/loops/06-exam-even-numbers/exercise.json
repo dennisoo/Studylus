@@ -1,0 +1,49 @@
+{
+  "id": "python/loops/06-exam-even-numbers",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Loops",
+      "title": "Even numbers up to n"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 6", "expected": "2\n4\n6" },
+    { "expression": "Input: 5", "expected": "2\n4" }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "str",
+      "example": "\"6\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using range(2, n, 2) leaves out n when n is even",
+      "code": "n = int(input())\nfor number in range(2, n, 2):\n    print(number)\n",
+      "rule": "range-stop-excluded"
+    },
+    {
+      "label": "Using < instead of <= in the while loop",
+      "code": "n = int(input())\nx = 2\nwhile x < n:\n    print(x)\n    x += 2\n",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "n = int(input())\nfor number in range(2, n + 1):\n    if number % 2 == 0:\n        print(number)\n",
+    "n = int(input())\nx = 2\nwhile x <= n:\n    print(x)\n    x += 2\n"
+  ]
+}

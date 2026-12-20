@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-modularity/11-exam-colour-mix",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Class-Declarations/#class",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#structure-constructors"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Modularity: abstraction, interfaces and modules",
+      "title": "Mixing colours"
+    }
+  },
+  "examples": [
+    {
+      "expression": "toString (cl 255 7 128)",
+      "expected": "\"rgb(255,7,128)\""
+    },
+    {
+      "expression": "tri (Mix.mix (cl 200 0 9) (cl 100 255 4))",
+      "expected": "(150, 127, 6)"
+    },
+    {
+      "expression": "tri (Colour.lighten (cl 250 0 100) 10)",
+      "expected": "(255, 10, 110)"
+    },
+    {
+      "expression": "tri (mixThree (cl 0 0 0) (cl 10 10 10) (cl 20 20 20))",
+      "expected": "(12, 12, 12)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "`make?` does not test the blue channel well",
+      "code": "structure Colour where\n  private mk ::\n  private r : Nat\n  private g : Nat\n  private b : Nat\n  deriving Repr, BEq\n\nnamespace Colour\n\ndef red (c : Colour) : Nat := c.r\n\ndef green (c : Colour) : Nat := c.g\n\ndef blue (c : Colour) : Nat := c.b\n\nend Colour\n\nclass Mix (α : Type) where\n  mix : α -> α -> α\n  blend : List α -> Option α :=\n    fun xs => xs.foldl (fun acc x => match acc with | none => some x | some a => some (mix a x)) none\n\ndef Colour.make? (r g b : Nat) : Option Colour :=\n  if r <= 255 && g <= 255 && b <= 256 then some (Colour.mk r g b) else none\n\ndef Colour.of (r g b : Nat) : Colour :=\n  Colour.mk (min r 255) (min g 255) (min b 255)\n\ndef Colour.lighten (c : Colour) (k : Nat) : Colour :=\n  Colour.of (c.r + k) (c.g + k) (c.b + k)\n\ninstance : ToString Colour where\n  toString c := \"rgb(\" ++ toString c.r ++ \",\" ++ toString c.g ++ \",\" ++ toString c.b ++ \")\"\n\ninstance : Mix Colour where\n  mix a b := Colour.mk ((a.r + b.r) / 2) ((a.g + b.g) / 2) ((a.b + b.b) / 2)\n\ninstance {α : Type} [Mix α] : Mix (Option α) where\n  mix a b :=\n    match a, b with\n    | none, y => y\n    | x, none => x\n    | some x, some y => some (Mix.mix x y)\n\ninstance {α β : Type} [Mix α] [Mix β] : Mix (α × β) where\n  mix p q := (Mix.mix p.1 q.1, Mix.mix p.2 q.2)\n\ndef mixThree {α : Type} [Mix α] (a b c : α) : α :=\n  Mix.mix (Mix.mix a b) c\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "The test for the third channel allows `256`.",
+            "why": "The invariant is \"every channel is at most 255\", for all three channels. A test for each channel is a place where an off-by-one can hide, so check each border.",
+            "hints": [
+              "What does `Colour.make? 0 0 256` give?",
+              "Compare the three tests in the `if`.",
+              "Use `b <= 255`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`of` does not cut",
+      "code": "structure Colour where\n  private mk ::\n  private r : Nat\n  private g : Nat\n  private b : Nat\n  deriving Repr, BEq\n\nnamespace Colour\n\ndef red (c : Colour) : Nat := c.r\n\ndef green (c : Colour) : Nat := c.g\n\ndef blue (c : Colour) : Nat := c.b\n\nend Colour\n\nclass Mix (α : Type) where\n  mix : α -> α -> α\n  blend : List α -> Option α :=\n    fun xs => xs.foldl (fun acc x => match acc with | none => some x | some a => some (mix a x)) none\n\ndef Colour.make? (r g b : Nat) : Option Colour :=\n  if r <= 255 && g <= 255 && b <= 255 then some (Colour.mk r g b) else none\n\ndef Colour.of (r g b : Nat) : Colour :=\n  Colour.mk r g b\n\ndef Colour.lighten (c : Colour) (k : Nat) : Colour :=\n  Colour.of (c.r + k) (c.g + k) (c.b + k)\n\ninstance : ToString Colour where\n  toString c := \"rgb(\" ++ toString c.r ++ \",\" ++ toString c.g ++ \",\" ++ toString c.b ++ \")\"\n\ninstance : Mix Colour where\n  mix a b := Colour.mk ((a.r + b.r) / 2) ((a.g + b.g) / 2) ((a.b + b.b) / 2)\n\ninstance {α : Type} [Mix α] : Mix (Option α) where\n  mix a b :=\n    match a, b with\n    | none, y => y\n    | x, none => x\n    | some x, some y => some (Mix.mix x y)\n\ninstance {α β : Type} [Mix α] [Mix β] : Mix (α × β) where\n  mix p q := (Mix.mix p.1 q.1, Mix.mix p.2 q.2)\n\ndef mixThree {α : Type} [Mix α] (a b c : α) : α :=\n  Mix.mix (Mix.mix a b) c\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 27,
+        "i18n": {
+          "en": {
+            "what": "`Colour.of` hands the numbers to the constructor as they are, so channels above `255` are possible.",
+            "why": "The function is meant to repair numbers that are too big. Without the cut it breaks the invariant, and `lighten` uses it, too.",
+            "hints": [
+              "What are the channels of `Colour.of 300 0 255`?",
+              "Which function gives the smaller of two numbers?",
+              "Cut each channel with `min _ 255`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Both numbers are halved first",
+      "code": "structure Colour where\n  private mk ::\n  private r : Nat\n  private g : Nat\n  private b : Nat\n  deriving Repr, BEq\n\nnamespace Colour\n\ndef red (c : Colour) : Nat := c.r\n\ndef green (c : Colour) : Nat := c.g\n\ndef blue (c : Colour) : Nat := c.b\n\nend Colour\n\nclass Mix (α : Type) where\n  mix : α -> α -> α\n  blend : List α -> Option α :=\n    fun xs => xs.foldl (fun acc x => match acc with | none => some x | some a => some (mix a x)) none\n\ndef Colour.make? (r g b : Nat) : Option Colour :=\n  if r <= 255 && g <= 255 && b <= 255 then some (Colour.mk r g b) else none\n\ndef Colour.of (r g b : Nat) : Colour :=\n  Colour.mk (min r 255) (min g 255) (min b 255)\n\ndef Colour.lighten (c : Colour) (k : Nat) : Colour :=\n  Colour.of (c.r + k) (c.g + k) (c.b + k)\n\ninstance : ToString Colour where\n  toString c := \"rgb(\" ++ toString c.r ++ \",\" ++ toString c.g ++ \",\" ++ toString c.b ++ \")\"\n\ninstance : Mix Colour where\n  mix a b := Colour.mk (a.r / 2 + b.r / 2) (a.g / 2 + b.g / 2) (a.b / 2 + b.b / 2)\n\ninstance {α : Type} [Mix α] : Mix (Option α) where\n  mix a b :=\n    match a, b with\n    | none, y => y\n    | x, none => x\n    | some x, some y => some (Mix.mix x y)\n\ninstance {α β : Type} [Mix α] [Mix β] : Mix (α × β) where\n  mix p q := (Mix.mix p.1 q.1, Mix.mix p.2 q.2)\n\ndef mixThree {α : Type} [Mix α] (a b c : α) : α :=\n  Mix.mix (Mix.mix a b) c\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 36,
+        "i18n": {
+          "en": {
+            "what": "Every number is divided by 2 before the two are added. For odd numbers, the whole-number division loses a part twice.",
+            "why": "The task says: the sum divided by 2. `(3 + 5) / 2` is `4`, but `3 / 2 + 5 / 2` is `1 + 2 = 3`.",
+            "hints": [
+              "What is the mix of channel values `3` and `5`?",
+              "Where is the division in your formula?",
+              "Add first, then divide: `(a.r + b.r) / 2`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`none` swallows the other side",
+      "code": "structure Colour where\n  private mk ::\n  private r : Nat\n  private g : Nat\n  private b : Nat\n  deriving Repr, BEq\n\nnamespace Colour\n\ndef red (c : Colour) : Nat := c.r\n\ndef green (c : Colour) : Nat := c.g\n\ndef blue (c : Colour) : Nat := c.b\n\nend Colour\n\nclass Mix (α : Type) where\n  mix : α -> α -> α\n  blend : List α -> Option α :=\n    fun xs => xs.foldl (fun acc x => match acc with | none => some x | some a => some (mix a x)) none\n\ndef Colour.make? (r g b : Nat) : Option Colour :=\n  if r <= 255 && g <= 255 && b <= 255 then some (Colour.mk r g b) else none\n\ndef Colour.of (r g b : Nat) : Colour :=\n  Colour.mk (min r 255) (min g 255) (min b 255)\n\ndef Colour.lighten (c : Colour) (k : Nat) : Colour :=\n  Colour.of (c.r + k) (c.g + k) (c.b + k)\n\ninstance : ToString Colour where\n  toString c := \"rgb(\" ++ toString c.r ++ \",\" ++ toString c.g ++ \",\" ++ toString c.b ++ \")\"\n\ninstance : Mix Colour where\n  mix a b := Colour.mk ((a.r + b.r) / 2) ((a.g + b.g) / 2) ((a.b + b.b) / 2)\n\ninstance {α : Type} [Mix α] : Mix (Option α) where\n  mix a b :=\n    match a, b with\n    | none, _ => none\n    | _, none => none\n    | some x, some y => some (Mix.mix x y)\n\ninstance {α β : Type} [Mix α] [Mix β] : Mix (α × β) where\n  mix p q := (Mix.mix p.1 q.1, Mix.mix p.2 q.2)\n\ndef mixThree {α : Type} [Mix α] (a b c : α) : α :=\n  Mix.mix (Mix.mix a b) c\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 41,
+        "i18n": {
+          "en": {
+            "what": "If one of the two values is `none`, the mixture is `none`.",
+            "why": "`none` means \"nothing to mix\", so the other value stays. Only two `none` give `none`.",
+            "hints": [
+              "What is `Mix.mix none (some c)`? The task says it is `some c`.",
+              "Which result do the two `none` cases give?",
+              "Return the other side: `none, y => y` and `x, none => x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`mixThree` mixes the last two first",
+      "code": "structure Colour where\n  private mk ::\n  private r : Nat\n  private g : Nat\n  private b : Nat\n  deriving Repr, BEq\n\nnamespace Colour\n\ndef red (c : Colour) : Nat := c.r\n\ndef green (c : Colour) : Nat := c.g\n\ndef blue (c : Colour) : Nat := c.b\n\nend Colour\n\nclass Mix (α : Type) where\n  mix : α -> α -> α\n  blend : List α -> Option α :=\n    fun xs => xs.foldl (fun acc x => match acc with | none => some x | some a => some (mix a x)) none\n\ndef Colour.make? (r g b : Nat) : Option Colour :=\n  if r <= 255 && g <= 255 && b <= 255 then some (Colour.mk r g b) else none\n\ndef Colour.of (r g b : Nat) : Colour :=\n  Colour.mk (min r 255) (min g 255) (min b 255)\n\ndef Colour.lighten (c : Colour) (k : Nat) : Colour :=\n  Colour.of (c.r + k) (c.g + k) (c.b + k)\n\ninstance : ToString Colour where\n  toString c := \"rgb(\" ++ toString c.r ++ \",\" ++ toString c.g ++ \",\" ++ toString c.b ++ \")\"\n\ninstance : Mix Colour where\n  mix a b := Colour.mk ((a.r + b.r) / 2) ((a.g + b.g) / 2) ((a.b + b.b) / 2)\n\ninstance {α : Type} [Mix α] : Mix (Option α) where\n  mix a b :=\n    match a, b with\n    | none, y => y\n    | x, none => x\n    | some x, some y => some (Mix.mix x y)\n\ninstance {α β : Type} [Mix α] [Mix β] : Mix (α × β) where\n  mix p q := (Mix.mix p.1 q.1, Mix.mix p.2 q.2)\n\ndef mixThree {α : Type} [Mix α] (a b c : α) : α :=\n  Mix.mix a (Mix.mix b c)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 49,
+        "i18n": {
+          "en": {
+            "what": "The brackets are on the other side: `b` and `c` are mixed first.",
+            "why": "The task says `mix (mix a b) c`. The order matters: in `mix (mix a b) c`, `c` counts for half and `a` and `b` only for a quarter each.",
+            "hints": [
+              "What is `mixThree` of the grays 0, 10, 20? Compute by hand with the rule of step 4.",
+              "Which two values does the inner `mix` get?",
+              "Write `Mix.mix (Mix.mix a b) c`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Colour where\n  private mk ::\n  private r : Nat\n  private g : Nat\n  private b : Nat\n  deriving Repr, BEq\n\nnamespace Colour\n\ndef red (c : Colour) : Nat := c.r\n\ndef green (c : Colour) : Nat := c.g\n\ndef blue (c : Colour) : Nat := c.b\n\nend Colour\n\nclass Mix (α : Type) where\n  mix : α -> α -> α\n  blend : List α -> Option α :=\n    fun xs => xs.foldl (fun acc x => match acc with | none => some x | some a => some (mix a x)) none\n\ndef Colour.make? (r g b : Nat) : Option Colour :=\n  if r > 255 || g > 255 || b > 255 then none else some (Colour.mk r g b)\n\ndef Colour.of (r g b : Nat) : Colour :=\n  let cut (n : Nat) : Nat := if n > 255 then 255 else n\n  Colour.mk (cut r) (cut g) (cut b)\n\ndef Colour.lighten (c : Colour) (k : Nat) : Colour :=\n  Colour.of (c.r + k) (c.g + k) (c.b + k)\n\ninstance : ToString Colour where\n  toString c := \"rgb(\" ++ toString c.r ++ \",\" ++ toString c.g ++ \",\" ++ toString c.b ++ \")\"\n\ninstance : Mix Colour where\n  mix a b := Colour.mk ((a.r + b.r) / 2) ((a.g + b.g) / 2) ((a.b + b.b) / 2)\n\ninstance {α : Type} [Mix α] : Mix (Option α) where\n  mix a b :=\n    match a, b with\n    | none, y => y\n    | x, none => x\n    | some x, some y => some (Mix.mix x y)\n\ninstance {α β : Type} [Mix α] [Mix β] : Mix (α × β) where\n  mix p q := (Mix.mix p.1 q.1, Mix.mix p.2 q.2)\n\ndef mixThree {α : Type} [Mix α] (a b c : α) : α :=\n  Mix.mix (Mix.mix a b) c\n",
+    "structure Colour where\n  private mk ::\n  private r : Nat\n  private g : Nat\n  private b : Nat\n  deriving Repr, BEq\n\nnamespace Colour\n\ndef red (c : Colour) : Nat := c.r\n\ndef green (c : Colour) : Nat := c.g\n\ndef blue (c : Colour) : Nat := c.b\n\nend Colour\n\nclass Mix (α : Type) where\n  mix : α -> α -> α\n  blend : List α -> Option α :=\n    fun xs => xs.foldl (fun acc x => match acc with | none => some x | some a => some (mix a x)) none\n\ndef Colour.make? (r g b : Nat) : Option Colour :=\n  if r <= 255 && g <= 255 && b <= 255 then some (Colour.mk r g b) else none\n\ndef Colour.of (r g b : Nat) : Colour :=\n  Colour.mk (min r 255) (min g 255) (min b 255)\n\ndef Colour.lighten (c : Colour) (k : Nat) : Colour :=\n  Colour.of (c.r + k) (c.g + k) (c.b + k)\n\ninstance : ToString Colour where\n  toString c := \"rgb(\" ++ toString c.r ++ \",\" ++ toString c.g ++ \",\" ++ toString c.b ++ \")\"\n\ninstance : Mix Colour where\n  mix a b := Colour.mk ((a.r + b.r) / 2) ((a.g + b.g) / 2) ((a.b + b.b) / 2)\n\ninstance {α : Type} [Mix α] : Mix (Option α) where\n  mix a b :=\n    match a with\n    | none => b\n    | some x =>\n      match b with\n      | none => a\n      | some y => some (Mix.mix x y)\n\ninstance {α β : Type} [Mix α] [Mix β] : Mix (α × β) where\n  mix p q :=\n    match p, q with\n    | (a, b), (c, d) => (Mix.mix a c, Mix.mix b d)\n\ndef mixThree {α : Type} [Mix α] (a b c : α) : α :=\n  Mix.mix (Mix.mix a b) c\n"
+  ]
+}

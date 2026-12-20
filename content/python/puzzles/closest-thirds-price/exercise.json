@@ -1,0 +1,81 @@
+{
+  "id": "python/puzzles/closest-thirds-price",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "One price for two invoices"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tune(3, 5, 3, 5)",
+      "expected": "2"
+    },
+    {
+      "expression": "tune(2, -9, 2, 7)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "example": "5"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only lower neighboring prices are tested",
+      "code": "def tune(a, u, b, v):\n    candidates = {0, u // a, v // b}\n    return min(candidates, key=lambda p: (abs(a * p - u) + abs(b * p - v), abs(p), p))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Only lower neighboring prices are tested.",
+            "why": "A target between integer prices can favor the higher neighbor.",
+            "hints": [
+              "Try identical packs with the same fractional target per item.",
+              "Is the lower neighboring price always closer?",
+              "Keep both integer neighbors of each target per item."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tune(a, u, b, v):\n    best = None\n    price = 0\n    for p in range(min(0, u // a, v // b), max(0, -(-u // a), -(-v // b)) + 1):\n        rank = (abs(a * p - u) + abs(b * p - v), abs(p), p)\n        if best is None or rank < best:\n            best, price = rank, p\n    return price\n",
+    "def tune(a, u, b, v):\n    def rank(p):\n        return abs(a * p - u) + abs(b * p - v), abs(p), p\n\n    low, high = -1000, 1000\n    while low < high:\n        middle = (low + high) // 2\n        if rank(middle) <= rank(middle + 1):\n            high = middle\n        else:\n            low = middle + 1\n    return low\n"
+  ]
+}

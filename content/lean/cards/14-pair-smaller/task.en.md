@@ -1,0 +1,1 @@
+Write `pairSmaller left right`. Read the lists side by side from the front. At each shared position, keep the smaller number (or the common number for a tie). Stop as soon as either list ends. Keep the results in position order.

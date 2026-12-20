@@ -1,0 +1,2 @@
+function restoreQuotes(slots, events) {
+}

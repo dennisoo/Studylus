@@ -1,0 +1,48 @@
+{
+  "id": "intermediate/trees/01-python-understand",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/dataclasses.html",
+    "https://xlinux.nist.gov/dads/HTML/binarytree.html",
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Trees in Python",
+      "term": "Node class and None",
+      "termSummary": "A tree in Python is usually built from a small `Node` class with a value and links to its children. `None` marks a missing child, and it is the base case of nearly every recursive tree function.",
+      "tryPrompt": "Add `7` to the end of the list and click Show steps. Watch which nodes `insert` passes before it finds the free place.",
+      "stepNotes": {
+        "5": "A node holds a value and links to its left and right child.",
+        "11": "Define `insert`. It returns the root of the changed subtree.",
+        "12": "Is this place free?",
+        "13": "Yes: the new node goes here.",
+        "14": "Smaller values belong on the left.",
+        "15": "Insert into the left subtree and store the result as the left child.",
+        "16": "Larger values belong on the right. An equal value is already in the tree and changes nothing.",
+        "17": "Insert into the right subtree and store the result as the right child.",
+        "18": "Return this node, so the caller can keep its link to it.",
+        "21": "Define `show`, the in-order walk.",
+        "22": "An empty subtree has nothing to show.",
+        "24": "First everything that is smaller.",
+        "25": "Then the node itself.",
+        "26": "Then everything that is larger.",
+        "29": "Start with an empty tree.",
+        "30": "Take the next number.",
+        "31": "Insert it. Only the first insert changes which node is the root.",
+        "32": "Print all values in sorted order."
+      }
+    }
+  }
+}

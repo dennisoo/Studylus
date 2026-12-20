@@ -1,0 +1,32 @@
+{
+  "id": "maths/mean-spread",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "prerequisites": [],
+  "i18n": {
+    "en": {
+      "title": "Mean and spread",
+      "summary": "Describe a list of numbers with one typical value and one number for how far the values are scattered, and use both to compare values."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-outlier",
+    "02b-predict-variance"
+  ],
+  "write": [
+    "03-mean",
+    "04-median",
+    "05-fix-variance"
+  ],
+  "prove": [
+    "06-exam-standardize",
+    "07-exam-outliers"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "python/kl-matplotlib/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://matplotlib.org/stable/users/explain/quick_start.html",
+    "https://matplotlib.org/stable/users/explain/figure/index.html",
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.plot.html",
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.legend.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Figure, Axes and four chart types",
+      "term": "Figure and Axes",
+      "termSummary": "A **Figure** is the whole picture. It holds one or more **Axes**, and one Axes is one chart with its own x axis, y axis, title and drawn data. `fig, ax = plt.subplots()` creates both, and you draw by calling methods on `ax`.",
+      "tryPrompt": "Change `ax.plot(days, sales, ...)` to `ax.scatter(days, sales, ...)`, then look at the first printed number. Where did the line go?",
+      "simplified": "Four numbers are enough to see how the pieces fit together.",
+      "stepNotes": {
+        "1": "`pyplot` is the part of Matplotlib that creates figures. `plt` is the usual short name.",
+        "5": "Create one Figure with one Axes. `fig` is the picture, `ax` is the chart.",
+        "6": "Draw a line on the Axes. The `label` is what the legend shows later.",
+        "7": "Texts belong to the Axes too: the title here, and the axis label in the next line.",
+        "9": "Show a legend that lists every drawn thing that has a label.",
+        "10": "Nothing is shown yet, but the Axes already knows what was drawn: one line, and its title.",
+        "11": "The y values of the first line. They come back as a NumPy array, so `float(v)` makes plain numbers.",
+        "12": "Matplotlib chose the limits by itself and added some space around the data."
+      }
+    }
+  }
+}

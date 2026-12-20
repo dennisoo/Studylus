@@ -1,0 +1,92 @@
+{
+  "id": "advanced/ml-classification/05-fix-recall",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-f-measure-metrics"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Classification: predict a group",
+      "title": "Fix the recall"
+    }
+  },
+  "examples": [
+    {
+      "expression": "recall([1, 1, 0, 0], [1, 0, 0, 0])",
+      "expected": "0.5"
+    },
+    {
+      "expression": "recall([1, 0, 0], [0, 0, 0])",
+      "expected": "0.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "actual",
+      "type": "list[int]",
+      "example": "[1, 1, 0, 0]"
+    },
+    {
+      "name": "predicted",
+      "type": "list[int]",
+      "example": "[1, 0, 0, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Divides by the predicted 1",
+      "code": "def recall(actual, predicted):\n    hits = sum(1 for a, p in zip(actual, predicted) if a == 1 and p == 1)\n    divisor = sum(predicted)\n    return round(hits / divisor, 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This divides by the number of 1 that the model **predicted**.",
+            "why": "That is the precision. Recall asks how many of the **actual** 1 were found, so it divides by the number of actual 1.",
+            "hints": [
+              "Work out `recall([1, 1, 0, 0], [1, 0, 0, 0])` by hand: how many actual 1 are there, and how many were found?",
+              "The model predicts a single 1, but there are two actual 1. Which list holds the number you need?",
+              "Use `sum(actual)` as the divisor."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Divides by all cases",
+      "code": "def recall(actual, predicted):\n    hits = sum(1 for a, p in zip(actual, predicted) if a == 1 and p == 1)\n    divisor = len(actual)\n    return round(hits / divisor, 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This divides by the number of all cases.",
+            "why": "Recall only looks at the actual 1. The cases with a 0 must not change the divisor.",
+            "hints": [
+              "How many of the cases in `[1, 1, 0, 0]` are actual 1?",
+              "The 0 do not matter for recall.",
+              "Use `sum(actual)` as the divisor."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def recall(actual, predicted):\n    found = 0\n    positives = 0\n    for a, p in zip(actual, predicted):\n        if a == 1:\n            positives += 1\n            if p == 1:\n                found += 1\n    return round(found / positives, 2)\n",
+    "def recall(actual, predicted):\n    answers_for_positives = [p for a, p in zip(actual, predicted) if a == 1]\n    return round(sum(answers_for_positives) / len(answers_for_positives), 2)\n"
+  ]
+}

@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("land(['111', '030'])", lambda: mod.land(['111', '030']), 1)
+    case("land(['1111', '0202'])", lambda: mod.land(['1111', '0202']), 0)
+    case("land([])", lambda: mod.land([]), 0)
+    case("land([''])", lambda: mod.land(['']), 0)
+    case("land(['12', '34'])", lambda: mod.land(['12', '34']), 0)
+    case("land(['222', '020'])", lambda: mod.land(['222', '020']), 0)
+    case("land(['1111', '0203'])", lambda: mod.land(['1111', '0203']), 1)
+    case("land(['111', '020', '030'])", lambda: mod.land(['111', '020', '030']), 2)
+    case("land(['0000', '0201'])", lambda: mod.land(['0000', '0201']), 0)

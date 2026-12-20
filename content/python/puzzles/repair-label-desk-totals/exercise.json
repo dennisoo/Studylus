@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repair-label-desk-totals",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/compound_stmts.html#the-if-statement"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Pages actually printed"
+    }
+  },
+  "examples": [
+    {
+      "expression": "printed_pages('ppp!')",
+      "expected": "3"
+    },
+    {
+      "expression": "printed_pages('pp!p+')",
+      "expected": "1"
+    },
+    {
+      "expression": "printed_pages('pp')",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "str",
+      "example": "'ppp!'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Charges a discarded batch",
+      "code": "def printed_pages(commands):\n    pending = printed = 0\n    for command in commands:\n        if command == 'p':\n            pending += 1\n            if pending == 3:\n                printed += 3\n                pending = 0\n        elif command == '+':\n            printed += pending\n            pending = 0\n        else:\n            printed += pending\n            pending = 0\n    return printed\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Discarding a partial batch can incorrectly add printed pages.",
+            "why": "The discard branch should clear without changing the printed total.",
+            "hints": [
+              "Discard a batch containing only one page.",
+              "Did that page go through the printer?",
+              "Clear the pending total without increasing printed pages when discarding."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def printed_pages(commands):\n    import re\n\n    printed = 0\n    for match in re.finditer(r'p+([!+]|$)', commands):\n        stop = match.group(1)\n        pages = len(match[0]) - len(stop)\n        printed += pages if stop == '+' else pages - pages % 3\n    return printed\n",
+    "def printed_pages(commands):\n    pending = discarded = 0\n    throws_away = True\n    for event in reversed(commands):\n        if event == 'p':\n            pending += 1\n        else:\n            if throws_away:\n                discarded += pending % 3\n            pending = 0\n            throws_away = event == '!'\n    if throws_away:\n        discarded += pending % 3\n    return commands.count('p') - discarded\n"
+  ]
+}

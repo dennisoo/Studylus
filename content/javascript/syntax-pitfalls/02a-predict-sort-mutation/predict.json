@@ -1,0 +1,24 @@
+{
+  "id": "javascript/syntax-pitfalls/02a-predict-sort-mutation",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/conditions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted"
+  ],
+  "expectedOutput": "[3, 1, 2] [1, 2, 3]\n[1, 2, 3] true\n",
+  "i18n": {
+    "en": {
+      "title": "sort() mutates and returns the same array",
+      "explanation": "`.toSorted()` leaves `nums` untouched and returns a new array, while `.sort()` mutates `nums` in place and returns the very same array reference (`b === nums` is `true`)."
+    }
+  }
+}

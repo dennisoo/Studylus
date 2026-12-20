@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/08-optional-offset",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "data",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Data & matching",
+      "title": "Offset if present"
+    }
+  },
+  "examples": [
+    {
+      "expression": "optionalOffset none 4",
+      "expected": "none"
+    },
+    {
+      "expression": "optionalOffset (some (-2)) 5",
+      "expected": "some 3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Invents a missing reading",
+      "code": "def optionalOffset (reading : Option Int) (delta : Int) : Option Int :=\n  match reading with\n  | none => some delta\n  | some value => some (value + delta)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Returns the delta as a new reading when no reading exists.",
+            "why": "An offset changes a value; it cannot supply a missing one.",
+            "hints": [
+              "Try a missing reading with a nonzero delta.",
+              "Separate the absence case from the number zero.",
+              "Return none in the none branch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def optionalOffset (reading : Option Int) (delta : Int) : Option Int :=\n  reading.map (fun value => value + delta)",
+    "def optionalOffset (reading : Option Int) (delta : Int) : Option Int := do\n  let value <- reading\n  return value + delta"
+  ]
+}

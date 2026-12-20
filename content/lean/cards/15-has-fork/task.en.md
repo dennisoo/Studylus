@@ -1,0 +1,1 @@
+Write `hasFork tree`. Return `true` if any node has two children that are both nodes rather than `empty`. The fork may be at the root or farther down either side. An empty tree, a lone node, or a chain with only one nonempty child per node has no fork.

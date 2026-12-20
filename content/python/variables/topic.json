@@ -1,0 +1,16 @@
+{
+  "id": "python/variables",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "i18n": {
+    "en": {
+      "title": "Variables",
+      "summary": "Store values under names, combine numbers and text, and read input."
+    }
+  },
+  "understand": ["01-understand", "01b-understand-types"],
+  "predict": ["02a-predict-reassign", "02b-predict-text-vs-number"],
+  "write": ["03-greeting", "04-add-two", "05-fix-total-label"],
+  "prove": ["06-exam-perimeter", "07-exam-minutes-to-seconds"]
+}

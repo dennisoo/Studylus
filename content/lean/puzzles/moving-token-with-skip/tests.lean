@@ -1,0 +1,6 @@
+#eval Studylus.check "skipWalk 2 [2] [3]" (skipWalk 2 [2] [3]) (5)
+#eval Studylus.check "skipWalk (-4) [] []" (skipWalk (-4) [] []) (-4)
+#eval Studylus.check "skipWalk 0 [1] [1,9,2]" (skipWalk 0 [1] [1,9,2]) (3)
+#eval Studylus.check "skipWalk 4 [4,4] [0,5,-2]" (skipWalk 4 [4,4] [0,5,-2]) (2)
+#eval Studylus.check "skipWalk 0 [1,2] [1,1,1,-7,4]" (skipWalk 0 [1,2] [1,1,1,-7,4]) (6)
+#eval Studylus.check "skipWalk 0 [] [-3,1,2]" (skipWalk 0 [] [-3,1,2]) (0)

@@ -1,0 +1,61 @@
+{
+  "id": "lean/pz-lists-strings/05-fix-word-lanes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Fix the label lanes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "wordLanes 1 [\"zz\", \"b\", \"yy\", \"a\", \"zz\"]",
+      "expected": "([\"b\", \"a\"], [\"zz\", \"yy\", \"zz\"])"
+    },
+    {
+      "expression": "wordLanes 0 [\"\", \"a\", \"\"]",
+      "expected": "([\"\", \"\"], [\"a\"])"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An exact fit goes to the right",
+      "code": "def wordLanes (width : Nat) (labels : List String) : List String × List String :=\n  labels.foldr (fun label (lanes : List String × List String) =>\n    if label.length < width then (label :: lanes.1, lanes.2)\n    else (lanes.1, label :: lanes.2)) ([], [])\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The left-lane test uses a strict bound.",
+            "why": "The rule says “at most,” so equality belongs on the left.",
+            "hints": [
+              "Where should an empty label go at width zero?",
+              "Look at the comparison, not the fold direction.",
+              "Include equality in the condition for the left lane."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def wordLanes (width : Nat) (labels : List String) : List String × List String :=\n  (labels.filter (fun label => decide (label.length <= width)),\n   labels.filter (fun label => decide (width < label.length)))",
+    "def wordLanes (width : Nat) (labels : List String) : List String × List String :=\n  labels.partition (fun label => decide (label.length <= width))"
+  ]
+}

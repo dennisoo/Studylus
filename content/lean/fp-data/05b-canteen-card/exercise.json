@@ -1,0 +1,119 @@
+{
+  "id": "lean/fp-data/05b-canteen-card",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Modelling data: structures and inductive types",
+      "title": "Paying with a canteen card"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Card.pay { balance := 10, blocked := false } 4",
+      "expected": "some { balance := 6, blocked := false }"
+    },
+    {
+      "expression": "Card.payTwice { balance := 10, blocked := false } 6 6",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Price must be smaller than the balance",
+      "code": "structure Card where\n  balance : Nat\n  blocked : Bool\n  deriving Repr, BEq\n\ndef Card.canPay (c : Card) (price : Nat) : Bool :=\n  !c.blocked && price < c.balance\n\ndef Card.pay (c : Card) (price : Nat) : Option Card :=\n  if c.canPay price then some { c with balance := c.balance - price } else none\n\ndef Card.payTwice (c : Card) (first second : Nat) : Option Card :=\n  match c.pay first with\n  | none => none\n  | some c' => c'.pay second\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A card cannot pay a price equal to its balance.",
+            "why": "Paying the exact balance leaves 0 and is allowed. The check must accept equality.",
+            "hints": [
+              "What does `Card.canPay` give for a card with 10 cents and a price of 10?",
+              "Which comparison includes the equal case?",
+              "Use `price <= c.balance`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Blocked cards are not checked",
+      "code": "structure Card where\n  balance : Nat\n  blocked : Bool\n  deriving Repr, BEq\n\ndef Card.canPay (c : Card) (price : Nat) : Bool :=\n  price <= c.balance\n\ndef Card.pay (c : Card) (price : Nat) : Option Card :=\n  if c.canPay price then some { c with balance := c.balance - price } else none\n\ndef Card.payTwice (c : Card) (first second : Nat) : Option Card :=\n  match c.pay first with\n  | none => none\n  | some c' => c'.pay second\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A blocked card with enough money can still pay.",
+            "why": "The balance is only one of the two conditions. A blocked card never pays.",
+            "hints": [
+              "Which field of the card does `canPay` never read?",
+              "Both conditions must hold at the same time.",
+              "Combine them with `&&`: `!c.blocked && price <= c.balance`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The balance is not reduced",
+      "code": "structure Card where\n  balance : Nat\n  blocked : Bool\n  deriving Repr, BEq\n\ndef Card.canPay (c : Card) (price : Nat) : Bool :=\n  !c.blocked && price <= c.balance\n\ndef Card.pay (c : Card) (price : Nat) : Option Card :=\n  if c.canPay price then some c else none\n\ndef Card.payTwice (c : Card) (first second : Nat) : Option Card :=\n  match c.pay first with\n  | none => none\n  | some c' => c'.pay second\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The returned card still has the old balance.",
+            "why": "A payment must produce a card with the price taken away. `some c` hands back the same card.",
+            "hints": [
+              "What balance does the result have after paying 4 from 10?",
+              "Use `{ c with ... }` to describe the changed card.",
+              "Write `some { c with balance := c.balance - price }`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Both prices are checked against the original balance",
+      "code": "structure Card where\n  balance : Nat\n  blocked : Bool\n  deriving Repr, BEq\n\ndef Card.canPay (c : Card) (price : Nat) : Bool :=\n  !c.blocked && price <= c.balance\n\ndef Card.pay (c : Card) (price : Nat) : Option Card :=\n  if c.canPay price then some { c with balance := c.balance - price } else none\n\ndef Card.payTwice (c : Card) (first second : Nat) : Option Card :=\n  if c.canPay first && c.canPay second then\n    some { c with balance := c.balance - first - second }\n  else\n    none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Paying 6 and 6 from 10 returns a card with balance 0.",
+            "why": "Each price on its own fits into 10, but the second payment happens on the card that is left after the first. `Nat` subtraction then hides the problem by stopping at 0.",
+            "hints": [
+              "What is left on the card after the first payment of 6?",
+              "The second payment has to use the card that `c.pay first` returned.",
+              "Match on `c.pay first`: for `some c'` call `c'.pay second`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Card where\n  balance : Nat\n  blocked : Bool\n  deriving Repr, BEq\n\ndef Card.canPay (c : Card) (price : Nat) : Bool :=\n  !c.blocked && price <= c.balance\n\ndef Card.pay (c : Card) (price : Nat) : Option Card :=\n  match c.canPay price with\n  | true => some { c with balance := c.balance - price }\n  | false => none\n\ndef Card.payTwice (c : Card) (first second : Nat) : Option Card :=\n  match c.pay first with\n  | none => none\n  | some c' => c'.pay second\n",
+    "structure Card where\n  balance : Nat\n  blocked : Bool\n  deriving Repr, BEq\n\ndef Card.canPay (c : Card) (price : Nat) : Bool :=\n  !c.blocked && price <= c.balance\n\ndef Card.pay (c : Card) (price : Nat) : Option Card :=\n  if c.canPay price then some { c with balance := c.balance - price } else none\n\ndef Card.payTwice (c : Card) (first second : Nat) : Option Card :=\n  if c.canPay (first + second) then\n    some { c with balance := c.balance - first - second }\n  else\n    none\n"
+  ]
+}

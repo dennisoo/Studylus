@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/guest-signal-light",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Guest at the microphone"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lastGuest(\"LS\")",
+      "expected": "\"Ada\""
+    },
+    {
+      "expression": "lastGuest(\"SLR\")",
+      "expected": "\"Ada\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "string",
+      "example": "\"LS\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Assigns each voice to a fixed side",
+      "code": "function lastGuest(events) {\n  let left = \"Ada\";\n  let right = \"Bo\";\n  let heard = \"\";\n  for (const event of events) {\n    if (event === \"S\") [left, right] = [right, left];\n    else heard = event === \"L\" ? \"Ada\" : \"Bo\";\n  }\n  return heard;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Hearing the left microphone always records Ada, even after an exchange.",
+            "why": "The letter identifies a microphone, not its current guest.",
+            "hints": [
+              "Compare L and SL.",
+              "After an exchange, who stands on the left?",
+              "Record the name currently stored for the speaking side."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function lastGuest(events) {\n  const last = Math.max(events.lastIndexOf(\"L\"), events.lastIndexOf(\"R\"));\n  if (last < 0) return \"\";\n  const swaps = events.slice(0, last).split(\"S\").length - 1;\n  return (events[last] === \"L\") === (swaps % 2 === 0) ? \"Ada\" : \"Bo\";\n}",
+    "function lastGuest(events) {\n  let side = \"\";\n  for (let i = events.length - 1; i >= 0; i--) {\n    if (side === \"\") {\n      if (events[i] !== \"S\") side = events[i];\n    } else if (events[i] === \"S\") {\n      side = side === \"L\" ? \"R\" : \"L\";\n    }\n  }\n  return side === \"\" ? \"\" : side === \"L\" ? \"Ada\" : \"Bo\";\n}"
+  ]
+}

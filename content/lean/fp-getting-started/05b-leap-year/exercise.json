@@ -1,0 +1,84 @@
+{
+  "id": "lean/fp-getting-started/05b-leap-year",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Getting started: values, types and functions",
+      "title": "Is it a leap year?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "isLeapYear 2024",
+      "expected": "true"
+    },
+    {
+      "expression": "isLeapYear 1900",
+      "expected": "false"
+    },
+    {
+      "expression": "isLeapYear 2000",
+      "expected": "true"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Every fourth year, nothing else",
+      "code": "def isLeapYear (year : Nat) : Bool :=\n  year % 4 == 0",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The check stops after \"divisible by 4\", so `1900` and `2100` are called leap years.",
+            "why": "Years divisible by `100` are only leap years when they are also divisible by `400`. That exception needs its own check.",
+            "hints": [
+              "What does `isLeapYear 1900` give, and what should it give?",
+              "Which two further numbers does the rule mention?",
+              "Allow years divisible by `100` only if `year % 400 == 0` as well."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The 400 exception is missing",
+      "code": "def isLeapYear (year : Nat) : Bool :=\n  year % 4 == 0 && year % 100 != 0",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Years divisible by `100` are all rejected, so `2000` and `2400` are wrongly not leap years.",
+            "why": "The rule has an exception to the exception: a year divisible by `400` is a leap year again.",
+            "hints": [
+              "Check `isLeapYear 2000` by hand: which part of your condition fails?",
+              "`2000 % 400` is `0`. Where could that fact be used?",
+              "Join `year % 100 != 0` and `year % 400 == 0` with `||`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def isLeapYear (year : Nat) : Bool :=\n  if year % 400 == 0 then true\n  else if year % 100 == 0 then false\n  else year % 4 == 0",
+    "def isLeapYear (year : Nat) : Bool :=\n  (year % 4 == 0 && year % 100 != 0) || year % 400 == 0"
+  ]
+}

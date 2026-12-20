@@ -1,0 +1,2 @@
+function activeAtChecks(starts, checks) {
+}

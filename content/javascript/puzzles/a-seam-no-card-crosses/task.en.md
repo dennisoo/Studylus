@@ -1,0 +1,1 @@
+`cleanSeam(cards, seams)` takes card ranges [left,right] with left < right, and candidate seams in the order to try. Coordinates are nonnegative integers. A seam works only if no card contains it strictly between its ends, and at least one card ends there and a different card starts there. Return the first working seam's coordinate, or -1 if none works.

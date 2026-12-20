@@ -1,0 +1,84 @@
+{
+  "id": "lean/fp-getting-started/03-sign-label",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Conditionals/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Getting started: values, types and functions",
+      "title": "Label the sign of a number"
+    }
+  },
+  "examples": [
+    {
+      "expression": "signLabel (-5)",
+      "expected": "\"negative\""
+    },
+    {
+      "expression": "signLabel 0",
+      "expected": "\"zero\""
+    },
+    {
+      "expression": "signLabel 42",
+      "expected": "\"positive\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Zero is called positive",
+      "code": "def signLabel (n : Int) : String :=\n  if n < 0 then \"negative\" else \"positive\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "There are only two branches, so `0` ends up in the `else` branch and is called `\"positive\"`.",
+            "why": "A number has three cases, and `0` is neither negative nor positive. Two branches cannot tell three cases apart.",
+            "hints": [
+              "How many different answers can the function give, and how many branches does your `if` have?",
+              "Add a second `if` inside the `else` branch.",
+              "Check `n == 0` before you decide between negative and positive."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Zero is called negative",
+      "code": "def signLabel (n : Int) : String :=\n  if n <= 0 then \"negative\" else if n > 0 then \"positive\" else \"zero\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`n <= 0` is also true for `0`, so the `\"zero\"` branch can never be reached.",
+            "why": "The branches are checked from top to bottom, and the first true condition wins. `0` is caught by the first one.",
+            "hints": [
+              "Which branch handles the input `0`?",
+              "Is `0 <= 0` true?",
+              "Use `n < 0` for the first branch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def signLabel (n : Int) : String :=\n  if n > 0 then \"positive\"\n  else if n < 0 then \"negative\"\n  else \"zero\"",
+    "def signLabel (n : Int) : String :=\n  if n == 0 then \"zero\"\n  else if n < 0 then \"negative\"\n  else \"positive\""
+  ]
+}

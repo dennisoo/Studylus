@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/shifted-band-flips",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "One reading in the band"
+    }
+  },
+  "examples": [
+    {
+      "expression": "oneInBand 2 4 0 4 5",
+      "expected": "4"
+    },
+    {
+      "expression": "oneInBand (-1) 1 1 1 2",
+      "expected": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps shared shifts once",
+      "code": "def oneInBand (a b low high : Int) (radius : Nat) : Nat :=\n  let r : Int := radius\n  let size (lo hi : Int) := (min hi r - max lo (-r) + 1).toNat\n  let overlap := size (max (low-a) (low-b)) (min (high-a) (high-b))\n  size (low-a) (high-a) + size (low-b) (high-b) - overlap\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A shift that puts both readings in the band can still be counted.",
+            "why": "The two individual totals each include every shared shift.",
+            "hints": [
+              "Try identical readings.",
+              "How often is a shared shift included before the subtraction?",
+              "A shared shift must contribute zero, not one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def oneInBand (a b low high : Int) (radius : Nat) : Nat :=\n  let inside (n : Int) := low ≤ n && n ≤ high\n  ((List.range (2*radius+1)).filter fun (i : Nat) =>\n    let delta := (i : Int) - (radius : Int)\n    inside (a+delta) != inside (b+delta)).length\n",
+    "def oneInBand (a b low high : Int) (radius : Nat) : Nat :=\n  let p := min a b\n  let q := max a b\n  let count (u v : Int) :=\n    (min v (Int.ofNat radius) - max u (-Int.ofNat radius) + 1).toNat\n  count (low-q) (min (high-q) (low-p-1)) +\n    count (max (low-p) (high-q+1)) (high-p)\n"
+  ]
+}

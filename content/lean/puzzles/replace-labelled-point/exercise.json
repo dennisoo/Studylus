@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/replace-labelled-point",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/4.27.0/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "One-use labels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "relabel [1, 2, 1, 1] [(1, 2), (1, 5), (2, 9)]",
+      "expected": "[2, 9, 5, 1]"
+    },
+    {
+      "expression": "relabel [3, 3] [(3, 3), (3, 7)]",
+      "expected": "[3, 7]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reuses the first pair",
+      "code": "def relabel (labels : List Nat) (swaps : List (Nat × Nat)) : List Nat :=\n  let rec go (rules : List (Nat × Nat)) : List Nat → List Nat\n    | [] => []\n    | x :: xs =>\n      match rules.lookup x with\n      | none => x :: go rules xs\n      | some y => y :: go rules xs\n  go swaps labels\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Later equal labels get a replacement that has already been spent.",
+            "why": "The remaining rules stay unchanged after a match.",
+            "hints": [
+              "Try two equal labels and one replacement.",
+              "What distinguishes a used rule from an unused rule in the next call?",
+              "Remove only the first matching pair after using it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def relabel (labels : List Nat) (swaps : List (Nat × Nat)) : List Nat :=\n  labels.zipIdx.map fun (x, i) =>\n    let used := (labels.take i).count x\n    let copies := swaps.filter fun t => t.1 == x\n    ((copies[used]?).map Prod.snd).getD x\n",
+    "def relabel (labels : List Nat) (swaps : List (Nat × Nat)) : List Nat :=\n  Id.run do\n    let mut result := labels.toArray\n    let mut used : List Nat := []\n    for (old, new) in swaps do\n      if let some (_, i) := labels.zipIdx.find? (fun p => p.1 == old && !used.contains p.2) then\n        result := result.setIfInBounds i new\n        used := i :: used\n    return result.toList\n"
+  ]
+}

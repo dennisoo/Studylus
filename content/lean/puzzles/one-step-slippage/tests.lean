@@ -1,0 +1,5 @@
+#eval Studylus.check "traceSlip [[0],[],[7,8]] [(1,0),(0,0),(0,1),(2,1),(3,0)]" (traceSlip [[0],[],[7,8]] [(1,0),(0,0),(0,1),(2,1),(3,0)]) ([none, some (0, 0), some (0, 0), some (2, 1), some (2, 1)])
+#eval Studylus.check "traceSlip [[]] [(0,0)]" (traceSlip [[]] [(0,0)]) ([none])
+#eval Studylus.check "traceSlip [] []" (traceSlip [] []) ([])
+#eval Studylus.check "traceSlip [[1,2],[3]] [(0,0),(1,0),(1,1),(0,1)]" (traceSlip [[1,2],[3]] [(0,0),(1,0),(1,1),(0,1)]) ([some (0,0),some (1,0),some (1,0),some (0,1)])
+#eval Studylus.check "traceSlip [[2]] [(1,0),(0,0),(1,0),(1,0)]" (traceSlip [[2]] [(1,0),(0,0),(1,0),(1,0)]) ([none,some (0,0),some (0,0),some (0,0)])

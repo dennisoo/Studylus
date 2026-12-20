@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/lost-staggered-pane",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Lost staggered pane"
+    }
+  },
+  "examples": [
+    {
+      "expression": "recover [[none, some 3]] [5] [2,3]",
+      "expected": "some (0, 0, 2)"
+    },
+    {
+      "expression": "recover [[none, some 3]] [5] [1,4]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks columns before shifting rows",
+      "code": "def recover (board : List (List (Option Nat))) (rowSums colSums : List Nat) : Option (Nat × Nat × Nat) := \n  let h := board.length\n  let w := board.headD [] |>.length\n  let tiles := board.zipIdx.flatMap fun (line,r) =>\n    line.zipIdx.map (fun (item,c) => (r,c,item))\n  match tiles.filter (fun (_,_,v) => v.isNone) with\n  | [(r,c,_)] =>\n    let knownRow := (board[r]?.getD []).foldl (fun n v => n + v.getD 0) 0\n    let claimed := rowSums[r]?.getD 0\n    if claimed < knownRow then none else\n      let value := claimed - knownRow\n      let grid := tiles.map fun (a,b,item) => (a,b,item.getD value)\n      let sums := fun (size : Nat) (key : Nat → Nat → Nat) =>\n        (List.range size).map fun i =>\n          grid.foldl (fun n (a,b,v) => if key a b == i then n+v else n) 0\n      if sums h (fun a _ => a) == rowSums &&\n         sums w (fun _ b => b) == colSums then some (r,c,value) else none\n  | _ => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "Sums column values without shifting each row right by its row index.",
+            "why": "Using (fun _ b => b) checks unshifted columns instead of (a + b) % w.",
+            "hints": [
+              "Try putting the empty cell in the second row.",
+              "That row has moved before column totals are read.",
+              "Adjust a cell's expected destination by its row index and wrap around."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def recover (board : List (List (Option Nat))) (rowSums colSums : List Nat) : Option (Nat × Nat × Nat) := \n  let w := board.headD [] |>.length\n  let missing := board.zipIdx.flatMap fun (line,r) =>\n    line.zipIdx.filterMap (fun (v,c) => if v.isNone then some (r,c) else none)\n  match missing with\n  | [(r,c)] =>\n    let known := (List.range w).map fun j =>\n      board.zipIdx.foldl (fun n (line,i) => n + ((line[(j+w-i%w)%w]?).join.getD 0)) 0\n    let target := (r+c)%w\n    let value := colSums[target]?.getD 0 - (known[target]?.getD 0)\n    let cols := known.zipIdx.map fun (n,j) => if j == target then n+value else n\n    let rows := board.zipIdx.map fun (line,i) =>\n      line.foldl (fun n v => n + v.getD (if i == r then value else 0)) 0\n    if cols == colSums && rows == rowSums then some (r,c,value) else none\n  | _ => none\n",
+    "def recover (board : List (List (Option Nat))) (rowSums colSums : List Nat) : Option (Nat × Nat × Nat) := Id.run do\n  let w := board.headD [] |>.length\n  let mut gaps := #[]\n  let mut rowTotals := Array.replicate board.length 0\n  let mut colTotals := Array.replicate w 0\n  for (line,r) in board.zipIdx do\n    for (item,c) in line.zipIdx do\n      if let some v := item then\n        rowTotals := rowTotals.modify r (· + v)\n        colTotals := colTotals.modify ((r+c)%w) (· + v)\n      else\n        gaps := gaps.push (r,c)\n  if gaps.size != 1 then return none\n  let (r,c) := gaps[0]!\n  let sum := rowSums.foldl (· + ·) 0\n  let known := rowTotals.foldl (· + ·) 0\n  let value := sum - known\n  rowTotals := rowTotals.modify r (· + value)\n  colTotals := colTotals.modify ((r+c)%w) (· + value)\n  return if rowTotals.toList == rowSums && colTotals.toList == colSums\n    then some (r,c,value) else none\n"
+  ]
+}

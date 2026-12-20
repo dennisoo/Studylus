@@ -1,0 +1,93 @@
+{
+  "id": "lean/fp-higher-order/05-write-my-map",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions: map, filter and fold",
+      "title": "Write your own map"
+    }
+  },
+  "examples": [
+    {
+      "expression": "myMap (fun x => x * 2) [1, 2, 3]",
+      "expected": "[2, 4, 6]"
+    },
+    {
+      "expression": "myMap (fun x => x % 2 == 0) [1, 2, 3]",
+      "expected": "[false, true, false]"
+    },
+    {
+      "expression": "myMap toString [7, 8]",
+      "expected": "[\"7\", \"8\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting the empty list",
+      "code": "def myMap {α β : Type} (f : α -> β) (xs : List α) : List β :=\n  match xs with\n  | x :: rest => f x :: myMap f rest\n",
+      "rule": "missing-cases"
+    },
+    {
+      "label": "Putting the new element at the end reverses the list",
+      "code": "def myMap {α β : Type} (f : α -> β) (xs : List α) : List β :=\n  match xs with\n  | [] => []\n  | x :: rest => myMap f rest ++ [f x]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This puts the result of the first element at the end, so the list comes out in reverse order.",
+            "why": "`map` keeps the order: the first element of the input gives the first element of the output. `myMap f rest ++ [f x]` puts `f x` behind everything that comes from the rest.",
+            "hints": [
+              "Compare `myMap (fun x => x * 10) [3, 1, 2]` with the order you expect.",
+              "Where does `f x` end up in the new list, in front of the results of the rest or behind them?",
+              "Use `::` to put `f x` in front of `myMap f rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Dropping the first element",
+      "code": "def myMap {α β : Type} (f : α -> β) (xs : List α) : List β :=\n  match xs with\n  | [] => []\n  | _ :: rest => myMap f rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This never applies `f` and skips every element, so the result is always the empty list.",
+            "why": "The case for `x :: rest` has to build a new list that contains `f x`. Here the element `x` is thrown away and only the rest is processed.",
+            "hints": [
+              "How long is the result for `[1, 2, 3]`?",
+              "In the recursive case, what happens to the first element `x`?",
+              "Name the first element with `x` and return `f x :: myMap f rest`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def myMap {α β : Type} (f : α -> β) : List α -> List β\n  | [] => []\n  | x :: rest => f x :: myMap f rest\n",
+    "def myMap {α β : Type} (f : α -> β) (xs : List α) : List β :=\n  xs.foldr (fun x acc => f x :: acc) []\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.map"
+    ]
+  }
+}

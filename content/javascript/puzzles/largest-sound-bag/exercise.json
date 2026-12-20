@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/largest-sound-bag",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Smallest voice height"
+    }
+  },
+  "examples": [
+    {
+      "expression": "voiceHeight(\"aaababbb\")",
+      "expected": "2"
+    },
+    {
+      "expression": "voiceHeight(\"aaaaaaa\")",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"aaababbb\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts joins instead of height",
+      "code": "function voiceHeight(text) {\n  const memo = new Map();\n  function height(word) {\n    if (memo.has(word)) {\n      return memo.get(word);\n    }\n    let best = word === \"a\" || word === \"bb\" ? 0 : Infinity;\n    for (let split = 1; split + 1 < word.length; split++) {\n      const expected = split === word.length - split - 1 ? \"a\" : \"b\";\n      if (word[split] === expected) {\n        const left = height(word.slice(0, split));\n        const right = height(word.slice(split + 1));\n        best = Math.min(best, 1 + left + right);\n      }\n    }\n    memo.set(word, best);\n    return best;\n  }\n  const value = height(text);\n  return Number.isFinite(value) ? value : -1;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Joining two already-built names can make the height too large.",
+            "why": "The two child constructions can be on the same level.",
+            "hints": [
+              "Join two names that both need a join.",
+              "Does the height measure all joins or the deepest branch?",
+              "Use the taller child when measuring the new level."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function voiceHeight(text) {\n  const n = text.length;\n  const table = Array.from({length: n + 1}, () => Array(n + 1).fill(Infinity));\n  for (let width = 1; width <= n; width++) {\n    for (let a = 0; a + width <= n; a++) {\n      const b = a + width;\n      if ((width === 1 && text[a] === \"a\") || (width === 2 && text.slice(a, b) === \"bb\")) {\n        table[a][b] = 0;\n      }\n      for (let m = a + 1; m < b - 1; m++) {\n        if (text[m] === (m - a === b - m - 1 ? \"a\" : \"b\")) {\n          const candidate = 1 + Math.max(table[a][m], table[m + 1][b]);\n          table[a][b] = Math.min(table[a][b], candidate);\n        }\n      }\n    }\n  }\n  return table[0][n] === Infinity ? -1 : table[0][n];\n}\n",
+    "function voiceHeight(text) {\n  const names = new Set([\"a\", \"bb\"].filter(seed => text.includes(seed)));\n  for (let level = 0; ; level++) {\n    if (names.has(text)) {\n      return level;\n    }\n    const before = [...names];\n    for (const left of before) {\n      for (const right of before) {\n        const word = left + (left.length === right.length ? \"a\" : \"b\") + right;\n        if (text.includes(word)) {\n          names.add(word);\n        }\n      }\n    }\n    if (names.size === before.length) {\n      return -1;\n    }\n  }\n}\n"
+  ]
+}

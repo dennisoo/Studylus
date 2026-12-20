@@ -1,0 +1,103 @@
+{
+  "id": "intermediate/sorting-searching/04-merge-sorted",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "sorted"
+    ],
+    "forbiddenMethods": [
+      "sort"
+    ]
+  },
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/mergesort.html",
+    "https://docs.python.org/3/library/heapq.html#heapq.merge"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Searching & sorting",
+      "title": "Merge two sorted lists"
+    }
+  },
+  "examples": [
+    {
+      "expression": "merge([2, 7], [3, 5, 9])",
+      "expected": "[2, 3, 5, 7, 9]"
+    },
+    {
+      "expression": "merge([1, 4], [])",
+      "expected": "[1, 4]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "list[int]",
+      "example": "[2, 7]"
+    },
+    {
+      "name": "right",
+      "type": "list[int]",
+      "example": "[3, 5, 9]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Loses the rest",
+      "code": "def merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "This returns the result as soon as one list is used up. The rest of the other one is missing.",
+            "why": "The loop stops when one side is empty. The other side can still hold values, and they are all larger than what is already in the result.",
+            "hints": [
+              "Merge `[1, 4]` and an empty one on paper. What does your function return?",
+              "What can still be left over after the loop?",
+              "Add the rest of both sides to the end of the result. One of the two rests is empty."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only joins both",
+      "code": "def merge(left, right):\n    return left + right\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This puts one behind the other without comparing any values.",
+            "why": "Both parts are sorted on their own, but the values have to be mixed in the right order.",
+            "hints": [
+              "What does your function return for `[2, 7]` and `[3, 5, 9]`?",
+              "Which two values could be the smallest one of all?",
+              "Keep one position for each side and always take the smaller of the two front values."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def merge(left, right):\n    result = []\n    i = 0\n    j = 0\n    while i < len(left) or j < len(right):\n        if j == len(right) or (i < len(left) and left[i] <= right[j]):\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    return result\n",
+    "import heapq\n\n\ndef merge(left, right):\n    return list(heapq.merge(left, right))\n"
+  ]
+}

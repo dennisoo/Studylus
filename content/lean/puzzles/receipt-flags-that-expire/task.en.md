@@ -1,0 +1,1 @@
+`receiptsReady wanted events` returns whether every wanted label was delivered in the allowed part of the event list. `none` records a reset. Start immediately after the last reset, or at the beginning if there is none. Stop immediately before the last delivery of an unwanted label in that part, or at the end if there is none. Repeated wanted labels need only one delivery each.

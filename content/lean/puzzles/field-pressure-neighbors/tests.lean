@@ -1,0 +1,6 @@
+#eval Studylus.check "pressureSpans [\"aa\", \"ab\", \"a\"]" (pressureSpans ["aa", "ab", "a"]) ([some 2, none, none])
+#eval Studylus.check "pressureSpans [\"\", \"b\", \"\", \"b\"]" (pressureSpans ["", "b", "", "b"]) ([some 0, some 2, some 0, none])
+#eval Studylus.check "pressureSpans []" (pressureSpans []) ([])
+#eval Studylus.check "pressureSpans [\"a\", \"\", \"a\"]" (pressureSpans ["a", "", "a"]) ([some 2, some 0, none])
+#eval Studylus.check "pressureSpans [\"z\", \"Z\"]" (pressureSpans ["z", "Z"]) ([none, none])
+#eval Studylus.check "pressureSpans [\"abb\", \"b\", \"\", \"ab\"]" (pressureSpans ["abb", "b", "", "ab"]) ([some 3, some 2, some 0, none])

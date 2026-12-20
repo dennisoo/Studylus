@@ -1,0 +1,142 @@
+{
+  "id": "lean/fp-lambda-calculus/06b-write-subst-closed",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/Terms/Conditionals/",
+    "https://plato.stanford.edu/entries/lambda-calculus/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Lambda calculus: functions are enough",
+      "title": "Substitute a closed term"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Term.subst (ap (v \"x\") (v \"x\")) \"x\" idy",
+      "expected": "Term.app (Term.lam \"y\" (Term.var \"y\")) (Term.lam \"y\" (Term.var \"y\"))"
+    },
+    {
+      "expression": "Term.subst (lam \"x\" (v \"x\")) \"x\" idy",
+      "expected": "Term.lam \"x\" (Term.var \"x\")"
+    },
+    {
+      "expression": "Term.subst (lam \"z\" (ap (v \"z\") (v \"x\"))) \"x\" idy",
+      "expected": "Term.lam \"z\" (Term.app (Term.var \"z\") (Term.lam \"y\" (Term.var \"y\")))"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Every variable is replaced",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  match t with\n  | .var _ => r\n  | .app f a => .app (f.subst x r) (a.subst x r)\n  | .lam y b => if y == x then .lam y b else .lam y (b.subst x r)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "This replaces every variable by `r`, whatever its name.",
+            "why": "Only the variable that has the name `x` is replaced. A variable with another name has to stay.",
+            "hints": [
+              "What does `Term.subst (v \"w\") \"x\" idy` give? It should be `v \"w\"`.",
+              "Does the first arm look at the name of the variable?",
+              "Compare the name with `x`: `if y == x then r else .var y`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the function part of an application is changed",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  match t with\n  | .var y => if y == x then r else .var y\n  | .app f a => .app (f.subst x r) a\n  | .lam y b => if y == x then .lam y b else .lam y (b.subst x r)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This substitutes in `f` but leaves the argument `a` untouched.",
+            "why": "Both parts of an application can contain the variable. The argument needs the substitution too.",
+            "hints": [
+              "What does `Term.subst (ap (v \"w\") (v \"x\")) \"x\" idy` give? The `x` has to be replaced.",
+              "Which part of the application is never changed?",
+              "Call `a.subst x r` for the argument as well."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Nothing is replaced below a function",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  match t with\n  | .var y => if y == x then r else .var y\n  | .app f a => .app (f.subst x r) (a.subst x r)\n  | .lam y b => .lam y b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This returns every function unchanged, also when its body contains the free `x`.",
+            "why": "Only a function with the parameter `x` stops the replacement. In any other function the body has to be changed.",
+            "hints": [
+              "What does `Term.subst (lam \"z\" (v \"x\")) \"x\" idy` give? It should be `lam \"z\" idy`.",
+              "When is the body of a function looked at in this arm?",
+              "If `y` is not `x`, call `b.subst x r` on the body."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Also replaces below a function with the same name",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  match t with\n  | .var y => if y == x then r else .var y\n  | .app f a => .app (f.subst x r) (a.subst x r)\n  | .lam y b => .lam y (b.subst x r)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This replaces `x` inside `λx. ...` too, although the parameter hides the outer `x` there.",
+            "why": "In `λx. b` the name `x` means the parameter. The `x` we want to replace is shadowed, so the body must stay as it is.",
+            "hints": [
+              "What does `Term.subst (lam \"x\" (v \"x\")) \"x\" idy` give? It should be `lam \"x\" (v \"x\")`.",
+              "Does this arm compare the parameter with `x`?",
+              "Use `if y == x then .lam y b else ...`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The function is replaced by r",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  match t with\n  | .var y => if y == x then r else .var y\n  | .app f a => .app (f.subst x r) (a.subst x r)\n  | .lam y b => if y == x then r else .lam y (b.subst x r)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "When the parameter is called `x`, this returns `r` instead of the function.",
+            "why": "Shadowing only means: do not go below. The function `λx. b` itself is still part of the term and stays as it is.",
+            "hints": [
+              "What does `Term.subst (lam \"x\" (v \"x\")) \"x\" idy` give? The function itself has to stay.",
+              "What does the `then` branch return?",
+              "Return the unchanged function: `.lam y b`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.subst : Term -> String -> Term -> Term\n  | .var y, x, r => if y == x then r else .var y\n  | .app f a, x, r => .app (f.subst x r) (a.subst x r)\n  | .lam y b, x, r => if y == x then .lam y b else .lam y (b.subst x r)\n",
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.substFrom (t : Term) (active : Bool) (x : String) (r : Term) : Term :=\n  match t with\n  | .var y => if active && y == x then r else .var y\n  | .app f a => .app (f.substFrom active x r) (a.substFrom active x r)\n  | .lam y b => .lam y (b.substFrom (active && y != x) x r)\n\ndef Term.subst (t : Term) (x : String) (r : Term) : Term :=\n  t.substFrom true x r\n"
+  ]
+}

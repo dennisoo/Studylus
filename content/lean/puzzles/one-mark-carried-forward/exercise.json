@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/one-mark-carried-forward",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "One mark carried forward"
+    }
+  },
+  "examples": [
+    {
+      "expression": "forwardMarks [\"a:\", \"ba\", \"a\"] 'a'",
+      "expected": "[1, 2, 1]"
+    },
+    {
+      "expression": "forwardMarks [\"a:\", \"\", \"a\"] 'a'",
+      "expected": "[1, 0, 1]"
+    },
+    {
+      "expression": "forwardMarks [\"a:\", \"a:\", \"a\"] 'a'",
+      "expected": "[1, 2, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds the bonus when the receiver has no matching letter",
+      "code": "def forwardMarks (fields : List String) (letter : Char) : List Nat :=\n  let rec scan (remaining : List String) (bonus : Bool) : List Nat :=\n    match remaining with\n    | [] => []\n    | field :: rest =>\n      let chars := field.toList\n      let count := chars.count letter\n      (count + if bonus then 1 else 0) ::\n        scan rest (chars.head? == some letter && chars.getLast? == some ':')\n  scan fields false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Adds the bonus when the receiver has no matching letter.",
+            "why": "The receiver is awarded a bonus even if it contains no occurrence to count.",
+            "hints": [
+              "Try a sending field followed by an empty field.",
+              "Read the receiver condition for applying the bonus.",
+              "Require at least one base occurrence before adding the incoming bonus."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def forwardMarks (fields : List String) (letter : Char) : List Nat :=\n  let chars := fields.map String.toList\n  let earns := [] :: chars\n  (chars.zip earns).map fun (current, previous) =>\n    let valid := previous.head? == some letter && previous.getLast? == some ':' &&\n      current.contains letter\n    current.count letter + if valid then 1 else 0\n",
+    "def forwardMarks (fields : List String) (letter : Char) : List Nat := Id.run do\n  let chars := (fields.map String.toList).toArray\n  let mut score := chars.map (·.count letter)\n  for source in [:chars.size - 1] do\n    let field := chars[source]!\n    if field.head? == some letter && field.getLast? == some ':' && score[source + 1]! > 0 then\n      score := score.modify (source + 1) (· + 1)\n  return score.toList\n"
+  ]
+}

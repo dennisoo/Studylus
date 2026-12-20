@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-higher-order/03b-fold-your-own-types",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Fold for your own types",
+      "term": "Fold of an inductive type",
+      "termSummary": "The fold of an inductive type has one parameter per constructor. A field of the type itself is replaced by its result `β`; other fields stay. The fold walks the value and replaces every constructor by its parameter.",
+      "tryPrompt": "Add a function `Basket.deepest` with `b.fold (fun c => c) (fun l r => max l r) (fun t => t)` and run `#eval sample.deepest`. It gives the highest price of a single item. Then change `max` to `min` and compare.",
+      "stepNotes": {},
+      "simplified": "The lesson says a fold with the constructors as replacements rebuilds the value. That holds for the fold described here, which has no extra information about the position in the value. Real Lean generates recursors and `rec` for inductive types; this lesson writes the fold by hand with structural recursion."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+#eval Studylus.check "compassMoves [0,2,1,3,1]" (compassMoves [0,2,1,3,1]) ([some false, some false, some false, none, some true])
+#eval Studylus.check "compassMoves [2,0,3,0,3]" (compassMoves [2,0,3,0,3]) ([none, none, none, some false, none])
+#eval Studylus.check "compassMoves []" (compassMoves []) ([])
+#eval Studylus.check "compassMoves [9,1,9,2,2,0,9]" (compassMoves [9,1,9,2,2,0,9]) ([none,some true,some true,some true,some true,some true,some true])
+#eval Studylus.check "compassMoves [1,3,3,0]" (compassMoves [1,3,3,0]) ([some true,none,none,some false])

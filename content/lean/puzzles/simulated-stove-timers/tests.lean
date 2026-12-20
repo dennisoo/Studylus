@@ -1,0 +1,7 @@
+#eval Studylus.check "timerBell 1 2 []" (timerBell 1 2 []) (none)
+#eval Studylus.check "timerBell 0 4 [(3,1), (0,3)]" (timerBell 0 4 [(3,1), (0,3)]) (some (2, "right"))
+#eval Studylus.check "timerBell 4 2 [(4,9)]" (timerBell 4 2 [(4,9)]) (some (1, "both"))
+#eval Studylus.check "timerBell 3 9 [(1,0),(2,0),(0,9)]" (timerBell 3 9 [(1,0),(2,0),(0,9)]) (some (2, "left"))
+#eval Studylus.check "timerBell 2 2 [(0,0),(1,1)]" (timerBell 2 2 [(0,0),(1,1)]) (none)
+#eval Studylus.check "timerBell 0 0 [(8,8)]" (timerBell 0 0 [(8,8)]) (none)
+#eval Studylus.check "timerBell 8 1 [(0,3)]" (timerBell 8 1 [(0,3)]) (some (1, "right"))

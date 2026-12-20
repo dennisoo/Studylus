@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/queue-with-grace",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/collections.html#collections.deque"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "One more call"
+    }
+  },
+  "examples": [
+    {
+      "expression": "grace('abc','.b.ac')",
+      "expected": "'bac'"
+    },
+    {
+      "expression": "grace('ab','....ab')",
+      "expected": "''"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "str",
+      "example": "'abc'"
+    },
+    {
+      "name": "bells",
+      "type": "str",
+      "example": "'.b.ac'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Remembers the visitor instead of the ticket",
+      "code": "def grace(line, bells):\n    from collections import deque\n\n    waiting = deque(line)\n    missed = set()\n    served = []\n    for present in bells:\n        if not waiting:\n            break\n        ticket = waiting.popleft()\n        if ticket == present:\n            served.append(ticket)\n        elif ticket not in missed:\n            missed.add(present)\n            waiting.append(ticket)\n    return \"\".join(served)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "The wrong ticket loses its second chance or gets extra chances later.",
+            "why": "The missed call belongs to the ticket at the front, not the person present.",
+            "hints": [
+              "Let a different ticket show up for the first call.",
+              "Whose name should have a miss recorded after that bell?",
+              "Record the called ticket before moving it to the back."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def grace(line, bells):\n    first = bells[:len(line)]\n    served = [a for a, b in zip(line, first) if a == b]\n    again = [a for a, b in zip(line, first) if a != b]\n    served.extend(a for a, b in zip(again, bells[len(line):]) if a == b)\n    return \"\".join(served)\n",
+    "def grace(line, bells):\n    reservations = []\n    retry = len(line)\n    for i, name in enumerate(line):\n        if i >= len(bells):\n            break\n        if bells[i] == name:\n            reservations.append((i, name))\n        else:\n            if retry < len(bells) and bells[retry] == name:\n                reservations.append((retry, name))\n            retry += 1\n    return \"\".join(name for _, name in sorted(reservations))\n"
+  ]
+}

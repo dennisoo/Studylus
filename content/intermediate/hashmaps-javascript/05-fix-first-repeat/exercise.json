@@ -1,0 +1,94 @@
+{
+  "id": "intermediate/hashmaps-javascript/05-fix-first-repeat",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/add"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Fix the first repeat"
+    }
+  },
+  "examples": [
+    {
+      "expression": "firstRepeat([\"a\", \"b\", \"a\"])",
+      "expected": "\"a\""
+    },
+    {
+      "expression": "firstRepeat([\"a\", \"b\", \"c\"])",
+      "expected": "null"
+    },
+    {
+      "expression": "firstRepeat([])",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "codes",
+      "type": "(string | number)[]",
+      "example": "[\"a\", \"b\", \"a\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds the code to seen before checking",
+      "code": "function firstRepeat(codes) {\n  const seen = new Set();\n  for (const code of codes) {\n    seen.add(code);\n    if (seen.has(code)) {\n      return code;\n    }\n  }\n  return null;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`seen.add(code)` runs before the check, so `seen.has(code)` is always true.",
+            "why": "The check must ask whether the code was seen earlier, so it has to come before the code is added.",
+            "hints": [
+              "What does `firstRepeat([\"a\", \"b\", \"c\"])` return, and why?",
+              "Which line should run first: the check or the `add`?",
+              "Move `seen.add(code)` below the `if`, after the check."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Returns the first code that has any duplicate",
+      "code": "function firstRepeat(codes) {\n  return codes.find((code) => codes.indexOf(code) !== codes.lastIndexOf(code)) ?? null;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This returns the first code that appears twice anywhere, not the first code whose repeat shows up.",
+            "why": "For `[\"b\", \"a\", \"a\", \"b\"]` the repeat of `a` comes first, but `b` is the first code in the list that has a duplicate.",
+            "hints": [
+              "Try `[\"b\", \"a\", \"a\", \"b\"]` by hand. Which code is read a second time first?",
+              "You need to know, at each position, whether the code appeared before it.",
+              "Keep a `Set` of codes seen so far and return a code when `seen.has(code)` is true."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function firstRepeat(codes) {\n  const counts = new Map();\n  for (const code of codes) {\n    const count = (counts.get(code) ?? 0) + 1;\n    if (count === 2) {\n      return code;\n    }\n    counts.set(code, count);\n  }\n  return null;\n}",
+    "function firstRepeat(codes) {\n  const seen = new Set();\n  for (const code of codes) {\n    const before = seen.size;\n    seen.add(code);\n    if (seen.size === before) {\n      return code;\n    }\n  }\n  return null;\n}"
+  ]
+}

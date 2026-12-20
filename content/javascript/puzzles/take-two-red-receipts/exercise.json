@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/take-two-red-receipts",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Take two red receipts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "redReceipts([-1, 2, 0, -3, 0, -5])",
+      "expected": "[-1, -3]"
+    },
+    {
+      "expression": "redReceipts([0, 0, -2])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "receipts",
+      "type": "number[]",
+      "example": "[-1, 2, 0, -3, 0, -5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stops after only one group",
+      "code": "function redReceipts(receipts) {\n  let group = 0;\n  const kept = [];\n  for (const receipt of receipts) {\n    if (receipt === 0) {\n      group += 1;\n      if (group === 1) break;\n    } else if (receipt < 0) kept.push(receipt);\n  }\n  return kept;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Negatives in the second group disappear.",
+            "why": "Processing stops at the first zero rather than the second.",
+            "hints": [
+              "Try a negative value on each side of one zero.",
+              "How many zero boundaries may appear before the last eligible group?",
+              "Continue through the first separator and stop at the second."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function redReceipts(receipts) {\n  const first = receipts.indexOf(0);\n  const second = first < 0 ? -1 : receipts.indexOf(0,first + 1);\n  return receipts.slice(0,second < 0 ? receipts.length : second).filter((value) => value < 0);\n}\n",
+    "function redReceipts(receipts) {\n  const groups = [[]];\n  for (const receipt of receipts) {\n    if (receipt === 0) groups.push([]);\n    else groups.at(-1).push(receipt);\n  }\n  return groups.slice(0,2).flat().filter((receipt) => receipt < 0);\n}\n"
+  ]
+}

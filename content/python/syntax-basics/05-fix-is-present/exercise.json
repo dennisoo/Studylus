@@ -1,0 +1,70 @@
+{
+  "id": "python/syntax-basics/05-fix-is-present",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/reference/expressions.html#is-not"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Fix the presence check"
+    }
+  },
+  "examples": [
+    {
+      "expression": "is_present(0)",
+      "expected": "True"
+    },
+    {
+      "expression": "is_present(None)",
+      "expected": "False"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "int | str | bool | None",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Relying on truthiness rejects 0 and empty string",
+      "code": "def is_present(value):\n    if value:\n        return True\n    return False",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`if value:` treats `0`, `\"\"`, and `False` as absent.",
+            "why": "Truthiness checks whether a value is empty or zero, not whether it is `None`.",
+            "hints": [
+              "What does `bool(0)` evaluate to in Python?",
+              "You only want to reject `None`, not `0` or `\"\"`.",
+              "Return `value is not None`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def is_present(value):\n    if value is None:\n        return False\n    return True",
+    "def is_present(value):\n    return not (value is None)"
+  ]
+}

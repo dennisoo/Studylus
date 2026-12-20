@@ -1,0 +1,72 @@
+{
+  "id": "javascript/puzzles/shortcut-stitching",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/endsWith"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A splice with one star"
+    }
+  },
+  "examples": [
+    {
+      "expression": "starSplices(\"a*b\", [\"a*\",\"*b\",\"a*b\"])",
+      "expected": "3"
+    },
+    {
+      "expression": "starSplices(\"*\", [\"*\"])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "label",
+      "type": "string",
+      "example": "\"a*b\""
+    },
+    {
+      "name": "strips",
+      "type": "string[]",
+      "example": "[\"a*\",\"*b\",\"a*b\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares strip text instead of indices",
+      "code": "function starSplices(label, strips) {\n  let count = 0;\n  for (let i = 0; i < strips.length; i++) {\n    if (!label.startsWith(strips[i])) continue;\n    for (let j = 0; j < strips.length; j++) {\n      if (strips[i] === strips[j] || !label.endsWith(strips[j])) continue;\n      const start = label.length - strips[j].length;\n      const shared = label.slice(start, strips[i].length);\n      if (shared.split(\"*\").length === 2) count++;\n    }\n  }\n  return count;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Equal copies cannot form a pair in this version.",
+            "why": "Two different physical strips can carry identical text.",
+            "hints": [
+              "Imagine two separate strips printed with just one star.",
+              "What makes two choices distinct?",
+              "Reject only a repeated index, not repeated text."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function starSplices(label, strips) {\n  const freq = new Map();\n  for (const strip of strips) freq.set(strip, (freq.get(strip) ?? 0) + 1);\n  let total = 0;\n  for (let end = 1; end <= label.length; end++) {\n    const left = label.slice(0, end);\n    for (let start = end - 1, stars = 0; start >= 0; start--) {\n      if (label[start] === \"*\") stars++;\n      if (stars > 1) break;\n      if (stars === 0) continue;\n      const right = label.slice(start);\n      const pairs = (freq.get(left) ?? 0) * (freq.get(right) ?? 0);\n      total += pairs - (left === right ? (freq.get(left) ?? 0) : 0);\n    }\n  }\n  return total;\n}\n",
+    "function starSplices(label, strips) {\n  let total = 0;\n  for (let star = 0; star < label.length; star++) {\n    if (label[star] !== \"*\") continue;\n    const previous = label.slice(0, star).lastIndexOf(\"*\");\n    const next = label.indexOf(\"*\", star + 1);\n    const limit = next < 0 ? label.length : next;\n    const rights = new Set();\n    strips.forEach((s, j) => {\n      const start = label.length - s.length;\n      if (previous < start && start <= star && label.endsWith(s)) rights.add(j);\n    });\n    strips.forEach((s, i) => {\n      if (star < s.length && s.length <= limit && label.startsWith(s)) {\n        total += rights.size - Number(rights.has(i));\n      }\n    });\n  }\n  return total;\n}\n"
+  ]
+}

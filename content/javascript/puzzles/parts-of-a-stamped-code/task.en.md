@@ -1,0 +1,1 @@
+`stampRuns(line)` takes a string of lowercase letters, decimal digits, and colons. Find every maximal run of digits, except a run with a colon immediately before its first digit. For each kept run return [digitSum,indexOfLastLargestDigit], using the zero-based index in the whole string. Return records in run order. A run at the start has no preceding colon.

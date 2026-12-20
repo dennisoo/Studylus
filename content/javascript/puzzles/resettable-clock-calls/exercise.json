@@ -1,0 +1,67 @@
+{
+  "id": "javascript/puzzles/resettable-clock-calls",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Calls on a clock that jumps"
+    }
+  },
+  "examples": [
+    {
+      "expression": "clockCalls([[0,0,8],[1,1,4],[0,0,2],[1,3,2],[0,0,12]])",
+      "expected": "[3, 1]"
+    },
+    {
+      "expression": "clockCalls([[1,8,7],[1,5,7],[1,8,2],[0,0,7]])",
+      "expected": "[8, 5]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "log",
+      "type": "[number, number, number][]",
+      "example": "[[0,0,8],[1,1,4],[0,0,2],[1,3,2],[0,0,12]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps replaced reservations alive",
+      "code": "function clockCalls(log) {\n  const deadlines = [];\n  let clock = 0;\n  for (const [kind, , value] of log) {\n    deadlines.push(clock + value);\n    if (kind === 0) clock = value;\n  }\n  const jumps = [];\n  const nextEdit = new Map();\n  const fired = [];\n  for (let i = log.length - 1; i >= 0; i--) {\n    const [kind, id, value] = log[i];\n    if (kind === 0) {\n      while (jumps.length && jumps[jumps.length - 1][0] <= value) jumps.pop();\n      jumps.push([value, i]);\n      continue;\n    }\n    if (kind === 1) {\n      const due = deadlines[i];\n      let low = 0;\n      let high = jumps.length;\n      while (low < high) {\n        const mid = Math.floor((low + high) / 2);\n        if (jumps[mid][0] >= due) low = mid + 1;\n        else high = mid;\n      }\n      const before = nextEdit.get(id) ?? log.length;\n      if (low && jumps[low - 1][1] < before) fired.push([jumps[low - 1][1], due, id]);\n    }\n    if (kind === 2) nextEdit.set(id, i);\n  }\n  fired.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);\n  return fired.map(event => event[2]);\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 30,
+        "i18n": {
+          "en": {
+            "what": "An earlier registration can still report a firing after a new registration has replaced it.",
+            "why": "Cancellation is not the only command that ends an alarm's lifetime.",
+            "hints": [
+              "Arm the same ID twice before moving the clock.",
+              "At which event does the first registration stop being valid?",
+              "Treat both cancellation and replacement as ending the previous alarm for that ID."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function clockCalls(log) {\n  const ids = [...new Set(log.filter(row => row[0] === 1).map(row => row[1]))];\n  const slots = new Map(ids.map((id, i) => [id, i]));\n  let leaves = 1;\n  while (leaves < ids.length) leaves *= 2;\n  const min = Array(2 * leaves).fill(Infinity);\n  const out = [];\n  let time = 0;\n  function collect(node, ready) {\n    if (min[node] > time) return;\n    if (node >= leaves) {\n      ready.push([min[node], ids[node - leaves]]);\n      min[node] = Infinity;\n      return;\n    }\n    collect(2 * node, ready);\n    collect(2 * node + 1, ready);\n    min[node] = Math.min(min[2 * node], min[2 * node + 1]);\n  }\n  for (const [kind, id, value] of log) {\n    if (kind === 0) {\n      time = value;\n      const ready = [];\n      collect(1, ready);\n      ready.sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n      for (const alarm of ready) out.push(alarm[1]);\n    } else if (slots.has(id)) {\n      let node = leaves + slots.get(id);\n      min[node] = kind === 1 ? time + value : Infinity;\n      while (node > 1) {\n        node = Math.floor(node / 2);\n        min[node] = Math.min(min[2 * node], min[2 * node + 1]);\n      }\n    }\n  }\n  return out;\n}",
+    "function clockCalls(log) {\n  const heap = [];\n  const current = new Map();\n  const out = [];\n  const earlier = (a, b) => a.due < b.due || (a.due === b.due && a.id < b.id);\n  let clock = 0;\n  for (const [kind, id, value] of log) {\n    if (kind === 1) {\n      const alarm = {id, due: clock + value};\n      current.set(id, alarm);\n      let at = heap.length;\n      heap.push(alarm);\n      while (at > 0) {\n        const parent = Math.floor((at - 1) / 2);\n        if (!earlier(alarm, heap[parent])) break;\n        heap[at] = heap[parent];\n        at = parent;\n      }\n      heap[at] = alarm;\n    } else if (kind === 2) {\n      current.delete(id);\n    } else {\n      clock = value;\n      while (heap.length && heap[0].due <= clock) {\n        const alarm = heap[0];\n        const tail = heap.pop();\n        if (heap.length) {\n          let at = 0;\n          while (2 * at + 1 < heap.length) {\n            let child = 2 * at + 1;\n            if (child + 1 < heap.length && earlier(heap[child + 1], heap[child])) child++;\n            if (!earlier(heap[child], tail)) break;\n            heap[at] = heap[child];\n            at = child;\n          }\n          heap[at] = tail;\n        }\n        if (current.get(alarm.id) === alarm) {\n          out.push(alarm.id);\n          current.delete(alarm.id);\n        }\n      }\n    }\n  }\n  return out;\n}"
+  ]
+}

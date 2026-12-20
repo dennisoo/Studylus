@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-data/02b-predict-arm-order",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "expectedOutput": "\"nobody\"\n\"single\"\n\"group\"\n\"individual\"\n",
+  "i18n": {
+    "en": {
+      "title": "Which arm fires?",
+      "explanation": "Lean uses the first arm that fits, from the top. `.group 0` and `.group 1` match only those exact sizes, so a group of 4 reaches `.group _`. A child ticket matches no `group` arm and falls to `_`. Even `.group 1` is a group, but its own arm comes first."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+#eval Studylus.check "openBadge [(2,8),(2,9),(3,4),(2,3)] [2,3] [2,3] [8]" (openBadge [(2,8),(2,9),(3,4),(2,3)] [2,3] [2,3] [8]) (some 9)
+#eval Studylus.check "openBadge [(1,7)] [1] [2] []" (openBadge [(1,7)] [1] [2] []) (none)
+#eval Studylus.check "openBadge [] [0] [0] []" (openBadge [] [0] [0] []) (none)
+#eval Studylus.check "openBadge [(8,0),(7,5),(8,1)] [7,8] [8,7] [0]" (openBadge [(8,0),(7,5),(8,1)] [7,8] [8,7] [0]) (some 5)
+#eval Studylus.check "openBadge [(1,3),(1,3)] [1] [1] [3]" (openBadge [(1,3),(1,3)] [1] [1] [3]) (none)

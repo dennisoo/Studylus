@@ -1,0 +1,69 @@
+{
+  "id": "intermediate/recursion-javascript/06-exam-power",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "constraints": {
+    "requireRecursion": "power"
+  },
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Recursive power"
+    }
+  },
+  "examples": [
+    {
+      "expression": "power(2, 5)",
+      "expected": "32"
+    },
+    {
+      "expression": "power(3, 0)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "base",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "exp",
+      "type": "number",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using the ** operator instead of recursion",
+      "code": "function power(base, exp) {\n  return base ** exp;\n}",
+      "rule": "recursion-required"
+    },
+    {
+      "label": "Missing base case overflows the stack",
+      "code": "function power(base, exp) {\n  return base * power(base, exp - 1);\n}",
+      "rule": "missing-base-case"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function power(base, exp) {\n  return exp === 0 ? 1 : base * power(base, exp - 1);\n}",
+    "function power(base, exp) {\n  if (exp === 0) {\n    return 1;\n  }\n  if (exp % 2 === 0) {\n    const half = power(base, exp / 2);\n    return half * half;\n  }\n  return base * power(base, exp - 1);\n}"
+  ]
+}

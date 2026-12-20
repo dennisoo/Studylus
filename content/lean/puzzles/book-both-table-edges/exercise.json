@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/book-both-table-edges",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Book both table edges"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bookEdges [(6,1,[3]),(2,2,[7])] [(1,2,[7]),(5,3,[3,7])]",
+      "expected": "some (1, 1)"
+    },
+    {
+      "expression": "bookEdges [(1,2,[7])] [(0,2,[7]),(0,8,[])]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts two entries with the same stem",
+      "code": "def bookEdges (left right : List (Nat × Nat × List Nat)) : Option (Nat × Nat) := \n  let ranked := left.zipIdx.flatMap fun ((a,_stem,tags),i) =>\n    right.zipIdx.filterMap fun ((b,_s,other),j) =>\n      if tags.any other.contains then some (a+b,i,j) else none\n  let best := ranked.foldl (fun (old : Option (Nat × Nat × Nat)) (value,i,j) =>\n    if old.all (fun (price,_,_) => value < price) then some (value,i,j) else old) none\n  best.map (fun (_,i,j) => (i,j))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Make the cheapest shared-tag pair have equal stems.",
+            "why": "Sharing a tag is necessary but does not permit equal stems.",
+            "hints": [
+              "Make the cheapest shared-tag pair have equal stems.",
+              "Sharing a tag is necessary but does not permit equal stems.",
+              "Filter choices by different stems before comparing costs."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bookEdges (left right : List (Nat × Nat × List Nat)) : Option (Nat × Nat) := \n  let rightByCost := (right.zipIdx).mergeSort (fun ((a,_,_),i) ((b,_,_),j) =>\n    a < b || (a == b && i <= j))\n  let candidates := left.zipIdx.filterMap fun ((a,stem,tags),i) =>\n    (rightByCost.find? (fun ((_,other,colors),_) =>\n      other != stem && colors.any tags.contains)).map (fun ((b,_,_),j) => (a+b,i,j))\n  (candidates.mergeSort (fun (a,i,_) (b,j,_) => a < b || (a == b && i <= j))).head?.map\n    (fun (_,i,j) => (i,j))\n",
+    "def bookEdges (left right : List (Nat × Nat × List Nat)) : Option (Nat × Nat) := \n  let labels := (left.flatMap (fun (_,_,tags) => tags)).eraseDups\n  let candidates := labels.flatMap fun label =>\n    let available := right.zipIdx.filter (fun ((_,_,tags),_) => tags.contains label)\n    (left.zipIdx.filter (fun ((_,_,tags),_) => tags.contains label)).flatMap\n      (fun ((a,s,_),i) => available.filterMap (fun ((b,k,_),j) =>\n        if s != k then some (a+b,i,j) else none))\n  let favored := candidates.mergeSort (fun (a,i,j) (b,k,l) =>\n    a < b || (a == b && (i < k || (i == k && j <= l))))\n  favored.head?.map (fun (_,i,j) => (i,j))\n"
+  ]
+}

@@ -1,0 +1,1 @@
+Use `notchDots board` to report each notch, written `v`, that either has a dot `.` directly above or has no cell above. Output the zero-based row, column, and true for a dot or false for no cell. Omit a notch if any other character is above it. Rows may have different lengths. Order results by row then column.

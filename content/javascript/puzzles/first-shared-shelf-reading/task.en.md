@@ -1,0 +1,1 @@
+`firstShelfPair(shelves)` takes a list of integer shelf readings. If a second zero occurs, begin checking just after it. Otherwise begin at the start. Find the first adjacent equal pair with both readings in the part being checked. Return the number of checked readings before that pair, or -1 if no pair exists.

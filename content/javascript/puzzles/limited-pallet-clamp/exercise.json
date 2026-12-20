@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/limited-pallet-clamp",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Pallet against two stops"
+    }
+  },
+  "examples": [
+    {
+      "expression": "palletStop(10, 8, [5,-3], 3)",
+      "expected": "7"
+    },
+    {
+      "expression": "palletStop(12, 1, [-5,7], 3)",
+      "expected": "11"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "10"
+    },
+    {
+      "name": "start",
+      "type": "number",
+      "example": "8"
+    },
+    {
+      "name": "moves",
+      "type": "number[]",
+      "example": "[5,-3]"
+    },
+    {
+      "name": "rounds",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats the whole run as a single shift",
+      "code": "function palletStop(limit, start, moves, rounds) {\n  if (rounds === 0) return start;\n  const clip = x => Math.max(0, Math.min(limit, x));\n  let low = 0;\n  let high = limit;\n  let shift = 0;\n  for (const move of moves) {\n    low = clip(low + move);\n    high = clip(high + move);\n    shift += move;\n  }\n  const block = x => Math.max(low, Math.min(high, x));\n  return block(start + rounds * shift);\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "The first round can lose part of its travel before later rounds begin.",
+            "why": "A start outside the range of possible end positions must first pass through a complete round.",
+            "hints": [
+              "Trace a small start with moves −5 and +7.",
+              "After the first round, is the distance lost at the left stop recovered?",
+              "Apply one full round to the start, then advance from that result for the remaining rounds."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function palletStop(limit, start, moves, rounds) {\n  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));\n  const then = ([d, a, b], [e, p, q]) => [d + e, clamp(a + e, p, q), clamp(b + e, p, q)];\n  let step = [0, 0, limit];\n  for (const move of moves) step = then(step, [move, 0, limit]);\n  let result = [0, 0, limit];\n  while (rounds > 0) {\n    if (rounds % 2 === 1) result = then(result, step);\n    rounds = Math.floor(rounds / 2);\n    if (rounds) step = then(step, step);\n  }\n  return clamp(start + result[0], result[1], result[2]);\n}",
+    "function palletStop(limit, start, moves, rounds) {\n  let sum = 0;\n  let bottom = 0;\n  let top = 0;\n  for (const move of moves) {\n    sum += move;\n    bottom = Math.min(bottom, sum);\n    top = Math.max(top, sum);\n  }\n  let x = start;\n  while (rounds > 0) {\n    if (x + bottom >= 0 && x + top <= limit) {\n      if (sum === 0) return x;\n      const room = sum > 0 ? limit - x - top : x + bottom;\n      const count = Math.min(rounds, 1 + Math.floor(room / Math.abs(sum)));\n      x += count * sum;\n      rounds -= count;\n    } else {\n      let y = x;\n      for (const move of moves) y = Math.max(0, Math.min(limit, y + move));\n      if (x === y) return y;\n      x = y;\n      rounds--;\n    }\n  }\n  return x;\n}"
+  ]
+}

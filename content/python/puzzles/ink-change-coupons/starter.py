@@ -1,0 +1,2 @@
+def ink(text):
+    pass

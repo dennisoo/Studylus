@@ -1,0 +1,73 @@
+{
+  "id": "python/cards/28-safe-default-list",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Safe optional accumulator list"
+    }
+  },
+  "examples": [
+    {
+      "expression": "push_tag('v1')",
+      "expected": "['v1']"
+    },
+    {
+      "expression": "push_tag('v2', ['v1'])",
+      "expected": "['v1', 'v2']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "tag",
+      "type": "str",
+      "example": "\"v2\""
+    },
+    {
+      "name": "tags",
+      "type": "list[str] | None",
+      "example": "['v1']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Mutable default [] leaks across calls",
+      "code": "def push_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags",
+      "rule": "known-mistake",
+      "note": {
+        "line": 1,
+        "i18n": {
+          "en": {
+            "what": "Using `tags=[]` shares the same list across calls that omit `tags`.",
+            "why": "Default values are created once when `def` executes.",
+            "hints": [
+              "Never put a mutable list `[]` in the function signature.",
+              "Use `tags=None` and check `if tags is None:`.",
+              "Create `tags = []` inside the function body."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def push_tag(tag, tags=None):\n    bucket = [] if tags is None else tags\n    bucket.append(tag)\n    return bucket",
+    "def push_tag(tag, tags=None):\n    if tags is None:\n        return [tag]\n    tags.append(tag)\n    return tags"
+  ]
+}

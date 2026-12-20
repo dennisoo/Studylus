@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-monads/08c-predict-list-choices",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Syntax/",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations"
+  ],
+  "expectedOutput": "[11, 21, 12, 22]\n[]\n[(1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2)]\n[20, 40]\n[11, 12, 21, 22]\n",
+  "i18n": {
+    "en": {
+      "title": "Choices in the list monad",
+      "explanation": "Line 1: `x` is the outer loop. For `x = 1`, `y` takes 10 and 20, giving 11 and 21. For `x = 2` it gives 12 and 22: `[11, 21, 12, 22]`. Line 2: `x` has no choice at all, so nothing after it runs and the result is `[]`. Line 3: `k` depends on `n`. For `n = 1` the range is `[0]`, for 2 it is `[0, 1]`, for 3 it is `[0, 1, 2]`, so the pairs are `[(1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2)]`. Line 4: `onlyIf` gives `[()]` for even `x` and `[]` for odd `x`. An odd `x` is dropped, and the even ones continue: `[20, 40]`. Line 5: now `y` is the outer loop: for 10 the results are 11 and 12, for 20 they are 21 and 22: `[11, 12, 21, 22]`."
+    }
+  }
+}

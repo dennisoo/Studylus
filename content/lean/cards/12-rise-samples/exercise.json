@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/12-rise-samples",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "recursion",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Rise between samples"
+    }
+  },
+  "examples": [
+    {
+      "expression": "riseSamples [1, 4, 2]",
+      "expected": "[3, -2]"
+    },
+    {
+      "expression": "riseSamples []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses disjoint pairs",
+      "code": "def riseSamples : List Int -> List Int\n  | a :: b :: rest => (b - a) :: riseSamples rest\n  | _ => []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Skips both readings after each difference.",
+            "why": "The second reading of this pair is the first reading of the next pair.",
+            "hints": [
+              "How many differences should three readings produce?",
+              "Try tracking the reading shared by the first two pairs.",
+              "Start the recursive call with b still at its head."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def riseSamples (samples : List Int) : List Int :=\n  List.zipWith (fun a b => b - a) samples samples.tail",
+    "def riseSamples (samples : List Int) : List Int :=\n  (samples.zip (samples.drop 1)).map (fun pair => pair.2 - pair.1)"
+  ]
+}

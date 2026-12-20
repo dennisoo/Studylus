@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/weave-around-char",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Marker stitching"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stitch \"--x-x\" 'x' \"--\"",
+      "expected": "\"--x---x\""
+    },
+    {
+      "expression": "stitch \"xx\" 'x' \"xx\"",
+      "expected": "\"xxxxxx\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Inserted text changes a later decision",
+      "code": "def stitch (text : String) (mark : Char) (seam : String) : String :=\n  let step := fun (s : String × String) (c : Char) =>\n    let added := if c == mark && !s.2.endsWith seam then seam else \"\"\n    (s.1.push c, (s.2 ++ added).push c)\n  (text.toList.foldl step (\"\", \"\")).2",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A character just inserted can prevent a later insertion.",
+            "why": "Only the original prefix is relevant.",
+            "hints": [
+              "Try repeated markers with a seam containing that marker.",
+              "Which previously seen text carries insertions?",
+              "Test the unedited prefix for the seam."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stitch (text : String) (mark : Char) (seam : String) : String :=\n  let cs := text.toList\n  let pieces := cs.zipIdx.map (fun entry =>\n    let old := String.ofList (cs.take entry.2)\n    if entry.1 == mark && !old.endsWith seam then seam.push entry.1\n    else String.singleton entry.1)\n  String.join pieces",
+    "def stitch (text : String) (mark : Char) (seam : String) : String :=\n  let target := seam.toList.reverse\n  let rec walk (seen : List Char) : List Char -> List Char\n    | [] => []\n    | c :: tail =>\n      let later := c :: walk (c :: seen) tail\n      if c == mark && !(target.isPrefixOf seen) then seam.toList ++ later else later\n  String.ofList (walk [] text.toList)"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "python/kl-matplotlib/06-exam-highlight-limit",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "matplotlib",
+    "numpy"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.scatter.html",
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.legend.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Matplotlib: draw and read charts",
+      "title": "Highlight points above a limit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "plot_limit([1, 2, 3, 4], [4, 9, 5, 6], 5).collections[0].get_offsets().tolist()",
+      "expected": "[[1.0, 4.0], [3.0, 5.0]]"
+    },
+    {
+      "expression": "plot_limit([1, 2], [4, 3], 10).collections[1].get_offsets().tolist()",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "xs",
+      "type": "list[float]",
+      "example": "[1, 2, 3, 4]"
+    },
+    {
+      "name": "ys",
+      "type": "list[float]",
+      "example": "[4, 9, 5, 6]"
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Limit counts as above",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef plot_limit(xs, ys, limit):\n    fig, ax = plt.subplots()\n    normal = [(x, y) for x, y in zip(xs, ys) if y < limit]\n    above = [(x, y) for x, y in zip(xs, ys) if y >= limit]\n    ax.scatter([x for x, _ in normal], [y for _, y in normal], label=\"normal\")\n    ax.scatter([x for x, _ in above], [y for _, y in above], color=\"red\", label=\"above limit\")\n    ax.legend()\n    return ax\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A point with `y == limit` is put into the highlighted group.",
+            "why": "The task says that a point exactly on the limit is normal, so only values greater than the limit are above it.",
+            "hints": [
+              "Look at the point whose y value equals the limit.",
+              "Which comparison is true only for values that are larger?",
+              "Use `y <= limit` for the normal group and `y > limit` for the other."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "All points in the first group",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef plot_limit(xs, ys, limit):\n    fig, ax = plt.subplots()\n    ax.scatter(xs, ys, label=\"normal\")\n    above = [(x, y) for x, y in zip(xs, ys) if y > limit]\n    ax.scatter([x for x, _ in above], [y for _, y in above], color=\"red\", label=\"above limit\")\n    ax.legend()\n    return ax\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The first group draws every point, including the ones above the limit.",
+            "why": "The red points are drawn on top of normal points. The first group should only hold the points up to the limit.",
+            "hints": [
+              "Which points does the first `scatter` call receive?",
+              "Both groups have to be split by the limit before drawing.",
+              "Filter with `y <= limit` for the first group."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef plot_limit(xs, ys, limit):\n    x, y = np.array(xs), np.array(ys)\n    fig, ax = plt.subplots()\n    ax.scatter(x[y <= limit], y[y <= limit], label=\"normal\")\n    ax.scatter(x[y > limit], y[y > limit], color=\"red\", label=\"above limit\")\n    ax.legend()\n    return ax\n",
+    "import matplotlib.pyplot as plt\n\n\ndef plot_limit(xs, ys, limit):\n    fig, ax = plt.subplots()\n    low_x, low_y, high_x, high_y = [], [], [], []\n    for x, y in zip(xs, ys):\n        if y > limit:\n            high_x.append(x)\n            high_y.append(y)\n        else:\n            low_x.append(x)\n            low_y.append(y)\n    ax.scatter(low_x, low_y, label=\"normal\")\n    ax.scatter(high_x, high_y, color=\"red\", label=\"above limit\")\n    ax.legend()\n    return ax\n"
+  ]
+}

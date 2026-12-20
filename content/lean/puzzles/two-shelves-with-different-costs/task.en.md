@@ -1,0 +1,1 @@
+Use `pairedShelves rows budget` to return the highest product of values of two placements. Each placement gives value, cost and edge class. Choose them from different rows and with different edge classes. Their combined cost cannot exceed `budget`. Return `none` if no pair works. A pair with product zero is still valid.

@@ -1,0 +1,6 @@
+#eval Studylus.check "turnTolls [[0,0,0],[0,9,7]]" (turnTolls [[0,0,0],[0,9,7]]) (7)
+#eval Studylus.check "turnTolls [[0,1],[9,5]]" (turnTolls [[0,1],[9,5]]) (5)
+#eval Studylus.check "turnTolls []" (turnTolls []) (0)
+#eval Studylus.check "turnTolls [[7,9,3]]" (turnTolls [[7,9,3]]) (0)
+#eval Studylus.check "turnTolls [[9,4,4,2],[3,9,7,7],[8,3,7,3],[9,8,2,9]]" (turnTolls [[9,4,4,2],[3,9,7,7],[8,3,7,3],[9,8,2,9]]) (5)
+#eval Studylus.check "turnTolls [[0,0],[0,9],[0,7]]" (turnTolls [[0,0],[0,9],[0,7]]) (7)

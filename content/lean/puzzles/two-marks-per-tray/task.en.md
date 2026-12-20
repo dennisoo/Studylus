@@ -1,0 +1,1 @@
+`straddlingTrays values` counts valid trays in a row of readings. The first three readings form the first tray, the next three form the next tray, and so on. Ignore an incomplete final tray. A tray qualifies when one outer reading is strictly below the middle reading and the other outer reading is strictly above it.

@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/shortest-drift-proof",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/4.27.0/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Shortest drift proof"
+    }
+  },
+  "examples": [
+    {
+      "expression": "driftProof 0 (-1) [(-1,1),(-2,-2)]",
+      "expected": "some 2"
+    },
+    {
+      "expression": "driftProof 0 1 [(-1,1),(0,2),(1,1)]",
+      "expected": "some 3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Arrival is noticed late",
+      "code": "def driftProof (start target : Int) (bands : List (Int × Int)) : Option Nat :=\n  let rec search (i : Nat) (states : List (Int × Int × Nat × Bool)) :\n      List (Int × Int) -> Option Nat\n    | [] => if !states.isEmpty && states.all (fun s => s.2.2.2) then some i else none\n    | (lo, hi) :: rest =>\n      if !states.isEmpty && states.all (fun s => s.2.2.2) then some i\n      else\n        let next := states.flatMap fun (pos, last, streak, seen) =>\n          ([-1, 1] : List Int).filterMap fun d =>\n            let x := pos + d\n            let k := if d == last then streak + 1 else 1\n            if k <= 2 && lo <= x && x <= hi then some (x, d, k, seen || pos == target)\n            else none\n        search (i + 1) next.eraseDups rest\n  search 0 [(start, 0, 0, start == target)] bands\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "A new visit is recorded one step too late.",
+            "why": "The old reading is checked instead of the destination.",
+            "hints": [
+              "Try a range that forces a first-step visit.",
+              "Compare the old and new readings.",
+              "Record arrivals before judging the new paths."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import Std.Data.HashMap\n\ndef driftProof (start target : Int) (bands : List (Int × Int)) : Option Nat :=\n  let count := fun (paths : Std.HashMap (Int × Int × Int) (Nat × Nat)) (band : Int × Int) =>\n    paths.toList.foldl (fun next ((pos, older, recent), (total, missed)) =>\n      ([-1, 1] : List Int).foldl (fun layer d =>\n        let x := pos + d\n        if (older == recent && recent == d) || x < band.1 || x > band.2 then layer\n        else\n          let state := (x, recent, d)\n          let (allBefore, missedBefore) := layer.getD state (0, 0)\n          layer.insert state (allBefore + total, missedBefore + if x == target then 0 else missed)) next)\n      ({} : Std.HashMap (Int × Int × Int) (Nat × Nat))\n  let initial : Std.HashMap (Int × Int × Int) (Nat × Nat) :=\n    ({} : Std.HashMap (Int × Int × Int) (Nat × Nat)).insert (start, 0, 0) (1, 1)\n  if start == target then some 0\n  else\n    let (_, found) := bands.zipIdx.foldl (fun (paths, found) (band, i) =>\n      if found.isSome then (paths, found)\n      else\n        let next := count paths band\n        let certain := !next.isEmpty && next.toList.all (fun (_, _, missed) => missed == 0)\n        (next, if certain then some (i + 1) else none)) (initial, (none : Option Nat))\n    found\n",
+    "def driftProof (start target : Int) (bands : List (Int × Int)) : Option Nat :=\n  let advance := fun (avoid : Bool) (paths : List (Int × Int × Nat)) (band : Int × Int) =>\n    (paths.flatMap fun (pos, prev, count) =>\n      ([-1, 1] : List Int).filterMap fun step =>\n        let x := pos + step\n        let k := if step == prev then count + 1 else 1\n        if band.1 <= x && x <= band.2 && k < 3 && !(avoid && x == target) then\n          some (x, step, k)\n        else none).eraseDups\n  if start == target then some 0\n  else\n    (List.range' 1 bands.length).find? fun n =>\n      let firstBands := bands.take n\n      let initial := [(start, (0 : Int), (0 : Nat))]\n      !(firstBands.foldl (advance false) initial).isEmpty &&\n        (firstBands.foldl (advance true) initial).isEmpty\n"
+  ]
+}

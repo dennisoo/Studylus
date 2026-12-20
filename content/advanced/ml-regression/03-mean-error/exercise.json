@@ -1,0 +1,100 @@
+{
+  "id": "advanced/ml-regression/03-mean-error",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "sklearn.metrics"
+    ]
+  },
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Regression: predict a number",
+      "title": "How far off?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mean_error([10, 20], [12, 16])",
+      "expected": "3.0"
+    },
+    {
+      "expression": "mean_error([10, 10], [7, 13])",
+      "expected": "3.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "actual",
+      "type": "list[float]",
+      "example": "[10, 20]"
+    },
+    {
+      "name": "predicted",
+      "type": "list[float]",
+      "example": "[12, 16]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Errors cancel out",
+      "code": "def mean_error(actual, predicted):\n    distances = [a - p for a, p in zip(actual, predicted)]\n    return sum(distances) / len(distances)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This adds up positive and negative errors.",
+            "why": "An error of `3` and one of `-3` give 0, although both predictions are wrong.",
+            "hints": [
+              "Work out the errors for `[10, 10]` and `[7, 13]` by hand.",
+              "The distance between two numbers is never negative.",
+              "Put `abs(...)` around `a - p`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Squares the errors",
+      "code": "def mean_error(actual, predicted):\n    distances = [(a - p) ** 2 for a, p in zip(actual, predicted)]\n    return sum(distances) / len(distances)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This is the mean **squared** error.",
+            "why": "Squaring also removes the sign, but an error of 4 then counts as 16, so the result is no longer an average distance.",
+            "hints": [
+              "What does your code count for a prediction that is 4 off?",
+              "Which function removes the sign and changes nothing else?",
+              "Use `abs(a - p)` instead of the square."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import numpy as np\n\n\ndef mean_error(actual, predicted):\n    return float(np.mean(np.abs(np.array(actual) - np.array(predicted))))\n",
+    "def mean_error(actual, predicted):\n    total = 0\n    for i in range(len(actual)):\n        total += abs(actual[i] - predicted[i])\n    return total / len(actual)\n"
+  ]
+}

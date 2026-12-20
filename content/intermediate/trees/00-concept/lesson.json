@@ -1,0 +1,37 @@
+{
+  "id": "intermediate/trees/00-concept",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate",
+    "intermediate-javascript"
+  ],
+  "concept": true,
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarytree.html",
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "https://docs.python.org/3/library/dataclasses.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "What is a tree? (General concept)",
+      "term": "Root, child, leaf, and search tree",
+      "termSummary": "A tree starts at one root node and branches into children. A node without children is a leaf. In a binary search tree, everything to the left of a node is smaller and everything to the right is larger, so a search follows a single path down.",
+      "tryPrompt": "Change `wanted` to `7` and click Show steps. Which nodes are visited, and how does the program notice that `7` is not in the tree?",
+      "stepNotes": {
+        "5": "A node holds a value and links to its left and right child. `None` means there is no child.",
+        "11": "Build the tree from the inside out: first the leaves, the root `8` last.",
+        "12": "The value we are looking for.",
+        "13": "Start at the root.",
+        "14": "Go on as long as there is a node to look at.",
+        "15": "Show which node is visited.",
+        "16": "Is this the value we want?",
+        "17": "Yes. The search is over.",
+        "18": "Leave the loop.",
+        "19": "Smaller values are on the left, larger values on the right. The other side is never visited."
+      }
+    }
+  }
+}

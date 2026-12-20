@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/booked-positions-resume",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#int.bit_length"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Unbooked slot reports"
+    }
+  },
+  "examples": [
+    {
+      "expression": "free_slot_reports([1, -1, 1])",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "free_slot_reports([-2, 2])",
+      "expected": "[3]"
+    },
+    {
+      "expression": "free_slot_reports([-20000, 0])",
+      "expected": "[19999]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "list[int]",
+      "example": "[1, -1, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reads the wrong end at zero",
+      "code": "def free_slot_reports(commands):\n    free = list(range(1, 20001))\n    result = []\n    for command in commands:\n        if command < 0:\n            if -command in free:\n                free.remove(-command)\n        elif command <= len(free) and free:\n            result.append(free[0 if command == 0 else command - 1])\n        else:\n            result.append(0)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A zero command can report the smallest free slot.",
+            "why": "The rank chosen for zero uses the first entry.",
+            "hints": [
+              "Try zero with a booking at the very last slot.",
+              "Zero chooses an end, not the first rank.",
+              "Use the final free slot instead of the first free slot when the command is zero."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def free_slot_reports(commands):\n    size = 20000\n    width = 200\n    remaining = [width] * (size // width)\n    occupied = set()\n    result = []\n    for command in commands:\n        if command < 0:\n            slot = -command - 1\n            if slot not in occupied:\n                occupied.add(slot)\n                remaining[slot // width] -= 1\n            continue\n        rank = command or (size - len(occupied))\n        if not 1 <= rank <= size - len(occupied):\n            result.append(0)\n            continue\n        block = 0\n        while remaining[block] < rank:\n            rank -= remaining[block]\n            block += 1\n        for slot in range(block * width, (block + 1) * width):\n            if slot not in occupied:\n                rank -= 1\n                if rank == 0:\n                    result.append(slot + 1)\n                    break\n    return result\n",
+    "def free_slot_reports(commands):\n    base = 32768\n    tree = [0] * base + [1] * 20000 + [0] * (base - 20000)\n    for i in range(base - 1, 0, -1):\n        tree[i] = tree[2 * i] + tree[2 * i + 1]\n\n    result = []\n    for command in commands:\n        if command < 0:\n            pos = base - command - 1\n            if tree[pos]:\n                tree[pos] = 0\n                while pos > 1:\n                    pos //= 2\n                    tree[pos] = tree[2 * pos] + tree[2 * pos + 1]\n            continue\n        rank = command or tree[1]\n        if not 1 <= rank <= tree[1]:\n            result.append(0)\n            continue\n        node = 1\n        while node < base:\n            left = node * 2\n            if rank <= tree[left]:\n                node = left\n            else:\n                rank -= tree[left]\n                node = left + 1\n        result.append(node - base + 1)\n    return result\n"
+  ]
+}

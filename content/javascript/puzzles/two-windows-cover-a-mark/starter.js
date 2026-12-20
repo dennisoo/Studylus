@@ -1,0 +1,2 @@
+function windowMarks(board, mask) {
+}

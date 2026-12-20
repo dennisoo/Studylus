@@ -1,0 +1,6 @@
+#eval Studylus.check "lockedOrder [(8,5,false),(9,0,true),(3,-1,false),(4,-1,false)]" (lockedOrder [(8,5,false),(9,0,true),(3,-1,false),(4,-1,false)]) ([3, 9, 4, 8])
+#eval Studylus.check "lockedOrder [(5,-10,true),(2,7,false)]" (lockedOrder [(5,-10,true),(2,7,false)]) ([5, 2])
+#eval Studylus.check "lockedOrder []" (lockedOrder []) ([])
+#eval Studylus.check "lockedOrder [(1,3,false),(2,3,false),(3,3,false)]" (lockedOrder [(1,3,false),(2,3,false),(3,3,false)]) ([1, 2, 3])
+#eval Studylus.check "lockedOrder [(7,6,true),(6,2,true)]" (lockedOrder [(7,6,true),(6,2,true)]) ([7, 6])
+#eval Studylus.check "lockedOrder [(1,2,false),(2,0,false),(3,1,true),(4,1,false)]" (lockedOrder [(1,2,false),(2,0,false),(3,1,true),(4,1,false)]) ([2, 4, 3, 1])

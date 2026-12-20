@@ -1,0 +1,65 @@
+{
+  "id": "python/kl-numpy/07-exam-count-above-mean",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "packages": ["numpy"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://numpy.org/doc/stable/reference/generated/numpy.mean.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "NumPy arrays & vectorization",
+      "title": "Count values above the mean"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_above_mean([2, 4, 6, 8])",
+      "expected": "2"
+    },
+    {
+      "expression": "count_above_mean([5, 5, 5])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[float]",
+      "example": "[2, 4, 6, 8]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using >= instead of > when comparing with the mean",
+      "code": "import numpy as np\n\ndef count_above_mean(values):\n    arr = np.asarray(values, dtype=float)\n    if arr.size == 0:\n        return 0\n    return int(np.sum(arr >= np.mean(arr)))",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`arr >= np.mean(arr)` counts values equal to the mean too.",
+            "why": "The task asks for elements **strictly greater** than the mean (so `[5, 5, 5]` gives `0`).",
+            "hints": [
+              "What should `[5, 5, 5]` return when all values equal the mean?",
+              "Switch the comparison operator so exact ties are excluded.",
+              "Use `arr > np.mean(arr)` instead of `>=`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import numpy as np\n\ndef count_above_mean(values):\n    if not values:\n        return 0\n    arr = np.array(values, dtype=float)\n    return int((arr > arr.mean()).sum())",
+    "def count_above_mean(values):\n    if not values:\n        return 0\n    avg = sum(values) / len(values)\n    return sum(1 for value in values if value > avg)"
+  ]
+}

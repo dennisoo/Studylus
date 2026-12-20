@@ -1,0 +1,73 @@
+{
+  "id": "python/cards/15-last-n",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Last n items with slicing"
+    }
+  },
+  "examples": [
+    {
+      "expression": "last_n([1, 2, 3, 4], 2)",
+      "expected": "[3, 4]"
+    },
+    {
+      "expression": "last_n([1, 2, 3], 0)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[1, 2, 3, 4]"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "items[-0:] returns the whole list instead of []",
+      "code": "def last_n(items, n):\n    return items[-n:]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "When `n` is `0`, `items[-0:]` becomes `items[0:]` and returns the whole list.",
+            "why": "In Python, `-0` equals `0`, so slicing from `-0` starts at index `0`.",
+            "hints": [
+              "Trace `items[-0:]` in your head.",
+              "Handle `n <= 0` before slicing.",
+              "Add `if n <= 0: return []` before `return items[-n:]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def last_n(items, n):\n    return [] if n <= 0 else items[-n:]",
+    "def last_n(items, n):\n    if n <= 0:\n        return []\n    start = max(0, len(items) - n)\n    return items[start:]"
+  ]
+}

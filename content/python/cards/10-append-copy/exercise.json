@@ -1,0 +1,73 @@
+{
+  "id": "python/cards/10-append-copy",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Append without mutating input"
+    }
+  },
+  "examples": [
+    {
+      "expression": "append_copy([1, 2], 3)",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "append_copy([], 5)",
+      "expected": "[5]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Mutating items directly instead of copying",
+      "code": "def append_copy(items, value):\n    items.append(value)\n    return items",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`items.append(value)` changes the caller’s list in place.",
+            "why": "Lists are mutable, so changing `items` directly violates the requirement to leave the input untouched.",
+            "hints": [
+              "Check the test \"Original list stays unchanged\".",
+              "Copy `items` first or build a new list with `+`.",
+              "Return `items + [value]` or `items.copy()` before appending."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def append_copy(items, value):\n    copy = items.copy()\n    copy.append(value)\n    return copy",
+    "def append_copy(items, value):\n    return [*items, value]"
+  ]
+}

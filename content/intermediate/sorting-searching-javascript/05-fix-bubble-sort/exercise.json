@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/sorting-searching-javascript/05-fix-bubble-sort",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "constraints": {
+    "forbiddenMethods": [
+      "sort",
+      "toSorted"
+    ]
+  },
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/bubblesort.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Searching & sorting",
+      "title": "Fix the bubble sort"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sortNumbers([5, 2, 9, 1])",
+      "expected": "[1, 2, 5, 9]"
+    },
+    {
+      "expression": "sortNumbers([1, 2, 3])",
+      "expected": "[1, 2, 3]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[5, 2, 9, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only one round",
+      "code": "function sortNumbers(numbers) {\n  const result = [...numbers];\n  for (let i = 0; i < result.length - 1; i++) {\n    if (result[i] > result[i + 1]) {\n      [result[i], result[i + 1]] = [result[i + 1], result[i]];\n    }\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This goes through the numbers only once.",
+            "why": "One round moves the largest value to the end. The other values may still be in the wrong order.",
+            "hints": [
+              "Which value is certainly in its final place after the first round?",
+              "How many rounds do four numbers need in the worst case?",
+              "Put a second loop around this one, so that there is one fewer round than there are numbers."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Sorts in descending order",
+      "code": "function sortNumbers(numbers) {\n  const result = [...numbers];\n  for (let end = result.length - 1; end > 0; end--) {\n    for (let i = 0; i < end; i++) {\n      if (result[i] < result[i + 1]) {\n        [result[i], result[i + 1]] = [result[i + 1], result[i]];\n      }\n    }\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This swaps when the left value is smaller, so the largest values move to the front.",
+            "why": "In ascending order, the smaller of two neighbours belongs on the left.",
+            "hints": [
+              "Look at `5` and `2`. Are they in the right order, and does your condition swap them?",
+              "When are two neighbours in the wrong order?",
+              "Swap when the left value is **larger** than the right one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sortNumbers(numbers) {\n  const result = [...numbers];\n  let swapped = true;\n  while (swapped) {\n    swapped = false;\n    for (let i = 0; i < result.length - 1; i++) {\n      if (result[i] > result[i + 1]) {\n        [result[i], result[i + 1]] = [result[i + 1], result[i]];\n        swapped = true;\n      }\n    }\n  }\n  return result;\n}\n",
+    "function sortNumbers(numbers) {\n  const result = [...numbers];\n  for (let round = 0; round < result.length; round++) {\n    for (let i = 0; i < result.length - 1; i++) {\n      if (result[i] > result[i + 1]) {\n        [result[i], result[i + 1]] = [result[i + 1], result[i]];\n      }\n    }\n  }\n  return result;\n}\n"
+  ]
+}

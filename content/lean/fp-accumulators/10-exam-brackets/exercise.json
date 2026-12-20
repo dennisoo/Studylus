@@ -1,0 +1,151 @@
+{
+  "id": "lean/fp-accumulators/10-exam-brackets",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Accumulators: recursion that does not pile up",
+      "title": "Check nested brackets with a stack"
+    }
+  },
+  "examples": [
+    {
+      "expression": "scan ['(', '[', ']', '{', '}', ')']",
+      "expected": "Result.ok 2"
+    },
+    {
+      "expression": "scan ['(', ']']",
+      "expected": "Result.wrongCloser 1"
+    },
+    {
+      "expression": "scan ['x', '(', 'a', '[']",
+      "expected": "Result.unclosed 3"
+    },
+    {
+      "expression": "deepest ['x', '[', '1', ']', '{', '(', ')', '}']",
+      "expected": "some 2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Any closing bracket closes anything",
+      "code": "inductive Result where\n  | ok (deepest : Nat)\n  | wrongCloser (pos : Nat)\n  | unclosed (pos : Nat)\n  deriving Repr, BEq\n\n-- Step 1\ndef closerOf (c : Char) : Option Char :=\n  if c == '(' then some ')'\n  else if c == '[' then some ']'\n  else if c == '{' then some '}'\n  else none\n\ndef isCloser (c : Char) : Bool :=\n  c == ')' || c == ']' || c == '}'\n\n-- Step 2\ndef balanced (cs : List Char) : Bool :=\n  go [] cs\nwhere\n  go (stack : List Char) : List Char -> Bool\n    | [] => stack.isEmpty\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | _ :: below => go below rest\n          | [] => false\n        else go stack rest\n\n-- Step 3\ndef deepest (cs : List Char) : Option Nat :=\n  go [] 0 0 cs\nwhere\n  go (stack : List Char) (depth best : Nat) : List Char -> Option Nat\n    | [] => if stack.isEmpty then some best else none\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => if top == c then go below (depth - 1) best rest else none\n          | [] => none\n        else go stack depth best rest\n\n-- Step 4\ndef scan (cs : List Char) : Result :=\n  go [] 0 0 0 cs\nwhere\n  go (stack : List (Prod Char Nat)) (pos depth best : Nat) : List Char -> Result\n    | [] =>\n      match stack with\n      | [] => .ok best\n      | (_, openedAt) :: _ => .unclosed openedAt\n    | c :: rest =>\n      match closerOf c with\n      | some close => go ((close, pos) :: stack) (pos + 1) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | (top, _) :: below => if top == c then go below (pos + 1) (depth - 1) best rest else .wrongCloser pos\n          | [] => .wrongCloser pos\n        else go stack (pos + 1) depth best rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "This takes the top bracket off the stack for any closing bracket, without checking that the kinds fit, so `(]` is accepted as correct.",
+            "why": "A closing bracket is only right if it is the one that belongs to the opening bracket on top of the stack. Otherwise the text is wrong, even if the number of brackets fits.",
+            "hints": [
+              "What does `balanced ['(', ']']` give? It should be `false`.",
+              "What is compared when a closing bracket comes? Is the kind of the bracket looked at?",
+              "Compare the top of the stack with `c` and answer `false` if they differ: `top == c && go below rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Brackets left open are not noticed",
+      "code": "inductive Result where\n  | ok (deepest : Nat)\n  | wrongCloser (pos : Nat)\n  | unclosed (pos : Nat)\n  deriving Repr, BEq\n\n-- Step 1\ndef closerOf (c : Char) : Option Char :=\n  if c == '(' then some ')'\n  else if c == '[' then some ']'\n  else if c == '{' then some '}'\n  else none\n\ndef isCloser (c : Char) : Bool :=\n  c == ')' || c == ']' || c == '}'\n\n-- Step 2\ndef balanced (cs : List Char) : Bool :=\n  go [] cs\nwhere\n  go (stack : List Char) : List Char -> Bool\n    | [] => true\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => top == c && go below rest\n          | [] => false\n        else go stack rest\n\n-- Step 3\ndef deepest (cs : List Char) : Option Nat :=\n  go [] 0 0 cs\nwhere\n  go (stack : List Char) (depth best : Nat) : List Char -> Option Nat\n    | [] => if stack.isEmpty then some best else none\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => if top == c then go below (depth - 1) best rest else none\n          | [] => none\n        else go stack depth best rest\n\n-- Step 4\ndef scan (cs : List Char) : Result :=\n  go [] 0 0 0 cs\nwhere\n  go (stack : List (Prod Char Nat)) (pos depth best : Nat) : List Char -> Result\n    | [] =>\n      match stack with\n      | [] => .ok best\n      | (_, openedAt) :: _ => .unclosed openedAt\n    | c :: rest =>\n      match closerOf c with\n      | some close => go ((close, pos) :: stack) (pos + 1) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | (top, _) :: below => if top == c then go below (pos + 1) (depth - 1) best rest else .wrongCloser pos\n          | [] => .wrongCloser pos\n        else go stack (pos + 1) depth best rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "This says `true` when the text is used up, whatever is left on the stack, so `((` counts as balanced.",
+            "why": "At the end of the text the stack must be empty. If an opening bracket is still on it, nothing closed it.",
+            "hints": [
+              "What does `balanced ['(', '(']` give? It should be `false`.",
+              "What do you know about the stack when the text is used up?",
+              "Return `stack.isEmpty`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The depth counts all opening brackets",
+      "code": "inductive Result where\n  | ok (deepest : Nat)\n  | wrongCloser (pos : Nat)\n  | unclosed (pos : Nat)\n  deriving Repr, BEq\n\n-- Step 1\ndef closerOf (c : Char) : Option Char :=\n  if c == '(' then some ')'\n  else if c == '[' then some ']'\n  else if c == '{' then some '}'\n  else none\n\ndef isCloser (c : Char) : Bool :=\n  c == ')' || c == ']' || c == '}'\n\n-- Step 2\ndef balanced (cs : List Char) : Bool :=\n  go [] cs\nwhere\n  go (stack : List Char) : List Char -> Bool\n    | [] => stack.isEmpty\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => top == c && go below rest\n          | [] => false\n        else go stack rest\n\n-- Step 3\ndef deepest (cs : List Char) : Option Nat :=\n  go [] 0 0 cs\nwhere\n  go (stack : List Char) (depth best : Nat) : List Char -> Option Nat\n    | [] => if stack.isEmpty then some best else none\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) (depth + 1) (best + 1) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => if top == c then go below (depth - 1) best rest else none\n          | [] => none\n        else go stack depth best rest\n\n-- Step 4\ndef scan (cs : List Char) : Result :=\n  go [] 0 0 0 cs\nwhere\n  go (stack : List (Prod Char Nat)) (pos depth best : Nat) : List Char -> Result\n    | [] =>\n      match stack with\n      | [] => .ok best\n      | (_, openedAt) :: _ => .unclosed openedAt\n    | c :: rest =>\n      match closerOf c with\n      | some close => go ((close, pos) :: stack) (pos + 1) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | (top, _) :: below => if top == c then go below (pos + 1) (depth - 1) best rest else .wrongCloser pos\n          | [] => .wrongCloser pos\n        else go stack (pos + 1) depth best rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 41,
+        "i18n": {
+          "en": {
+            "what": "This adds one to `best` for every opening bracket, so it counts all opening brackets, not the most that were open at the same time.",
+            "why": "The depth is how many brackets are open at one moment. `best` has to remember the largest value that `depth` ever had, not the number of opening brackets.",
+            "hints": [
+              "What does `deepest ['(', ')', '(', ')']` give? It should be `some 1`.",
+              "After a bracket is closed, does `best` go down again? Should it?",
+              "Use `max best (depth + 1)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The outermost open bracket is reported",
+      "code": "inductive Result where\n  | ok (deepest : Nat)\n  | wrongCloser (pos : Nat)\n  | unclosed (pos : Nat)\n  deriving Repr, BEq\n\n-- Step 1\ndef closerOf (c : Char) : Option Char :=\n  if c == '(' then some ')'\n  else if c == '[' then some ']'\n  else if c == '{' then some '}'\n  else none\n\ndef isCloser (c : Char) : Bool :=\n  c == ')' || c == ']' || c == '}'\n\n-- Step 2\ndef balanced (cs : List Char) : Bool :=\n  go [] cs\nwhere\n  go (stack : List Char) : List Char -> Bool\n    | [] => stack.isEmpty\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => top == c && go below rest\n          | [] => false\n        else go stack rest\n\n-- Step 3\ndef deepest (cs : List Char) : Option Nat :=\n  go [] 0 0 cs\nwhere\n  go (stack : List Char) (depth best : Nat) : List Char -> Option Nat\n    | [] => if stack.isEmpty then some best else none\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => if top == c then go below (depth - 1) best rest else none\n          | [] => none\n        else go stack depth best rest\n\n-- Step 4\ndef scan (cs : List Char) : Result :=\n  go [] 0 0 0 cs\nwhere\n  go (stack : List (Prod Char Nat)) (pos depth best : Nat) : List Char -> Result\n    | [] =>\n      match stack with\n      | [] => .ok best\n      | _ :: _ =>\n        match stack.getLast? with\n        | some (_, first) => .unclosed first\n        | none => .ok best\n    | c :: rest =>\n      match closerOf c with\n      | some close => go ((close, pos) :: stack) (pos + 1) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | (top, _) :: below => if top == c then go below (pos + 1) (depth - 1) best rest else .wrongCloser pos\n          | [] => .wrongCloser pos\n        else go stack (pos + 1) depth best rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 58,
+        "i18n": {
+          "en": {
+            "what": "This reports the bracket that was opened first and is still open, but the task asks for the one that was opened last: the top of the stack.",
+            "why": "The stack has the most recent open bracket on top, which is its first item. `getLast?` gives the item at the other end, the oldest.",
+            "hints": [
+              "What does `scan ['x', '(', 'a', '[']` give? It should be `Result.unclosed 3`.",
+              "Which end of the list is the top of the stack, where new brackets are put?",
+              "Take the position from the first item of the stack, as the pattern `(_, openedAt) :: _` does."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Positions only count brackets",
+      "code": "inductive Result where\n  | ok (deepest : Nat)\n  | wrongCloser (pos : Nat)\n  | unclosed (pos : Nat)\n  deriving Repr, BEq\n\n-- Step 1\ndef closerOf (c : Char) : Option Char :=\n  if c == '(' then some ')'\n  else if c == '[' then some ']'\n  else if c == '{' then some '}'\n  else none\n\ndef isCloser (c : Char) : Bool :=\n  c == ')' || c == ']' || c == '}'\n\n-- Step 2\ndef balanced (cs : List Char) : Bool :=\n  go [] cs\nwhere\n  go (stack : List Char) : List Char -> Bool\n    | [] => stack.isEmpty\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => top == c && go below rest\n          | [] => false\n        else go stack rest\n\n-- Step 3\ndef deepest (cs : List Char) : Option Nat :=\n  go [] 0 0 cs\nwhere\n  go (stack : List Char) (depth best : Nat) : List Char -> Option Nat\n    | [] => if stack.isEmpty then some best else none\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => if top == c then go below (depth - 1) best rest else none\n          | [] => none\n        else go stack depth best rest\n\n-- Step 4\ndef scan (cs : List Char) : Result :=\n  go [] 0 0 0 cs\nwhere\n  go (stack : List (Prod Char Nat)) (pos depth best : Nat) : List Char -> Result\n    | [] =>\n      match stack with\n      | [] => .ok best\n      | (_, openedAt) :: _ => .unclosed openedAt\n    | c :: rest =>\n      match closerOf c with\n      | some close => go ((close, pos) :: stack) (pos + 1) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | (top, _) :: below => if top == c then go below (pos + 1) (depth - 1) best rest else .wrongCloser pos\n          | [] => .wrongCloser pos\n        else go stack pos depth best rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 66,
+        "i18n": {
+          "en": {
+            "what": "This does not move the position on for characters that are not brackets, so positions are too small after the first such character.",
+            "why": "Every character has a position, also the ones that are ignored. The position has to grow with each step.",
+            "hints": [
+              "What does `scan ['a', 'b', '(', 'c', 'd', ']']` give? The wrong `]` is at position 5.",
+              "In which branch is the position left as it is?",
+              "Use `pos + 1` in that branch as well."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The deepest level is found with a waiting maximum",
+      "code": "inductive Result where\n  | ok (deepest : Nat)\n  | wrongCloser (pos : Nat)\n  | unclosed (pos : Nat)\n  deriving Repr, BEq\n\n-- Step 1\ndef closerOf (c : Char) : Option Char :=\n  if c == '(' then some ')'\n  else if c == '[' then some ']'\n  else if c == '{' then some '}'\n  else none\n\ndef isCloser (c : Char) : Bool :=\n  c == ')' || c == ']' || c == '}'\n\n-- Step 2\ndef balanced (cs : List Char) : Bool :=\n  go [] cs\nwhere\n  go (stack : List Char) : List Char -> Bool\n    | [] => stack.isEmpty\n    | c :: rest =>\n      match closerOf c with\n      | some close => go (close :: stack) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | top :: below => top == c && go below rest\n          | [] => false\n        else go stack rest\n\n-- Step 3\ndef deepest (cs : List Char) : Option Nat :=\n  if balanced cs then some (levels 0 cs) else none\nwhere\n  levels (depth : Nat) : List Char -> Nat\n    | [] => depth\n    | c :: rest =>\n      if (closerOf c).isSome then max (depth + 1) (levels (depth + 1) rest)\n      else if isCloser c then levels (depth - 1) rest\n      else levels depth rest\n\n-- Step 4\ndef scan (cs : List Char) : Result :=\n  go [] 0 0 0 cs\nwhere\n  go (stack : List (Prod Char Nat)) (pos depth best : Nat) : List Char -> Result\n    | [] =>\n      match stack with\n      | [] => .ok best\n      | (_, openedAt) :: _ => .unclosed openedAt\n    | c :: rest =>\n      match closerOf c with\n      | some close => go ((close, pos) :: stack) (pos + 1) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | (top, _) :: below => if top == c then go below (pos + 1) (depth - 1) best rest else .wrongCloser pos\n          | [] => .wrongCloser pos\n        else go stack (pos + 1) depth best rest\n",
+      "rule": "deep-recursion"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Result where\n  | ok (deepest : Nat)\n  | wrongCloser (pos : Nat)\n  | unclosed (pos : Nat)\n  deriving Repr, BEq\n\n-- Step 1\ndef closerOf (c : Char) : Option Char :=\n  if c == '(' then some ')'\n  else if c == '[' then some ']'\n  else if c == '{' then some '}'\n  else none\n\ndef isCloser (c : Char) : Bool :=\n  c == ')' || c == ']' || c == '}'\n\ndef scan (cs : List Char) : Result :=\n  go [] 0 0 0 cs\nwhere\n  go (stack : List (Prod Char Nat)) (pos depth best : Nat) : List Char -> Result\n    | [] =>\n      match stack with\n      | [] => .ok best\n      | (_, openedAt) :: _ => .unclosed openedAt\n    | c :: rest =>\n      match closerOf c with\n      | some close => go ((close, pos) :: stack) (pos + 1) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | (top, _) :: below => if top == c then go below (pos + 1) (depth - 1) best rest else .wrongCloser pos\n          | [] => .wrongCloser pos\n        else go stack (pos + 1) depth best rest\n\n-- Step 2\ndef balanced (cs : List Char) : Bool :=\n  match scan cs with\n  | .ok _ => true\n  | _ => false\n\n-- Step 3\ndef deepest (cs : List Char) : Option Nat :=\n  match scan cs with\n  | .ok d => some d\n  | _ => none\n",
+    "inductive Result where\n  | ok (deepest : Nat)\n  | wrongCloser (pos : Nat)\n  | unclosed (pos : Nat)\n  deriving Repr, BEq\n\n-- Step 1\ndef closerOf : Char -> Option Char\n  | '(' => some ')'\n  | '[' => some ']'\n  | '{' => some '}'\n  | _ => none\n\ndef isCloser : Char -> Bool\n  | ')' | ']' | '}' => true\n  | _ => false\n\n-- Step 2\ndef balanced (cs : List Char) : Bool :=\n  go [] cs\nwhere\n  go : List Char -> List Char -> Bool\n    | stack, [] => stack.isEmpty\n    | stack, c :: rest =>\n      match closerOf c, stack with\n      | some close, _ => go (close :: stack) rest\n      | none, top :: below => if isCloser c then (top == c && go below rest) else go stack rest\n      | none, [] => !isCloser c && go [] rest\n\n-- Step 3\ndef deepest (cs : List Char) : Option Nat :=\n  go [] 0 0 cs\nwhere\n  go (stack : List Char) (depth best : Nat) : List Char -> Option Nat\n    | [] => if stack.isEmpty then some best else none\n    | c :: rest =>\n      match closerOf c, stack with\n      | some close, _ => go (close :: stack) (depth + 1) (max best (depth + 1)) rest\n      | none, top :: below => if isCloser c then (if top == c then go below (depth - 1) best rest else none) else go stack depth best rest\n      | none, [] => if isCloser c then none else go [] depth best rest\n\n-- Step 4\ndef scan (cs : List Char) : Result :=\n  go [] 0 0 (cs.zip (List.range cs.length))\nwhere\n  go (stack : List (Prod Char Nat)) (depth best : Nat) : List (Prod Char Nat) -> Result\n    | [] =>\n      match stack with\n      | [] => .ok best\n      | (_, p) :: _ => .unclosed p\n    | (c, pos) :: rest =>\n      match closerOf c with\n      | some close => go ((close, pos) :: stack) (depth + 1) (max best (depth + 1)) rest\n      | none =>\n        if isCloser c then\n          match stack with\n          | (top, _) :: below => if top == c then go below (depth - 1) best rest else .wrongCloser pos\n          | [] => .wrongCloser pos\n        else go stack depth best rest\n"
+  ]
+}

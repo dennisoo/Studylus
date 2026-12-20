@@ -1,0 +1,2 @@
+function receiptDrops(orders, visits) {
+}

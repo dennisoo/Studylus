@@ -1,0 +1,40 @@
+{
+  "id": "advanced/ml-classification",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "prerequisites": [
+    "advanced/ml-regression",
+    "maths/distance-similarity",
+    "maths/change-gradient"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Classification: predict a group",
+      "summary": "Train a model that puts new things into groups: nearest neighbours, a straight boundary, and how to tell whether the answers are good."
+    }
+  },
+  "understand": [
+    "01-understand",
+    "02-boundary"
+  ],
+  "predict": [
+    "02a-predict-neighbours",
+    "02b-predict-confusion"
+  ],
+  "write": [
+    "03-nearest-label",
+    "04-knn-predict",
+    "05-fix-recall"
+  ],
+  "prove": [
+    "06-exam-confusion",
+    "07-exam-perceptron"
+  ]
+}

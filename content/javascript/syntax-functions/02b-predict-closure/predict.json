@@ -1,0 +1,24 @@
+{
+  "id": "javascript/syntax-functions/02b-predict-closure",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures"
+  ],
+  "expectedOutput": "1 2 11\n",
+  "i18n": {
+    "en": {
+      "title": "Independent closure counters",
+      "explanation": "Each call to `makeCounter` creates its own independent `count` binding, so advancing `a` does not affect `b`."
+    }
+  }
+}

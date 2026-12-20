@@ -1,0 +1,86 @@
+{
+  "id": "python/kl-datetime/04-to-iso",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/datetime.html#strftime-and-strptime-behavior"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dates & times",
+      "title": "From a German date to ISO"
+    }
+  },
+  "examples": [
+    {
+      "expression": "to_iso('24.12.2026 18:30')",
+      "expected": "'2026-12-24T18:30:00'"
+    },
+    {
+      "expression": "to_iso('03.04.2026 09:05')",
+      "expected": "'2026-04-03T09:05:00'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"24.12.2026 18:30\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Month and day are swapped",
+      "code": "from datetime import datetime\n\n\ndef to_iso(text):\n    return datetime.strptime(text, \"%m.%d.%Y %H:%M\").isoformat()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This pattern expects the month first.",
+            "why": "`03.04.2026` then becomes March 4 instead of April 3. With `24.12.2026` there is an error, because there is no month 24.",
+            "hints": [
+              "Which part comes first in the text?",
+              "`%d` is the day and `%m` is the month.",
+              "Use `\"%d.%m.%Y %H:%M\"`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "%I instead of %H",
+      "code": "from datetime import datetime\n\n\ndef to_iso(text):\n    return datetime.strptime(text, \"%d.%m.%Y %I:%M\").isoformat()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`%I` is the hour on a 12-hour clock, from 1 to 12.",
+            "why": "`18` and `00` do not exist there, so `strptime` raises a `ValueError`.",
+            "hints": [
+              "Which hours can appear in the text?",
+              "You need the code for the 24-hour clock.",
+              "Use `%H` instead of `%I`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from datetime import datetime\n\n\ndef to_iso(text):\n    moment = datetime.strptime(text, \"%d.%m.%Y %H:%M\")\n    return moment.strftime(\"%Y-%m-%dT%H:%M:%S\")\n",
+    "def to_iso(text):\n    date, time = text.split()\n    day, month, year = date.split(\".\")\n    return f\"{year}-{month}-{day}T{time}:00\"\n"
+  ]
+}

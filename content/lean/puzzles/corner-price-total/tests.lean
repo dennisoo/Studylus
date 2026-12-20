@@ -1,0 +1,6 @@
+#eval Studylus.check "cornerQuote 3 8 1 4 2" (cornerQuote 3 8 1 4 2) (some (1, 7))
+#eval Studylus.check "cornerQuote 9 3 4 1 1" (cornerQuote 9 3 4 1 1) (some (2, 7))
+#eval Studylus.check "cornerQuote 3 2 4 3 2" (cornerQuote 3 2 4 3 2) (some (1, 6))
+#eval Studylus.check "cornerQuote 1 1 8 7 1" (cornerQuote 1 1 8 7 1) (none)
+#eval Studylus.check "cornerQuote 2 4 4 3 1" (cornerQuote 2 4 4 3 1) (some (2, 8))
+#eval Studylus.check "cornerQuote 0 0 0 0 0" (cornerQuote 0 0 0 0 0) (some (1, 0))

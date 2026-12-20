@@ -1,0 +1,30 @@
+{
+  "id": "python/kl-collections/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/collections.html",
+    "https://docs.python.org/3/library/itertools.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Counter, defaultdict, deque, and itertools",
+      "term": "Specialized containers",
+      "termSummary": "`Counter` tallies hashable items (returning `0` for unseen keys), `defaultdict` builds missing values automatically on lookup, `deque(maxlen=n)` keeps a bounded double-ended queue, and `itertools.groupby` groups consecutive items with the same key.",
+      "tryPrompt": "Change `deque(maxlen=2)` to `deque(maxlen=3)` and step through to see how the bounded queue keeps the newest items.",
+      "stepNotes": {
+        "1": "Import `Counter`, `defaultdict`, and `deque` from the standard library `collections` module.",
+        "3": "Create a small list of language tags with repeats.",
+        "4": "`Counter(words)` counts each tag in one pass.",
+        "5": "`defaultdict(list)` prepares a dictionary whose missing keys default to fresh empty lists.",
+        "7": "Appending to `by_len[len(word)]` automatically creates the list on first access.",
+        "8": "`deque(maxlen=2)` creates a queue that holds at most two items.",
+        "10": "Appending `'c'` automatically drops the oldest item (`'a'`).",
+        "11": "Looking up `'missing'` in `Counter` returns `0` without inserting `'missing'` into `counts`."
+      }
+    }
+  }
+}

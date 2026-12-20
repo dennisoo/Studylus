@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/corner-sample-total",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#enumerate",
+    "https://docs.python.org/3.14/library/stdtypes.html#dict"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Weighted corner stamps"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stamps([[1, 2], [3, 4]])",
+      "expected": "29"
+    },
+    {
+      "expression": "stamps([[2]])",
+      "expected": "8"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "list[list[int]]",
+      "example": "[[1, 2], [3, 4]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the lightest stamp",
+      "code": "def stamps(grid):\n    if not grid or not grid[0]:\n        return 0\n    bottom, right = len(grid) - 1, len(grid[0]) - 1\n    sites = [(0, 0), (0, right), (bottom, right), (bottom, 0)]\n    weights = {site: weight for weight, site in reversed(list(enumerate(sites, 1)))}\n    return sum(grid[r][c] * weight for (r, c), weight in weights.items())\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A shared corner can get too little weight.",
+            "why": "Later entries replace earlier entries at the same coordinate.",
+            "hints": [
+              "Check a single cell.",
+              "Which entry for a repeated position survives?",
+              "Visit weights so the largest is the one kept."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stamps(grid):\n    if not grid or not grid[0]:\n        return 0\n    if len(grid[0]) == 1:\n        return 4 * grid[-1][0] + (2 * grid[0][0] if len(grid) > 1 else 0)\n    total = 4 * grid[-1][0] + 3 * grid[-1][-1]\n    if len(grid) > 1:\n        total += grid[0][0] + 2 * grid[0][-1]\n    return total\n",
+    "def stamps(grid):\n    if not grid or not grid[0]:\n        return 0\n    stamped = set()\n    total = 0\n    points = [(-1, 0), (-1, -1), (0, -1), (0, 0)]\n    for index, (r, c) in enumerate(points):\n        site = r % len(grid), c % len(grid[0])\n        if site not in stamped:\n            total += (4 - index) * grid[r][c]\n            stamped.add(site)\n    return total\n"
+  ]
+}

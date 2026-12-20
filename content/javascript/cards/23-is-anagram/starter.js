@@ -1,0 +1,2 @@
+function isAnagram(a, b) {
+}

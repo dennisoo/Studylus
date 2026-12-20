@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/rebuilt-reserve-shelves",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#sum"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Settings for blank runs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_shelf_fill_cost([0, -1, 10])",
+      "expected": "10"
+    },
+    {
+      "expression": "min_shelf_fill_cost([0, -1, 0, 10, -1, 10])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "readings",
+      "type": "list[int]",
+      "example": "[0, -1, 10]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Prices each run separately",
+      "code": "def run_costs(readings):\n    boundaries = []\n    left = None\n    in_run = False\n    for value in readings:\n        if value == -1:\n            in_run = True\n        else:\n            if in_run:\n                boundaries.append([value] if left is None else [left, value])\n                in_run = False\n            left = value\n    if in_run:\n        boundaries.append([] if left is None else [left])\n    return [(sum(group), 10 * len(group) - sum(group)) for group in boundaries]\n\n\ndef min_shelf_fill_cost(readings):\n    return sum(min(low, high) for low, high in run_costs(readings))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 19,
+        "i18n": {
+          "en": {
+            "what": "Changing the fill between runs can cost more than this returns.",
+            "why": "The cost includes boundaries but not switches.",
+            "hints": [
+              "Try two blank runs with very different neighboring readings.",
+              "Which additional cost depends on the choice made for the previous run?",
+              "For each fill value, remember the cheapest total ending with that value."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def min_shelf_fill_cost(readings):\n    from heapq import heappop, heappush\n    from itertools import groupby\n\n    groups = [list(group) for _, group in groupby(readings, key=lambda val: val == -1)]\n    costs = []\n    for i, group in enumerate(groups):\n        if group[0] != -1:\n            continue\n        edges = []\n        if i:\n            edges.append(groups[i - 1][-1])\n        if i + 1 < len(groups):\n            edges.append(groups[i + 1][0])\n        costs.append([sum(abs(fill - edge) for edge in edges) for fill in (0, 10)])\n\n    queue = [(0, 0, 0), (0, 0, 1)]\n    visited = set()\n    while queue:\n        price, i, previous = heappop(queue)\n        if i == len(costs):\n            return price\n        if (i, previous) in visited:\n            continue\n        visited.add((i, previous))\n        for choice, joining in enumerate(costs[i]):\n            total = price + joining + 2 * (choice != previous)\n            heappush(queue, (total, i + 1, choice))\n    return 0\n",
+    "def run_costs(readings):\n    boundaries = []\n    left = None\n    in_run = False\n    for value in readings:\n        if value == -1:\n            in_run = True\n        else:\n            if in_run:\n                boundaries.append([value] if left is None else [left, value])\n                in_run = False\n            left = value\n    if in_run:\n        boundaries.append([] if left is None else [left])\n    return [(sum(group), 10 * len(group) - sum(group)) for group in boundaries]\n\n\ndef min_shelf_fill_cost(readings):\n    prefix_low = prefix_high = 0\n    best_low_start = best_high_start = 0\n    finish_low = finish_high = 0\n    for low_cost, high_cost in run_costs(readings):\n        best_low_start = min(best_low_start, finish_high + 2 - prefix_low)\n        best_high_start = min(best_high_start, finish_low + 2 - prefix_high)\n        prefix_low += low_cost\n        prefix_high += high_cost\n        finish_low = prefix_low + best_low_start\n        finish_high = prefix_high + best_high_start\n    return min(finish_low, finish_high)\n"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-interpreter/03-functions-and-closures",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Functions and closures",
+      "term": "Closure",
+      "termSummary": "A closure is a function value together with the environment of the place where it was written. Calling it runs its body in that environment plus the parameter, which gives static scope. The body is not part of the call expression, so the interpreter needs fuel to be sure that it stops.",
+      "tryPrompt": "At the bottom of the editor, add `#eval eval false 3 [] omega` and `#eval eval false 50 [] (.num 7)`. Find the smallest fuel for which `eval false n [] (.add (.num 1) (.num 2))` gives a result, and explain why it is more than 1.",
+      "stepNotes": {},
+      "simplified": "The fuel limits the depth of nested evaluation, not the total work: every call passes its fuel minus one to the parts. `deriving Repr` works for `Value` because Lean handles a type that contains a list of itself."
+    }
+  }
+}

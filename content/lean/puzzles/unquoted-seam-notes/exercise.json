@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/unquoted-seam-notes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Balanced seam"
+    }
+  },
+  "examples": [
+    {
+      "expression": "seamAt \"a|bb|c\"",
+      "expected": "some 1"
+    },
+    {
+      "expression": "seamAt \"\\\"a|b\\\"|c\"",
+      "expected": "some 5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Later equal seams replace earlier ones",
+      "code": "def seamAt (text : String) : Option Nat :=\n  let n := text.length\n  let rec scan (i : Nat) (quoted : Bool) (best : Option (Nat × Nat)) :\n      List Char -> Option Nat\n    | [] => best.map Prod.snd\n    | c :: tail =>\n      let right := n - i - 1\n      let gap := (right - i) + (i - right)\n      let next := if c == '|' && !quoted && best.all (fun b => gap <= b.1)\n        then some (gap, i) else best\n      scan (i+1) (if c == '\"' then !quoted else quoted) next tail\n  scan 0 false none text.toList",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The later bar wins a tie.",
+            "why": "An equally good new position cannot improve an earlier answer.",
+            "hints": [
+              "Compare two neighboring bars in even-length text.",
+              "Which candidate was seen first?",
+              "Replace an existing seam only for a smaller difference."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def seamAt (text : String) : Option Nat :=\n  let chunks := text.splitOn \"\\\"\"\n  let found := chunks.zipIdx.foldl (fun (s : Nat × List (Nat × Nat)) entry =>\n    let piece := entry.1\n    let bars := if entry.2 % 2 == 0 then piece.toList.zipIdx.filterMap (fun p =>\n      let i := s.1 + p.2\n      let right := text.length - i - 1\n      if p.1 == '|' then some (max i right - min i right, i) else none) else []\n    (s.1 + piece.length + 1, s.2 ++ bars)) (0, [])\n  (found.2.mergeSort (fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 <= b.2))).head?.map Prod.snd",
+    "def seamAt (text : String) : Option Nat :=\n  let cs := text.toList\n  let order := (List.range cs.length).mergeSort fun i j =>\n    let score := fun k => max k (cs.length - k - 1)\n    if score i == score j then i <= j else score i < score j\n  order.find? fun i =>\n    cs[i]? == some '|' && ((cs.take i).filter (· == '\"')).length % 2 == 0"
+  ]
+}

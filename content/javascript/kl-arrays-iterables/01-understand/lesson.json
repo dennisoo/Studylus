@@ -1,0 +1,29 @@
+{
+  "id": "javascript/kl-arrays-iterables/01-understand",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Composing Array transforms",
+      "term": "Pure array pipelines",
+      "termSummary": "`filter`, `map`, `flatMap`, and `reduce` build new values without mutating the input array, while `some` and `every` short-circuit on predicate checks.",
+      "tryPrompt": "Change `n > 1` on line 2 to `n >= 1` and step through to watch `kept` and `total` change.",
+      "stepNotes": {
+        "1": "Start with an array of integers.",
+        "2": "`filter` keeps only numbers strictly greater than `1`.",
+        "3": "`map` squares each kept number into a new array.",
+        "4": "`reduce` sums the squared values starting from `0`.",
+        "5": "Print the intermediate arrays and final total."
+      }
+    }
+  }
+}

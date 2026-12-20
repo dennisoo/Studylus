@@ -1,0 +1,6 @@
+#eval Studylus.check "deliverySides [(4,9,0),(4,5,3)] [(4,5,1)] [(4,6,0)] 0" (deliverySides [(4,9,0),(4,5,3)] [(4,5,1)] [(4,6,0)] 0) (some (0, 0, 0))
+#eval Studylus.check "deliverySides [(4,9,0),(6,5,3)] [(3,9,1),(6,5,1)] [(4,3,0),(6,5,4)] 1" (deliverySides [(4,9,0),(6,5,3)] [(3,9,1),(6,5,1)] [(4,3,0),(6,5,4)] 1) (some (1, 1, 1))
+#eval Studylus.check "deliverySides [] [(1,9,1)] [(1,9,1)] 0" (deliverySides [] [(1,9,1)] [(1,9,1)] 0) (none)
+#eval Studylus.check "deliverySides [(4,9,0)] [(6,9,0)] [(4,8,2)] 1" (deliverySides [(4,9,0)] [(6,9,0)] [(4,8,2)] 1) (none)
+#eval Studylus.check "deliverySides [(4,7,9),(4,7,0)] [(4,6,0),(4,6,0)] [(4,7,0)] 0" (deliverySides [(4,7,9),(4,7,0)] [(4,6,0),(4,6,0)] [(4,7,0)] 0) (some (1,0,0))
+#eval Studylus.check "deliverySides [(4,5,0),(5,5,0)] [(5,5,0),(4,5,0)] [(5,5,0),(4,5,0)] 0" (deliverySides [(4,5,0),(5,5,0)] [(5,5,0),(4,5,0)] [(5,5,0),(4,5,0)] 0) (some (0,1,1))

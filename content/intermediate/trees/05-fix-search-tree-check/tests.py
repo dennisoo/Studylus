@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("is_search_tree(Node(8, Node(3, Node(1), Node(6)), Node(10)))", lambda: mod.is_search_tree(mod.Node(8, mod.Node(3, mod.Node(1), mod.Node(6)), mod.Node(10))), True)
+    case("is_search_tree(Node(8, Node(3, None, Node(10)), Node(12)))", lambda: mod.is_search_tree(mod.Node(8, mod.Node(3, None, mod.Node(10)), mod.Node(12))), False)
+    case("is_search_tree(Node(2, Node(5)))", lambda: mod.is_search_tree(mod.Node(2, mod.Node(5))), False)
+    case("is_search_tree(Node(0, None, Node(-1)))", lambda: mod.is_search_tree(mod.Node(0, None, mod.Node(-1))), False)
+    case("is_search_tree(Node(0, Node(1)))", lambda: mod.is_search_tree(mod.Node(0, mod.Node(1))), False)
+    case("is_search_tree(None)", lambda: mod.is_search_tree(None), True)
+    case("is_search_tree(Node(8, Node(3), Node(10, Node(6))))", lambda: mod.is_search_tree(mod.Node(8, mod.Node(3), mod.Node(10, mod.Node(6)))), False)
+    case("is_search_tree(Node(5, Node(5)))", lambda: mod.is_search_tree(mod.Node(5, mod.Node(5))), False)
+    case("is_search_tree(Node(8, Node(3, None, Node(6, Node(4))), Node(10)))", lambda: mod.is_search_tree(mod.Node(8, mod.Node(3, None, mod.Node(6, mod.Node(4))), mod.Node(10))), True)

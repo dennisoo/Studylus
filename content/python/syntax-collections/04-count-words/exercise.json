@@ -1,0 +1,56 @@
+{
+  "id": "python/syntax-collections/04-count-words",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections, slicing & comprehensions",
+      "title": "Word frequency dictionary"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_words(['go', 'py', 'go'])",
+      "expected": "{'go': 2, 'py': 1}"
+    },
+    {
+      "expression": "count_words([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "list[str]",
+      "example": "[\"go\", \"py\", \"go\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reading counts[word] before initializing key",
+      "code": "def count_words(words):\n    counts = {}\n    for word in words:\n        counts[word] = counts[word] + 1\n    return counts",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_words(words):\n    counts = {}\n    for word in words:\n        if word in counts:\n            counts[word] += 1\n        else:\n            counts[word] = 1\n    return counts",
+    "def count_words(words):\n    from collections import Counter\n    return dict(Counter(words))"
+  ]
+}

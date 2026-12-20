@@ -1,0 +1,105 @@
+{
+  "id": "lean/fp-accumulators/06a-fix-digits",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#well-founded-recursion",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "i18n": {
+    "en": {
+      "topic": "Accumulators: recursion that does not pile up",
+      "title": "Fix the order of the digits"
+    }
+  },
+  "examples": [
+    {
+      "expression": "digits 1234",
+      "expected": "[1, 2, 3, 4]"
+    },
+    {
+      "expression": "digits 0",
+      "expected": "[0]"
+    },
+    {
+      "expression": "digits 1203",
+      "expected": "[1, 2, 0, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Digits are put at the end",
+      "code": "def digitsGo (acc : List Nat) (n : Nat) : List Nat :=\n  if n < 10 then acc ++ [n]\n  else digitsGo (acc ++ [n % 10]) (n / 10)\ntermination_by n\n\ndef digits (n : Nat) : List Nat :=\n  digitsGo [] n\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This puts every new digit at the **end** of the accumulator, so the digits come out in the wrong order: the last digit first.",
+            "why": "The first digit that is found is the last digit of the number. If every new digit goes behind the earlier ones, the list starts with the last digit. The digits found later are the ones further left in the number, so they have to go in front.",
+            "hints": [
+              "What does `digits 1234` give? Compare it with `[1, 2, 3, 4]`.",
+              "The first digit the function finds is `4`, the last digit of the number. Should it end up at the front or at the back of the result, and where is it put now?",
+              "Put each new digit in front of the accumulator with `::`, in both places where a digit is added."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The base case drops the last number",
+      "code": "def digitsGo (acc : List Nat) (n : Nat) : List Nat :=\n  if n < 10 then acc\n  else digitsGo (n % 10 :: acc) (n / 10)\ntermination_by n\n\ndef digits (n : Nat) : List Nat :=\n  digitsGo [] n\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This returns the accumulator and forgets the number `n` that is left, which is the first digit.",
+            "why": "When `n < 10` the number has one digit left, and that digit is `n` itself. It still has to be added to the list.",
+            "hints": [
+              "What does `digits 7` give? It should be `[7]`.",
+              "In the base case, what happens to the value of `n`?",
+              "Return `n :: acc` in the base case."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Zero as the stop value",
+      "code": "def digitsGo (acc : List Nat) (n : Nat) : List Nat :=\n  if n = 0 then acc\n  else digitsGo (n % 10 :: acc) (n / 10)\ntermination_by n\n\ndef digits (n : Nat) : List Nat :=\n  digitsGo [] n\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This stops at `0` and returns `acc`, so `digits 0` has no digits at all: `[]` instead of `[0]`.",
+            "why": "The number `0` has one digit, `0`. Stopping when `n` is `0` is right for the numbers on the way down, but not for the start value `0` itself.",
+            "hints": [
+              "Which input shows the difference to the expected result? Try the smallest number.",
+              "What does `digits 0` give, and what should it give?",
+              "Stop when `n < 10` and put `n` in front of the accumulator."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def digitsGo (acc : List Nat) (n : Nat) : List Nat :=\n  if n < 10 then n :: acc\n  else digitsGo ([n % 10] ++ acc) (n / 10)\ntermination_by n\n\ndef digits (n : Nat) : List Nat :=\n  digitsGo [] n",
+    "def digits (n : Nat) : List Nat :=\n  (toString n).toList.map (fun c => c.toNat - 48)",
+    "def digits (n : Nat) : List Nat :=\n  if n < 10 then [n]\n  else digits (n / 10) ++ [n % 10]\ntermination_by n"
+  ]
+}

@@ -1,0 +1,7 @@
+#eval Studylus.check "gaugeMarks (-12) 12 0" (gaugeMarks (-12) 12 0) (3)
+#eval Studylus.check "gaugeMarks (-12) 12 2" (gaugeMarks (-12) 12 2) (4)
+#eval Studylus.check "gaugeMarks (-9) (-1) 0" (gaugeMarks (-9) (-1) 0) (0)
+#eval Studylus.check "gaugeMarks 0 0 0" (gaugeMarks 0 0 0) (1)
+#eval Studylus.check "gaugeMarks 2 1 1" (gaugeMarks 2 1 1) (0)
+#eval Studylus.check "gaugeMarks 9 20 9" (gaugeMarks 9 20 9) (2)
+#eval Studylus.check "gaugeMarks (-20) 0 0" (gaugeMarks (-20) 0 0) (3)

@@ -1,0 +1,1 @@
+`oddHooks(cups)` takes a list of integer cup readings. Keep every reading at an even zero-based index. Negate a reading at an odd index only if the reading immediately before it is negative. Return all readings in their original order. Negating zero keeps zero.

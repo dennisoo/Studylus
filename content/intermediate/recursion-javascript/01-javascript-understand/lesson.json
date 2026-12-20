@@ -1,0 +1,38 @@
+{
+  "id": "intermediate/recursion-javascript/01-javascript-understand",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor",
+    "https://developer.mozilla.org/en-US/docs/Glossary/Truthy"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Recursion in JavaScript",
+      "term": "Local scope per call and stack overflow",
+      "termSummary": "Each recursive call has its own parameters and local variables, and returns `undefined` if a branch forgets `return`. When calls pile up without reaching a base case, the engine stops with a stack overflow error.",
+      "tryPrompt": "Add a line `console.log(sumDigits(904));` at the bottom and click Show steps to trace how each digit is split off.",
+      "stepNotes": {
+        "1": "Define `sumDigits`. Its body does not run yet.",
+        "2": "Check the base case: a number below 10 is already its own digit sum.",
+        "3": "Return `n` directly, without another call.",
+        "5": "Read the last digit with `n % 10`.",
+        "6": "Remove the last digit and wait here while a new call sums the remaining digits.",
+        "7": "Add `rest` and `last` and return the sum to the waiting caller.",
+        "10": "Call `sumDigits(472)` and print the result."
+      }
+    }
+  }
+}

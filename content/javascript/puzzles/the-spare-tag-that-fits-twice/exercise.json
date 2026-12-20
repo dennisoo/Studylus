@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/the-spare-tag-that-fits-twice",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "The spare tag that fits twice"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spareTag([\"a\", \"b\", \"a\", \"c\", \"b\"], \"a\", 2)",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "spareTag([\"a\", \"b\", \"c\"], \"a\", 1)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "tags",
+      "type": "string[]",
+      "example": "[\"a\", \"b\", \"a\", \"c\", \"b\"]"
+    },
+    {
+      "name": "needed",
+      "type": "string",
+      "example": "\"a\""
+    },
+    {
+      "name": "required",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Removes a tag that appears only once",
+      "code": "function spareTag(tags, needed, required) {\n  for (const i of tags.keys()) {\n    const shorter = tags.slice(0, i).concat(tags.slice(i + 1));\n    for (let cut = 1; cut < shorter.length; cut += 1) {\n      const leftCount = shorter.slice(0, cut).filter(tag => tag === needed).length;\n      const rightKinds = new Set(shorter.slice(cut)).size;\n      if (leftCount === 1 && rightKinds >= required) {\n        return [i, cut];\n      }\n    }\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Removes a unique tag that only appears once in the original list.",
+            "why": "The loop tries every index without verifying that the tag value occurs at least twice.",
+            "hints": [
+              "Try three distinct tags whose remaining pieces would otherwise qualify.",
+              "A removable tag must have another occurrence in the original list.",
+              "Check the tag’s original frequency before trying its removal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function spareTag(tags, needed, required) {\n  const count = new Map();\n  tags.forEach(t => count.set(t, (count.get(t) ?? 0) + 1));\n  for (const [i, tag] of tags.entries()) {\n    if (count.get(tag) === 1) {\n      continue;\n    }\n    const remainder = [...tags.keys()].filter(n => n !== i).map(n => tags[n]);\n    const kinds = new Set();\n    const right = Array(remainder.length).fill(0);\n    for (let j = remainder.length - 1; j >= 0; j -= 1) {\n      kinds.add(remainder[j]);\n      right[j] = kinds.size;\n    }\n    let left = 0;\n    for (let j = 0; j + 1 < remainder.length; j += 1) {\n      left += Number(remainder[j] === needed);\n      if (left === 1 && right[j + 1] >= required) {\n        return [i, j + 1];\n      }\n    }\n  }\n  return [];\n}\n",
+    "function spareTag(tags, needed, required) {\n  const copies = new Map();\n  tags.forEach(v => copies.set(v, (copies.get(v) ?? 0) + 1));\n  const right = new Map(copies);\n  let countLeft = 0;\n  let best = [];\n  for (let cut = 1; cut < tags.length; cut += 1) {\n    const moved = tags[cut - 1];\n    countLeft += Number(moved === needed);\n    const n = right.get(moved) - 1;\n    if (n === 0) {\n      right.delete(moved);\n    } else {\n      right.set(moved, n);\n    }\n    for (const [i, tag] of tags.entries()) {\n      if (copies.get(tag) < 2) {\n        continue;\n      }\n      const removedLeft = i < cut;\n      const boundary = cut - Number(removedLeft);\n      const left = countLeft - Number(removedLeft && tag === needed);\n      const kinds = right.size - Number(!removedLeft && right.get(tag) === 1);\n      if (boundary > 0 && boundary < tags.length - 1 && left === 1 && kinds >= required &&\n        (!best.length || i < best[0] || (i === best[0] && boundary < best[1]))) {\n        best = [i, boundary];\n      }\n    }\n  }\n  return best;\n}\n"
+  ]
+}

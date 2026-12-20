@@ -1,0 +1,1 @@
+`lockedOrder cards` returns the labels after reordering cards. Each card gives a label, a signed priority, and a lock flag. Locked cards stay at their original indices. Fill the unoccupied slots with unlocked cards in increasing priority order. When priorities tie, put the earlier original card first.

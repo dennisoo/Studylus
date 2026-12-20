@@ -1,0 +1,35 @@
+{
+  "id": "lean/fp-getting-started",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Getting started: values, types and functions",
+      "summary": "Learn what functional programming is, then write your first Lean functions with types, if/else and strings."
+    }
+  },
+  "understand": [
+    "01-what-is-fp",
+    "02-types-and-functions"
+  ],
+  "predict": [
+    "02a-predict-nat-subtraction",
+    "02b-predict-application"
+  ],
+  "write": [
+    "03-sign-label",
+    "04-label-text",
+    "05-fix-overdue",
+    "05b-leap-year",
+    "05c-clock-label",
+    "05d-parking-fee"
+  ],
+  "prove": [
+    "06-exam-ticket-price",
+    "07-exam-may-rent",
+    "08-exam-thermostat"
+  ]
+}

@@ -1,0 +1,7 @@
+#eval Studylus.check "seamWalk [\"ab\", \"bc\", \"cd\"]" (seamWalk ["ab", "bc", "cd"]) (3)
+#eval Studylus.check "seamWalk [\"ab\", \"bb\", \"bc\", \"cd\"]" (seamWalk ["ab", "bb", "bc", "cd"]) (3)
+#eval Studylus.check "seamWalk []" (seamWalk []) (0)
+#eval Studylus.check "seamWalk [\"a\", \"a\", \"aa\", \"ab\", \"bc\"]" (seamWalk ["a", "a", "aa", "ab", "bc"]) (3)
+#eval Studylus.check "seamWalk [\"ab\", \"\", \"bd\"]" (seamWalk ["ab", "", "bd"]) (1)
+#eval Studylus.check "seamWalk [\"xa\", \"ab\", \"bc\", \"cz\", \"za\"]" (seamWalk ["xa", "ab", "bc", "cz", "za"]) (5)
+#eval Studylus.check "seamWalk [\"\"]" (seamWalk [""]) (1)

@@ -1,0 +1,24 @@
+{
+  "id": "lean/fp-concurrency/01-pure-tasks",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Tasks: calculate at the same time",
+      "term": "task",
+      "termSummary": "A `Task α` is a value of type `α` that is being calculated, possibly on another thread. `Task.spawn (fun _ => e)` starts the calculation at once, and `t.get` waits for the result. Start all tasks first and wait for them afterwards. A pure function gives the same result in a task as without one, so tasks change the running time of a pure program but never its answer.",
+      "tryPrompt": "In the demo, add a third task for `fib 22` and put its result into the list. Then change `task.get` so that it is called inside the first `map`. The output stays the same. Why is that version not faster than one without tasks?",
+      "stepNotes": {},
+      "simplified": "Threads, cores and the thread pool are described only as far as needed to use tasks. Priorities are left out here; lesson 3 uses one of them."
+    }
+  }
+}

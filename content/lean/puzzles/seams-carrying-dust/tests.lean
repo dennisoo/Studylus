@@ -1,0 +1,5 @@
+#eval Studylus.check "dustSeams [[some 1,some 1,none,some 2],[some 2,some 2,some 9,some 3]]" (dustSeams [[some 1,some 1,none,some 2],[some 2,some 2,some 9,some 3]]) ([1])
+#eval Studylus.check "dustSeams [[some 1],[some 2],[some 2],[]]" (dustSeams [[some 1],[some 2],[some 2],[]]) ([1, 0, 0])
+#eval Studylus.check "dustSeams []" (dustSeams []) ([])
+#eval Studylus.check "dustSeams [[some 0,some 0,some 0,some 0],[some 7,some 3,some 9]]" (dustSeams [[some 0,some 0,some 0,some 0],[some 7,some 3,some 9]]) ([3])
+#eval Studylus.check "dustSeams [[some 0,some 0,some 0],[some 4,some 4,some 0]]" (dustSeams [[some 0,some 0,some 0],[some 4,some 4,some 0]]) ([0])

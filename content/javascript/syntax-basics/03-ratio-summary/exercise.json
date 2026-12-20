@@ -1,0 +1,79 @@
+{
+  "id": "javascript/syntax-basics/03-ratio-summary",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/trunc"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Integer quotient and remainder"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ratioSummary(7, 2)",
+      "expected": "\"3 (rem 1)\""
+    },
+    {
+      "expression": "ratioSummary(-7, 2)",
+      "expected": "\"-3 (rem -1)\""
+    },
+    {
+      "expression": "ratioSummary(5, 0)",
+      "expected": "\"undefined\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "number",
+      "example": "7"
+    },
+    {
+      "name": "b",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting Math.trunc leaves decimals like 3.5",
+      "code": "function ratioSummary(a, b) {\n  if (b === 0) {\n    return \"undefined\";\n  }\n  return `${a / b} (rem ${a % b})`;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This uses `a / b` directly without truncating to an integer.",
+            "why": "In JavaScript, `/` always performs floating-point division (`7 / 2 === 3.5`).",
+            "hints": [
+              "What does `7 / 2` evaluate to in JavaScript?",
+              "Wrap `a / b` in a function that drops the decimal part toward zero.",
+              "Use `Math.trunc(a / b)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function ratioSummary(a, b) {\n  if (b === 0) return \"undefined\";\n  const q = Math.trunc(a / b);\n  const r = a % b;\n  return `${q} (rem ${r})`;\n}",
+    "function ratioSummary(a, b) {\n  return b === 0 ? \"undefined\" : `${Math.trunc(a / b)} (rem ${a % b})`;\n}"
+  ]
+}

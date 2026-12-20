@@ -1,0 +1,91 @@
+{
+  "id": "intermediate/trees-javascript/06-exam-level-order",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarytree.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Trees",
+      "title": "Level by level"
+    }
+  },
+  "examples": [
+    {
+      "expression": "levelOrder(new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10)))",
+      "expected": "[8, 3, 10, 1, 6]"
+    },
+    {
+      "expression": "levelOrder(null)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "root",
+      "type": "{ value: number; left: object | null; right: object | null } | null",
+      "example": "new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10))"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Takes the newest node first",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction levelOrder(root) {\n  const values = [];\n  const waiting = [root];\n  while (waiting.length > 0) {\n    const node = waiting.pop();\n    if (node === null) {\n      continue;\n    }\n    values.push(node.value);\n    waiting.push(node.left, node.right);\n  }\n  return values;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This takes the node that was added last, so the walk goes down one branch first.",
+            "why": "Level by level means that nodes found earlier are visited earlier. That needs a queue, not a stack.",
+            "hints": [
+              "Trace the first example. Which node should come right after the root?",
+              "From which end do you take the next node, and to which end do you add children?",
+              "Use `waiting.shift()`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Walks depth first",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction levelOrder(root) {\n  if (root === null) {\n    return [];\n  }\n  return [root.value, ...levelOrder(root.left), ...levelOrder(root.right)];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "The whole left subtree is listed before the right child is visited.",
+            "why": "Recursion goes into depth first. The values on one level have to come together, even if they are in different subtrees.",
+            "hints": [
+              "Trace the first example. When is `10` listed, and when should it be?",
+              "Which nodes do you have to remember while you go through one level?",
+              "Use a queue: take a node from the front and add its children at the back."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction levelOrder(root) {\n  const values = [];\n  let level = root === null ? [] : [root];\n  while (level.length > 0) {\n    values.push(...level.map((node) => node.value));\n    level = level.flatMap((node) => [node.left, node.right]).filter((child) => child !== null);\n  }\n  return values;\n}\n",
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction levelOrder(root) {\n  const nodes = root === null ? [] : [root];\n  for (const node of nodes) {\n    if (node.left !== null) {\n      nodes.push(node.left);\n    }\n    if (node.right !== null) {\n      nodes.push(node.right);\n    }\n  }\n  return nodes.map((node) => node.value);\n}\n"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/two-stamps-in-view",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Two stamps in view"
+    }
+  },
+  "examples": [
+    {
+      "expression": "firstLabel [\"a\", \"aba\", \"aa\"] 'a' 'a'",
+      "expected": "some 1"
+    },
+    {
+      "expression": "firstLabel [\"ax\", \"ba\", \"ab\"] 'a' 'b'",
+      "expected": "some 2"
+    },
+    {
+      "expression": "firstLabel [\"\", \"b\"] 'a' 'b'",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a single mark in both positions",
+      "code": "def firstLabel (labels : List String) (opening closing : Char) : Option Nat :=\n  let rec scan (rest : List String) (index : Nat) : Option Nat :=\n    match rest with\n    | [] => none\n    | label :: tail =>\n      let chars := label.toList\n      if chars.length ≥ 1 && chars.head? == some opening && chars.getLast? == some closing then\n        some index\n      else scan tail (index + 1)\n  scan labels 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Accepts a single mark in both positions.",
+            "why": "A length check of one lets a single character occupy both mark positions.",
+            "hints": [
+              "Try identical opening and closing marks on a one-character label.",
+              "Can one position meet both conditions?",
+              "Reject labels that cannot supply two distinct positions."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def firstLabel (labels : List String) (opening closing : Char) : Option Nat :=\n  let rec reachesEnd : List Char → Bool\n    | [] => false\n    | [char] => char == closing\n    | _ :: next :: rest => reachesEnd (next :: rest)\n  (labels.zipIdx).findSome? fun (label, i) =>\n    match label.toList with\n    | first :: rest =>\n      if first == opening && reachesEnd rest then some i else none\n    | [] => none\n",
+    "def firstLabel (labels : List String) (opening closing : Char) : Option Nat :=\n  let starts := labels.zipIdx.filter (fun (label, _) =>\n      label.toList.head? == some opening)\n  let ends := labels.zipIdx.filter (fun (label, _) =>\n      label.toList.reverse.head? == some closing && label.toList.length > 1)\n  ((starts.map Prod.snd).filter (fun i => (ends.map Prod.snd).contains i)).head?\n"
+  ]
+}

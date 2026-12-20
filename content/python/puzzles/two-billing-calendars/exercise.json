@@ -1,0 +1,80 @@
+{
+  "id": "python/puzzles/two-billing-calendars",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/math.html#math.lcm"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Streak charges on two calendars"
+    }
+  },
+  "examples": [
+    {
+      "expression": "exclusive_streak_charge(6, 3, 2)",
+      "expected": "8"
+    },
+    {
+      "expression": "exclusive_streak_charge(7, 3, 2)",
+      "expected": "10"
+    },
+    {
+      "expression": "exclusive_streak_charge(0, 1, 2)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "days",
+      "type": "int",
+      "example": "6"
+    },
+    {
+      "name": "first_block",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "second_block",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Restarts a streak at a repeating boundary",
+      "code": "def exclusive_streak_charge(days, first_block, second_block):\n    from math import lcm\n\n    period = lcm(2 * first_block, 3 * second_block)\n    states = []\n    for day in range(period):\n        first = (day + 1) // first_block % 2 == 0\n        second = (day - 1) // second_block % 3 < 2\n        states.append(0 if first == second else 1 if first else 2)\n\n    def charge(window):\n        previous = streak = total = 0\n        for state in window:\n            streak = (streak + 1 if state == previous else 1) if state else 0\n            total += streak\n            previous = state\n        return total\n\n    full, tail = divmod(days, period)\n    return full * charge(states) + charge(states[:tail])\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "A long streak can be undercounted when it passes into another repeated cycle.",
+            "why": "The state at the end of one cycle can carry into the next.",
+            "hints": [
+              "Try a streak that covers the last day of one repeating pattern and the first day of the next.",
+              "Does the calendar repetition mean the plan changed on that day?",
+              "Carry the exclusive owner and length from the preceding cycle."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def exclusive_streak_charge(days, first_block, second_block):\n    from math import lcm\n\n    period = lcm(2 * first_block, 3 * second_block)\n    boundaries = {0, period}\n    boundaries.update(range(first_block - 1, period, first_block))\n    boundaries.update(range(1, period, second_block))\n    points = sorted(boundaries)\n    runs = []\n    for start, stop in zip(points, points[1:]):\n        first = (start + 1) % (2 * first_block) < first_block\n        second = (start - 1) % (3 * second_block) < 2 * second_block\n        state = 0 if first == second else 1 if first else 2\n        if runs and runs[-1][0] == state:\n            runs[-1][1] += stop - start\n        else:\n            runs.append([state, stop - start])\n\n    def cost(limit):\n        result = 0\n        for state, length in runs:\n            used = min(limit, length)\n            if state:\n                result += used * (used + 1) // 2\n            limit -= used\n        return result\n\n    full, tail = divmod(days, period)\n    result = full * cost(period) + cost(tail)\n    head, foot = runs[0], runs[-1]\n    if full and head[0] and head[0] == foot[0]:\n        result += foot[1] * ((full - 1) * head[1] + min(tail, head[1]))\n    return result\n",
+    "def exclusive_streak_charge(days, first_block, second_block):\n    from itertools import groupby\n    from math import lcm\n\n    period = lcm(2 * first_block, 3 * second_block)\n    states = []\n    for day in range(period):\n        first_on = (day + 1) % (2 * first_block) < first_block\n        second_on = (day - 1) % (3 * second_block) < 2 * second_block\n        states.append(first_on - second_on)\n    groups = [(state, sum(1 for _ in part)) for state, part in groupby(states)]\n    doubled = []\n    for state, part in groupby(states * 2):\n        length = sum(1 for _ in part)\n        doubled.extend(range(1, length + 1) if state else [0] * length)\n    steady = doubled[period:]\n    rounds, tail = divmod(days, period)\n    lost_prefix = steady[0] - doubled[0]\n    correction = lost_prefix * min(days, groups[0][1])\n    return rounds * sum(steady) + sum(steady[:tail]) - correction\n"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "javascript/cards/10-append-copy",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Non-mutating append"
+    }
+  },
+  "examples": [
+    {
+      "expression": "appendCopy([1, 2], 3)",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "appendCopy([], 'x')",
+      "expected": "[\"x\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "(number | string)[]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "value",
+      "type": "number | string",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Mutating items directly with push()",
+      "code": "function appendCopy(items, value) {\n  items.push(value);\n  return items;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`items.push(value)` mutates the original array passed by the caller.",
+            "why": "The task asks for a new array leaving `items` unchanged.",
+            "hints": [
+              "What happens to `items` outside `appendCopy` if you call `items.push(...)`?",
+              "Create a shallow copy first or combine with spread syntax.",
+              "Return `[...items, value]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function appendCopy(items, value) {\n  return items.concat([value]);\n}",
+    "function appendCopy(items, value) {\n  const copy = items.slice();\n  copy.push(value);\n  return copy;\n}"
+  ]
+}

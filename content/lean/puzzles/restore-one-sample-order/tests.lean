@@ -1,0 +1,7 @@
+#eval Studylus.check "sampleSwap [1,4,2,7] 1 2" (sampleSwap [1,4,2,7] 1 2) (some 1)
+#eval Studylus.check "sampleSwap [1,4,2,7] 1 4" (sampleSwap [1,4,2,7] 1 4) (none)
+#eval Studylus.check "sampleSwap [] 0 0" (sampleSwap [] 0 0) (none)
+#eval Studylus.check "sampleSwap [1,2,2] 2 2" (sampleSwap [1,2,2] 2 2) (none)
+#eval Studylus.check "sampleSwap [2,1] 0 1" (sampleSwap [2,1] 0 1) (some 0)
+#eval Studylus.check "sampleSwap [3,0,1] 2 1" (sampleSwap [3,0,1] 2 1) (none)
+#eval Studylus.check "sampleSwap [2,1,3] 5 1" (sampleSwap [2,1,3] 5 1) (none)

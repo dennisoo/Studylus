@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/nested-poster-registration",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#set-displays"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "One color for all blank ink"
+    }
+  },
+  "examples": [
+    {
+      "expression": "poster_placements('ab/ab', '?/?')",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "poster_placements('ab/ac', '??')",
+      "expected": "[]"
+    },
+    {
+      "expression": "poster_placements('aa/ab', '??')",
+      "expected": "[0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "str",
+      "example": "'ab/ab'"
+    },
+    {
+      "name": "poster",
+      "type": "str",
+      "example": "'?/?'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats each question mark independently",
+      "code": "def poster_placements(board, poster):\n    if not board.partition('/')[0] or not poster.partition('/')[0]:\n        return []\n    board_rows, poster_rows = board.split('/'), poster.split('/')\n    width = len(board_rows[0])\n    return [i * width + j for i in range(len(board_rows) - len(poster_rows) + 1)\n            for j in range(width - len(poster_rows[0]) + 1)\n            if all(value == '?' or value == board_rows[i + r][j + c]\n                   for r, row in enumerate(poster_rows)\n                   for c, value in enumerate(row))]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A placement can fill question marks with different colors.",
+            "why": "The matching test does not enforce one common replacement.",
+            "hints": [
+              "Try two question marks over two different board letters.",
+              "Should those marks be allowed to pick colors independently?",
+              "Remember the first color replacing a question mark and check every later one against it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def poster_placements(board, poster):\n    import re\n\n    if not board.partition('/')[0] or not poster.partition('/')[0]:\n        return []\n    board_rows, poster_rows = board.split('/'), poster.split('/')\n    width, size = len(board_rows[0]), len(poster_rows[0])\n    if size > width or len(poster_rows) > len(board_rows):\n        return []\n    first = True\n    parts = []\n    for row in poster_rows:\n        chunk = []\n        for value in row:\n            if value == '?':\n                chunk.append('([a-z])' if first else r'\\1')\n                first = False\n            else:\n                chunk.append(value)\n        parts.append(''.join(chunk))\n    pattern = re.compile(('.' * (width - size)).join(parts))\n    flat = ''.join(board_rows)\n    return [i * width + j for i in range(len(board_rows) - len(poster_rows) + 1)\n            for j in range(width - size + 1) if pattern.match(flat, i * width + j)]\n",
+    "def poster_placements(board, poster):\n    if not board.partition('/')[0] or not poster.partition('/')[0]:\n        return []\n    board_rows, poster_rows = board.split('/'), poster.split('/')\n    width = len(board_rows[0])\n    possible = {(i, j) for i in range(len(board_rows) - len(poster_rows) + 1)\n                for j in range(width - len(poster_rows[0]) + 1)}\n    positions = {}\n    for i, row in enumerate(board_rows):\n        for j, value in enumerate(row):\n            positions.setdefault(value, set()).add((i, j))\n    wildcards = []\n    for r, row in enumerate(poster_rows):\n        for c, value in enumerate(row):\n            if value == '?':\n                wildcards.append((r, c))\n            else:\n                allowed = {(i - r, j - c) for i, j in positions.get(value, ())}\n                possible.intersection_update(allowed)\n    if wildcards:\n        allowed = set()\n        for cells in positions.values():\n            match = possible.copy()\n            for r, c in wildcards:\n                match.intersection_update((i - r, j - c) for i, j in cells)\n            allowed.update(match)\n        possible = allowed\n    return sorted(i * width + j for i, j in possible)\n"
+  ]
+}

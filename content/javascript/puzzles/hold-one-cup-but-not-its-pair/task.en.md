@@ -1,0 +1,3 @@
+`cupSwap(cups, choices, zeros, pairs)` takes a row of nonnegative cup labels, and possible independent replacements [index,label] in order. A resulting row qualifies if exactly one of these statements is true: it has exactly zeros zero labels; it has exactly pairs adjacent equal pairs. Overlapping pairs count separately. Return the zero-based index of the first qualifying replacement in choices, or -1. Do not keep earlier trial changes; replacing a label by itself is allowed. All indices are valid. Zeros and pairs are nonnegative integers.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

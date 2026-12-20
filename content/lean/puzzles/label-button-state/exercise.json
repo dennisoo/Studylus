@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/label-button-state",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Label button state"
+    }
+  },
+  "examples": [
+    {
+      "expression": "buttonLabel \"A\" [some \"B\", some \"\"]",
+      "expected": "\"B\""
+    },
+    {
+      "expression": "buttonLabel \"\" [some \"a\", none, some \"z\"]",
+      "expected": "\"z\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An empty press clears the label.",
+      "code": "def buttonLabel (home : String) (presses : List (Option String)) : String :=\n  presses.foldl (fun _text press =>\n    match press with\n    | none => home\n    | some \"\" => \"\"\n    | some label => label) home\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "An empty press clears the label.",
+            "why": "An empty string means no action, not an assignment.",
+            "hints": [
+              "Try a nonempty label followed by an empty press.",
+              "Compare a missing value with a present empty string.",
+              "Only one of those presses restores the starting text."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def buttonLabel (home : String) (presses : List (Option String)) : String :=\n  let changes := presses.filterMap (fun p =>\n    match p with\n    | none => some home\n    | some \"\" => none\n    | some label => some label)\n  changes.getLast?.getD home\n",
+    "def buttonLabel (home : String) (presses : List (Option String)) : String :=\n  let rec lastLabel : List (Option String) -> String\n    | [] => home\n    | none :: _ => home\n    | some \"\" :: more => lastLabel more\n    | some label :: _ => label\n  lastLabel presses.reverse\n"
+  ]
+}

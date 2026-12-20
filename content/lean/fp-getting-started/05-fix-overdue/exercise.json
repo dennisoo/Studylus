@@ -1,0 +1,81 @@
+{
+  "id": "lean/fp-getting-started/05-fix-overdue",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Getting started: values, types and functions",
+      "title": "Fix the overdue check"
+    }
+  },
+  "examples": [
+    {
+      "expression": "isOverdue 10 15",
+      "expected": "true"
+    },
+    {
+      "expression": "isOverdue 10 10",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Nat subtraction is never below 0",
+      "code": "def isOverdue (deadline : Nat) (today : Nat) : Bool :=\n  deadline - today < 0",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`deadline - today` is a `Nat`, so it is never below `0`, and `< 0` is always false.",
+            "why": "On `Nat`, a subtraction that would go below zero gives `0`. Nothing can be smaller than `0`, so the check can never be true.",
+            "hints": [
+              "Try `isOverdue 10 15` by hand. What is `10 - 15` on `Nat`?",
+              "Can a `Nat` be less than `0`?",
+              "Compare `deadline` and `today` directly, without subtracting."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The deadline day counts as overdue",
+      "code": "def isOverdue (deadline : Nat) (today : Nat) : Bool :=\n  deadline <= today",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`<=` is also true when the two days are equal, so the deadline day itself is called overdue.",
+            "why": "Overdue means strictly after the deadline. On the deadline day there is still time.",
+            "hints": [
+              "What should `isOverdue 10 10` give?",
+              "Is `10 <= 10` true?",
+              "Use a strict comparison."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def isOverdue (deadline : Nat) (today : Nat) : Bool :=\n  today > deadline",
+    "def isOverdue (deadline : Nat) (today : Nat) : Bool :=\n  today - deadline > 0",
+    "def isOverdue (deadline : Nat) (today : Nat) : Bool :=\n  if deadline < today then true else false"
+  ]
+}

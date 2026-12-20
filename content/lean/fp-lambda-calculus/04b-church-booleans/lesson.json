@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-lambda-calculus/04b-church-booleans",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Church Booleans and pairs",
+      "term": "Church Boolean",
+      "termSummary": "A Church Boolean is a function that chooses: `true` takes its first argument, `false` its second. `if b then x else y` is `b x y`. `not`, `and` and `or` decide what to choose. A pair is a function that gives both parts to the function it receives.",
+      "tryPrompt": "Add `def CBool.xor (a b : CBool) : CBool := fun α t e => a α (b α e t) (b α t e)` and print its table the same way as for `and`. Which line is `true`?",
+      "stepNotes": {},
+      "simplified": "Lean's universe levels are not explained: `CBool` lives in `Type 1`, so it cannot be used as the type argument `α` of another Church Boolean. In pure lambda calculus there is no such limit."
+    }
+  }
+}

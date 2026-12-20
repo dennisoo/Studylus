@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-accumulators/07-write-fast-fib",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Accumulators: recursion that does not pile up",
+      "title": "Fast Fibonacci with two accumulators"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fibLike 2 1 5",
+      "expected": "11"
+    },
+    {
+      "expression": "fib 90",
+      "expected": "2880067194370816120"
+    },
+    {
+      "expression": "fibList 6",
+      "expected": "[0, 1, 1, 2, 3, 5]"
+    },
+    {
+      "expression": "fibList 0",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The neighbours are updated in the wrong order",
+      "code": "-- Step 1\ndef fibLike (a b : Nat) : Nat -> Nat\n  | 0 => a\n  | n + 1 => fibLike (a + b) b n\n\n-- Step 2\ndef fib (n : Nat) : Nat :=\n  fibLike 0 1 n\n\n-- Step 3\ndef fibList (n : Nat) : List Nat :=\n  go [] 0 1 n\nwhere\n  go (acc : List Nat) (a b : Nat) : Nat -> List Nat\n    | 0 => acc.reverse\n    | k + 1 => go (a :: acc) b (a + b) k\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This moves the sum to the first place and the second number stays, so the pair is not two neighbours of the sequence any more.",
+            "why": "After one step the pair has to be (the old second number, the sum of both). The old second number `b` becomes the new first number.",
+            "hints": [
+              "Work out `fibLike 0 1 3` by hand with this arm. Compare with `fib 3 = 2`.",
+              "After one step, which number should be at the front of the pair?",
+              "Call `fibLike b (a + b) n`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Both start values are 0",
+      "code": "-- Step 1\ndef fibLike (a b : Nat) : Nat -> Nat\n  | 0 => a\n  | n + 1 => fibLike b (a + b) n\n\n-- Step 2\ndef fib (n : Nat) : Nat :=\n  fibLike 0 0 n\n\n-- Step 3\ndef fibList (n : Nat) : List Nat :=\n  go [] 0 1 n\nwhere\n  go (acc : List Nat) (a b : Nat) : Nat -> List Nat\n    | 0 => acc.reverse\n    | k + 1 => go (a :: acc) b (a + b) k\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "This starts the sequence with `0, 0`, and every number after it is `0` as well.",
+            "why": "The Fibonacci numbers start with `0` and `1`. With two zeros the sum is always `0`.",
+            "hints": [
+              "What does `fib 5` give? It should be `5`.",
+              "What are the first two numbers of the sequence?",
+              "Start with `fibLike 0 1 n`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The base case gives the second number",
+      "code": "-- Step 1\ndef fibLike (a b : Nat) : Nat -> Nat\n  | 0 => b\n  | n + 1 => fibLike b (a + b) n\n\n-- Step 2\ndef fib (n : Nat) : Nat :=\n  fibLike 0 1 n\n\n-- Step 3\ndef fibList (n : Nat) : List Nat :=\n  go [] 0 1 n\nwhere\n  go (acc : List Nat) (a b : Nat) : Nat -> List Nat\n    | 0 => acc.reverse\n    | k + 1 => go (a :: acc) b (a + b) k\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This returns `b`, the number at position `1`, when the count is used up, so every answer is shifted by one place.",
+            "why": "The count says how many steps are left. After all steps, the first number of the pair is the answer, as `fibLike a b 0` is `a`.",
+            "hints": [
+              "`fibLike 2 1 0` should be `2`. What do you get?",
+              "In the base case, which of the two numbers is at position `n` when no steps are left?",
+              "Return `a` in the base case."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fibList leaves the list in reverse order",
+      "code": "-- Step 1\ndef fibLike (a b : Nat) : Nat -> Nat\n  | 0 => a\n  | n + 1 => fibLike b (a + b) n\n\n-- Step 2\ndef fib (n : Nat) : Nat :=\n  fibLike 0 1 n\n\n-- Step 3\ndef fibList (n : Nat) : List Nat :=\n  go [] 0 1 n\nwhere\n  go (acc : List Nat) (a b : Nat) : Nat -> List Nat\n    | 0 => acc\n    | k + 1 => go (a :: acc) b (a + b) k\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "This returns the accumulator as it is: the newest number is at the front, so the list comes out backwards.",
+            "why": "Every new number is put in front of the earlier ones. At the end the biggest number is first. The list has to be turned around once to be in order.",
+            "hints": [
+              "What does `fibList 6` give? Compare it with `[0, 1, 1, 2, 3, 5]`.",
+              "Where is the newest number in the accumulator, and where should it be in the result?",
+              "Turn the accumulator around once when the count is used up: `acc.reverse`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fibList has one number too many",
+      "code": "-- Step 1\ndef fibLike (a b : Nat) : Nat -> Nat\n  | 0 => a\n  | n + 1 => fibLike b (a + b) n\n\n-- Step 2\ndef fib (n : Nat) : Nat :=\n  fibLike 0 1 n\n\n-- Step 3\ndef fibList (n : Nat) : List Nat :=\n  go [] 0 1 n\nwhere\n  go (acc : List Nat) (a b : Nat) : Nat -> List Nat\n    | 0 => (a :: acc).reverse\n    | k + 1 => go (a :: acc) b (a + b) k\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "This adds the next number once more before the list is turned around, so the list has `n + 1` numbers.",
+            "why": "The count `k` says how many numbers are still missing. When it is `0`, nothing is missing, and the list is complete.",
+            "hints": [
+              "How many numbers does `fibList 3` have? It should be `3`.",
+              "In the base case the count is `0`. Is any number still missing?",
+              "Return `acc.reverse` without adding `a`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "-- Step 1\ndef fibLike (a b : Nat) (n : Nat) : Nat :=\n  ((List.range n).foldl (fun (p : Prod Nat Nat) _ => (p.2, p.1 + p.2)) (a, b)).1\n\n-- Step 2\ndef fib (n : Nat) : Nat :=\n  fibLike 0 1 n\n\n-- Step 3\ndef fibList (n : Nat) : List Nat :=\n  ((List.range n).foldl (fun (s : Prod (List Nat) (Prod Nat Nat)) _ => (s.2.1 :: s.1, (s.2.2, s.2.1 + s.2.2))) ([], (0, 1))).1.reverse",
+    "-- Step 1\ndef fibLike (a b : Nat) (n : Nat) : Nat :=\n  match n with\n  | 0 => a\n  | k + 1 => fibLike b (a + b) k\n\n-- Step 2\ndef fib (n : Nat) : Nat :=\n  fibLike 0 1 n\n\n-- Step 3\ndef fibList (n : Nat) : List Nat :=\n  let rec go (acc : List Nat) (a b : Nat) (k : Nat) : List Nat :=\n    if k = 0 then acc.foldl (fun rest x => x :: rest) []\n    else go (a :: acc) b (a + b) (k - 1)\n  termination_by k\n  go [] 0 1 n"
+  ]
+}

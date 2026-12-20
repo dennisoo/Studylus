@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-monads/05-reader",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/#ReaderT",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/Example___-Arithmetic-in-Monads/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Reader: settings that everyone can read",
+      "term": "Reader",
+      "termSummary": "A Reader ρ α is a computation that waits for a value of type ρ (settings, an environment) and then gives an α. Its bind runs both steps with the same ρ. A step can read the value, and a part can run with a changed copy, but the change can never be passed back out.",
+      "tryPrompt": "Change `threeStyles` so that the third step is also inside `Reader.withChanged (fun s => { s with use24h := false }) ...`. Predict the output first, then run it.",
+      "stepNotes": {},
+      "simplified": "Our `Reader` is a structure with one field. The library `ReaderM ρ` is `ReaderT ρ Id`, which is a function type and is built to be combined with other effects (next chapter). Unknown names in the interpreter example give 0 only to keep it short. The `Monad` instance is not checked against the monad laws; lesson 7 says what that means."
+    }
+  }
+}

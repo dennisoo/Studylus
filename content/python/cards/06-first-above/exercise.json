@@ -1,0 +1,64 @@
+{
+  "id": "python/cards/06-first-above",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "First value above limit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_above([2, 8, 12], 5)",
+      "expected": "8"
+    },
+    {
+      "expression": "first_above([2, 5], 5)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[2, 8, 12]"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "example": "5"
+    },
+    {
+      "name": "fallback",
+      "type": "int",
+      "example": "-1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using >= instead of > includes limit itself",
+      "code": "def first_above(numbers, limit, fallback=-1):\n    for n in numbers:\n        if n >= limit:\n            return n\n    return fallback",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_above(numbers, limit, fallback=-1):\n    return next((n for n in numbers if n > limit), fallback)",
+    "def first_above(numbers, limit, fallback=-1):\n    found = fallback\n    for n in numbers:\n        if n > limit:\n            found = n\n            break\n    return found"
+  ]
+}

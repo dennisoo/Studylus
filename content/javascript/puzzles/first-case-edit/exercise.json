@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/first-case-edit",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toUpperCase"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Letters after slashes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "slashCaps(\"/12abc//-xy\")",
+      "expected": "\"/12Abc//-Xy\""
+    },
+    {
+      "expression": "slashCaps(\"/a.b/c\")",
+      "expected": "\"/A.b/C\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"/12abc//-xy\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the next character",
+      "code": "function slashCaps(text) {\n  let pending = false;\n  let out = \"\";\n  for (const ch of text) {\n    if (ch === \"/\") {\n      pending = true;\n    } else if (pending) {\n      out += ch.toUpperCase();\n      pending = false;\n      continue;\n    }\n    out += ch;\n  }\n  return out;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A digit or punctuation after the slash consumes the request.",
+            "why": "Only an ASCII letter should close it.",
+            "hints": [
+              "Try punctuation between a slash and a letter.",
+              "What event clears the request?",
+              "Keep the request open across characters without a letter."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function slashCaps(text) {\n  return text.replace(/(\\/[^A-Za-z/]*)([A-Za-z])/g, (...parts) =>\n    parts[1] + parts[2].toUpperCase()\n  );\n}\n",
+    "function slashCaps(text) {\n  const [head, ...parts] = text.split(\"/\");\n  return [head, ...parts.map(part =>\n    part.replace(/[A-Za-z]/, ch => ch.toUpperCase())\n  )].join(\"/\");\n}\n"
+  ]
+}

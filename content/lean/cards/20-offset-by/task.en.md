@@ -1,0 +1,1 @@
+Write `offsetBy offset`, a function you can save and use on many readings. Given any integer reading, the returned function adds the captured offset once. A negative offset lowers the reading; zero leaves it alone. Do not change the offset between calls.

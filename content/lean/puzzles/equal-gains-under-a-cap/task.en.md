@@ -1,0 +1,1 @@
+`bandMoves cap tracks` returns the smallest and largest move counts between zero and `cap` that satisfy every track. Each track gives initial level, signed change per move, lower bound, and upper bound. The final level must lie between its bounds, inclusive. There may be up to three tracks. Return `none` when no move count works. `cap` is at most 1,000.

@@ -1,0 +1,96 @@
+{
+  "id": "intermediate/trees-javascript/04-search-tree",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Trees",
+      "title": "Find a value in a search tree"
+    }
+  },
+  "examples": [
+    {
+      "expression": "contains(new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10)), 6)",
+      "expected": "true"
+    },
+    {
+      "expression": "contains(new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10)), 7)",
+      "expected": "false"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "root",
+      "type": "{ value: number; left: object | null; right: object | null } | null",
+      "example": "new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10))"
+    },
+    {
+      "name": "target",
+      "type": "number",
+      "example": "6"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Goes to the wrong side",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction contains(root, target) {\n  if (root === null) {\n    return false;\n  }\n  if (target === root.value) {\n    return true;\n  }\n  if (target < root.value) {\n    return contains(root.right, target);\n  }\n  return contains(root.left, target);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The search goes to the wrong side.",
+            "why": "In a search tree, smaller values are in the left subtree and larger values in the right one.",
+            "hints": [
+              "You look for `6` and stand at `8`. On which side can `6` be?",
+              "What does your code do when the target is smaller than the value of the node?",
+              "Go left if the target is smaller, and right otherwise."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets return in the recursive step",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction contains(root, target) {\n  if (root === null) {\n    return false;\n  }\n  if (target === root.value) {\n    return true;\n  }\n  if (target < root.value) {\n    contains(root.left, target);\n  } else {\n    contains(root.right, target);\n  }\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The result of this recursive call is thrown away.",
+            "why": "Without `return`, this call gives back `undefined`, even if the value was found further down.",
+            "hints": [
+              "Look for a value that is not in the root. What does the first call give back to its caller?",
+              "Compare the recursive calls with the base cases. What is missing?",
+              "Put `return` in front of both recursive calls."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction contains(root, target) {\n  let node = root;\n  while (node !== null && node.value !== target) {\n    node = target < node.value ? node.left : node.right;\n  }\n  return node !== null;\n}\n",
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction contains(root, target) {\n  if (root === null) {\n    return false;\n  }\n  if (target === root.value) {\n    return true;\n  }\n  return contains(target < root.value ? root.left : root.right, target);\n}\n"
+  ]
+}

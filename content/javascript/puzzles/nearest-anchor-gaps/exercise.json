@@ -1,0 +1,72 @@
+{
+  "id": "javascript/puzzles/nearest-anchor-gaps",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Where can the anchors be?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "anchorLayouts(5, [[2,2]])",
+      "expected": "3"
+    },
+    {
+      "expression": "anchorLayouts(5, [[2,2],[0,1]])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "number",
+      "example": "5"
+    },
+    {
+      "name": "clues",
+      "type": "[number, number][]",
+      "example": "[[2,2]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the last possible anchor",
+      "code": "function anchorLayouts(size, clues) {\n  const legal = Array(size).fill(true);\n  for (const [site, distance] of clues) {\n    for (let i = 0; i < size; i++) {\n      if (Math.abs(site - i) < distance) legal[i] = false;\n    }\n  }\n  const forced = new Set();\n  const paired = new Set();\n  for (const [site, distance] of clues) {\n    const ends = [...new Set([site - distance, site + distance])].filter(i => legal[i]);\n    if (ends.length === 0) return 0;\n    if (ends.length === 1) forced.add(ends[0]);\n    else paired.add(ends[1]);\n  }\n  let skipped = 1;\n  let painted = 0;\n  for (let i = 0; i < size; i++) {\n    const total = (skipped + painted) % 1009;\n    if (!legal[i]) {\n      skipped = total;\n      painted = 0;\n      continue;\n    }\n    const nextSkip = forced.has(i) ? 0 : paired.has(i) ? painted : total;\n    skipped = nextSkip;\n    painted = total;\n  }\n  return (skipped + painted) % 1009;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "Some layouts are lost when forbidden sites lie between two possible anchors.",
+            "why": "The counters refer to the last site that could hold an anchor. A forbidden site cannot replace that site in a clue with two possible ends.",
+            "hints": [
+              "Try one clue whose two possible anchors are several sites apart.",
+              "What does painted count just before the second possible end?",
+              "Keep the two counts from the previous usable site while crossing forbidden sites."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function anchorLayouts(size, clues) {\n  const counts = Array(size + 2).fill(0);\n  counts[0] = 1;\n  for (let right = 0; right <= size; right++) {\n    for (let left = -1; left < right; left++) {\n      const fits = clues.every(([site, distance]) => {\n        if (site <= left || site > right) return true;\n        const fromLeft = left < 0 ? Infinity : site - left;\n        const fromRight = right === size ? Infinity : right - site;\n        return Math.min(fromLeft, fromRight) === distance;\n      });\n      if (fits) counts[right + 1] = (counts[right + 1] + counts[left + 1]) % 1009;\n    }\n  }\n  return counts[size + 1];\n}\n",
+    "function anchorLayouts(size, clues) {\n  const cells = [...Array(size).keys()].filter(i =>\n    clues.every(([site, distance]) => Math.abs(i - site) >= distance));\n  const required = new Set();\n  const bonds = new Set();\n  for (const [site, distance] of clues) {\n    const ends = cells.filter(i => Math.abs(i - site) === distance);\n    if (!ends.length) return 0;\n    if (ends.length === 1) required.add(ends[0]);\n    else bonds.add(ends.join(\":\"));\n  }\n  const chainWays = [1, 2];\n  while (chainWays.length <= cells.length) {\n    chainWays.push((chainWays.at(-1) + chainWays.at(-2)) % 1009);\n  }\n  let product = 1;\n  let length = 0;\n  for (let i = 0; i < cells.length; i++) {\n    const link = [cells[i - 1], cells[i]].join(\":\");\n    if (required.has(cells[i]) || !bonds.has(link)) {\n      product = product * chainWays[length] % 1009;\n      length = 0;\n    }\n    if (!required.has(cells[i])) length++;\n  }\n  return product * chainWays[length] % 1009;\n}\n"
+  ]
+}

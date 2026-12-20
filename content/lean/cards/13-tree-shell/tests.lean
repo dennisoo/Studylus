@@ -1,0 +1,5 @@
+#eval Studylus.check "treeShell (.leaf 8)" (treeShell (.leaf 8)) (ShellTree.leaf 0)
+#eval Studylus.check "treeShell (.join (.leaf 3) (.leaf 2))" (treeShell (.join (.leaf 3) (.leaf 2))) (ShellTree.join (.leaf 0) (.leaf 0))
+#eval Studylus.check "treeShell (.leaf 0)" (treeShell (.leaf 0)) (ShellTree.leaf 0)
+#eval Studylus.check "treeShell (.join (.join (.leaf 1) (.leaf 1)) (.leaf 2))" (treeShell (.join (.join (.leaf 1) (.leaf 1)) (.leaf 2))) (ShellTree.join (.join (.leaf 0) (.leaf 0)) (.leaf 0))
+#eval Studylus.check "treeShell (.join (.leaf 0) (.join (.leaf 3) (.leaf 3)))" (treeShell (.join (.leaf 0) (.join (.leaf 3) (.leaf 3)))) (ShellTree.join (.leaf 0) (.join (.leaf 0) (.leaf 0)))

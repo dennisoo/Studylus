@@ -1,0 +1,29 @@
+{
+  "id": "python/variables/01b-understand-types",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#text",
+    "https://docs.python.org/3/library/functions.html#int",
+    "https://docs.python.org/3/library/stdtypes.html#str",
+    "https://docs.python.org/3/library/functions.html#input"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Text, numbers, and input",
+      "term": "Data types (int and str) & input()",
+      "termSummary": "Whole numbers have type `int` (no quotes). Text has type `str` (inside quotes). `int(...)` and `str(...)` convert between them, and `input()` always returns a `str`.",
+      "tryPrompt": "Change `raw` to `\"7\"` or rewrite line 4 as `label = f\"Total: {total}\"`, then click Show steps to watch values with and without quotes.",
+      "stepNotes": {
+        "1": "Next, `raw` will hold the text `\"4\"` (notice the quotes — Python sees text, not a number yet).",
+        "2": "Next, `int(raw)` will convert the text `\"4\"` into the whole number `4` (without quotes).",
+        "3": "Next, `total` will receive `count * 3`, which evaluates to `12`.",
+        "4": "Next, `str(total)` turns `12` back into text so `+` can join `\"Total: \"` and `\"12\"`.",
+        "5": "Next, `print(label)` will write `Total: 12` to the output."
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/vertical-beam-span",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Lit from one end"
+    }
+  },
+  "examples": [
+    {
+      "expression": "glow(['.#', '..'])",
+      "expected": "1"
+    },
+    {
+      "expression": "glow(['.', '#', '.'])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[str]",
+      "example": "['.#', '..']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts double-lit columns",
+      "code": "def glow(rows):\n    total = 0\n    for column in zip(*rows):\n        if '#' not in column:\n            total += len(column)\n            continue\n        total += column.index('#') + column[::-1].index('#')\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "An open column is counted even though both lamps reach every cell.",
+            "why": "Counting the union is different from counting cells seen from just one end.",
+            "hints": [
+              "Try a board with no hashes.",
+              "How many lamps reach each dot in a clear column?",
+              "A clear column adds nothing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def glow(rows):\n    visible = set()\n    for col in range(len(rows[0]) if rows else 0):\n        for path in (range(len(rows)), reversed(range(len(rows)))):\n            for row in path:\n                if rows[row][col] == '#':\n                    break\n                visible.symmetric_difference_update({(row, col)})\n    return len(visible)\n",
+    "def glow(rows):\n    answer = 0\n    for column in map(''.join, zip(*rows)):\n        parts = column.split('#')\n        if len(parts) > 1:\n            answer += len(parts[0]) + len(parts[-1])\n    return answer\n"
+  ]
+}

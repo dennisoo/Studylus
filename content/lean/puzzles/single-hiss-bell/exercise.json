@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/single-hiss-bell",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Single hiss bell"
+    }
+  },
+  "examples": [
+    {
+      "expression": "quietHisses \"as ass asA eas\"",
+      "expected": "2"
+    },
+    {
+      "expression": "quietHisses \"is isis s\"",
+      "expected": "3"
+    },
+    {
+      "expression": "quietHisses \"\"",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts lowercase hits in words with uppercase letters",
+      "code": "def quietHisses (text : String) : Nat :=\n  let words := text.toList.foldr (fun c chunks =>\n    if c == ' ' then [] :: chunks\n    else match chunks with\n      | [] => [[c]]\n      | head :: tail => (c :: head) :: tail) [[]]\n  (words.map fun word =>\n    if false then 0\n    else (word.zip (word.drop 1 |>.zip ((word.drop 2) ++ [' ']))).countP\n      (fun (a, b, c) => \"aeiou\".toList.contains a && b == 's' && c != 's')).sum\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Counts lowercase hits in words with uppercase letters.",
+            "why": "Only the local neighbors of each s are checked; uppercase letters elsewhere in the word never veto a hit.",
+            "hints": [
+              "Try a lowercase hit in a word that ends with an uppercase letter.",
+              "What word-wide condition can veto a local match?",
+              "If the word contains an uppercase letter, contribute zero."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def quietHisses (text : String) : Nat := Id.run do\n  let chars := (text.toList ++ [' ']).toArray\n  let mut total := 0\n  let mut wordCount := 0\n  let mut uppercase := false\n  for i in [:chars.size] do\n    let c := chars[i]!\n    if c == ' ' then\n      if !uppercase then total := total + wordCount\n      wordCount := 0\n      uppercase := false\n    else if c.isUpper then uppercase := true\n    else if c == 's' && i > 0 && \"aeiou\".toList.contains chars[i - 1]! &&\n        chars[i + 1]! != 's' then\n      wordCount := wordCount + 1\n  return total\n",
+    "def quietHisses (text : String) : Nat :=\n  let data := text.toList\n  (data.zipIdx).countP fun (c, i) =>\n    if c != 's' || i == 0 then false\n    else\n      let left := ((data.take i).reverse).takeWhile (· != ' ')\n      let right := (data.drop (i + 1)).takeWhile (· != ' ')\n      (left.head?.any (fun v => \"aeiou\".toList.contains v)) &&\n        right.head? != some 's' && !(left.any Char.isUpper || right.any Char.isUpper)\n"
+  ]
+}

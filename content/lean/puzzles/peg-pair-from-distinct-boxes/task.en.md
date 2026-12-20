@@ -1,0 +1,1 @@
+Use `pegPair left right total` to choose one peg from each box. Each peg has a signed value and a tag. Their values must sum to `total`, and their tags must differ. Return the zero-based indices in their own boxes. Prefer the earliest left peg then the earliest right peg. Return `none` if there is no pair.

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/toll-by-boundary-crossing",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Toll by boundary crossing"
+    }
+  },
+  "examples": [
+    {
+      "expression": "turnTolls [[0,0,0],[0,9,7]]",
+      "expected": "7"
+    },
+    {
+      "expression": "turnTolls [[0,1],[9,5]]",
+      "expected": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets a waiver cover any turn",
+      "code": "def turnTolls (fees : List (List Nat)) : Nat := \n  let h := fees.length\n  let w := (fees.headD []).length\n  let rec walk (fuel r c : Nat) (prior : Option Bool) (_turned unused : Bool) : Option Nat :=\n    match fuel with\n    | 0 => if r+1 == h && c+1 == w then some 0 else none\n    | n+1 =>\n      let choices := [true,false].flatMap fun right =>\n        let y := r + (!right).toNat\n        let z := c + right.toNat\n        if let some fee := fees[y]?.bind (fun line => line[z]?) then\n          let turns := prior.isSome && prior != some right\n          let ordinary := (walk n y z (some right) turns unused).map (fun value =>\n            value + (if turns then fee else 0))\n          let waived := if turns && unused then walk n y z (some right) turns false else none\n          ordinary.toList ++ waived.toList\n        else []\n      choices.min?\n  (walk (h+w-2) 0 0 none false true).getD 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "Applies the waiver to an isolated turn that was not preceded by another turn.",
+            "why": "The waiver check ignores whether the previous move changed direction, allowing any single turn to become free.",
+            "hints": [
+              "Try a route with only one change of direction.",
+              "The waiver needs two turns in consecutive moves.",
+              "Carry whether the immediately previous move was itself a turn."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def turnTolls (fees : List (List Nat)) : Nat := \n  let h := fees.length\n  let w := (fees.headD []).length\n  let rec routes (down right : Nat) : List (List Bool) :=\n    match down,right with\n    | 0,n => [List.replicate n true]\n    | n,0 => [List.replicate n false]\n    | a+1,b+1 => (routes a (b+1)).map (false :: ·) ++ (routes (a+1) b).map (true :: ·)\n  if h == 0 || w == 0 then 0 else\n    let prices := (routes (h-1) (w-1)).map fun path =>\n      let (_,_,_,_,sum,waiver) := path.foldl (fun (r,c,last,previous,total,best) right =>\n        let y := r + (!right).toNat\n        let x := c + right.toNat\n        let changed := last.isSome && last != some right\n        let price := if changed then (fees[y]?.bind (fun row => row[x]?)).getD 0 else 0\n        (y,x,some right,changed,total+price,if previous && changed then max best price else best))\n        (0,0,(none : Option Bool),false,0,0)\n      sum-waiver\n    prices.min?.getD 0\n",
+    "def turnTolls (fees : List (List Nat)) : Nat := Id.run do\n  let h := fees.length\n  let w := (fees.headD []).length\n  if h == 0 || w == 0 then return 0\n  let blank : List ((Option Bool × Bool × Bool) × Nat) := []\n  let mut cart := Array.replicate (h*w) blank\n  cart := cart.set! 0 [((none,false,false),0)]\n  for r in List.range h do\n    for c in List.range w do\n      let here := cart[r*w+c]!\n      for ((prior,lastTurn,used),paid) in here do\n        for direction in [true,false] do\n          let y := r + (!direction).toNat\n          let z := c + direction.toNat\n          if let some cell := fees[y]?.bind (fun row => row[z]?) then\n            let turn := prior.isSome && prior != some direction\n            let next := y*w+z\n            let actions := (used,paid+(if turn then cell else 0)) ::\n              (if turn && lastTurn && !used then [(true,paid)] else [])\n            for (already,cost) in actions do\n              let id := (some direction,turn,already)\n              let rows := cart[next]!\n              let checked := (rows.find? (fun p => p.1 == id)).map Prod.snd\n              if checked.all (fun value => cost < value) then\n                cart := cart.set! next ((id,cost)::rows.eraseP (fun p => p.1 == id))\n  return ((cart[h*w-1]!).map Prod.snd).min?.getD 0\n"
+  ]
+}

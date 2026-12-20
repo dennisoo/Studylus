@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-concurrency/04-shared-data",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Mutable-References/",
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "When tasks share data",
+      "term": "race condition",
+      "termSummary": "If two tasks read a value, calculate and write it back, their steps can mix, and one change overwrites the other: a lost update. A bug that depends on the order of the steps is called a race condition. `ref.modify f` and `ref.modifyGet f` do reading and writing as one indivisible step. If several steps belong together, protect them with a `Std.Mutex`. Two locks that are taken in different orders can end in a deadlock.",
+      "tryPrompt": "In the last line of the demo, write `addOften` instead of `addSafely` and run it several times. Do you ever get 4000? Then put `IO.sleep 1` between the two lines in `addOften`, write 20 instead of 1000, and look again.",
+      "stepNotes": {},
+      "simplified": "Which orders are possible is shown as if all tasks took turns, one step at a time. How processors order reads and writes to memory in detail is left out."
+    }
+  }
+}

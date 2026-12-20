@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/stable-release-with-locked-priorities",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Stable release with locked priorities"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bestRelease [1, 3] [1, 2] 1",
+      "expected": "some [1, 1, 2, 3]"
+    },
+    {
+      "expression": "bestRelease [8] [1, 2] 1",
+      "expected": "some [1, 8, 2]"
+    },
+    {
+      "expression": "bestRelease [1, 2] [] 1",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stops a left run one place early",
+      "code": "def bestRelease (left right : List Nat) (cap : Nat) : Option (List Nat) :=\n  let rec choose (fuel : Nat) (a b : List Nat) (lastLeft : Bool) (run : Nat) :\n      Option (List Nat) :=\n    match fuel, a, b with\n    | _, [], [] => some []\n    | 0, _, _ => none\n    | fuel + 1, _, _ =>\n      let leftChoice := match a with\n        | [] => none\n        | value :: rest =>\n          let nextRun := if lastLeft then run + 1 else 1\n          if nextRun < cap then (choose fuel rest b true nextRun).map (value :: ·)\n          else none\n      let rightChoice := match b with\n        | [] => none\n        | value :: rest =>\n          let nextRun := if lastLeft then 1 else run + 1\n          if nextRun ≤ cap then (choose fuel a rest false nextRun).map (value :: ·)\n          else none\n      match leftChoice, rightChoice with\n      | none, other | other, none => other\n      | some x, some y => some (if compare x y == .gt then y else x)\n  choose (left.length + right.length) left right false 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "Stops a left run one place early.",
+            "why": "Checking `nextRun < cap` instead of `nextRun ≤ cap` forbids taking a run of length equal to `cap` from `left`.",
+            "hints": [
+              "Try a valid schedule that uses exactly the cap on the left.",
+              "Check the boundary used to allow a left release.",
+              "A run equal to the cap is still allowed."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bestRelease (left right : List Nat) (cap : Nat) : Option (List Nat) :=\n  let rec masks (remaining : Nat) : List (List Bool) :=\n    match remaining with\n    | 0 => [[]]\n    | n + 1 => (masks n).flatMap (fun tail => [true :: tail, false :: tail])\n  let rec apply (mask : List Bool) (a b : List Nat) (previous : Bool) (run : Nat) :\n      Option (List Nat) :=\n    match mask with\n    | [] => if a.isEmpty && b.isEmpty then some [] else none\n    | side :: tail =>\n      let count := if side == previous then run + 1 else 1\n      if count > cap then none\n      else if side then\n        match a with\n        | [] => none\n        | value :: rest => (apply tail rest b side count).map (value :: ·)\n      else\n        match b with\n        | [] => none\n        | value :: rest => (apply tail a rest side count).map (value :: ·)\n  let valid := (masks (left.length + right.length)).filterMap\n    (fun mask => apply mask left right false 0)\n  (valid.mergeSort (fun a b => compare a b != .gt)).head?\n",
+    "def bestRelease (left right : List Nat) (cap : Nat) : Option (List Nat) := Id.run do\n  let mut frontier := [(left, right, false, 0)]\n  let mut answer := []\n  for _ in [:left.length + right.length] do\n    let choices := frontier.flatMap fun (a, b, lastLeft, run) =>\n      let leftRun := if lastLeft then run + 1 else 1\n      let rightRun := if lastLeft then 1 else run + 1\n      let fromLeft := match a with\n        | value :: rest =>\n          if leftRun ≤ cap && b.length ≤ (rest.length + 1) * cap &&\n              rest.length ≤ b.length * cap + (cap - leftRun) then\n            [(value, rest, b, true, leftRun)]\n          else []\n        | [] => []\n      let fromRight := match b with\n        | value :: rest =>\n          if rightRun ≤ cap && a.length ≤ (rest.length + 1) * cap &&\n              rest.length ≤ a.length * cap + (cap - rightRun) then\n            [(value, a, rest, false, rightRun)]\n          else []\n        | [] => []\n      fromLeft ++ fromRight\n    match (choices.map Prod.fst).min? with\n    | none => return none\n    | some label =>\n      answer := label :: answer\n      frontier := choices.filterMap fun (value, state) =>\n        if value == label then some state else none\n  return some answer.reverse\n"
+  ]
+}

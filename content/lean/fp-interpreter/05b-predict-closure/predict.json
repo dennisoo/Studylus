@@ -1,0 +1,23 @@
+{
+  "id": "lean/fp-interpreter/05b-predict-closure",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "expectedOutput": "some (Value.num 6)\nnone\nsome (Value.num 5)\nsome (Value.closure \"x\" (Expr.var \"q\") [(\"q\", Value.num 7)])\n",
+  "i18n": {
+    "en": {
+      "title": "Which environment does a function see?",
+      "explanation": "Line 1: `f` was written when `x` was `1`, so `f 5` is `1 + 5 = 6`, the `x = 10` is not seen. The result is `some (Value.num 6)`. Line 2: when `f` was written, there was no `y`. The `y = 3` comes later and is not in the closure, so the body fails: `none`. Line 3: the function `f` saved `a = 2`. When `(f 1) 2` runs, `x = 1` and `y = 2` are bound by the two calls, and `a` is `2` from the closure: `1 + 2 + 2 = 5`. Line 4: a function is a value, and the interpreter shows it with everything that it carries: the parameter, the body as a tree and the saved environment with `q = 7`."
+    }
+  }
+}

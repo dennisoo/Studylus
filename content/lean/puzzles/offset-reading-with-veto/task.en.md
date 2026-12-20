@@ -1,0 +1,1 @@
+`safeOffset value offset low high veto` returns a signed reading after a move. First propose `value + offset`. Only if that proposal equals `veto`, try `value - offset` instead. Return the chosen reading if it lies between the given bounds, inclusive, and is not equal to `veto`. Otherwise return `none`. An ordinary out-of-bounds proposal does not trigger reversal.

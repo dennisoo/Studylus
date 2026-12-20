@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-monads/06-state",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/#StateT",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/Example___-Arithmetic-in-Monads/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "State: passing a changing value along",
+      "term": "State",
+      "termSummary": "A State σ α is a function from a state σ to a result α and a new state σ. Its bind runs the first step, and runs the second step with the state the first one left behind. get reads the state, set replaces it, modify changes it. Steps run in the order of the lines, and each one sees what the earlier ones left.",
+      "tryPrompt": "In the demo, swap the lines `let l2 <- number l` and `let r2 <- number r` in `number`. Predict the numbers of `sample` first, then run it and compare with `numberRightFirst`.",
+      "stepNotes": {},
+      "simplified": "Our `State` is a structure with one field. The library `StateM σ` is `StateT σ Id`, and `StateT` is a function type that is built to be combined with other effects (next chapter). `get`, `set` and `modify` of the library are not defined for one monad only, they work for every monad that has a state. Unknown names in the interpreter example give 0 to keep it short. The instance is not checked against the monad laws; lesson 7 says what that means."
+    }
+  }
+}

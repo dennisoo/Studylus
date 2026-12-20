@@ -1,0 +1,1 @@
+Write `stampRows stamp rows`. Put `stamp` at the front of each row. Do not add a space or any other separator. Keep the order and all rows, even empty or repeated ones. No rows give an empty list. Try `List.map`.

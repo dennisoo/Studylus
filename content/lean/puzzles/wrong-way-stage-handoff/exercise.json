@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/wrong-way-stage-handoff",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Wrong way stage handoff"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stageHandoff 0 0 [(3,1,2),(0,3,3)]",
+      "expected": "[(3, 1), (6, 1)]"
+    },
+    {
+      "expression": "stageHandoff 1 1 [(2,0,3)]",
+      "expected": "[(0, 4)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets a later refill allow the transfer",
+      "code": "def stageHandoff (left right : Nat) (rounds : List (Nat × Nat × Nat)) : List (Nat × Nat) := \n  let (_,out) := rounds.zipIdx.foldl (fun ((a,b),out) ((l,r,w),i) =>\n    let next := if i%2 == 0 then\n        let sent := if a+l >= w && b+r > 0 then w else 0\n        (a+l-sent,b+sent+r)\n      else\n        let sent := if b+r >= w && a+l > 0 then w else 0\n        (a+sent+l,b+r-sent)\n    (next,next::out)) ((left,right),[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Allows a transfer to an empty receiver by counting its end-of-round refill before the transfer occurs.",
+            "why": "Checking `b + r > 0` (or `a + l > 0` on odd rounds) includes the receiver's refill, which only happens after the transfer attempt.",
+            "hints": [
+              "Try an empty receiver about to be refilled.",
+              "The transfer happens before the receiver refill.",
+              "Use the receiver’s count from before its refill when testing the transfer."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stageHandoff (left right : Nat) (rounds : List (Nat × Nat × Nat)) : List (Nat × Nat) := \n  let rec play (todo : List (Nat × Nat × Nat)) (sender receiver : Nat) (even : Bool) :\n      List (Nat × Nat) :=\n    match todo with\n    | [] => []\n    | (l,r,tr) :: rest =>\n      let before := sender + (if even then l else r)\n      let after := if receiver == 0 || before < tr then (before,receiver) else (before-tr,receiver+tr)\n      let refill := after.2 + (if even then r else l)\n      (if even then (after.1,refill) else (refill,after.1)) ::\n        play rest refill after.1 (!even)\n  play rounds left right true\n",
+    "def stageHandoff (left right : Nat) (rounds : List (Nat × Nat × Nat)) : List (Nat × Nat) := Id.run do\n  let commands := rounds.zipIdx.map fun ((l,r,n),index) =>\n    let source := index % 2\n    let dest := 1-source\n    if source == 0 then [(0,source,l),(1,source,n),(0,dest,r)]\n    else [(0,source,r),(1,source,n),(0,dest,l)]\n  let mut boxes := #[left,right]\n  let mut out := #[]\n  for actions in commands do\n    for (op,side,n) in actions do\n      if op == 0 then boxes := boxes.modify side (·+n)\n      else if boxes[side]! >= n && boxes[1-side]! != 0 then\n        boxes := (boxes.modify side (·-n)).modify (1-side) (·+n)\n    out := out.push (boxes[0]!,boxes[1]!)\n  return out.toList\n"
+  ]
+}

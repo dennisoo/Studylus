@@ -1,0 +1,67 @@
+{
+  "id": "javascript/puzzles/underline-between-digits",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookahead_assertion"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Underline between digits"
+    }
+  },
+  "examples": [
+    {
+      "expression": "underlineDigits(\"A12/B345\")",
+      "expected": "\"A1_2/B3_4_5\""
+    },
+    {
+      "expression": "underlineDigits(\"1_2 3.4\")",
+      "expected": "\"1_2 3.4\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"A12/B345\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Skips a gap in a long digit run",
+      "code": "function underlineDigits(text) {\n  return text.replace(/([0-9])([0-9])/g, \"$1_$2\");\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "In three consecutive digits, only the first gap gets an underscore.",
+            "why": "A successful match consumes both digits, so the second digit cannot begin another match.",
+            "hints": [
+              "Try three identical digits in a row.",
+              "Which digit must take part in two neighboring pairs?",
+              "Mark a gap without consuming the digit to its right."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function underlineDigits(text) {\n  let result = \"\";\n  let previousWasDigit = false;\n  for (const character of text) {\n    const isDigit = character >= \"0\" && character <= \"9\";\n    if (previousWasDigit && isDigit) {\n      result += \"_\";\n    }\n    result += character;\n    previousWasDigit = isDigit;\n  }\n  return result;\n}\n",
+    "function underlineDigits(text) {\n  return text.replace(/[0-9]+/g, (run) => Array.from(run).join(\"_\"));\n}\n"
+  ]
+}

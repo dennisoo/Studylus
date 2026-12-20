@@ -1,0 +1,1 @@
+Write `isPalindrome(text)` returning `true` if `text` reads the same forwards and backwards (case-insensitive, comparing letters/digits or all characters ignoring case — keep it simple: exact characters ignoring ASCII case).

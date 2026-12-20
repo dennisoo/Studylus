@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("margin('')", lambda: mod.margin(''), '')
+    case("margin(' ')", lambda: mod.margin(' '), ' ')
+    case("margin(' \\ta \\t')", lambda: mod.margin(' \ta \t'), 'a')
+    case("margin(' \\ta\\t\\t')", lambda: mod.margin(' \ta\t\t'), ' \ta\t\t')
+    case("margin('  a\\t ')", lambda: mod.margin('  a\t '), ' a\t')
+    case("margin(' \\t\\t ')", lambda: mod.margin(' \t\t '), '')
+    case("margin('  \\t')", lambda: mod.margin('  \t'), '  \t')
+    case("margin(' \\tx ')", lambda: mod.margin(' \tx '), '\tx')
+    case("margin(' \\nx ')", lambda: mod.margin(' \nx '), '\nx')

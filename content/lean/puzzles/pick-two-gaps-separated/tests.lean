@@ -1,0 +1,6 @@
+#eval Studylus.check "twoGaps [false,false,true,true,false,false,false] 2 3" (twoGaps [false,false,true,true,false,false,false] 2 3) (some (0, 4))
+#eval Studylus.check "twoGaps [false,false,false,false,false] 2 2" (twoGaps [false,false,false,false,false] 2 2) (none)
+#eval Studylus.check "twoGaps [] 0 0" (twoGaps [] 0 0) (none)
+#eval Studylus.check "twoGaps [true,false,true,false,false,true,false] 2 1" (twoGaps [true,false,true,false,false,true,false] 2 1) (some (3,6))
+#eval Studylus.check "twoGaps [false,true,false,true,false] 0 0" (twoGaps [false,true,false,true,false] 0 0) (some (0,2))
+#eval Studylus.check "twoGaps [false,true,false] 2 1" (twoGaps [false,true,false] 2 1) (none)

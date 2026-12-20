@@ -1,0 +1,89 @@
+{
+  "id": "intermediate/strategies-javascript/03-most-meetings",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/greedyalgo.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "One room, many meetings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mostMeetings([[9, 12], [10, 11], [13, 15], [12, 14], [11, 13]])",
+      "expected": "3"
+    },
+    {
+      "expression": "mostMeetings([])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "meetings",
+      "type": "[number, number][]",
+      "example": "[[9, 12], [10, 11], [13, 15], [12, 14], [11, 13]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sorts by the start",
+      "code": "function mostMeetings(meetings) {\n  let count = 0;\n  let freeFrom = 0;\n  for (const [start, end] of meetings.toSorted((a, b) => a[0] - b[0])) {\n    if (start >= freeFrom) {\n      count += 1;\n      freeFrom = end;\n    }\n  }\n  return count;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This takes the meeting that starts first.",
+            "why": "A meeting that starts early can last very long and block all others. What matters is when the room is free again.",
+            "hints": [
+              "What does your function return if one meeting lasts from 1 to 10 and two short ones lie inside that time?",
+              "Which meeting leaves the most time for the others?",
+              "Sort the meetings by their end."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Leaves a gap between meetings",
+      "code": "function mostMeetings(meetings) {\n  let count = 0;\n  let freeFrom = 0;\n  for (const [start, end] of meetings.toSorted((a, b) => a[1] - b[1])) {\n    if (start > freeFrom) {\n      count += 1;\n      freeFrom = end;\n    }\n  }\n  return count;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This skips a meeting that starts exactly when the last one ends.",
+            "why": "The task allows this: the room is free again at that moment.",
+            "hints": [
+              "Which meetings can take place if one ends at 2 and the next one starts at 2?",
+              "What does your comparison say if both times are equal?",
+              "Use `>=` instead of `>`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function mostMeetings(meetings) {\n  const sorted = [...meetings].sort((a, b) => a[1] - b[1]);\n  const chosen = [];\n  for (const meeting of sorted) {\n    if (chosen.length === 0 || meeting[0] >= chosen.at(-1)[1]) {\n      chosen.push(meeting);\n    }\n  }\n  return chosen.length;\n}\n",
+    "function mostMeetings(meetings) {\n  let count = 0;\n  let possible = meetings;\n  while (possible.length > 0) {\n    const freeFrom = Math.min(...possible.map((meeting) => meeting[1]));\n    possible = possible.filter((meeting) => meeting[0] >= freeFrom);\n    count += 1;\n  }\n  return count;\n}\n"
+  ]
+}

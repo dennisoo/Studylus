@@ -1,0 +1,129 @@
+{
+  "id": "lean/fp-accumulators/07b-write-run-statistics",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#inductive-types",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Accumulators: recursion that does not pile up",
+      "title": "Statistics of a list of measurements in one pass"
+    }
+  },
+  "examples": [
+    {
+      "expression": "analyse [3, 1, 4, 1, 5, 9, 2, 6]",
+      "expected": "{ count := 8, total := 31, spread := 8, longestRise := 3 }"
+    },
+    {
+      "expression": "analyse []",
+      "expected": "{ count := 0, total := 0, spread := 0, longestRise := 0 }"
+    },
+    {
+      "expression": "(analyse [2, 7]).render",
+      "expected": "\"2 values, total 9, spread 5, longest rise 2\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Equal neighbours continue a run",
+      "code": "structure Stats where\n  count : Nat\n  total : Int\n  smallest : Option Int\n  largest : Option Int\n  last : Option Int\n  run : Nat\n  longest : Nat\n  deriving Repr, BEq\n\nstructure Report where\n  count : Nat\n  total : Int\n  spread : Nat\n  longestRise : Nat\n  deriving Repr, BEq\n\n-- Step 1\ndef Stats.empty : Stats :=\n  { count := 0, total := 0, smallest := none, largest := none, last := none, run := 0, longest := 0 }\n\n-- Step 2\ndef Stats.add (s : Stats) (x : Int) : Stats :=\n  let run :=\n    match s.last with\n    | some p => if p <= x then s.run + 1 else 1\n    | none => 1\n  let lo :=\n    match s.smallest with\n    | some m => min m x\n    | none => x\n  let hi :=\n    match s.largest with\n    | some m => max m x\n    | none => x\n  { count := s.count + 1, total := s.total + x, smallest := some lo, largest := some hi,\n    last := some x, run := run, longest := max s.longest run }\n\n-- Step 3\ndef Stats.addAll (s : Stats) (xs : List Int) : Stats :=\n  match xs with\n  | [] => s\n  | x :: rest => Stats.addAll (s.add x) rest\n\n-- Step 4\ndef Stats.report (s : Stats) : Report :=\n  let spread :=\n    match s.smallest, s.largest with\n    | some lo, some hi => (hi - lo).toNat\n    | _, _ => 0\n  { count := s.count, total := s.total, spread := spread, longestRise := s.longest }\n\n-- Step 5\ndef analyse (xs : List Int) : Report :=\n  (Stats.addAll Stats.empty xs).report\n\n-- Step 6\ndef Report.render (r : Report) : String :=\n  toString r.count ++ \" values, total \" ++ toString r.total ++ \", spread \" ++ toString r.spread ++ \", longest rise \" ++ toString r.longestRise\n\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 26,
+        "i18n": {
+          "en": {
+            "what": "This counts a value that is equal to the one before as part of the rising run, but a run has to rise strictly.",
+            "why": "A rising run continues only if the new value is **bigger** than the one before. For `4, 4` the second `4` is not bigger, so it starts a new run of length 1.",
+            "hints": [
+              "Compare `analyse [5, 5, 5]` with the expected `longestRise`. Which run length should it be?",
+              "Look at the comparison between the last value `p` and the new value `x`. Does it also hold for equal values?",
+              "Use `p < x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The longest run is the last run",
+      "code": "structure Stats where\n  count : Nat\n  total : Int\n  smallest : Option Int\n  largest : Option Int\n  last : Option Int\n  run : Nat\n  longest : Nat\n  deriving Repr, BEq\n\nstructure Report where\n  count : Nat\n  total : Int\n  spread : Nat\n  longestRise : Nat\n  deriving Repr, BEq\n\n-- Step 1\ndef Stats.empty : Stats :=\n  { count := 0, total := 0, smallest := none, largest := none, last := none, run := 0, longest := 0 }\n\n-- Step 2\ndef Stats.add (s : Stats) (x : Int) : Stats :=\n  let run :=\n    match s.last with\n    | some p => if p < x then s.run + 1 else 1\n    | none => 1\n  let lo :=\n    match s.smallest with\n    | some m => min m x\n    | none => x\n  let hi :=\n    match s.largest with\n    | some m => max m x\n    | none => x\n  { count := s.count + 1, total := s.total + x, smallest := some lo, largest := some hi,\n    last := some x, run := run, longest := run }\n\n-- Step 3\ndef Stats.addAll (s : Stats) (xs : List Int) : Stats :=\n  match xs with\n  | [] => s\n  | x :: rest => Stats.addAll (s.add x) rest\n\n-- Step 4\ndef Stats.report (s : Stats) : Report :=\n  let spread :=\n    match s.smallest, s.largest with\n    | some lo, some hi => (hi - lo).toNat\n    | _, _ => 0\n  { count := s.count, total := s.total, spread := spread, longestRise := s.longest }\n\n-- Step 5\ndef analyse (xs : List Int) : Report :=\n  (Stats.addAll Stats.empty xs).report\n\n-- Step 6\ndef Report.render (r : Report) : String :=\n  toString r.count ++ \" values, total \" ++ toString r.total ++ \", spread \" ++ toString r.spread ++ \", longest rise \" ++ toString r.longestRise\n\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 37,
+        "i18n": {
+          "en": {
+            "what": "This sets `longest` to the current run, so a long run that is followed by a shorter one is forgotten.",
+            "why": "`longest` has to remember the best run of the whole walk. After a short run the new `longest` must still be the old one if that was bigger.",
+            "hints": [
+              "Which result do you get for `analyse [1, 2, 3, 4]` and for `analyse [1, 2, 3, 4, 0]`?",
+              "What should `longest` be after a run of 4 values followed by a run of 1?",
+              "Use `max s.longest run`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The spread is computed the wrong way round",
+      "code": "structure Stats where\n  count : Nat\n  total : Int\n  smallest : Option Int\n  largest : Option Int\n  last : Option Int\n  run : Nat\n  longest : Nat\n  deriving Repr, BEq\n\nstructure Report where\n  count : Nat\n  total : Int\n  spread : Nat\n  longestRise : Nat\n  deriving Repr, BEq\n\n-- Step 1\ndef Stats.empty : Stats :=\n  { count := 0, total := 0, smallest := none, largest := none, last := none, run := 0, longest := 0 }\n\n-- Step 2\ndef Stats.add (s : Stats) (x : Int) : Stats :=\n  let run :=\n    match s.last with\n    | some p => if p < x then s.run + 1 else 1\n    | none => 1\n  let lo :=\n    match s.smallest with\n    | some m => min m x\n    | none => x\n  let hi :=\n    match s.largest with\n    | some m => max m x\n    | none => x\n  { count := s.count + 1, total := s.total + x, smallest := some lo, largest := some hi,\n    last := some x, run := run, longest := max s.longest run }\n\n-- Step 3\ndef Stats.addAll (s : Stats) (xs : List Int) : Stats :=\n  match xs with\n  | [] => s\n  | x :: rest => Stats.addAll (s.add x) rest\n\n-- Step 4\ndef Stats.report (s : Stats) : Report :=\n  let spread :=\n    match s.smallest, s.largest with\n    | some lo, some hi => (lo - hi).toNat\n    | _, _ => 0\n  { count := s.count, total := s.total, spread := spread, longestRise := s.longest }\n\n-- Step 5\ndef analyse (xs : List Int) : Report :=\n  (Stats.addAll Stats.empty xs).report\n\n-- Step 6\ndef Report.render (r : Report) : String :=\n  toString r.count ++ \" values, total \" ++ toString r.total ++ \", spread \" ++ toString r.spread ++ \", longest rise \" ++ toString r.longestRise\n\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 49,
+        "i18n": {
+          "en": {
+            "what": "This subtracts the largest from the smallest. The result is negative, and `Int.toNat` turns a negative number into `0`.",
+            "why": "The spread is the largest value minus the smallest. `Int.toNat` does not complain about negative numbers: it gives `0`. So the mistake does not show as an error, only as a spread that is always `0`.",
+            "hints": [
+              "What is the `spread` of `analyse [2, 7]`? It should be `5`.",
+              "Which of `lo` and `hi` is the bigger number, and which one do you subtract from which?",
+              "Use `(hi - lo).toNat`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The last value is not remembered",
+      "code": "structure Stats where\n  count : Nat\n  total : Int\n  smallest : Option Int\n  largest : Option Int\n  last : Option Int\n  run : Nat\n  longest : Nat\n  deriving Repr, BEq\n\nstructure Report where\n  count : Nat\n  total : Int\n  spread : Nat\n  longestRise : Nat\n  deriving Repr, BEq\n\n-- Step 1\ndef Stats.empty : Stats :=\n  { count := 0, total := 0, smallest := none, largest := none, last := none, run := 0, longest := 0 }\n\n-- Step 2\ndef Stats.add (s : Stats) (x : Int) : Stats :=\n  let run :=\n    match s.last with\n    | some p => if p < x then s.run + 1 else 1\n    | none => 1\n  let lo :=\n    match s.smallest with\n    | some m => min m x\n    | none => x\n  let hi :=\n    match s.largest with\n    | some m => max m x\n    | none => x\n  { count := s.count + 1, total := s.total + x, smallest := some lo, largest := some hi,\n    last := s.last, run := run, longest := max s.longest run }\n\n-- Step 3\ndef Stats.addAll (s : Stats) (xs : List Int) : Stats :=\n  match xs with\n  | [] => s\n  | x :: rest => Stats.addAll (s.add x) rest\n\n-- Step 4\ndef Stats.report (s : Stats) : Report :=\n  let spread :=\n    match s.smallest, s.largest with\n    | some lo, some hi => (hi - lo).toNat\n    | _, _ => 0\n  { count := s.count, total := s.total, spread := spread, longestRise := s.longest }\n\n-- Step 5\ndef analyse (xs : List Int) : Report :=\n  (Stats.addAll Stats.empty xs).report\n\n-- Step 6\ndef Report.render (r : Report) : String :=\n  toString r.count ++ \" values, total \" ++ toString r.total ++ \", spread \" ++ toString r.spread ++ \", longest rise \" ++ toString r.longestRise\n\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 37,
+        "i18n": {
+          "en": {
+            "what": "This keeps the old `last` instead of the value just seen. It stays `none`, so every value starts a new run.",
+            "why": "The state after seeing `x` has to say that `x` is the most recent value, because the next value is compared with it.",
+            "hints": [
+              "What does `Stats.add (Stats.add Stats.empty 5) 7` give for the field `last`? It should be `some 7`.",
+              "Which field decides whether a run goes on, and where is it set?",
+              "Write `last := some x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A walk with waiting calls",
+      "code": "structure Stats where\n  count : Nat\n  total : Int\n  smallest : Option Int\n  largest : Option Int\n  last : Option Int\n  run : Nat\n  longest : Nat\n  deriving Repr, BEq\n\nstructure Report where\n  count : Nat\n  total : Int\n  spread : Nat\n  longestRise : Nat\n  deriving Repr, BEq\n\n-- Step 1\ndef Stats.empty : Stats :=\n  { count := 0, total := 0, smallest := none, largest := none, last := none, run := 0, longest := 0 }\n\n-- Step 2\ndef Stats.add (s : Stats) (x : Int) : Stats :=\n  let run :=\n    match s.last with\n    | some p => if p < x then s.run + 1 else 1\n    | none => 1\n  let lo :=\n    match s.smallest with\n    | some m => min m x\n    | none => x\n  let hi :=\n    match s.largest with\n    | some m => max m x\n    | none => x\n  { count := s.count + 1, total := s.total + x, smallest := some lo, largest := some hi,\n    last := some x, run := run, longest := max s.longest run }\n\n-- Step 3\ndef Stats.addAll (s : Stats) (xs : List Int) : Stats :=\n  match xs with\n  | [] => s\n  | x :: rest => (Stats.addAll s rest).add x\n\n-- Step 4\ndef Stats.report (s : Stats) : Report :=\n  let spread :=\n    match s.smallest, s.largest with\n    | some lo, some hi => (hi - lo).toNat\n    | _, _ => 0\n  { count := s.count, total := s.total, spread := spread, longestRise := s.longest }\n\n-- Step 5\ndef analyse (xs : List Int) : Report :=\n  (Stats.addAll Stats.empty xs).report\n\n-- Step 6\ndef Report.render (r : Report) : String :=\n  toString r.count ++ \" values, total \" ++ toString r.total ++ \", spread \" ++ toString r.spread ++ \", longest rise \" ++ toString r.longestRise\n\n",
+      "rule": "deep-recursion"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Stats where\n  count : Nat\n  total : Int\n  smallest : Option Int\n  largest : Option Int\n  last : Option Int\n  run : Nat\n  longest : Nat\n  deriving Repr, BEq\n\nstructure Report where\n  count : Nat\n  total : Int\n  spread : Nat\n  longestRise : Nat\n  deriving Repr, BEq\n\n-- Step 1\ndef Stats.empty : Stats :=\n  Stats.mk 0 0 none none none 0 0\n\n-- Step 2\ndef Stats.add (s : Stats) (x : Int) : Stats :=\n  let run := if s.last.any (· < x) then s.run + 1 else 1\n  { s with\n    count := s.count + 1\n    total := s.total + x\n    smallest := some (min (s.smallest.getD x) x)\n    largest := some (max (s.largest.getD x) x)\n    last := some x\n    run := run\n    longest := max s.longest run }\n\n-- Step 3\ndef Stats.addAll (s : Stats) (xs : List Int) : Stats :=\n  xs.foldl Stats.add s\n\n-- Step 4\ndef Stats.report (s : Stats) : Report :=\n  { count := s.count\n    total := s.total\n    spread := (s.largest.getD 0 - s.smallest.getD 0).toNat\n    longestRise := s.longest }\n\n-- Step 5\ndef analyse (xs : List Int) : Report :=\n  (Stats.empty.addAll xs).report\n\n-- Step 6\ndef Report.render (r : Report) : String :=\n  s!\"{r.count} values, total {r.total}, spread {r.spread}, longest rise {r.longestRise}\"\n",
+    "structure Stats where\n  count : Nat\n  total : Int\n  smallest : Option Int\n  largest : Option Int\n  last : Option Int\n  run : Nat\n  longest : Nat\n  deriving Repr, BEq\n\nstructure Report where\n  count : Nat\n  total : Int\n  spread : Nat\n  longestRise : Nat\n  deriving Repr, BEq\n\n-- Step 1\ndef Stats.empty : Stats where\n  count := 0\n  total := 0\n  smallest := none\n  largest := none\n  last := none\n  run := 0\n  longest := 0\n\n-- Step 2\ndef Stats.add (s : Stats) (x : Int) : Stats :=\n  let run :=\n    match s.last with\n    | some p => if x > p then s.run + 1 else 1\n    | none => 1\n  match s.smallest, s.largest with\n  | some lo, some hi =>\n    { count := s.count + 1, total := s.total + x, smallest := some (if x < lo then x else lo),\n      largest := some (if x > hi then x else hi), last := some x, run := run, longest := max s.longest run }\n  | _, _ =>\n    { count := s.count + 1, total := s.total + x, smallest := some x, largest := some x,\n      last := some x, run := run, longest := max s.longest run }\n\n-- Step 3\ndef Stats.addAll (s : Stats) (xs : List Int) : Stats :=\n  go s xs\nwhere\n  go (acc : Stats) : List Int -> Stats\n    | [] => acc\n    | y :: ys => go (acc.add y) ys\n\n-- Step 4\ndef Stats.report (s : Stats) : Report :=\n  match s.smallest, s.largest with\n  | some lo, some hi => Report.mk s.count s.total (hi - lo).toNat s.longest\n  | _, _ => Report.mk s.count s.total 0 s.longest\n\n-- Step 5\ndef analyse (xs : List Int) : Report :=\n  Stats.report (Stats.addAll Stats.empty xs)\n\n-- Step 6\ndef Report.render (r : Report) : String :=\n  String.intercalate \", \" [toString r.count ++ \" values\", \"total \" ++ toString r.total, \"spread \" ++ toString r.spread, \"longest rise \" ++ toString r.longestRise]\n"
+  ]
+}

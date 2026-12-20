@@ -1,0 +1,181 @@
+{
+  "area": "python",
+  "language": "python",
+  "tasks": [
+    {
+      "id": "p01-division",
+      "kind": "predict",
+      "difficulty": 1,
+      "topicFolder": "syntax-basics",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/tutorial/introduction.html#numbers"],
+      "i18n": {
+        "en": {
+          "title": "True vs. floor division",
+          "prompt": "What does Python print for `/` and `//`?"
+        }
+      },
+      "code": "print(7 / 2)\nprint(7 // 2)\nprint(-7 // 2)\n",
+      "expectedOutput": "3.5\n3\n-4\n"
+    },
+    {
+      "id": "p02-is-adult",
+      "kind": "write",
+      "difficulty": 2,
+      "topicFolder": "syntax-basics",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/library/stdtypes.html#boolean-type-bool"],
+      "i18n": {
+        "en": {
+          "title": "Boolean check: is_adult",
+          "prompt": "Write `is_adult(age)` returning `True` if `age` is at least `18`, otherwise `False`."
+        }
+      },
+      "starterCode": "def is_adult(age):\n    pass\n",
+      "solutionCode": "def is_adult(age):\n    return age >= 18\n",
+      "testsCode": "def run(mod, case):\n    case(\"is_adult(18)\", lambda: mod.is_adult(18), True)\n    case(\"is_adult(17)\", lambda: mod.is_adult(17), False)\n    case(\"is_adult(25)\", lambda: mod.is_adult(25), True)\n    case(\"is_adult(0)\", lambda: mod.is_adult(0), False)\n"
+    },
+    {
+      "id": "p03-range-elif",
+      "kind": "predict",
+      "difficulty": 3,
+      "topicFolder": "syntax-control-flow",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/tutorial/controlflow.html#the-range-function"],
+      "i18n": {
+        "en": {
+          "title": "Range bounds and elif",
+          "prompt": "Predict the exact lines printed by this loop."
+        }
+      },
+      "code": "for n in range(1, 5):\n    if n % 2 == 0:\n        print(n, \"even\")\n    elif n == 3:\n        print(n, \"three\")\n",
+      "expectedOutput": "2 even\n3 three\n4 even\n"
+    },
+    {
+      "id": "p04-sum-even",
+      "kind": "write",
+      "difficulty": 4,
+      "topicFolder": "syntax-control-flow",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/tutorial/controlflow.html#for-statements"],
+      "i18n": {
+        "en": {
+          "title": "Sum of even numbers",
+          "prompt": "Write `sum_even(n)` returning the sum of all even integers from `0` up to `n` inclusive (`n >= 0`)."
+        }
+      },
+      "starterCode": "def sum_even(n):\n    pass\n",
+      "solutionCode": "def sum_even(n):\n    return sum(range(0, n + 1, 2))\n",
+      "testsCode": "def run(mod, case):\n    case(\"sum_even(6)\", lambda: mod.sum_even(6), 12)\n    case(\"sum_even(5)\", lambda: mod.sum_even(5), 6)\n    case(\"sum_even(0)\", lambda: mod.sum_even(0), 0)\n    case(\"sum_even(1)\", lambda: mod.sum_even(1), 0)\n"
+    },
+    {
+      "id": "p05-defaults-scope",
+      "kind": "predict",
+      "difficulty": 5,
+      "topicFolder": "syntax-functions",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"],
+      "i18n": {
+        "en": {
+          "title": "Default arguments and local scope",
+          "prompt": "What does `print(...)` output on the last line?"
+        }
+      },
+      "code": "rate = 10\n\n\ndef scale(value, factor=2):\n    rate = value * factor\n    return rate\n\n\nprint(scale(3), scale(3, 4), rate)\n",
+      "expectedOutput": "6 12 10\n"
+    },
+    {
+      "id": "p06-clamp-default",
+      "kind": "write",
+      "difficulty": 6,
+      "topicFolder": "syntax-functions",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/tutorial/controlflow.html#keyword-arguments"],
+      "i18n": {
+        "en": {
+          "title": "Clamp with default bounds",
+          "prompt": "Write `clamp(value, low=0, high=100)` returning `value` clamped into the inclusive range `[low, high]`."
+        }
+      },
+      "starterCode": "def clamp(value, low=0, high=100):\n    pass\n",
+      "solutionCode": "def clamp(value, low=0, high=100):\n    if value < low:\n        return low\n    if value > high:\n        return high\n    return value\n",
+      "testsCode": "def run(mod, case):\n    case(\"clamp(150)\", lambda: mod.clamp(150), 100)\n    case(\"clamp(-5)\", lambda: mod.clamp(-5), 0)\n    case(\"clamp(42)\", lambda: mod.clamp(42), 42)\n    case(\"clamp(5, low=10, high=20)\", lambda: mod.clamp(5, low=10, high=20), 10)\n"
+    },
+    {
+      "id": "p07-slice-alias",
+      "kind": "predict",
+      "difficulty": 7,
+      "topicFolder": "syntax-collections",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/tutorial/introduction.html#lists"],
+      "i18n": {
+        "en": {
+          "title": "Aliasing vs. slicing",
+          "prompt": "What does this snippet print after mutating `alias[0]`?"
+        }
+      },
+      "code": "items = [10, 20, 30, 40]\nalias = items\ncopy_part = items[-2:]\nalias[0] = 99\nprint(items[0], copy_part)\n",
+      "expectedOutput": "99 [30, 40]\n"
+    },
+    {
+      "id": "p08-word-lengths",
+      "kind": "write",
+      "difficulty": 8,
+      "topicFolder": "syntax-collections",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/tutorial/datastructures.html#dictionaries"],
+      "i18n": {
+        "en": {
+          "title": "Word-length dictionary",
+          "prompt": "Write `word_lengths(words)` returning a dictionary mapping each word string to its character length."
+        }
+      },
+      "starterCode": "def word_lengths(words):\n    pass\n",
+      "solutionCode": "def word_lengths(words):\n    return {word: len(word) for word in words}\n",
+      "testsCode": "def run(mod, case):\n    case(\"word_lengths(['hi', 'code'])\", lambda: mod.word_lengths([\"hi\", \"code\"]), {\"hi\": 2, \"code\": 4})\n    case(\"word_lengths([])\", lambda: mod.word_lengths([]), {})\n    case(\"word_lengths(['a', 'hi'])\", lambda: mod.word_lengths([\"a\", \"hi\"]), {\"a\": 1, \"hi\": 2})\n"
+    },
+    {
+      "id": "p09-sort-none",
+      "kind": "predict",
+      "difficulty": 9,
+      "topicFolder": "syntax-pitfalls",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/howto/sorting.html"],
+      "i18n": {
+        "en": {
+          "title": "sorted() vs. list.sort()",
+          "prompt": "Predict the output when `sorted()` and `list.sort()` are both called."
+        }
+      },
+      "code": "nums = [3, 1, 2]\nres_a = sorted(nums)\nres_b = nums.sort()\nprint(res_a, res_b, nums)\n",
+      "expectedOutput": "[1, 2, 3] None [1, 2, 3]\n"
+    },
+    {
+      "id": "p10-safe-parse-ints",
+      "kind": "write",
+      "difficulty": 10,
+      "topicFolder": "syntax-pitfalls",
+      "pythonVersion": "3.14",
+      "status": "reviewed",
+      "sources": ["https://docs.python.org/3/tutorial/errors.html#handling-exceptions"],
+      "i18n": {
+        "en": {
+          "title": "Parse valid integers safely",
+          "prompt": "Write `safe_parse_ints(texts)` returning a list of `int` values for items in `texts` that parse cleanly as integers, skipping invalid items."
+        }
+      },
+      "starterCode": "def safe_parse_ints(texts):\n    pass\n",
+      "solutionCode": "def safe_parse_ints(texts):\n    result = []\n    for text in texts:\n        try:\n            result.append(int(text))\n        except ValueError:\n            pass\n    return result\n",
+      "testsCode": "def run(mod, case):\n    case(\"safe_parse_ints(['10', 'bad', '-3'])\", lambda: mod.safe_parse_ints([\"10\", \"bad\", \"-3\"]), [10, -3])\n    case(\"safe_parse_ints([])\", lambda: mod.safe_parse_ints([]), [])\n    case(\"safe_parse_ints(['x', '3.5'])\", lambda: mod.safe_parse_ints([\"x\", \"3.5\"]), [])\n"
+    }
+  ]
+}

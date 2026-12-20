@@ -1,0 +1,1 @@
+`remaining_slot_groups(orders, slots)` takes a list of nonnegative order sizes and a nonnegative slot count. Each pack holds four units. For each order whose size leaves a remainder after division by four, hold back one slot. Subtract the held slots from `slots`, treating a negative result as zero. Return how many full groups of four slots remain.

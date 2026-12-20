@@ -1,0 +1,1 @@
+Write what each `#eval` shows, one line per `#eval`. `work` is the same function every time, only the stack differs. Unfold the two stacks to plain types first: is the state inside or outside the `Except`?

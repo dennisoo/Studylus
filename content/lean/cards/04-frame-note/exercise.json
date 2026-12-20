@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/04-frame-note",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "basics",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Frame a note"
+    }
+  },
+  "examples": [
+    {
+      "expression": "frameNote \"ink\"",
+      "expected": "\"<ink>\""
+    },
+    {
+      "expression": "frameNote \"\"",
+      "expected": "\"<>\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the opener twice",
+      "code": "def frameNote (note : String) : String :=\n  let opened := \"<\" ++ note\n  opened ++ \"<\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Puts a second opening mark after the note.",
+            "why": "The two sides of the frame use different marks.",
+            "hints": [
+              "Inspect the last character of the result for an empty note.",
+              "The first mark should stay as it is.",
+              "End the second append with the closing mark."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def frameNote (note : String) : String :=\n  String.join [\"<\", note, \">\"]",
+    "def frameNote (note : String) : String :=\n  s!\"<{note}>\""
+  ]
+}

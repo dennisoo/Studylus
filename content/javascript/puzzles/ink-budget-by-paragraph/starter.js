@@ -1,0 +1,2 @@
+function inkPrefix(line, quotas) {
+}

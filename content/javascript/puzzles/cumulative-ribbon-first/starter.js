@@ -1,0 +1,2 @@
+function lastingLead(changes, target) {
+}

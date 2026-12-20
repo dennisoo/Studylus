@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/backed-mosaic-stencil",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Cover one tile and join across it"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_coverable_tile('019')",
+      "expected": "1"
+    },
+    {
+      "expression": "first_coverable_tile('017')",
+      "expected": "2"
+    },
+    {
+      "expression": "first_coverable_tile('')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'019'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Does not join tiles across the cover",
+      "code": "def first_coverable_tile(grid):\n    if not grid:\n        return -1\n    rows = grid.split('/')\n    height, width = len(rows), len(rows[0])\n    values = [int(value) for row in rows for value in row]\n\n    def border(i):\n        r, c = divmod(i, width)\n        return r in (0, height - 1) or c in (0, width - 1)\n\n    failures = []\n    for i, value in enumerate(values):\n        r, c = divmod(i, width)\n        for j, valid in ((i + 1, c + 1 < width), (i + width, r + 1 < height)):\n            if valid and abs(value - values[j]) > 1:\n                if not (border(i) and border(j) and value + values[j] == 9):\n                    failures.append({i, j})\n    candidates = set(range(len(values)))\n    for failure in failures:\n        candidates &= failure\n    return min(candidates, default=-1)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "The result can leave an incompatible newly joined pair.",
+            "why": "Checking only old pairs omits the neighbors created by covering the tile.",
+            "hints": [
+              "Cover a position between two different digits.",
+              "Can removing a tile create a new neighboring pair?",
+              "Check the surviving tile immediately on each side of the covered position in both axes."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_coverable_tile(grid):\n    if not grid:\n        return -1\n    board = [[int(value) for value in row] for row in grid.split('/')]\n    height, width = len(board), len(board[0])\n\n    def outer(point):\n        r, c = point\n        return r in (0, height - 1) or c in (0, width - 1)\n\n    def fit(left, right):\n        r, c = left\n        other_r, other_c = right\n        one, two = board[r][c], board[other_r][other_c]\n        return abs(one - two) <= 1 or (outer(left) and outer(right) and one + two == 9)\n\n    lines = [[(r, c) for c in range(width)] for r in range(height)]\n    lines.extend([(r, c) for r in range(height)] for c in range(width))\n    impossible = None\n    for line in lines:\n        for left, right in zip(line, line[1:]):\n            if not fit(left, right):\n                impossible = (left, right)\n                break\n        if impossible:\n            break\n    choices = sorted(impossible) if impossible else lines[0][:1]\n    for remove in choices:\n        valid = True\n        for line in lines:\n            remaining = [point for point in line if point != remove]\n            neighbors = zip(remaining, remaining[1:])\n            if any(not fit(left, right) for left, right in neighbors):\n                valid = False\n                break\n        if valid:\n            return remove[0] * width + remove[1]\n    return -1\n",
+    "def first_coverable_tile(grid):\n    if not grid:\n        return -1\n    rows = grid.split('/')\n    height, width = len(rows), len(rows[0])\n\n    def pairs(lines):\n        for line in lines:\n            for index in range(len(line) - 1):\n                yield line[index], line[index + 1]\n            for index in range(len(line) - 2):\n                yield line[index:index + 3]\n\n    row_lines = [[(r, c) for c in range(width)] for r in range(height)]\n    col_lines = [[(r, c) for r in range(height)] for c in range(width)]\n    candidates = {(r, c) for r in range(height) for c in range(width)}\n    barriers = set()\n    for points in pairs(row_lines + col_lines):\n        r, c = points[0]\n        other_r, other_c = points[-1]\n        one, two = int(rows[r][c]), int(rows[other_r][other_c])\n        left_edge = r in (0, height - 1) or c in (0, width - 1)\n        right_edge = other_r in (0, height - 1) or other_c in (0, width - 1)\n        fits = abs(one - two) <= 1 or (left_edge and right_edge and one + two == 9)\n        if not fits:\n            if len(points) == 2:\n                candidates.intersection_update(points)\n            else:\n                barriers.add(points[1])\n    return min((r * width + c for r, c in candidates - barriers), default=-1)\n"
+  ]
+}

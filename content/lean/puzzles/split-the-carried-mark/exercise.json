@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/split-the-carried-mark",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Carry one mark through a break"
+    }
+  },
+  "examples": [
+    {
+      "expression": "carryMarks [some (9, 3), some (4, 8), some (4, 1)]",
+      "expected": "[3, 4, 1]"
+    },
+    {
+      "expression": "carryMarks [some (9, 3), none, some (4, 8)]",
+      "expected": "[3, 8]"
+    },
+    {
+      "expression": "carryMarks []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats a tie as a rise",
+      "code": "def carryMarks (marks : List (Option (Nat × Nat))) : List Nat :=\n  let rec scan (rest : List (Option (Nat × Nat))) (last : Option Nat) : List Nat :=\n    match rest with\n    | [] => []\n    | none :: tail => scan tail none\n    | some (left, right) :: tail =>\n      let emit := match last with\n        | some prior => if left ≥ prior then left else right\n        | none => right\n      emit :: scan tail (some emit)\n  scan marks none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Treats a tie as a rise.",
+            "why": "Using `left ≥ prior` emits the left value when it equals the last emitted value, instead of requiring strict `left > prior`.",
+            "hints": [
+              "Try a pair whose left value equals the last output.",
+              "Does equality count as strictly greater?",
+              "Use the right number when the left number ties the last emission."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def carryMarks (marks : List (Option (Nat × Nat))) : List Nat := Id.run do\n  let mut output := #[]\n  let mut fresh := true\n  for mark in marks do\n    match mark with\n    | none => fresh := true\n    | some (left, right) =>\n      let choice := if !fresh && left > output.back! then left else right\n      output := output.push choice\n      fresh := false\n  return output.toList\n",
+    "def carryMarks (marks : List (Option (Nat × Nat))) : List Nat :=\n  let chunks : List (List (Nat × Nat)) :=\n    marks.foldr (fun mark chunks =>\n      match mark, chunks with\n      | none, _ => [] :: chunks\n      | some pair, first :: rest => (pair :: first) :: rest\n      | some pair, [] => [[pair]]) [[]]\n  chunks.flatMap fun chunk =>\n    match chunk with\n    | [] => []\n    | (_, right) :: tail =>\n      (tail.foldl (fun (out : List Nat) (a, b) =>\n        (if a > out.headD 0 then a else b) :: out) [right]).reverse\n"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/22-swap-pairs",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Swap pairs in a list of tuples"
+    }
+  },
+  "examples": [
+    {
+      "expression": "swap_pairs([(1, 'a'), (2, 'b')])",
+      "expected": "[('a', 1), ('b', 2)]"
+    },
+    {
+      "expression": "swap_pairs([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "pairs",
+      "type": "list[tuple[int, str]]",
+      "example": "[(1, 'a'), (2, 'b')]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting to swap a and b",
+      "code": "def swap_pairs(pairs):\n    return [(a, b) for a, b in pairs]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This keeps `(a, b)` in the original order.",
+            "why": "Unpacking `for a, b in pairs` lets you construct `(b, a)` cleanly.",
+            "hints": [
+              "Check the order inside `(a, b)`.",
+              "Put `b` first and `a` second.",
+              "Write `return [(b, a) for a, b in pairs]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def swap_pairs(pairs):\n    result = []\n    for a, b in pairs:\n        result.append((b, a))\n    return result",
+    "def swap_pairs(pairs):\n    return [(pair[1], pair[0]) for pair in pairs]"
+  ]
+}

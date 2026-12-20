@@ -1,0 +1,6 @@
+#eval Studylus.check "trayShortages [(true,5,2),(true,1,3),(false,1,2)]" (trayShortages [(true,5,2),(true,1,3),(false,1,2)]) ([0, 0, 1])
+#eval Studylus.check "trayShortages [(true,5,0),(false,0,3),(true,1,2)]" (trayShortages [(true,5,0),(false,0,3),(true,1,2)]) ([0, 3, 1])
+#eval Studylus.check "trayShortages [(true,5,1),(true,1,1),(true,0,3)]" (trayShortages [(true,5,1),(true,1,1),(true,0,3)]) ([0, 0, 0])
+#eval Studylus.check "trayShortages [(true,0,4),(true,5,1),(true,0,5)]" (trayShortages [(true,0,4),(true,5,1),(true,0,5)]) ([4, 0, 1])
+#eval Studylus.check "trayShortages []" (trayShortages []) ([])
+#eval Studylus.check "trayShortages [(true,0,0),(false,1,1)]" (trayShortages [(true,0,0),(false,1,1)]) ([0, 0])

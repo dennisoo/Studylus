@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/border-reflection-point",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Border reflection point"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bounceCell([2,4], [0,2], [-1,0])",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "bounceCell([4,1], [1,0], [-1,0])",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "shape",
+      "type": "[number, number]",
+      "example": "[2,4]"
+    },
+    {
+      "name": "cell",
+      "type": "[number, number]",
+      "example": "[0,2]"
+    },
+    {
+      "name": "step",
+      "type": "[number, number]",
+      "example": "[-1,0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stops at the wall",
+      "code": "function bounceCell(shape, cell, step) {\n  return cell.map((position, axis) => {\n    if (shape[axis] === 1) return position;\n    const next = position + step[axis];\n    return next < 0 || next >= shape[axis] ? position : next;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A step outside keeps the current coordinate.",
+            "why": "That coordinate should change if the opposite step is possible.",
+            "hints": [
+              "Try stepping left from column zero on a wide board.",
+              "Look at which coordinate the wall case returns.",
+              "Use the opposite direction unless the axis has only one cell."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function bounceCell(shape, cell, step) {\n  const candidates = [step, step.map(x => -x), [0, 0]];\n  for (const move of candidates) {\n    const pos = [cell[0] + move[0], cell[1] + move[1]];\n    if (pos.every((x, i) => x >= 0 && x < shape[i])) return pos;\n  }\n  return cell.slice();\n}\n",
+    "function bounceCell(shape, cell, step) {\n  return cell.map((value, i) => {\n    const edge = shape[i] - 1;\n    if (edge === 0) return 0;\n    const folded = Math.abs(value + step[i]);\n    return edge - Math.abs(edge - folded);\n  });\n}\n"
+  ]
+}

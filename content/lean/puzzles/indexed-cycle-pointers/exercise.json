@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/indexed-cycle-pointers",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Possible starting modes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "startModes 3 [(0,some 1),(0,none)]",
+      "expected": "[0, 1, 2]"
+    },
+    {
+      "expression": "startModes 4 [(1,none),(1,none),(3,some 0),(0,none)]",
+      "expected": "[2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Moving from a source keeps its old restriction.",
+      "code": "def startModes (count : Nat) (events : List (Nat × Option Nat)) : List Nat :=\n  let allowed := events.foldr (fun event (good : Array Bool) =>\n    let (source, target) := event\n    let value := match target with\n      | none => false\n      | some dest => good.getD source false && good.getD dest false\n    good.setIfInBounds source value) (Array.replicate count true)\n  (List.range count).filter (fun k => allowed.getD k false)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Moving from a source keeps its old restriction.",
+            "why": "Only the destination determines what will happen after the move.",
+            "hints": [
+              "Try moving away just before the old mode is ruled out.",
+              "Which mode must pass the later observations?",
+              "Distinguish a replacement from an extra restriction."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def startModes (count : Nat) (events : List (Nat × Option Nat)) : List Nat :=\n  let groups := ((List.range count).map (fun n => (1, [n]))).toArray\n  let final := events.foldl (fun (g : Array (Nat × List Nat)) (a, dest) =>\n    match dest with\n    | none => g.setIfInBounds a (0, [])\n    | some b =>\n      if a == b then g else\n        let (na, aa) := g.getD a (0, [])\n        let (nb, bb) := g.getD b (0, [])\n        let members := if na <= nb then aa ++ bb else bb ++ aa\n        (g.setIfInBounds a (0, [])).setIfInBounds b (na + nb, members)) groups\n  (final.toList.flatMap Prod.snd).mergeSort\n",
+    "def startModes (count : Nat) (events : List (Nat × Option Nat)) : List Nat :=\n  -- Index all event times that refer to each mode.\n  let indexed := events.zipIdx\n  let times := (indexed.foldl (fun (tracks : Array (List Nat)) ((mode, _), i) =>\n    tracks.modify mode (fun xs => i :: xs)) (Array.replicate count [])).map\n    (fun xs => xs.reverse.toArray)\n  let future := fun (mode minimum : Nat) =>\n    let track := times.getD mode #[]\n    let rec bisect : Nat -> Nat -> Nat -> Nat\n      | 0, lo, _ => lo\n      | fuel + 1, lo, hi =>\n        if lo >= hi then lo else\n          let mid := (lo + hi) / 2\n          if track.getD mid 0 < minimum then bisect fuel (mid + 1) hi\n          else bisect fuel lo mid\n    track[bisect (track.size + 1) 0 track.size]?\n  -- A move links to the first later event affecting its destination.\n  let safe := indexed.reverse.foldl (fun (safe : Array Bool) ((_, target), i) =>\n    let ok := match target with\n      | none => false\n      | some mode =>\n        match future mode (i + 1) with\n        | none => true\n        | some next => safe.getD next false\n    safe.setIfInBounds i ok) (Array.replicate events.length false)\n  (List.range count).filter (fun mode =>\n    match future mode 0 with\n    | none => true\n    | some first => safe.getD first false)\n"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/tags-after-exclamation",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Tags after exclamation"
+    }
+  },
+  "examples": [
+    {
+      "expression": "markedWords(\"!!Go !STOP !!!Go\")",
+      "expected": "[\"go\", \"go\"]"
+    },
+    {
+      "expression": "markedWords(\"!! go !!xYz!!\")",
+      "expected": "[\"xyz\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"!!Go !STOP !!!Go\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a single exclamation mark",
+      "code": "function markedWords(line) {\n  return [...line.matchAll(/!+([A-Za-z]+)/g)].map((hit) => hit[1].toLowerCase());\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "A word can be tagged with too few marks.",
+            "why": "The marker pattern accepts any positive number of marks.",
+            "hints": [
+              "Try a word preceded by only one exclamation mark.",
+              "What is the smallest eligible marker run?",
+              "Require at least two adjacent marks before the word begins."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function markedWords(line) {\n  const pieces = line.split(/([A-Za-z]+)/);\n  const result = [];\n  for (let index = 1; index < pieces.length; index += 2) {\n    if (pieces[index - 1].endsWith(\"!!\")) result.push(pieces[index].toLowerCase());\n  }\n  return result;\n}\n",
+    "function markedWords(line) {\n  let marks = 0;\n  let word = \"\";\n  let tagged = false;\n  const result = [];\n  for (const character of line + \" \") {\n    if (/[A-Za-z]/.test(character)) {\n      if (!word) tagged = marks >= 2;\n      marks = 0;\n      word += character;\n    } else {\n      if (tagged && word) result.push(word.toLowerCase());\n      word = \"\";\n      if (character === \"!\") marks += 1;\n      else marks = 0;\n    }\n  }\n  return result;\n}\n"
+  ]
+}

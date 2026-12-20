@@ -1,0 +1,54 @@
+{
+  "id": "python/cards/08-min-max-tuple",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Smallest and largest pair"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_max([5, 1, 9])",
+      "expected": "(1, 9)"
+    },
+    {
+      "expression": "min_max([])",
+      "expected": "(0, 0)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[5, 1, 9]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reading numbers[0] before checking empty list",
+      "code": "def min_max(numbers):\n    low = numbers[0]\n    high = numbers[0]\n    for n in numbers[1:]:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n    return (low, high)",
+      "rule": "item-of-empty-list"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def min_max(numbers):\n    if not numbers:\n        return 0, 0\n    low = numbers[0]\n    high = numbers[0]\n    for n in numbers[1:]:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n    return low, high",
+    "def min_max(numbers):\n    if len(numbers) == 0:\n        return (0, 0)\n    ordered = sorted(numbers)\n    return (ordered[0], ordered[-1])"
+  ]
+}

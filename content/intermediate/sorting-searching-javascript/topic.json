@@ -1,0 +1,40 @@
+{
+  "id": "intermediate/sorting-searching-javascript",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "pillar": "structures",
+  "prerequisites": [
+    "intermediate/recursion-javascript",
+    "intermediate/stacks-queues-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "i18n": {
+    "en": {
+      "title": "Searching & sorting",
+      "summary": "Find values by halving the search range, sort step by step, and compare algorithms with Big-O."
+    }
+  },
+  "understand": [
+    "intermediate/sorting-searching/00-concept",
+    "01-javascript-understand"
+  ],
+  "predict": [
+    "02a-predict-halving",
+    "02b-predict-bubble-rounds"
+  ],
+  "write": [
+    "03-binary-search",
+    "04-merge-sorted",
+    "05-fix-bubble-sort"
+  ],
+  "prove": [
+    "06-exam-ranking",
+    "07-exam-merge-sort"
+  ]
+}

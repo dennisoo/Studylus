@@ -1,0 +1,1 @@
+`carryMarks marks` returns one emitted number per pair. `none` is a break and emits nothing. At the start and just after a break, emit the pair's right number. Otherwise emit the left number if it is strictly greater than the last emitted number, and the right number if it is not.

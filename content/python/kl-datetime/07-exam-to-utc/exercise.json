@@ -1,0 +1,87 @@
+{
+  "id": "python/kl-datetime/07-exam-to-utc",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/datetime.html#aware-and-naive-objects",
+    "https://docs.python.org/3/library/datetime.html#datetime.datetime.astimezone"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dates & times",
+      "title": "Convert to UTC"
+    }
+  },
+  "examples": [
+    {
+      "expression": "to_utc('2026-01-01T00:30:00+02:00')",
+      "expected": "'2025-12-31T22:30:00+00:00'"
+    },
+    {
+      "expression": "to_utc('2026-01-01T00:30:00')",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"2026-01-01T00:30:00+02:00\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only the label is replaced",
+      "code": "from datetime import UTC, datetime\n\n\ndef to_utc(text):\n    moment = datetime.fromisoformat(text)\n    if moment.tzinfo is None:\n        return None\n    return moment.replace(tzinfo=UTC).isoformat()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "`replace` changes the label, but not the time.",
+            "why": "`00:30+02:00` becomes `00:30+00:00`. That is a different moment, two hours later.",
+            "hints": [
+              "Which time is it in UTC when it is `00:30+02:00`?",
+              "One method converts, the other one only replaces a part.",
+              "Write `moment.astimezone(UTC).isoformat()`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Naive times are not recognized",
+      "code": "from datetime import UTC, datetime\n\n\ndef to_utc(text):\n    return datetime.fromisoformat(text).astimezone(UTC).isoformat()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Without a distance from UTC, `astimezone` simply assumes the time zone of this computer.",
+            "why": "The result then depends on where the program runs. The task asks for `None`.",
+            "hints": [
+              "What does `.tzinfo` contain if the text has no distance from UTC?",
+              "Check that before you convert.",
+              "Write `if moment.tzinfo is None: return None`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from datetime import datetime, timezone\n\n\ndef to_utc(text):\n    moment = datetime.fromisoformat(text)\n    if moment.utcoffset() is None:\n        return None\n    return moment.astimezone(timezone.utc).isoformat()\n",
+    "from datetime import UTC, datetime\n\n\ndef to_utc(text):\n    moment = datetime.fromisoformat(text)\n    offset = moment.utcoffset()\n    if offset is None:\n        return None\n    return (moment - offset).replace(tzinfo=UTC).isoformat()\n"
+  ]
+}

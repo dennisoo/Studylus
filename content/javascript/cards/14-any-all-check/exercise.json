@@ -1,0 +1,56 @@
+{
+  "id": "javascript/cards/14-any-all-check",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "All positive & any zero"
+    }
+  },
+  "examples": [
+    {
+      "expression": "checkSignFlags([1, 2, 3])",
+      "expected": "{ allPositive: true, hasZero: false }"
+    },
+    {
+      "expression": "checkSignFlags([1, 0, 2])",
+      "expected": "{ allPositive: false, hasZero: true }"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[1, 2, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treating 0 as positive with >=",
+      "code": "function checkSignFlags(numbers) {\n  return {\n    allPositive: numbers.every((n) => n >= 0),\n    hasZero: numbers.some((n) => n === 0)\n  };\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [
+    ".every",
+    ".some"
+  ],
+  "alternatives": [
+    "function checkSignFlags(numbers) {\n  let allPositive = true;\n  let hasZero = false;\n  for (const n of numbers) {\n    if (n <= 0) allPositive = false;\n    if (n === 0) hasZero = true;\n  }\n  return { allPositive, hasZero };\n}",
+    "const checkSignFlags = (nums) => ({\n  allPositive: nums.every((x) => x > 0),\n  hasZero: nums.includes(0)\n});"
+  ]
+}

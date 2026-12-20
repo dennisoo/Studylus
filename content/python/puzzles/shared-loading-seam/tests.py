@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("seam([1], [1], 0)", lambda: mod.seam([1], [1], 0), (0, 1))
+    case("seam([], [], 0)", lambda: mod.seam([], [], 0), (0, 0))
+    case("seam([], [2, 3], 0)", lambda: mod.seam([], [2, 3], 0), (0, 1))
+    case("seam([1, 1], [5], 1)", lambda: mod.seam([1, 1], [5], 1), (1, 1))
+    case("seam([2, 3], [4], 0)", lambda: mod.seam([2, 3], [4], 0), (0, 1))
+    case("seam([1, 1], [2], 0)", lambda: mod.seam([1, 1], [2], 0), (0, 1))
+    case("seam([1, 1], [2, 2], 0)", lambda: mod.seam([1, 1], [2, 2], 0), (1, 1))
+    case("seam([2, 1], [1, 1], 0)", lambda: mod.seam([2, 1], [1, 1], 0), (1, 0))
+    case("seam([3, 3], [], 0)", lambda: mod.seam([3, 3], [], 0), (1, 0))

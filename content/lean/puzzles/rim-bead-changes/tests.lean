@@ -1,0 +1,5 @@
+#eval Studylus.check "rimChanges [[1,2],[1,3]]" (rimChanges [[1,2],[1,3]]) ([1, 2, 3])
+#eval Studylus.check "rimChanges [[5,5,4]]" (rimChanges [[5,5,4]]) ([0, 2])
+#eval Studylus.check "rimChanges []" (rimChanges []) ([])
+#eval Studylus.check "rimChanges [[1],[1],[2]]" (rimChanges [[1],[1],[2]]) ([0,2])
+#eval Studylus.check "rimChanges [[7,8,7],[8,0,8],[7,8,7]]" (rimChanges [[7,8,7],[8,0,8],[7,8,7]]) ([0,1,2,3,4,5,6,7])

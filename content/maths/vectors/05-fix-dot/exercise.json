@@ -1,0 +1,98 @@
+{
+  "id": "maths/vectors/05-fix-dot",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "numpy"
+    ]
+  },
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://openstax.org/books/calculus-volume-3/pages/2-3-the-dot-product",
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Vectors: arrows and lists of numbers",
+      "title": "Fix the dot product"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dot([2, 1], [1, 3])",
+      "expected": "5"
+    },
+    {
+      "expression": "dot([1, 2, 3], [4, 5, 6])",
+      "expected": "32"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "u",
+      "type": "list[float]",
+      "example": "[2, 1]"
+    },
+    {
+      "name": "v",
+      "type": "list[float]",
+      "example": "[1, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returns a list",
+      "code": "def dot(u, v):\n    return [a * b for a, b in zip(u, v)]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The products are never added up.",
+            "why": "The dot product is one number. This returns a list of products.",
+            "hints": [
+              "What type does `dot([2, 1], [1, 3])` return?",
+              "The task says: multiply in pairs, then add.",
+              "Wrap the products in `sum(...)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Multiplies the sums",
+      "code": "def dot(u, v):\n    return sum(u) * sum(v)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This adds first and multiplies afterwards.",
+            "why": "For `[2, 1]` and `[1, 3]` you get $3 \\cdot 4 = 12$, but the dot product is $2 \\cdot 1 + 1 \\cdot 3 = 5$.",
+            "hints": [
+              "Work out `dot([2, 1], [1, 3])` by hand.",
+              "The order is: multiply each pair, then add the products.",
+              "Use `zip(u, v)` to get the pairs."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def dot(u, v):\n    return sum(a * b for a, b in zip(u, v))\n",
+    "def dot(u, v):\n    total = 0\n    for i in range(len(u)):\n        total += u[i] * v[i]\n    return total\n"
+  ]
+}

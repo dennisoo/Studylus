@@ -1,0 +1,6 @@
+#eval Studylus.check "clearedTotals [some (true,2),some (false,7),some (true,3),none] 2 3" (clearedTotals [some (true,2),some (false,7),some (true,3),none] 2 3) ([12])
+#eval Studylus.check "clearedTotals [some (true,2),some (true,7),some (false,3),none] 2 3" (clearedTotals [some (true,2),some (true,7),some (false,3),none] 2 3) ([])
+#eval Studylus.check "clearedTotals [some (true,2),some (false,3)] 2 3" (clearedTotals [some (true,2),some (false,3)] 2 3) ([])
+#eval Studylus.check "clearedTotals [some (true,2),some (false,2),none] 2 2" (clearedTotals [some (true,2),some (false,2),none] 2 2) ([])
+#eval Studylus.check "clearedTotals [none,some (true,2),some (false,3),none,none,some (false,3),some (true,2),none] 2 3" (clearedTotals [none,some (true,2),some (false,3),none,none,some (false,3),some (true,2),none] 2 3) ([5, 5])
+#eval Studylus.check "clearedTotals [some (true,0),some (false,9),none] 0 9" (clearedTotals [some (true,0),some (false,9),none] 0 9) ([9])

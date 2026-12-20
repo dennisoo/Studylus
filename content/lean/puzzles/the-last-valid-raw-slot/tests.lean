@@ -1,0 +1,8 @@
+#eval Studylus.check "lastValidRawSlot [4, 0, 4] 4 4" (lastValidRawSlot [4, 0, 4] 4 4) (some 2)
+#eval Studylus.check "lastValidRawSlot [7, 5, 0, 2] 5 7" (lastValidRawSlot [7, 5, 0, 2] 5 7) (some 1)
+#eval Studylus.check "lastValidRawSlot [5, 2] 5 5" (lastValidRawSlot [5, 2] 5 5) (none)
+#eval Studylus.check "lastValidRawSlot [] 0 0" (lastValidRawSlot [] 0 0) (none)
+#eval Studylus.check "lastValidRawSlot [-3] (-3) (-3)" (lastValidRawSlot [-3] (-3) (-3)) (some 0)
+#eval Studylus.check "lastValidRawSlot [0, 0, 0] 1 0" (lastValidRawSlot [0, 0, 0] 1 0) (none)
+#eval Studylus.check "lastValidRawSlot [0, 0, 5] 0 0" (lastValidRawSlot [0, 0, 5] 0 0) (some 0)
+#eval Studylus.check "lastValidRawSlot [4, 0, 9, 0, 2] 4 9" (lastValidRawSlot [4, 0, 9, 0, 2] 4 9) (some 2)

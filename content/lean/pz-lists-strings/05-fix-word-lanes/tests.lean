@@ -1,0 +1,6 @@
+#eval Studylus.check "wordLanes 2 []" (wordLanes 2 []) (([], []))
+#eval Studylus.check "wordLanes 3 [\"ink\"]" (wordLanes 3 ["ink"]) ((["ink"], []))
+#eval Studylus.check "wordLanes 0 [\"\", \"a\", \"\"]" (wordLanes 0 ["", "a", ""]) ((["", ""], ["a"]))
+#eval Studylus.check "wordLanes 1 [\"é\", \"猫\", \"xy\"]" (wordLanes 1 ["é", "猫", "xy"]) ((["é", "猫"], ["xy"]))
+#eval Studylus.check "wordLanes 1 [\"zz\", \"b\", \"yy\", \"a\", \"zz\"]" (wordLanes 1 ["zz", "b", "yy", "a", "zz"]) ((["b", "a"], ["zz", "yy", "zz"]))
+#eval Studylus.check "wordLanes 1 [\"ink\"]" (wordLanes 1 ["ink"]) (([], ["ink"]))

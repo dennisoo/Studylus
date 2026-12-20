@@ -1,0 +1,1 @@
+`sackIDs(tags)` takes integer tags. Negative tags separate groups. Ignore the group before the first negative tag. For every later group, emit its first nonnegative tag that has not already been emitted. If there is none, emit nothing for that group. Return the emitted tags in order. Consecutive separators create an empty group.

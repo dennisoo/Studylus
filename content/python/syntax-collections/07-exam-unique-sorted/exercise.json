@@ -1,0 +1,70 @@
+{
+  "id": "python/syntax-collections/07-exam-unique-sorted",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#sets"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections, slicing & comprehensions",
+      "title": "Sorted unique items"
+    }
+  },
+  "examples": [
+    {
+      "expression": "unique_sorted([3, 1, 2, 3, 1])",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "unique_sorted([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int] | list[str]",
+      "example": "[3, 1, 2, 3, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sorting without deduplicating keeps repeats",
+      "code": "def unique_sorted(items):\n    return sorted(items)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`sorted(items)` sorts all elements including duplicates.",
+            "why": "Duplicates need to be removed with `set(items)` (or checked while collecting) before returning.",
+            "hints": [
+              "Look at the duplicate `1` and `3` in the first example.",
+              "Which built-in container stores only unique elements?",
+              "Wrap `items` in `set(items)`: `sorted(set(items))`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def unique_sorted(items):\n    seen = []\n    for item in items:\n        if item not in seen:\n            seen.append(item)\n    return sorted(seen)",
+    "def unique_sorted(items):\n    unique = list(dict.fromkeys(items))\n    unique.sort()\n    return unique"
+  ]
+}

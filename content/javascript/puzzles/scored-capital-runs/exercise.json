@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/scored-capital-runs",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Capital nameplate"
+    }
+  },
+  "examples": [
+    {
+      "expression": "nameplate(\"AAAAAA-xABBC\")",
+      "expected": "\"ABBC\""
+    },
+    {
+      "expression": "nameplate(\"AAAAA\")",
+      "expected": "\"\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"AAAAAA-xABBC\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Later block wins a tie",
+      "code": "function nameplate(text) {\n  let best = \"\";\n  for (const match of text.matchAll(/[A-Z]+/g)) {\n    const block = match[0];\n    if (block.length >= best.length && new Set(block).size >= 2) {\n      best = block;\n    }\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A later equal-length block replaces the earlier one.",
+            "why": "The first block wins an equal-length comparison.",
+            "hints": [
+              "Try two different blocks of equal length.",
+              "Watch the stored winner on the second block.",
+              "Replace the winner only for a strictly longer block."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function nameplate(text) {\n  let best = \"\";\n  let start = 0;\n  let varied = false;\n  for (let i = 0; i <= text.length; i++) {\n    const ch = text[i];\n    if (i < text.length && ch >= \"A\" && ch <= \"Z\") {\n      varied ||= ch !== text[start];\n    } else {\n      if (varied && i - start > best.length) {\n        best = text.slice(start, i);\n      }\n      start = i + 1;\n      varied = false;\n    }\n  }\n  return best;\n}\n",
+    "function nameplate(text) {\n  const blocks = text.split(/[^A-Z]+/).filter(block =>\n    Array.from(block).some(ch => ch !== block[0])\n  );\n  return blocks.sort((left, right) => right.length - left.length)[0] ?? \"\";\n}\n"
+  ]
+}

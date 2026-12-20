@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/pipe-under-a-mark",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Pipe under a mark"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pipeMatches [[some (3,true)],[some (2,false)],[some (3,false)]]",
+      "expected": "[(0, 0, some 2)]"
+    },
+    {
+      "expression": "pipeMatches [[some (3,true)],[],[some (3,true)]]",
+      "expected": "[(0, 0, none), (2, 0, none)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Searches beyond a hole",
+      "code": "def pipeMatches (board : List (List (Option (Nat × Bool)))) : List (Nat × Nat × Option Nat) := \n  let rec seek (rows : List (List (Option (Nat × Bool)))) (r c want : Nat) : Option Nat :=\n    match rows with\n    | [] => none\n    | line :: rest =>\n      match (line[c]?).join with\n      | none => seek rest (r+1) c want\n      | some (v,_) => if v == want then some r else seek rest (r+1) c want\n  board.zipIdx.flatMap fun (line,r) =>\n    line.zipIdx.filterMap fun (tile,c) =>\n      match tile with\n      | some (v,true) => some (r,c,seek (board.drop (r+1)) (r+1) c v)\n      | _ => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Continues searching below a hole or missing position instead of stopping.",
+            "why": "The `none` branch in `seek` recurses to the next row rather than returning `none` immediately.",
+            "hints": [
+              "Try a matching label with an empty tile between it and the active tile.",
+              "An empty position breaks the vertical reading.",
+              "Return no witness as soon as the first hole is reached."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pipeMatches (board : List (List (Option (Nat × Bool)))) : List (Nat × Nat × Option Nat) := \n  let width := board.foldl (fun w row => max w row.length) 0\n  let rays := (List.range width).flatMap fun c =>\n    let (_,hits) := (board.zipIdx.reverse).foldl (fun (previous,hits) (line,r) =>\n      match (line[c]?).join with\n      | none => ([],hits)\n      | some (v,active) =>\n        let witness := (previous.find? (fun p => p.1 == v)).map Prod.snd\n        ((v,r)::previous,if active then (r,c,witness)::hits else hits))\n      (([] : List (Nat × Nat)),([] : List (Nat × Nat × Option Nat)))\n    hits\n  rays.mergeSort (fun (r,c,_) (y,x,_) => r < y || (r == y && c <= x))\n",
+    "def pipeMatches (board : List (List (Option (Nat × Bool)))) : List (Nat × Nat × Option Nat) := Id.run do\n  let coords := board.zipIdx.flatMap fun (line,r) =>\n    line.zipIdx.filterMap (fun (tile,c) => tile.map (fun (v,active) => (r,c,v,active)))\n  let mut answer := #[]\n  for (r,c,v,active) in coords do\n    if active then\n      let later := coords.filter (fun (a,b,_,_) => a > r && b == c)\n      let connected := later.zipIdx.takeWhile (fun ((a,_,_,_),i) => a == r+i+1)\n      let found := (connected.find? (fun ((_,_,x,_),_) => x == v)).map\n         (fun ((y,_,_,_),_) => y)\n      answer := answer.push (r,c,found)\n  return answer.toList\n"
+  ]
+}

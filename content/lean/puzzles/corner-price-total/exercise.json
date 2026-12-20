@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/corner-price-total",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Corner price total"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cornerQuote 3 8 1 4 2",
+      "expected": "some (1, 7)"
+    },
+    {
+      "expression": "cornerQuote 9 3 4 1 1",
+      "expected": "some (2, 7)"
+    },
+    {
+      "expression": "cornerQuote 3 2 4 3 2",
+      "expected": "some (1, 6)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Picks diagonal two when eligible totals tie",
+      "code": "def cornerQuote (nw ne sw se tolerance : Nat) : Option (Nat × Nat) :=\n  let pair := fun a b => if max a b - min a b ≤ tolerance then some (a + b) else none\n  match pair nw se, pair ne sw with\n  | none, none => none\n  | some price, none => some (1, price)\n  | none, some price => some (2, price)\n  | some a, some b => if a > b then some (1, a) else some (2, b)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Picks diagonal two when eligible totals tie.",
+            "why": "It chooses the later diagonal even when the totals are tied.",
+            "hints": [
+              "Try two eligible diagonals with the same sum.",
+              "Which diagonal should win on equality?",
+              "Use diagonal one when its total is equal to diagonal two's."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def cornerQuote (nw ne sw se tolerance : Nat) : Option (Nat × Nat) :=\n  let candidates := ([(1, nw, se), (2, ne, sw)] : List (Nat × Nat × Nat)).filterMap\n    fun (tag, a, b) => if (Int.ofNat a - Int.ofNat b).natAbs ≤ tolerance then\n      some (tag, a + b) else none\n  (candidates.mergeSort (fun a b => a.2 ≥ b.2)).head?\n",
+    "def cornerQuote (nw ne sw se tolerance : Nat) : Option (Nat × Nat) :=\n  let options := [(1, nw, se), (2, ne, sw)]\n  options.foldl (fun best (index, a, b) =>\n    let price := a + b\n    if 2 * max a b > price + tolerance then best\n    else if best.isNone || price > (best.map Prod.snd).getD 0 then some (index, price)\n    else best) (none : Option (Nat × Nat))\n"
+  ]
+}

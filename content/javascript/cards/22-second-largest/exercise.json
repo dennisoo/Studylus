@@ -1,0 +1,67 @@
+{
+  "id": "javascript/cards/22-second-largest",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Second largest distinct value"
+    }
+  },
+  "examples": [
+    {
+      "expression": "secondLargest([5, 1, 5, 3])",
+      "expected": "3"
+    },
+    {
+      "expression": "secondLargest([4, 4])",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[5, 1, 5, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allowing duplicate of max into second largest",
+      "code": "function secondLargest(numbers) {\n  let first = -Infinity;\n  let second = -Infinity;\n  for (const n of numbers) {\n    if (n > first) {\n      second = first;\n      first = n;\n    } else if (n > second) {\n      second = n;\n    }\n  }\n  return second === -Infinity ? null : second;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "`else if (n > second)` lets a duplicate of `first` overwrite `second`.",
+            "why": "For `[5, 1, 5, 3]`, the second `5` is equal to `first` and must not replace `second`.",
+            "hints": [
+              "What happens on `[4, 4]` when the second `4` arrives?",
+              "Only update `second` when `n` is strictly smaller than `first`.",
+              "Change `else if (n > second)` to `else if (n < first && n > second)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function secondLargest(numbers) {\n  const unique = [...new Set(numbers)].sort((a, b) => b - a);\n  return unique.length < 2 ? null : unique[1];\n}",
+    "function secondLargest(numbers) {\n  const desc = Array.from(new Set(numbers)).toSorted((a, b) => b - a);\n  return desc[1] ?? null;\n}"
+  ]
+}

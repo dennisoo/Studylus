@@ -1,0 +1,75 @@
+{
+  "id": "javascript/puzzles/one-receipt-moving-forward",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "One receipt moving forward"
+    }
+  },
+  "examples": [
+    {
+      "expression": "receipts([[1, 2]], [2, 2, 1])",
+      "expected": "2"
+    },
+    {
+      "expression": "receipts([[1, 2]], [2, 1, 1, 2])",
+      "expected": "1"
+    },
+    {
+      "expression": "receipts([], [1])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "customers",
+      "type": "number[][]",
+      "example": "[[1, 2]]"
+    },
+    {
+      "name": "offers",
+      "type": "number[]",
+      "example": "[2, 2, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Makes a refused customer eligible to swap repeatedly",
+      "code": "function receipts(customers, offers) {\n  const queue = customers.map((tickets) => ({tickets: tickets.slice(), swapped: false}));\n  let served = 0;\n  for (const offer of offers) {\n    const customer = queue.shift();\n    if (!customer) break;\n    if (customer.tickets[0] === offer) {\n      customer.tickets.shift();\n      served += 1;\n    } else if (!customer.swapped && customer.tickets.length === 2) {\n      customer.tickets.reverse();\n      customer.swapped = false;\n    }\n    if (customer.tickets.length) queue.push(customer);\n  }\n  return served;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "Makes a refused customer eligible to swap repeatedly.",
+            "why": "After one swap, subsequent refusals must not make another swap possible.",
+            "hints": [
+              "Give the same customer two refusals while both tickets remain.",
+              "How often is that customer allowed to swap?",
+              "Keep the used-swap flag set after the one permitted swap."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function receipts(customers, offers) {\n  const phase = customers.map(() => 0);\n  let remaining = customers.length;\n  let front = 0;\n  let served = 0;\n  for (const offer of offers) {\n    if (!remaining) break;\n    while (phase[front] === 4) front = (front + 1) % phase.length;\n    const state = phase[front];\n    const olderFirst = state === 0 || state === 3;\n    const ticket = customers[front][olderFirst ? 0 : 1];\n    if (ticket === offer) {\n      served += 1;\n      phase[front] = state === 0 ? 2 : state === 1 ? 3 : 4;\n      if (phase[front] === 4) remaining -= 1;\n    } else if (state === 0) {\n      phase[front] = 1;\n    }\n    front = (front + 1) % phase.length;\n  }\n  return served;\n}\n",
+    "function receipts(customers, offers) {\n  let round = customers.map(([older, newer]) => [older, newer, true]);\n  let served = 0;\n  let i = 0;\n  while (round.length && i < offers.length) {\n    const nextRound = [];\n    for (const [front, back, canSwap] of round) {\n      if (i === offers.length) return served;\n      if (offers[i] === front) {\n        served += 1;\n        if (back !== null) nextRound.push([back, null, false]);\n      } else if (canSwap && back !== null) {\n        nextRound.push([back, front, false]);\n      } else {\n        nextRound.push([front, back, canSwap]);\n      }\n      i += 1;\n    }\n    round = nextRound;\n  }\n  return served;\n}\n"
+  ]
+}

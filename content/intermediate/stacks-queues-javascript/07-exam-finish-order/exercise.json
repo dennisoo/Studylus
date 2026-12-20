@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/stacks-queues-javascript/07-exam-finish-order",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Stacks & queues",
+      "title": "Shared printer"
+    }
+  },
+  "examples": [
+    {
+      "expression": "finishOrder([[\"a\", 5], [\"b\", 2], [\"c\", 3]], 2)",
+      "expected": "[\"b\", \"c\", \"a\"]"
+    },
+    {
+      "expression": "finishOrder([[\"a\", 2], [\"b\", 1]], 2)",
+      "expected": "[\"a\", \"b\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "jobs",
+      "type": "[string, number][]",
+      "example": "[[\"a\", 5], [\"b\", 2], [\"c\", 3]]"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Puts the unfinished job at the front",
+      "code": "function finishOrder(jobs, limit) {\n  const line = [...jobs];\n  const finished = [];\n  while (line.length > 0) {\n    const [name, pages] = line.shift();\n    if (pages > limit) {\n      line.unshift([name, pages - limit]);\n    } else {\n      finished.push(name);\n    }\n  }\n  return finished;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The unfinished job goes back to the front, so it is printed again right away.",
+            "why": "The other jobs then wait until it is completely done. The task sends an unfinished job to the back.",
+            "hints": [
+              "Trace `[[\"a\", 5], [\"b\", 2], [\"c\", 3]]` with limit 2. Who is next after the first two pages of `a`?",
+              "At which end does an unfinished job join the line?",
+              "Use `line.push(...)` for the remaining pages."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Sorts the jobs by page count",
+      "code": "function finishOrder(jobs) {\n  return [...jobs].sort((a, b) => a[1] - b[1]).map(([name]) => name);\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Sorting by pages ignores the order in which the jobs arrived.",
+            "why": "With `[[\"a\", 2], [\"b\", 1]]` and limit 2, `a` is finished in its first turn, before `b` gets one.",
+            "hints": [
+              "Try `[[\"a\", 2], [\"b\", 1]]` with limit 2. Which job is finished first?",
+              "How many turns does each job need, and who gets a turn first?",
+              "Keep the jobs in a queue and simulate the turns one by one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function finishOrder(jobs, limit) {\n  const finished = [];\n  let current = jobs;\n  while (current.length > 0) {\n    const waiting = [];\n    for (const [name, pages] of current) {\n      if (pages > limit) {\n        waiting.push([name, pages - limit]);\n      } else {\n        finished.push(name);\n      }\n    }\n    current = waiting;\n  }\n  return finished;\n}",
+    "function finishOrder(jobs, limit) {\n  const turns = ([, pages]) => Math.ceil(pages / limit);\n  return [...jobs].sort((a, b) => turns(a) - turns(b)).map(([name]) => name);\n}"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/dynamic-programming/03-count-ways",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Up the stairs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_ways(3)",
+      "expected": "4"
+    },
+    {
+      "expression": "count_ways(0)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Starts without any way",
+      "code": "def count_ways(n):\n    ways = [0] * (n + 1)\n    for step in range(1, n + 1):\n        for jump in (1, 2, 3):\n            if jump <= step:\n                ways[step] += ways[step - jump]\n    return ways[n]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "All cells start at 0, so every sum stays 0.",
+            "why": "The table needs one answer that is known from the beginning. There is exactly one way to be at step 0: you do not move.",
+            "hints": [
+              "Which cell does your code use to calculate the ways to step 1?",
+              "What should your function return for `n = 0`?",
+              "Store 1 for step 0 before the loop starts."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the jump over 3 steps",
+      "code": "def count_ways(n):\n    ways = [0] * (n + 1)\n    ways[0] = 1\n    for step in range(1, n + 1):\n        for jump in (1, 2):\n            if jump <= step:\n                ways[step] += ways[step - jump]\n    return ways[n]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This only counts ways with moves of 1 and 2 steps.",
+            "why": "The last move can also start 3 steps below. Those ways are missing in the sum.",
+            "hints": [
+              "Which of the 4 ways for `n = 3` does your function not count?",
+              "From which steps can you reach step 5 with one move?",
+              "Add the ways of the step that is 3 below, if there is one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_ways(n):\n    memo = {0: 1}\n\n    def ways(step):\n        if step < 0:\n            return 0\n        if step not in memo:\n            memo[step] = ways(step - 1) + ways(step - 2) + ways(step - 3)\n        return memo[step]\n\n    return ways(n)\n",
+    "from functools import cache\n\n\n@cache\ndef count_ways(n):\n    if n < 0:\n        return 0\n    if n == 0:\n        return 1\n    return count_ways(n - 1) + count_ways(n - 2) + count_ways(n - 3)\n",
+    "def count_ways(n):\n    a, b, c = 0, 0, 1\n    for _ in range(n):\n        a, b, c = b, c, a + b + c\n    return c\n"
+  ]
+}

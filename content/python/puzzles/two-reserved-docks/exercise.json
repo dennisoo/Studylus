@@ -1,0 +1,80 @@
+{
+  "id": "python/puzzles/two-reserved-docks",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Berths with different nearest exits"
+    }
+  },
+  "examples": [
+    {
+      "expression": "earliest_berth_pair('e..e...', 2, 3)",
+      "expected": "[1, 4]"
+    },
+    {
+      "expression": "earliest_berth_pair('e.....', 2, 3)",
+      "expected": "[]"
+    },
+    {
+      "expression": "earliest_berth_pair('..e...e.', 2, 1)",
+      "expected": "[0, 5]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "row",
+      "type": "str",
+      "example": "'e..e...'"
+    },
+    {
+      "name": "first_len",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "second_len",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows overlapping bundles",
+      "code": "def earliest_berth_pair(row, first_len, second_len):\n    exits = [i for i, berth in enumerate(row) if berth == 'e']\n    if len(exits) < 2:\n        return []\n    for i in range(len(row) - first_len + 1):\n        if row[i:i + first_len] != '.' * first_len:\n            continue\n        lead = min(\n            exits, key=lambda x: min(abs(x - i), abs(x - i - first_len + 1))\n        )\n        for j in range(len(row) - second_len + 1):\n            if row[j:j + second_len] == '.' * second_len:\n                second = min(\n                    exits,\n                    key=lambda x: min(abs(x - j), abs(x - j - second_len + 1)),\n                )\n                if lead != second:\n                    return [i, j]\n    return []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The returned placements can occupy the same berth.",
+            "why": "The exit comparison does not replace checking the two placement intervals.",
+            "hints": [
+              "Try two bundles with different exits whose chosen berths intersect.",
+              "What is the independent rule on their occupied positions?",
+              "Require one interval to finish before the other starts."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def earliest_berth_pair(row, first_len, second_len):\n    from bisect import bisect_left\n    from itertools import groupby\n\n    exits = [i for i, value in enumerate(row) if value == 'e']\n    if len(exits) < 2:\n        return []\n    runs = []\n    position = 0\n    for free, cells in groupby(row, key=lambda x: x == '.'):\n        length = sum(1 for _ in cells)\n        if free:\n            runs.append((position, length))\n        position += length\n\n    def options(size):\n        positions = {}\n        for first, length in runs:\n            j = bisect_left(exits, first)\n            before = exits[j - 1] if j else None\n            after = exits[j] if j < len(exits) else None\n            for start in range(first, first + length - size + 1):\n                left = start - before if before is not None else float('inf')\n                right = after - start - size + 1 if after is not None else float('inf')\n                positions[start] = before if left <= right else after\n        return positions\n\n    first, second = options(first_len), options(second_len)\n    for i, gate in first.items():\n        valid = [j for j, other in second.items()\n                 if gate != other and (i + first_len <= j or j + second_len <= i)]\n        if valid:\n            return [i, min(valid)]\n    return []\n",
+    "def earliest_berth_pair(row, first_len, second_len):\n    from bisect import bisect_left\n    from collections import defaultdict\n\n    nearest = []\n    gate = None\n    for i, value in enumerate(row):\n        if value == 'e':\n            gate = i\n        nearest.append(gate)\n    for i in range(len(row) - 1, -1, -1):\n        if row[i] == 'e':\n            gate = i\n        before = nearest[i]\n        if before is None or (gate is not None and abs(gate - i) < i - before):\n            nearest[i] = gate\n\n    def groups(size):\n        positions = defaultdict(list)\n        count = 0\n        for last, tile in enumerate(row):\n            count = count + 1 if tile == '.' else 0\n            if count >= size:\n                first = last - size + 1\n                choices = {gate for gate in (nearest[first], nearest[last])\n                           if gate is not None}\n                if choices:\n                    chosen = min(choices, key=lambda x: (min(abs(x - first),\n                                                              abs(x - last)), x))\n                    positions[chosen].append(first)\n        return positions\n\n    best = None\n    left, right = groups(first_len), groups(second_len)\n    for gate, starts in left.items():\n        for rival, options in right.items():\n            if rival == gate:\n                continue\n            for i in starts:\n                if options[0] + second_len <= i:\n                    j = options[0]\n                else:\n                    index = bisect_left(options, i + first_len)\n                    if index == len(options):\n                        continue\n                    j = options[index]\n                best = min(best, [i, j]) if best is not None else [i, j]\n                break\n    return best or []\n"
+  ]
+}

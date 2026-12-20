@@ -1,0 +1,71 @@
+{
+  "id": "javascript/kl-arrays-iterables/04-chunk-array",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Array methods & pipelines",
+      "title": "Split array into chunks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "chunkArray([1, 2, 3, 4, 5], 2)",
+      "expected": "[[1, 2], [3, 4], [5]]"
+    },
+    {
+      "expression": "chunkArray([], 3)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "number[]",
+      "example": "[1, 2, 3, 4, 5]"
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Advancing by 1 instead of size creates overlapping windows",
+      "code": "function chunkArray(items, size) {\n  const chunks = [];\n  for (let i = 0; i < items.length; i += 1) {\n    chunks.push(items.slice(i, i + size));\n  }\n  return chunks;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Incrementing `i` by `1` creates overlapping slices instead of disjoint chunks.",
+            "why": "Each chunk starts right after the previous chunk ends, so the index must jump by `size`.",
+            "hints": [
+              "Where should the second chunk start when `size` is `2`?",
+              "Update the step in the `for` loop header.",
+              "Change `i += 1` to `i += size`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function chunkArray(items, size) {\n  const result = [];\n  let idx = 0;\n  while (idx < items.length) {\n    result.push(items.slice(idx, idx + size));\n    idx += size;\n  }\n  return result;\n}",
+    "function chunkArray(items, size) {\n  return items.reduce((acc, item, index) => {\n    if (index % size === 0) {\n      acc.push([item]);\n    } else {\n      acc.at(-1).push(item);\n    }\n    return acc;\n  }, []);\n}"
+  ]
+}

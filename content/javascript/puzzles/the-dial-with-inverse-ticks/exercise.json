@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/the-dial-with-inverse-ticks",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "The dial with inverse ticks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bestDialStart(5, [1, 2, 1], [1, 2], 2)",
+      "expected": "0"
+    },
+    {
+      "expression": "bestDialStart(4, [], [2], 0)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "number",
+      "example": "5"
+    },
+    {
+      "name": "steps",
+      "type": "number[]",
+      "example": "[1, 2, 1]"
+    },
+    {
+      "name": "marks",
+      "type": "number[]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "reversal",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reverses one step too late",
+      "code": "function bestDialStart(size, steps, marks, reversal) {\n  const counts = Array(size).fill(0);\n  let offset = 0;\n  for (const [index,step] of steps.entries()) {\n    offset = ((offset + (index <= reversal ? step : -step)) % size + size) % size;\n    counts[offset] += 1;\n  }\n  const scores = Array(size).fill(0);\n  for (const mark of new Set(marks)) {\n    for (let shift = 0; shift < size; shift += 1) scores[(mark - shift + size) % size] += counts[shift];\n  }\n  let best = 0;\n  for (let start = 1; start < size; start += 1) if (scores[start] > scores[best]) best = start;\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The first backward move can still go forward.",
+            "why": "The zero-based step index is compared inclusively.",
+            "hints": [
+              "Try a single move when reversal is zero.",
+              "How many forward steps are allowed before index reversal?",
+              "Stop moving forward when the current index equals reversal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function bestDialStart(size, steps, marks, reversal) {\n  const marked = new Set(marks);\n  let best = 0;\n  let highest = -1;\n  for (let origin = 0; origin < size; origin += 1) {\n    let count = 0;\n    let position = origin;\n    for (let index = 0; index < steps.length; index += 1) {\n      const moved = position + (index < reversal ? steps[index] : -steps[index]);\n      position = ((moved % size) + size) % size;\n      if (marked.has(position)) count += 1;\n    }\n    if (count > highest) {\n      highest = count;\n      best = origin;\n    }\n  }\n  return best;\n}\n",
+    "function bestDialStart(size, steps, marks, reversal) {\n  const width = 12n;\n  const total = BigInt(size) * width;\n  const full = (1n << total) - 1n;\n  let pattern = 0n;\n  for (const mark of marks) pattern |= 1n << (BigInt(mark) * width);\n  let result = 0n;\n  for (const [index,amount] of steps.entries()) {\n    const distance = BigInt(amount % size) * width;\n    const move = index < reversal ? distance : (total - distance) % total;\n    pattern = (pattern >> move) | ((pattern << (total - move)) & full);\n    result += pattern;\n  }\n  let best = 0;\n  let count = -1n;\n  for (let index = 0; index < size; index += 1) {\n    const score = result & 4095n;\n    if (score > count) {\n      count = score;\n      best = index;\n    }\n    result >>= width;\n  }\n  return best;\n}\n"
+  ]
+}

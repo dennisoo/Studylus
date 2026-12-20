@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/choose-one-replacement",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Choose one replacement"
+    }
+  },
+  "examples": [
+    {
+      "expression": "replaceGap [] 2",
+      "expected": "none"
+    },
+    {
+      "expression": "replaceGap [1,2,2,3] 1",
+      "expected": "some 2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Unchanged values count",
+      "code": "def replaceGap (xs : List Nat) (digit : Nat) : Option Nat :=\n  let good := fun (ys : List Nat) =>\n    (ys.zip (ys.drop 1)).all fun (a, b) => a != b\n  (List.range xs.length).find? fun i =>\n    good (xs.set i digit)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Assigning the current value can count as a replacement.",
+            "why": "A position is eligible only if it changes.",
+            "hints": [
+              "Try one copy of the proposed digit.",
+              "Can assigning a number to itself be a change?",
+              "Reject the candidate when its old value is the replacement."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def replaceGap (xs : List Nat) (digit : Nat) : Option Nat :=\n  let row := xs.toArray\n  let equal := fun (i : Nat) => row[i]? == row[i + 1]?\n  let bad := (List.range (row.size - 1)).countP equal\n  (List.range row.size).find? fun i =>\n    let left := i > 0 && equal (i - 1)\n    let right := i + 1 < row.size && equal i\n    let removed := (if left then 1 else 0) + (if right then 1 else 0)\n    row[i]? != some digit && removed == bad &&\n      (i == 0 || row[i - 1]? != some digit) && row[i + 1]? != some digit\n",
+    "def replaceGap (xs : List Nat) (digit : Nat) : Option Nat :=\n  let faults := (xs.zip (xs.drop 1)).zipIdx.filterMap fun ((a, b), j) =>\n    if a == b then some j else none\n  let choices := match faults with\n    | [] => List.range xs.length\n    | edge :: _ => [edge, edge + 1]\n  choices.find? fun i =>\n    faults.all (fun edge => i == edge || i == edge + 1) &&\n      xs[i]? != some digit && (i == 0 || xs[i - 1]? != some digit) &&\n      xs[i + 1]? != some digit\n"
+  ]
+}

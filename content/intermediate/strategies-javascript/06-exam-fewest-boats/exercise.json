@@ -1,0 +1,94 @@
+{
+  "id": "intermediate/strategies-javascript/06-exam-fewest-boats",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/greedyalgo.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "Cross the river"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fewestBoats([70, 50, 80, 50], 100)",
+      "expected": "3"
+    },
+    {
+      "expression": "fewestBoats([], 10)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "weights",
+      "type": "number[]",
+      "example": "[70, 50, 80, 50]"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "100"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Puts more than two people into a boat",
+      "code": "function fewestBoats(weights, limit) {\n  let boats = 0;\n  let free = 0;\n  for (const weight of weights.toSorted((a, b) => a - b)) {\n    if (weight > free) {\n      boats += 1;\n      free = limit;\n    }\n    free -= weight;\n  }\n  return boats;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This starts a new boat only when the weight does not fit anymore.",
+            "why": "A boat carries at most two people, even if they are light.",
+            "hints": [
+              "How many boats do four people with weight 1 need?",
+              "Which of the two rules for a boat does your code check?",
+              "Decide for each boat: one person, or two?"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Pairs neighbors in the sorted array",
+      "code": "function fewestBoats(weights, limit) {\n  const order = weights.toSorted((a, b) => a - b);\n  let boats = 0;\n  let i = 0;\n  while (i < order.length) {\n    boats += 1;\n    if (i + 1 < order.length && order[i] + order[i + 1] <= limit) {\n      i += 1;\n    }\n    i += 1;\n  }\n  return boats;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This puts the two lightest people together. The heavy ones then have to go alone.",
+            "why": "A light person is the best partner for a heavy one. Two light people in one boat waste that chance.",
+            "hints": [
+              "Which pairs does your function form for the weights 1, 2, 3, 4 and the limit 5?",
+              "Who is the hardest person to find a partner for?",
+              "Let the heaviest person go first, and add the lightest one if both fit."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function fewestBoats(weights, limit) {\n  const waiting = [...weights].sort((a, b) => a - b);\n  let boats = 0;\n  while (waiting.length > 0) {\n    const heaviest = waiting.pop();\n    if (waiting.length > 0 && waiting[0] + heaviest <= limit) {\n      waiting.shift();\n    }\n    boats += 1;\n  }\n  return boats;\n}\n",
+    "function fewestBoats(weights, limit) {\n  const order = weights.toSorted((a, b) => b - a);\n  let end = order.length;\n  let boats = 0;\n  while (boats < end) {\n    if (boats < end - 1 && order[boats] + order[end - 1] <= limit) {\n      end -= 1;\n    }\n    boats += 1;\n  }\n  return boats;\n}\n"
+  ]
+}

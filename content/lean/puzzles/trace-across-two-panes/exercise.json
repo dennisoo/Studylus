@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/trace-across-two-panes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Trace across two panes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pastePanes [[some 0,none],[]] [[none,some 2],[some 7]]",
+      "expected": "Sum.inr [[some 0, some 2], [some 7]]"
+    },
+    {
+      "expression": "pastePanes [[some 3],[some 2]] [[some 8],[some 9]]",
+      "expected": "Sum.inl (0, 0)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats a missing value as a conflict",
+      "code": "def pastePanes (base overlay : List (List (Option Nat))) : Sum (Nat × Nat) (List (List (Option Nat))) := Id.run do\n  let rows := max base.length overlay.length\n  let mut output := #[]\n  for r in List.range rows do\n    let a := base[r]?.getD []\n    let b := overlay[r]?.getD []\n    let mut row := #[]\n    for c in List.range (max a.length b.length) do\n      let left := (a[c]?).join\n      let right := (b[c]?).join\n      if left != right then return .inl (r,c)\n      row := row.push (left.orElse (fun _ => right))\n    output := output.push row.toList\n  return .inr output.toList\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Reports a conflict whenever one panel has a value and the other panel is empty.",
+            "why": "Comparing the two `Option` values directly treats `some x` and `none` as disagreeing instead of filling in the missing cell.",
+            "hints": [
+              "Place a value in only one of the panels.",
+              "A missing entry does not disagree with an existing entry.",
+              "Only compare values for conflict when both are present."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pastePanes (base overlay : List (List (Option Nat))) : Sum (Nat × Nat) (List (List (Option Nat))) := \n  let rec joinLine (first second : List (Option Nat)) (r c : Nat) :\n      Sum (Nat × Nat) (List (Option Nat)) :=\n    match first,second with\n    | [], other | other, [] => .inr other\n    | a :: as, b :: bs =>\n      if a.isSome && b.isSome && a != b then .inl (r,c) else\n        match joinLine as bs r (c+1) with\n        | .inl err => .inl err\n        | .inr row => .inr ((a.orElse (fun _ => b))::row)\n  let rec joinAll (first second : List (List (Option Nat))) (r : Nat) :\n      Sum (Nat × Nat) (List (List (Option Nat))) :=\n    match first,second with\n    | [], other | other, [] => .inr other\n    | a :: as, b :: bs =>\n      match joinLine a b r 0 with\n      | .inl err => .inl err\n      | .inr row =>\n        match joinAll as bs (r+1) with\n        | .inl err => .inl err\n        | .inr remaining => .inr (row::remaining)\n  joinAll base overlay 0\n",
+    "def pastePanes (base overlay : List (List (Option Nat))) : Sum (Nat × Nat) (List (List (Option Nat))) := \n  let pairs := base.zip overlay\n  let conflict := pairs.zipIdx.findSome? fun ((a,b),r) =>\n    ((a.zip b).zipIdx.find? fun ((left,right),_) =>\n      left.isSome && right.isSome && left != right).map (fun (_,c) => (r,c))\n  match conflict with\n  | some p => .inl p\n  | none =>\n    let overlap := pairs.map fun (a,b) =>\n      let shared := (a.zip b).map (fun (left,right) => left.orElse (fun _ => right))\n      shared ++ a.drop shared.length ++ b.drop shared.length\n    .inr (overlap ++ base.drop overlap.length ++ overlay.drop overlap.length)\n"
+  ]
+}

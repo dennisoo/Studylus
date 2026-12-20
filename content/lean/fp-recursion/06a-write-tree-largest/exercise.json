@@ -1,0 +1,106 @@
+{
+  "id": "lean/fp-recursion/06a-write-tree-largest",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#inductive-types",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Recursion: recursive data and recursive functions",
+      "title": "Find the biggest value in a tree"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(Tree.node (Tree.node (Tree.node Tree.leaf 2 Tree.leaf) 9 Tree.leaf) 4 (Tree.node Tree.leaf 6 Tree.leaf)).largest",
+      "expected": "some 9"
+    },
+    {
+      "expression": "Tree.leaf.largest",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats the empty tree as the value 0",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.largest : Tree -> Option Nat\n  | .leaf => some 0\n  | .node l v r =>\n    match l.largest, r.largest with\n    | none, none => some v\n    | some a, none => some (max v a)\n    | none, some b => some (max v b)\n    | some a, some b => some (max v (max a b))",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The empty tree answers `some 0`, as if it had a value.",
+            "why": "An empty tree has no values, so there is no biggest one. `some 0` also cannot be told apart from a tree that really contains 0.",
+            "hints": [
+              "What should the answer be when there is nothing in the tree?",
+              "`none` means that no value was found.",
+              "Write `| .leaf => none`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Ignores the right subtree",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.largest : Tree -> Option Nat\n  | .leaf => none\n  | .node l v _ =>\n    match l.largest with\n    | none => some v\n    | some a => some (max v a)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The right subtree is never looked at, so a bigger value there is missed.",
+            "why": "The tree is not sorted. The biggest value can sit in either subtree, so both results have to be taken into account.",
+            "hints": [
+              "Which subtree does your answer use?",
+              "Call `largest` on both `l` and `r`.",
+              "Match on `l.largest, r.largest` together and compare with `max`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Returns the value of the root",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.largest : Tree -> Option Nat\n  | .leaf => none\n  | .node _ v _ => some v",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "This returns the value at the top, without looking at the subtrees.",
+            "why": "The root is only one of the candidates. A bigger value can be anywhere below it.",
+            "hints": [
+              "Are the subtrees used at all?",
+              "Name them `l` and `r` and ask each for its biggest value.",
+              "Combine `some v` with `l.largest` and `r.largest` using `max`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the empty tree",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.largest : Tree -> Option Nat\n  | .node l v r =>\n    match l.largest, r.largest with\n    | none, none => some v\n    | some a, none => some (max v a)\n    | none, some b => some (max v b)\n    | some a, some b => some (max v (max a b))",
+      "rule": "missing-cases"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.largest : Tree -> Option Nat\n  | .leaf => none\n  | .node l v r => some (max v (max (l.largest.getD 0) (r.largest.getD 0)))",
+    "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef biggerOf : Option Nat -> Option Nat -> Option Nat\n  | none, b => b\n  | a, none => a\n  | some a, some b => some (max a b)\n\ndef Tree.largest : Tree -> Option Nat\n  | .leaf => none\n  | .node l v r => biggerOf (some v) (biggerOf l.largest r.largest)"
+  ]
+}

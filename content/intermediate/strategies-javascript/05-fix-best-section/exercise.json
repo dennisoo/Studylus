@@ -1,0 +1,89 @@
+{
+  "id": "intermediate/strategies-javascript/05-fix-best-section",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/divideAndConquer.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "Fix the best section"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bestSection([4, -1, 3, -9, 5])",
+      "expected": "6"
+    },
+    {
+      "expression": "bestSection([5])",
+      "expected": "5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[4, -1, 3, -9, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets sections across the middle",
+      "code": "function bestSection(numbers) {\n  if (numbers.length === 1) {\n    return numbers[0];\n  }\n  const middle = Math.floor(numbers.length / 2);\n  const left = bestSection(numbers.slice(0, middle));\n  const right = bestSection(numbers.slice(middle));\n  return Math.max(left, right);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "This only compares the best section on the left with the best one on the right.",
+            "why": "A section can begin in the left half and end in the right half. No recursive call ever sees it as a whole.",
+            "hints": [
+              "For two numbers, which three sections are there? Which one does your function not check?",
+              "What do all sections across the middle have in common?",
+              "Add the best sum that goes left from the middle to the best sum that goes right from the middle. This is the third candidate."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only adds the whole array",
+      "code": "function bestSection(numbers) {\n  if (numbers.length === 1) {\n    return numbers[0];\n  }\n  const middle = Math.floor(numbers.length / 2);\n  const left = bestSection(numbers.slice(0, middle));\n  const right = bestSection(numbers.slice(middle));\n  return Math.max(left, right, numbers.reduce((sum, number) => sum + number, 0));\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "This checks only one section across the middle: the whole array.",
+            "why": "A section across the middle can begin and end anywhere. Bad numbers at the edges should be left out.",
+            "hints": [
+              "Which section is the best for `[-4, 6, 7, -9]`?",
+              "Starting at the middle, how far should you go to the left, and how far to the right?",
+              "Go outwards from the middle on each side, keep the highest sum, and add both."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function bestSection(numbers) {\n  let current = -Infinity;\n  let best = -Infinity;\n  for (const number of numbers) {\n    current = Math.max(number, current + number);\n    best = Math.max(best, current);\n  }\n  return best;\n}\n",
+    "function bestSection(numbers) {\n  if (numbers.length === 1) {\n    return numbers[0];\n  }\n  const middle = Math.floor(numbers.length / 2);\n  const bestSum = (part) => {\n    let total = 0;\n    return Math.max(...part.map((number) => (total += number)));\n  };\n  const left = numbers.slice(0, middle);\n  const right = numbers.slice(middle);\n  const across = bestSum(left.toReversed()) + bestSum(right);\n  return Math.max(bestSection(left), bestSection(right), across);\n}\n"
+  ]
+}

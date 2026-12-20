@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/27-add-readings",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "classes-monads",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Classes & monads",
+      "title": "Add two optional readings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "addReadings (some (-4)) (some 6)",
+      "expected": "some 2"
+    },
+    {
+      "expression": "addReadings none (some 6)",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Replacing a missing right reading with zero",
+      "code": "def addReadings (left right : Option Int) : Option Int :=\n  do\n    let x <- left\n    pure (x + right.getD 0)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The left value survives even when the right value is missing.",
+            "why": "A sum needs both readings. Defaulting to zero invents a reading.",
+            "hints": [
+              "Compare a missing right input with a present zero.",
+              "How does the first line handle a missing left input?",
+              "Unwrap the right input the same way."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def addReadings (left right : Option Int) : Option Int :=\n  match left, right with\n  | some x, some y => some (x + y)\n  | _, _ => none",
+    "def addReadings (left right : Option Int) : Option Int :=\n  left.bind (fun x => right.map (fun y => x + y))"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "intermediate/strategies/01-python-understand",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/howto/sorting.html#key-functions",
+    "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists",
+    "https://xlinux.nist.gov/dads/HTML/backtrack.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Algorithm strategies in Python",
+      "term": "sorted with key, slices, append and pop",
+      "termSummary": "Greedy often means `sorted(..., key=...)` and one loop. Divide and conquer calls itself for each half. Backtracking uses `append` before the recursive call and `pop` after it, and stores copies of the results.",
+      "tryPrompt": "How many lines appear if you add a 4 to `numbers`? Guess first, then run it.",
+      "stepNotes": {
+        "1": "For each of these numbers there are two choices: take it or leave it.",
+        "2": "The current selection. All calls share it.",
+        "6": "Has a choice been made for every number?",
+        "7": "Yes. Show the selection.",
+        "8": "Nothing is left to choose. Go back to the last choice.",
+        "9": "Choose: take the number at this position.",
+        "10": "Go on with the next number. This call waits until everything behind it is done.",
+        "11": "Undo: remove the number again.",
+        "12": "Go on without this number.",
+        "15": "Start with the first number."
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/word-permits-with-reuse",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Word permits with reuse"
+    }
+  },
+  "examples": [
+    {
+      "expression": "permitWords [\"abacus\", \"abacus\", \"|\", \"abacus\"] [\"a\", \"ab\"]",
+      "expected": "[\"bacus\", \"acus\", \"|\", \"bacus\"]"
+    },
+    {
+      "expression": "permitWords [\"a\", \"a\", \"a\"] [\"a\", \"a\"]",
+      "expected": "[\"\", \"\", \"a\"]"
+    },
+    {
+      "expression": "permitWords [] [\"a\"]",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reuses the original permit list for each word",
+      "code": "def permitWords (words permits : List String) : List String :=\n  let rec apply (word : String) (available : List String) : String × List String :=\n    match available with\n    | [] => (word, [])\n    | permit :: tail =>\n      if !permit.isEmpty && permit.toList.isPrefixOf word.toList then\n        (String.ofList (word.toList.drop permit.toList.length), permit :: tail)\n      else\n        let (output, remaining) := apply word tail\n        (output, permit :: remaining)\n  let rec scan (remaining free : List String) : List String :=\n    match remaining with\n    | [] => []\n    | word :: tail =>\n      if word == \"|\" then word :: scan tail permits\n      else\n        let (output, next) := apply word free\n        output :: scan tail next\n  scan words permits\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Reuses the original permit list for each word.",
+            "why": "The matching permit remains available after being applied.",
+            "hints": [
+              "Try two words that share one permit.",
+              "Is the choice based on the original list or the unused entries?",
+              "Pass forward the available permits until a wall restores them."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def permitWords (words permits : List String) : List String := Id.run do\n  let indexed := permits.zipIdx\n  let mut used := []\n  let mut output := #[]\n  for word in words do\n    if word == \"|\" then\n      output := output.push word\n      used := []\n    else\n      match indexed.find? (fun (permit, index) =>\n        !used.contains index && !permit.isEmpty && permit.toList.isPrefixOf word.toList) with\n      | none => output := output.push word\n      | some (permit, index) =>\n        output := output.push (String.ofList (word.toList.drop permit.toList.length))\n        used := index :: used\n  return output.toList\n",
+    "def permitWords (words permits : List String) : List String :=\n  let rec assign (permit : String) : List (String × Bool) → List (String × Bool)\n    | [] => []\n    | (word, used) :: rest =>\n      if !used && !permit.isEmpty && permit.toList.isPrefixOf word.toList then\n        (String.ofList (word.toList.drop permit.toList.length), true) :: rest\n      else (word, used) :: assign permit rest\n  let groups := words.foldr (fun word chunks =>\n    if word == \"|\" then [] :: chunks\n    else match chunks with\n      | [] => [[word]]\n      | head :: tail => (word :: head) :: tail) [[]]\n  List.intercalate [\"|\"] (groups.map fun group =>\n    (permits.foldl (fun slots permit => assign permit slots)\n      (group.map (fun word => (word, false)))).map Prod.fst)\n"
+  ]
+}

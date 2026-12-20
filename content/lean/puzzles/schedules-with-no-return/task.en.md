@@ -1,0 +1,1 @@
+Use `windowWithoutPair windows must forbidden` to find the first candidate window that covers all mandatory times and never covers both times in any forbidden pair. Each window gives inclusive start and end. Ignore a window if its start is later than its end. A forbidden pair can list the same time twice. Return the zero-based window index or `none` if no window qualifies.

@@ -1,0 +1,2 @@
+function finiteNumbers(values) {
+}

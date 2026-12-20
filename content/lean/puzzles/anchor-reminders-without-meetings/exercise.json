@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/anchor-reminders-without-meetings",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Anchor reminders without meetings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "reminderSlots [0,1,3] [(0,1,1),(3,3,1)] 2",
+      "expected": "some [0, 3]"
+    },
+    {
+      "expression": "reminderSlots [1,1,3] [(1,3,2)] 3",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects schedules with the exact minimum gap",
+      "code": "def reminderSlots (offered : List Nat) (windows : List (Nat × Nat × Nat)) (gap : Nat) : Option (List Nat) := \n  let times := offered.eraseDups.mergeSort (· <= ·)\n  let rec explore (todo : List Nat) (last : Option Nat) : List (List Nat) :=\n    match todo with\n    | [] => [[]]\n    | t :: rest =>\n      let skip := explore rest last\n      if last.all (fun before => t-before > gap) then\n        (explore rest (some t)).map (t :: ·) ++ skip\n      else skip\n  let valid := (explore times none).filter fun chosen =>\n    windows.all fun (a,b,demand) => chosen.countP (fun n => a <= n && n <= b) >= demand\n  valid.foldl (fun (best : Option (List Nat)) choice =>\n    if best.all (fun b => choice.length < b.length) then some choice else best) none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Try two mandatory times whose difference equals the gap.",
+            "why": "Exactly the minimum gap is allowed.",
+            "hints": [
+              "Try two mandatory times whose difference equals the gap.",
+              "Exactly the minimum gap is allowed.",
+              "Only reject a pair with a difference below the stated gap."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def reminderSlots (offered : List Nat) (windows : List (Nat × Nat × Nat)) (gap : Nat) : Option (List Nat) := \n  let times := offered.eraseDups.mergeSort (· <= ·)\n  let rec choose (todo : List Nat) (remain : Nat) : List (List Nat) :=\n    match todo with\n    | [] => if remain == 0 then [[]] else []\n    | t :: rest =>\n      if remain == 0 then [[]] else\n        (choose rest (remain-1)).map (t :: ·) ++ choose rest remain\n  (List.range (times.length+1)).findSome? (fun size =>\n    (choose times size).find? fun group =>\n      (group.zip (group.drop 1)).all (fun (a,b) => b-a >= gap) &&\n        windows.all (fun (a,b,d) => (group.filter (fun n => a <= n && n <= b)).length >= d))\n",
+    "def reminderSlots (offered : List Nat) (windows : List (Nat × Nat × Nat)) (gap : Nat) : Option (List Nat) := \n  let times := offered.eraseDups.mergeSort (· <= ·)\n  let pools := (List.range (2^times.length)).filterMap fun mask =>\n    let chosen := times.zipIdx.filterMap (fun (t,i) => if mask / 2^i % 2 == 1 then some t else none)\n    let separated := chosen.zipIdx.all (fun (t,i) =>\n      (chosen.drop (i+1)).all (fun n => n-t >= gap))\n    let covered := windows.all fun (lo,hi,d) =>\n      let before := chosen.countP (· < lo)\n      let through := chosen.countP (· <= hi)\n      through-before >= d\n    if separated && covered then some chosen else none\n  let rec first : List Nat → List Nat → Bool\n    | [], _ => true\n    | _, [] => false\n    | a :: as, b :: bs => if a == b then first as bs else a < b\n  (pools.mergeSort (fun a b =>\n    a.length < b.length || (a.length == b.length && first a b))).head?\n"
+  ]
+}

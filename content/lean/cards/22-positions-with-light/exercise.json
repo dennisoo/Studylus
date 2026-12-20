@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/22-positions-with-light",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "accumulators",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Accumulators",
+      "title": "Positions of the lit lights"
+    }
+  },
+  "examples": [
+    {
+      "expression": "litPositions [true]",
+      "expected": "[0]"
+    },
+    {
+      "expression": "litPositions [true, false, true, true]",
+      "expected": "[0, 2, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The newest light comes first",
+      "code": "def litPositions (lights : List Bool) : List Nat :=\n  let rec walk (left : List Bool) (index : Nat) (found : List Nat) : List Nat :=\n    match left with\n    | [] => found\n    | light :: rest =>\n      walk rest (index + 1) (if light then index :: found else found)\n  walk lights 0 []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The loop returns the buffer in the order it was built.",
+            "why": "Adding each new index at the front puts later positions before earlier ones.",
+            "hints": [
+              "Trace the buffer for two true lights.",
+              "Which end gets the newest position?",
+              "Restore encounter order when returning the buffer."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def litPositions (lights : List Bool) : List Nat :=\n  lights.zipIdx.filterMap (fun entry =>\n    if entry.1 then some entry.2 else none)",
+    "def litPositions (lights : List Bool) : List Nat :=\n  let state := lights.foldl (fun (s : Nat × List Nat) light =>\n    (s.1 + 1, if light then s.1 :: s.2 else s.2)) (0, [])\n  state.2.reverse"
+  ]
+}

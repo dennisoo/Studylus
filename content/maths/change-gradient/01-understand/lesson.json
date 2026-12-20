@@ -1,0 +1,36 @@
+{
+  "id": "maths/change-gradient/01-understand",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative",
+    "https://numpy.org/doc/stable/reference/generated/numpy.gradient.html",
+    "https://openstax.org/books/calculus-volume-3/pages/4-6-directional-derivatives-and-the-gradient",
+    "https://scikit-learn.org/stable/modules/sgd.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Slope, steps and learning",
+      "term": "Gradient descent",
+      "termSummary": "The slope $f'(x)$ of a curve at a point can be approximated by the slope between $x - h$ and $x + h$ for a small $h$. Gradient descent lowers an error by repeating one step, $w \\leftarrow w - \\eta \\cdot f'(w)$, where $\\eta$ is the learning rate. With several weights, the gradient $\\nabla E$ is the list of partial slopes $\\frac{\\partial E}{\\partial w_i}$, one per weight.",
+      "tryPrompt": "Change `rate = 0.2` to `rate = 1.1` and click Show steps. What happens to `w`? Then try `0.01`.",
+      "simplified": "Slopes are not defined through limits here, and the error curves have only one valley.",
+      "stepNotes": {
+        "1": "Slope between a point a little left and a point a little right of `x`. Their distance is `2 * h`.",
+        "5": "The error of the weight `w`. It is 0 at `w = 3` and larger everywhere else.",
+        "9": "The weight starts far away from 3.",
+        "10": "The learning rate decides how big each step is.",
+        "12": "Measure the slope of the error at the current weight.",
+        "13": "Step against the slope: downhill.",
+        "14": "Show the new weight."
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/ink-from-each-purchase",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Ink from each purchase"
+    }
+  },
+  "examples": [
+    {
+      "expression": "purchaseTickets 17 19 10",
+      "expected": "(1, 2)"
+    },
+    {
+      "expression": "purchaseTickets 18 18 10",
+      "expected": "(2, 1)"
+    },
+    {
+      "expression": "purchaseTickets 15 25 10",
+      "expected": "(1, 2)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Awards a bonus at the exact half-block boundary",
+      "code": "def purchaseTickets (first second size : Nat) : Nat × Nat :=\n  let a := first % size\n  let b := second % size\n  if a * 2 ≥ size && a ≥ b then (first / size + 1, second / size)\n  else if b * 2 > size then (first / size, second / size + 1)\n  else (first / size, second / size)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Awards a bonus at the exact half-block boundary.",
+            "why": "A remainder at the exact half earns a bonus despite the strict rule.",
+            "hints": [
+              "Try an even ticket size and a remainder exactly at half.",
+              "What does strictly greater exclude?",
+              "Do not add a bonus for the exact half."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def purchaseTickets (first second size : Nat) : Nat × Nat :=\n  let spends := [first, second]\n  let highest := (spends.map (· % size)).foldl max 0\n  let choice := if highest ≥ size / 2 + 1 then\n    (spends.map (· % size)).idxOf? highest else none\n  let counts := (spends.zipIdx).map (fun (paid, i) =>\n    paid / size + if choice == some i then 1 else 0)\n  (counts.headD 0, counts.getLastD 0)\n",
+    "def purchaseTickets (first second size : Nat) : Nat × Nat :=\n  let order := ([(first, 0), (second, 1)] : List (Nat × Nat)).filter (fun (paid, _) =>\n    2 * (paid % size) > size)\n  let winner := (order.mergeSort (fun a b => a.1 % size ≥ b.1 % size)).head?.map Prod.snd\n  (first / size + if winner == some 0 then 1 else 0,\n    second / size + if winner == some 1 then 1 else 0)\n"
+  ]
+}

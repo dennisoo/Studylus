@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-modularity/12-exam-source-pipeline",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Synthesis/#class-output-parameters",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Class-Declarations/#class"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Modularity: abstraction, interfaces and modules",
+      "title": "A pipeline of sources"
+    }
+  },
+  "examples": [
+    {
+      "expression": "collect 10 (Joined.mk [1, 2] (Limit.mk 2 (st 10 10)))",
+      "expected": "[1, 2, 10, 20]"
+    },
+    {
+      "expression": "collect 5 (Zipped.mk [1, 2, 3] (st 10 10))",
+      "expected": "[(1, 10), (2, 20), (3, 30)]"
+    },
+    {
+      "expression": "sumOf 4 (st 1 1)",
+      "expected": "10"
+    },
+    {
+      "expression": "firstWhere? (fun x => x > 20) 10 (st 0 7)",
+      "expected": "some 21"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "`Limit` never counts down",
+      "code": "class Source (s : Type) (α : outParam Type) where\n  pull : s -> Option (α × s)\n\ninstance {α : Type} : Source (List α) α where\n  pull\n    | [] => none\n    | x :: rest => some (x, rest)\n\nstructure Steps where\n  private mk ::\n  private next : Nat\n  private gap : Nat\n\nstructure Limit (s : Type) where\n  remaining : Nat\n  inner : s\n\nstructure Joined (s t : Type) where\n  first : s\n  second : t\n\nstructure Zipped (s t : Type) where\n  left : s\n  right : t\n\ndef Steps.make? (start gap : Nat) : Option Steps :=\n  if gap == 0 then none else some (Steps.mk start gap)\n\ninstance : Source Steps Nat where\n  pull st := some (st.next, Steps.mk (st.next + st.gap) st.gap)\n\ninstance {s α : Type} [Source s α] : Source (Limit s) α where\n  pull l :=\n    match l.remaining with\n    | 0 => none\n    | n + 1 =>\n      match Source.pull l.inner with\n      | none => none\n      | some (x, rest) => some (x, Limit.mk (n + 1) rest)\n\ninstance {s t α : Type} [Source s α] [Source t α] : Source (Joined s t) α where\n  pull j :=\n    match Source.pull j.first with\n    | some (x, rest) => some (x, Joined.mk rest j.second)\n    | none =>\n      match Source.pull j.second with\n      | none => none\n      | some (y, rest) => some (y, Joined.mk j.first rest)\n\ninstance {s t α β : Type} [Source s α] [Source t β] : Source (Zipped s t) (α × β) where\n  pull z :=\n    match Source.pull z.left, Source.pull z.right with\n    | some (a, l), some (b, r) => some ((a, b), Zipped.mk l r)\n    | _, _ => none\n\ndef collect {s α : Type} [Source s α] (n : Nat) (src : s) : List α :=\n  match n with\n  | 0 => []\n  | k + 1 =>\n    match Source.pull src with\n    | none => []\n    | some (x, rest) => x :: collect k rest\n\ndef sumOf {s : Type} [Source s Nat] (n : Nat) (src : s) : Nat :=\n  (collect n src).foldl (fun a b => a + b) 0\n\ndef firstWhere? {s α : Type} [Source s α] (p : α -> Bool) (n : Nat) (src : s) : Option α :=\n  match n with\n  | 0 => none\n  | k + 1 =>\n    match Source.pull src with\n    | none => none\n    | some (x, rest) => if p x then some x else firstWhere? p k rest\n\ndef lengthUpTo {s α : Type} [Source s α] (n : Nat) (src : s) : Nat :=\n  (collect n src).length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "The rest of the source has the same `remaining` as before, so the limit is never reached.",
+            "why": "Every value that is given uses up one of the `remaining`. The new `Limit` has `n`, one less than before.",
+            "hints": [
+              "What is `collect 10 (Limit.mk 3 (Steps.mk 5 5))`? It should have three values.",
+              "Which `remaining` does the new `Limit` get?",
+              "Use `n`, the number that is left after the match `n + 1`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`Joined` stops when the first source ends",
+      "code": "class Source (s : Type) (α : outParam Type) where\n  pull : s -> Option (α × s)\n\ninstance {α : Type} : Source (List α) α where\n  pull\n    | [] => none\n    | x :: rest => some (x, rest)\n\nstructure Steps where\n  private mk ::\n  private next : Nat\n  private gap : Nat\n\nstructure Limit (s : Type) where\n  remaining : Nat\n  inner : s\n\nstructure Joined (s t : Type) where\n  first : s\n  second : t\n\nstructure Zipped (s t : Type) where\n  left : s\n  right : t\n\ndef Steps.make? (start gap : Nat) : Option Steps :=\n  if gap == 0 then none else some (Steps.mk start gap)\n\ninstance : Source Steps Nat where\n  pull st := some (st.next, Steps.mk (st.next + st.gap) st.gap)\n\ninstance {s α : Type} [Source s α] : Source (Limit s) α where\n  pull l :=\n    match l.remaining with\n    | 0 => none\n    | n + 1 =>\n      match Source.pull l.inner with\n      | none => none\n      | some (x, rest) => some (x, Limit.mk n rest)\n\ninstance {s t α : Type} [Source s α] [Source t α] : Source (Joined s t) α where\n  pull j :=\n    match Source.pull j.first with\n    | some (x, rest) => some (x, Joined.mk rest j.second)\n    | none => none\n\ninstance {s t α β : Type} [Source s α] [Source t β] : Source (Zipped s t) (α × β) where\n  pull z :=\n    match Source.pull z.left, Source.pull z.right with\n    | some (a, l), some (b, r) => some ((a, b), Zipped.mk l r)\n    | _, _ => none\n\ndef collect {s α : Type} [Source s α] (n : Nat) (src : s) : List α :=\n  match n with\n  | 0 => []\n  | k + 1 =>\n    match Source.pull src with\n    | none => []\n    | some (x, rest) => x :: collect k rest\n\ndef sumOf {s : Type} [Source s Nat] (n : Nat) (src : s) : Nat :=\n  (collect n src).foldl (fun a b => a + b) 0\n\ndef firstWhere? {s α : Type} [Source s α] (p : α -> Bool) (n : Nat) (src : s) : Option α :=\n  match n with\n  | 0 => none\n  | k + 1 =>\n    match Source.pull src with\n    | none => none\n    | some (x, rest) => if p x then some x else firstWhere? p k rest\n\ndef lengthUpTo {s α : Type} [Source s α] (n : Nat) (src : s) : Nat :=\n  (collect n src).length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 43,
+        "i18n": {
+          "en": {
+            "what": "When `first` has ended, the whole `Joined` has ended and `second` is never used.",
+            "why": "`Joined` gives the values of `first` and **then** the values of `second`.",
+            "hints": [
+              "What is `collect 3 (Joined.mk [1, 2] [7, 8])`?",
+              "What does your `none` case do?",
+              "In the `none` case, pull from `j.second`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`Zipped` does not move the right source",
+      "code": "class Source (s : Type) (α : outParam Type) where\n  pull : s -> Option (α × s)\n\ninstance {α : Type} : Source (List α) α where\n  pull\n    | [] => none\n    | x :: rest => some (x, rest)\n\nstructure Steps where\n  private mk ::\n  private next : Nat\n  private gap : Nat\n\nstructure Limit (s : Type) where\n  remaining : Nat\n  inner : s\n\nstructure Joined (s t : Type) where\n  first : s\n  second : t\n\nstructure Zipped (s t : Type) where\n  left : s\n  right : t\n\ndef Steps.make? (start gap : Nat) : Option Steps :=\n  if gap == 0 then none else some (Steps.mk start gap)\n\ninstance : Source Steps Nat where\n  pull st := some (st.next, Steps.mk (st.next + st.gap) st.gap)\n\ninstance {s α : Type} [Source s α] : Source (Limit s) α where\n  pull l :=\n    match l.remaining with\n    | 0 => none\n    | n + 1 =>\n      match Source.pull l.inner with\n      | none => none\n      | some (x, rest) => some (x, Limit.mk n rest)\n\ninstance {s t α : Type} [Source s α] [Source t α] : Source (Joined s t) α where\n  pull j :=\n    match Source.pull j.first with\n    | some (x, rest) => some (x, Joined.mk rest j.second)\n    | none =>\n      match Source.pull j.second with\n      | none => none\n      | some (y, rest) => some (y, Joined.mk j.first rest)\n\ninstance {s t α β : Type} [Source s α] [Source t β] : Source (Zipped s t) (α × β) where\n  pull z :=\n    match Source.pull z.left, Source.pull z.right with\n    | some (a, l), some (b, _) => some ((a, b), Zipped.mk l z.right)\n    | _, _ => none\n\ndef collect {s α : Type} [Source s α] (n : Nat) (src : s) : List α :=\n  match n with\n  | 0 => []\n  | k + 1 =>\n    match Source.pull src with\n    | none => []\n    | some (x, rest) => x :: collect k rest\n\ndef sumOf {s : Type} [Source s Nat] (n : Nat) (src : s) : Nat :=\n  (collect n src).foldl (fun a b => a + b) 0\n\ndef firstWhere? {s α : Type} [Source s α] (p : α -> Bool) (n : Nat) (src : s) : Option α :=\n  match n with\n  | 0 => none\n  | k + 1 =>\n    match Source.pull src with\n    | none => none\n    | some (x, rest) => if p x then some x else firstWhere? p k rest\n\ndef lengthUpTo {s α : Type} [Source s α] (n : Nat) (src : s) : Nat :=\n  (collect n src).length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 53,
+        "i18n": {
+          "en": {
+            "what": "The rest of the `Zipped` keeps the old right source, so the right value is always the first one.",
+            "why": "Both sources move on at every step. The rest of the right source `r` has to be in the new `Zipped`.",
+            "hints": [
+              "What is `collect 2 (Zipped.mk (Steps.mk 0 1) (Steps.mk 0 2))`? The second pair should be `(1, 2)`.",
+              "Which value is the right side of the new `Zipped`?",
+              "Use `r`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`firstWhere?` only looks at the first value",
+      "code": "class Source (s : Type) (α : outParam Type) where\n  pull : s -> Option (α × s)\n\ninstance {α : Type} : Source (List α) α where\n  pull\n    | [] => none\n    | x :: rest => some (x, rest)\n\nstructure Steps where\n  private mk ::\n  private next : Nat\n  private gap : Nat\n\nstructure Limit (s : Type) where\n  remaining : Nat\n  inner : s\n\nstructure Joined (s t : Type) where\n  first : s\n  second : t\n\nstructure Zipped (s t : Type) where\n  left : s\n  right : t\n\ndef Steps.make? (start gap : Nat) : Option Steps :=\n  if gap == 0 then none else some (Steps.mk start gap)\n\ninstance : Source Steps Nat where\n  pull st := some (st.next, Steps.mk (st.next + st.gap) st.gap)\n\ninstance {s α : Type} [Source s α] : Source (Limit s) α where\n  pull l :=\n    match l.remaining with\n    | 0 => none\n    | n + 1 =>\n      match Source.pull l.inner with\n      | none => none\n      | some (x, rest) => some (x, Limit.mk n rest)\n\ninstance {s t α : Type} [Source s α] [Source t α] : Source (Joined s t) α where\n  pull j :=\n    match Source.pull j.first with\n    | some (x, rest) => some (x, Joined.mk rest j.second)\n    | none =>\n      match Source.pull j.second with\n      | none => none\n      | some (y, rest) => some (y, Joined.mk j.first rest)\n\ninstance {s t α β : Type} [Source s α] [Source t β] : Source (Zipped s t) (α × β) where\n  pull z :=\n    match Source.pull z.left, Source.pull z.right with\n    | some (a, l), some (b, r) => some ((a, b), Zipped.mk l r)\n    | _, _ => none\n\ndef collect {s α : Type} [Source s α] (n : Nat) (src : s) : List α :=\n  match n with\n  | 0 => []\n  | k + 1 =>\n    match Source.pull src with\n    | none => []\n    | some (x, rest) => x :: collect k rest\n\ndef sumOf {s : Type} [Source s Nat] (n : Nat) (src : s) : Nat :=\n  (collect n src).foldl (fun a b => a + b) 0\n\ndef firstWhere? {s α : Type} [Source s α] (p : α -> Bool) (n : Nat) (src : s) : Option α :=\n  match n with\n  | 0 => none\n  | _ + 1 =>\n    match Source.pull src with\n    | none => none\n    | some (x, _) => if p x then some x else none\n\ndef lengthUpTo {s α : Type} [Source s α] (n : Nat) (src : s) : Nat :=\n  (collect n src).length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 73,
+        "i18n": {
+          "en": {
+            "what": "If the first value does not fit, the search ends with `none`.",
+            "why": "The search has to go on with the next value, up to `n` values. Only a source that has ended, or `n = 0`, ends it.",
+            "hints": [
+              "What is `firstWhere?` for the first even number in `[1, 3, 4, 6]`?",
+              "What does the `else` do?",
+              "Call `firstWhere? p k rest` in the `else`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`make?` accepts a gap of 0",
+      "code": "class Source (s : Type) (α : outParam Type) where\n  pull : s -> Option (α × s)\n\ninstance {α : Type} : Source (List α) α where\n  pull\n    | [] => none\n    | x :: rest => some (x, rest)\n\nstructure Steps where\n  private mk ::\n  private next : Nat\n  private gap : Nat\n\nstructure Limit (s : Type) where\n  remaining : Nat\n  inner : s\n\nstructure Joined (s t : Type) where\n  first : s\n  second : t\n\nstructure Zipped (s t : Type) where\n  left : s\n  right : t\n\ndef Steps.make? (start gap : Nat) : Option Steps :=\n  some (Steps.mk start gap)\n\ninstance : Source Steps Nat where\n  pull st := some (st.next, Steps.mk (st.next + st.gap) st.gap)\n\ninstance {s α : Type} [Source s α] : Source (Limit s) α where\n  pull l :=\n    match l.remaining with\n    | 0 => none\n    | n + 1 =>\n      match Source.pull l.inner with\n      | none => none\n      | some (x, rest) => some (x, Limit.mk n rest)\n\ninstance {s t α : Type} [Source s α] [Source t α] : Source (Joined s t) α where\n  pull j :=\n    match Source.pull j.first with\n    | some (x, rest) => some (x, Joined.mk rest j.second)\n    | none =>\n      match Source.pull j.second with\n      | none => none\n      | some (y, rest) => some (y, Joined.mk j.first rest)\n\ninstance {s t α β : Type} [Source s α] [Source t β] : Source (Zipped s t) (α × β) where\n  pull z :=\n    match Source.pull z.left, Source.pull z.right with\n    | some (a, l), some (b, r) => some ((a, b), Zipped.mk l r)\n    | _, _ => none\n\ndef collect {s α : Type} [Source s α] (n : Nat) (src : s) : List α :=\n  match n with\n  | 0 => []\n  | k + 1 =>\n    match Source.pull src with\n    | none => []\n    | some (x, rest) => x :: collect k rest\n\ndef sumOf {s : Type} [Source s Nat] (n : Nat) (src : s) : Nat :=\n  (collect n src).foldl (fun a b => a + b) 0\n\ndef firstWhere? {s α : Type} [Source s α] (p : α -> Bool) (n : Nat) (src : s) : Option α :=\n  match n with\n  | 0 => none\n  | k + 1 =>\n    match Source.pull src with\n    | none => none\n    | some (x, rest) => if p x then some x else firstWhere? p k rest\n\ndef lengthUpTo {s α : Type} [Source s α] (n : Nat) (src : s) : Nat :=\n  (collect n src).length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 27,
+        "i18n": {
+          "en": {
+            "what": "`Steps.make?` always gives `some`. With a gap of `0` the source repeats one value for ever.",
+            "why": "The invariant says that the gap is at least 1. The border value `0` has to be refused.",
+            "hints": [
+              "What does `Steps.make? 5 0` give?",
+              "Which value of `gap` breaks the rule?",
+              "Return `none` if `gap` is `0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "class Source (s : Type) (α : outParam Type) where\n  pull : s -> Option (α × s)\n\ninstance {α : Type} : Source (List α) α where\n  pull\n    | [] => none\n    | x :: rest => some (x, rest)\n\nstructure Steps where\n  private mk ::\n  private next : Nat\n  private gap : Nat\n\nstructure Limit (s : Type) where\n  remaining : Nat\n  inner : s\n\nstructure Joined (s t : Type) where\n  first : s\n  second : t\n\nstructure Zipped (s t : Type) where\n  left : s\n  right : t\n\ndef Steps.make? (start gap : Nat) : Option Steps :=\n  if gap == 0 then none else some (Steps.mk start gap)\n\ninstance : Source Steps Nat where\n  pull st := some (st.next, Steps.mk (st.next + st.gap) st.gap)\n\ninstance {s α : Type} [Source s α] : Source (Limit s) α where\n  pull l :=\n    match l.remaining with\n    | 0 => none\n    | n + 1 =>\n      match Source.pull l.inner with\n      | none => none\n      | some (x, rest) => some (x, Limit.mk n rest)\n\ninstance {s t α : Type} [Source s α] [Source t α] : Source (Joined s t) α where\n  pull j :=\n    match Source.pull j.first with\n    | some (x, rest) => some (x, Joined.mk rest j.second)\n    | none =>\n      match Source.pull j.second with\n      | none => none\n      | some (y, rest) => some (y, Joined.mk j.first rest)\n\ninstance {s t α β : Type} [Source s α] [Source t β] : Source (Zipped s t) (α × β) where\n  pull z :=\n    match Source.pull z.left, Source.pull z.right with\n    | some (a, l), some (b, r) => some ((a, b), Zipped.mk l r)\n    | _, _ => none\n\ndef collect {s α : Type} [Source s α] (n : Nat) (src : s) : List α :=\n  go n src []\nwhere\n  go : Nat -> s -> List α -> List α\n    | 0, _, acc => acc.reverse\n    | k + 1, cur, acc =>\n      match Source.pull cur with\n      | none => acc.reverse\n      | some (x, rest) => go k rest (x :: acc)\n\ndef sumOf {s : Type} [Source s Nat] (n : Nat) (src : s) : Nat :=\n  (collect n src).foldl (fun a b => a + b) 0\n\ndef firstWhere? {s α : Type} [Source s α] (p : α -> Bool) (n : Nat) (src : s) : Option α :=\n  match n with\n  | 0 => none\n  | k + 1 =>\n    match Source.pull src with\n    | none => none\n    | some (x, rest) => if p x then some x else firstWhere? p k rest\n\ndef lengthUpTo {s α : Type} [Source s α] (n : Nat) (src : s) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 =>\n    match Source.pull src with\n    | none => 0\n    | some (_, rest) => 1 + lengthUpTo k rest\n",
+    "class Source (s : Type) (α : outParam Type) where\n  pull : s -> Option (α × s)\n\ninstance {α : Type} : Source (List α) α where\n  pull\n    | [] => none\n    | x :: rest => some (x, rest)\n\nstructure Steps where\n  private mk ::\n  private next : Nat\n  private gap : Nat\n\nstructure Limit (s : Type) where\n  remaining : Nat\n  inner : s\n\nstructure Joined (s t : Type) where\n  first : s\n  second : t\n\nstructure Zipped (s t : Type) where\n  left : s\n  right : t\n\ndef Steps.make? (start gap : Nat) : Option Steps :=\n  if gap == 0 then none else some (Steps.mk start gap)\n\ninstance : Source Steps Nat where\n  pull st := some (st.next, Steps.mk (st.gap + st.next) st.gap)\n\ninstance {s α : Type} [Source s α] : Source (Limit s) α where\n  pull l :=\n    match l.remaining with\n    | 0 => none\n    | n + 1 =>\n      match Source.pull l.inner with\n      | none => none\n      | some (x, rest) => some (x, Limit.mk n rest)\n\ninstance {s t α : Type} [Source s α] [Source t α] : Source (Joined s t) α where\n  pull j :=\n    match Source.pull j.first, Source.pull j.second with\n    | some (x, rest), _ => some (x, Joined.mk rest j.second)\n    | none, some (y, rest) => some (y, Joined.mk j.first rest)\n    | none, none => none\n\ninstance {s t α β : Type} [Source s α] [Source t β] : Source (Zipped s t) (α × β) where\n  pull z :=\n    match Source.pull z.left, Source.pull z.right with\n    | some (a, l), some (b, r) => some ((a, b), Zipped.mk l r)\n    | _, _ => none\n\ndef collect {s α : Type} [Source s α] (n : Nat) (src : s) : List α :=\n  match n with\n  | 0 => []\n  | k + 1 =>\n    match Source.pull src with\n    | none => []\n    | some (x, rest) => x :: collect k rest\n\ndef sumOf {s : Type} [Source s Nat] (n : Nat) (src : s) : Nat :=\n  (collect n src).foldl (fun a b => a + b) 0\n\ndef firstWhere? {s α : Type} [Source s α] (p : α -> Bool) (n : Nat) (src : s) : Option α :=\n  match n with\n  | 0 => none\n  | k + 1 =>\n    match Source.pull src with\n    | none => none\n    | some (x, rest) => if p x then some x else firstWhere? p k rest\n\ndef lengthUpTo {s α : Type} [Source s α] (n : Nat) (src : s) : Nat :=\n  (collect n src).length\n"
+  ]
+}

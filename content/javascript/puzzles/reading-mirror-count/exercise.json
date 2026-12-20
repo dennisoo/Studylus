@@ -1,0 +1,86 @@
+{
+  "id": "javascript/puzzles/reading-mirror-count",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Reading mirror count"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mirrorTicks(0, 1, 6, 0, 8)",
+      "expected": "3"
+    },
+    {
+      "expression": "mirrorTicks(2, 0, 4, 0, 9)",
+      "expected": "9"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "start",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "example": "6"
+    },
+    {
+      "name": "center",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "count",
+      "type": "number",
+      "example": "8"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The opposite fixed point is missed",
+      "code": "function mirrorTicks(start, step, width, center, count) {\n  const norm = (v) => ((v % width) + width) % width;\n  const seen = new Map();\n  let dial = norm(start);\n  let hits = 0;\n  let tick = 0;\n  while (tick < count && !seen.has(dial)) {\n    seen.set(dial, [tick, hits]);\n    if (dial === norm(center)) hits++;\n    dial = norm(dial + step);\n    tick++;\n  }\n  if (tick === count) return hits;\n  const [priorTick, priorHits] = seen.get(dial);\n  const length = tick - priorTick;\n  const loops = Math.floor((count - tick) / length);\n  hits += loops * (hits - priorHits);\n  tick += loops * length;\n  while (tick < count) {\n    if (dial === norm(center)) hits++;\n    dial = norm(dial + step);\n    tick++;\n  }\n  return hits;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The opposite fixed point is missed.",
+            "why": "On an even dial the point halfway around from the center also reflects to itself.",
+            "hints": [
+              "Draw a dial with six positions.",
+              "Which positions stay put in a mirror through position zero?",
+              "Check the point half a turn from the center too."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function mirrorTicks(start, step, width, center, count) {\n  const period = width;\n  const full = Math.floor(count / period);\n  const extra = count % period;\n  let total = 0;\n  for (let t = 0; t < period; t++) {\n    if ((2 * (start + t * step - center)) % width === 0) {\n      total += full + Number(t < extra);\n    }\n  }\n  return total;\n}\n",
+    "function mirrorTicks(start, step, width, center, count) {\n  const forward = (n) => (n % width + width) % width;\n  const targets = width % 2 === 0 ? [center, forward(center + width / 2)] : [center];\n  let total = 0;\n  for (const target of targets) {\n    let dial = forward(start);\n    let length = 0;\n    let first = -1;\n    do {\n      if (dial === target) first = length;\n      dial = forward(dial + step);\n      length++;\n    } while (dial !== forward(start));\n    if (first >= 0 && first < count) total += 1 + Math.floor((count - first - 1) / length);\n  }\n  return total;\n}\n"
+  ]
+}

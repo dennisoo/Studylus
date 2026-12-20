@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/pallet-marks-on-a-rung",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Shared shelf shortage"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shelfCorrection (1, 5, 8) (1, 9, 7)",
+      "expected": "-2"
+    },
+    {
+      "expression": "shelfCorrection (1, 5, 8) (2, 9, 7)",
+      "expected": "-4"
+    },
+    {
+      "expression": "shelfCorrection (1, 5, 8) (1, 11, 7)",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Charges separate deficits even for matching labels",
+      "code": "def shelfCorrection (first second : Nat × Int × Int) : Int :=\n  let rawA := first.2.1 - first.2.2\n  let rawB := second.2.1 - second.2.2\n  let raws := [rawA, rawB]\n  (raws.map (fun x => if x < 0 then 2 * x else x)).sum\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Charges separate deficits even for matching labels.",
+            "why": "The program applies penalties separately even when the labels are the same.",
+            "hints": [
+              "Try equal labels with a deficit and a surplus.",
+              "When should the surplus offset the deficit?",
+              "Combine raw corrections before adjusting a shared label."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shelfCorrection (first second : Nat × Int × Int) : Int :=\n  let a := first.2.2 - first.2.1\n  let b := second.2.2 - second.2.1\n  let remaining := if first.1 == second.1 then max 0 (a + b) else max 0 a + max 0 b\n  0 - (a + b + remaining)\n",
+    "def shelfCorrection (first second : Nat × Int × Int) : Int :=\n  let (x, u, v) := first\n  let (y, s, t) := second\n  let shelves := [(x, u, v), (y, s, t)]\n  let labels := ([x, y]).eraseDups\n  labels.foldl (fun answer label =>\n    let combined := (shelves.filter (fun shelf => shelf.1 == label)).foldl\n      (fun correction shelf => correction + shelf.2.1 - shelf.2.2) 0\n    if combined < 0 then answer + combined + combined else answer + combined) 0\n"
+  ]
+}

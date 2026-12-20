@@ -1,0 +1,100 @@
+{
+  "id": "python/kl-matplotlib/05-fix-legend",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.legend.html",
+    "https://matplotlib.org/stable/users/explain/quick_start.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Matplotlib: draw and read charts",
+      "title": "Fix the empty legend"
+    }
+  },
+  "examples": [
+    {
+      "expression": "[t.get_text() for t in plot_sales([1, 2], [3, 4], [2, 2]).get_legend().get_texts()]",
+      "expected": "['this year', 'last year']"
+    },
+    {
+      "expression": "len(plot_sales([1, 2], [3, 4], [2, 2]).lines)",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "months",
+      "type": "list[int]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "this_year",
+      "type": "list[float]",
+      "example": "[3, 4]"
+    },
+    {
+      "name": "last_year",
+      "type": "list[float]",
+      "example": "[2, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lines without labels",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef plot_sales(months, this_year, last_year):\n    fig, ax = plt.subplots()\n    ax.plot(months, this_year)\n    ax.plot(months, last_year)\n    ax.legend()\n    return ax\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The line has no label, so `ax.legend()` has nothing to list.",
+            "why": "A legend only shows what has a label. Without labels it stays empty.",
+            "hints": [
+              "Which text should the legend show next to the first line?",
+              "A line gets its label when you draw it.",
+              "Write `ax.plot(months, this_year, label=\"this year\")` and do the same for the second line."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Labels, but no legend",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef plot_sales(months, this_year, last_year):\n    fig, ax = plt.subplots()\n    ax.plot(months, this_year, label=\"this year\")\n    ax.plot(months, last_year, label=\"last year\")\n    return ax\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The labels are set, but the legend itself is never created.",
+            "why": "`label=` only gives the lines a name. The legend box appears when you call `ax.legend()`.",
+            "hints": [
+              "Does the Axes have a legend after your function ran?",
+              "Which call shows the legend box?",
+              "Call `ax.legend()` before `return ax`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import matplotlib.pyplot as plt\n\n\ndef plot_sales(months, this_year, last_year):\n    fig, ax = plt.subplots()\n    ax.plot(months, this_year)\n    ax.plot(months, last_year)\n    ax.legend([\"this year\", \"last year\"])\n    return ax\n",
+    "import matplotlib.pyplot as plt\n\n\ndef plot_sales(months, this_year, last_year):\n    fig, ax = plt.subplots()\n    for values, name in [(this_year, \"this year\"), (last_year, \"last year\")]:\n        ax.plot(months, values, label=name)\n    ax.legend()\n    return ax\n"
+  ]
+}

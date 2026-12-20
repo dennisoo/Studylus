@@ -1,0 +1,3 @@
+`free_places_after_commands(commands, capacity)` takes commands and a room capacity. Start empty. The only negative commands are -1 and -2. A positive number requests that many places: accept only if they fit and reserve them immediately. Zero marks the oldest pending reservation as arrived. -1 cancels the largest pending reservation (oldest if tied). -2 removes the earliest arrival. A command with no matching group does nothing. Cancelling or removing frees all that group's places. Return free places after every command. There are at most 50,000 commands, and `capacity` is from 0 to 50,000.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

@@ -1,0 +1,23 @@
+{
+  "id": "lean/fp-concurrency/02-dividing-work",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Dividing work into pieces",
+      "term": "divide and conquer with tasks",
+      "termSummary": "To calculate one big result in parallel, split the input, calculate the parts in tasks and combine the partial results. This is correct if the combining function is associative and the parts are combined in their original order. Pieces must be large enough, because every task has a cost: stop splitting at a certain size or depth. The longest chain of steps that wait for each other limits how fast it can get.",
+      "tryPrompt": "In the demo, call `treeSum` with the depths 0, 1 and 3. Then count how many tasks are started for each depth on a full tree.",
+      "stepNotes": {}
+    }
+  }
+}

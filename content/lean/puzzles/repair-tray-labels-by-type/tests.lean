@@ -1,0 +1,6 @@
+#eval Studylus.check "trayDifferences [Sum.inl 5,Sum.inr 2,Sum.inl 6]" (trayDifferences [Sum.inl 5,Sum.inr 2,Sum.inl 6]) ([3, 4])
+#eval Studylus.check "trayDifferences [Sum.inr 2,Sum.inl 2,Sum.inl 5]" (trayDifferences [Sum.inr 2,Sum.inl 2,Sum.inl 5]) ([0])
+#eval Studylus.check "trayDifferences []" (trayDifferences []) ([])
+#eval Studylus.check "trayDifferences [Sum.inl 1,Sum.inl 4]" (trayDifferences [Sum.inl 1,Sum.inl 4]) ([])
+#eval Studylus.check "trayDifferences [Sum.inr 1,Sum.inl 4]" (trayDifferences [Sum.inr 1,Sum.inl 4]) ([3])
+#eval Studylus.check "trayDifferences [Sum.inr 7,Sum.inr 6,Sum.inl 2,Sum.inr 2]" (trayDifferences [Sum.inr 7,Sum.inr 6,Sum.inl 2,Sum.inr 2]) ([4, 0])

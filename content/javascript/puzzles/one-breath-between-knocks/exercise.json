@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/one-breath-between-knocks",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "One breath between knocks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "heardKnocks(\"aa.aabb\")",
+      "expected": "\"aab\""
+    },
+    {
+      "expression": "heardKnocks(\"abbba\")",
+      "expected": "\"abba\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "knocks",
+      "type": "string",
+      "example": "\"aa.aabb\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A different letter inherits the old run",
+      "code": "function heardKnocks(knocks) {\n  let output = \"\";\n  let previous = \".\";\n  let take = true;\n  for (const letter of knocks) {\n    if (previous === \".\") take = true;\n    if (letter !== \".\" && take) output += letter;\n    take = !take;\n    previous = letter;\n  }\n  return output;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The first occurrence in a new run may be ignored.",
+            "why": "Only a dot resets the state.",
+            "hints": [
+              "Try two different letters in a row.",
+              "What other event can end the current run?",
+              "Reset the counting state whenever the character changes."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function heardKnocks(knocks) {\n  const runs = knocks.match(/([a-z])\\1*/g) ?? [];\n  return runs.map((run) => run[0].repeat(Math.ceil(run.length / 2))).join(\"\");\n}\n",
+    "function heardKnocks(knocks) {\n  const letters = [...knocks];\n  const boundaries = [0];\n  for (let i = 1; i < letters.length; i += 1) {\n    if (letters[i] !== letters[i - 1]) boundaries.push(i);\n  }\n  boundaries.push(letters.length);\n  const selected = [];\n  for (let block = 0; block + 1 < boundaries.length; block += 1) {\n    const start = boundaries[block];\n    if (letters[start] === \".\") continue;\n    for (let index = start; index < boundaries[block + 1]; index += 2) {\n      selected.push(letters[index]);\n    }\n  }\n  return selected.join(\"\");\n}\n"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/release-two-quote-bands",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Release two quote bands"
+    }
+  },
+  "examples": [
+    {
+      "expression": "quoteRelease [(1,3),(7,1),(9,2)]",
+      "expected": "[(1, 2), (2, 4), (0, 6)]"
+    },
+    {
+      "expression": "quoteRelease [(1,4),(2,3),(9,1)]",
+      "expected": "[(1, 4), (2, 5), (0, 8)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows repeated replacements",
+      "code": "def quoteRelease (arrivals : List (Nat × Nat)) : List (Nat × Nat) := \n  let better := fun (i,p,_r) (j,q,_s) =>\n    (p : Nat) > q || (p == q && (i : Nat) < j)\n  let rec tick (fuel time : Nat) (future : List (Nat × Nat))\n      (ready : List (Nat × Nat × Nat)) (active : Option (Nat × Nat × Nat))\n      (spent : Bool) : List (Nat × Nat) :=\n    match fuel with\n    | 0 => []\n    | n+1 =>\n      let incoming := future.head?.map (fun (p,w) => (time,p,w))\n      let (now,queue,nextSpent) := match incoming,active with\n        | some arrival, some running =>\n          if arrival.2.1 > running.2.1 then (some arrival,running::ready,true)\n          else (active,arrival::ready,spent)\n        | some arrival, none => (none,arrival::ready,spent)\n        | none, _ => (active,ready,spent)\n      let (chosen,waiting) := match now with\n        | some job => (some job,queue)\n        | none =>\n          let preferred := queue.foldl (fun (top : Option (Nat × Nat × Nat)) option =>\n            if top.all (better option) then some option else top) none\n          (preferred,preferred.map (fun p => queue.erase p) |>.getD queue)\n      match chosen with\n      | none => []\n      | some (id,p,w) =>\n        if w == 1 then (id,time+1) :: tick n (time+1) (future.drop 1) waiting none nextSpent\n        else tick n (time+1) (future.drop 1) waiting (some (id,p,w-1)) nextSpent\n  let fuel := arrivals.foldl (fun n (_,work) => n+work) 0\n  tick fuel 0 arrivals [] none false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "Allows a higher-priority arrival to preempt the active job more than once.",
+            "why": "The preemption check omits `!spent`, so later arrivals can keep replacing active jobs after the single allowed replacement.",
+            "hints": [
+              "Send a third job with even higher priority after a replacement.",
+              "The first replacement uses the only replacement allowed.",
+              "Keep track of whether that opportunity has already been used."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def quoteRelease (arrivals : List (Nat × Nat)) : List (Nat × Nat) := Id.run do\n  let rank := fun (i,p,_r) (j,q,_s) => (p : Nat) > q || (p == q && (i : Nat) <= j)\n  let mut running : Option (Nat × Nat × Nat) := none\n  let mut queue : List (Nat × Nat × Nat) := []\n  let mut switched := false\n  let mut output := #[]\n  for ((priority,work),i) in arrivals.zipIdx do\n    let job := (i,priority,work)\n    if let some previous := running then\n      if !switched && priority > previous.2.1 then\n        queue := previous::queue\n        running := some job\n        switched := true\n      else queue := job::queue\n    else\n      let ordered := (job::queue).mergeSort rank\n      running := ordered.head?\n      queue := ordered.drop 1\n    if let some (id,p,w) := running then\n      if w == 1 then\n        output := output.push (id,i+1)\n        running := none\n      else running := some (id,p,w-1)\n  let remainder := running.toList ++ queue.mergeSort rank\n  let mut clock := arrivals.length\n  for (id,_,work) in remainder do\n    clock := clock+work\n    output := output.push (id,clock)\n  return output.toList\n",
+    "def quoteRelease (arrivals : List (Nat × Nat)) : List (Nat × Nat) := Id.run do\n  let priorities := (arrivals.map Prod.fst).toArray\n  let mut work := (arrivals.map Prod.snd).toArray\n  let mut active : Option Nat := none\n  let mut swapped := false\n  let mut completed := #[]\n  let rounds := arrivals.foldl (fun total (_,n) => total+n) 0\n  for minute in List.range rounds do\n    if let some old := active then\n      if minute < priorities.size && !swapped && priorities[minute]! > priorities[old]! then\n        active := some minute\n        swapped := true\n    else\n      active := (List.range (min (minute+1) work.size)).foldl (fun (best : Option Nat) candidate =>\n        if work[candidate]! != 0 && best.all (fun current => priorities[candidate]! > priorities[current]!)\n        then some candidate else best) none\n    if let some id := active then\n      work := work.modify id (· - 1)\n      if work[id]! == 0 then\n        completed := completed.push (id,minute+1)\n        active := none\n  return completed.toList\n"
+  ]
+}

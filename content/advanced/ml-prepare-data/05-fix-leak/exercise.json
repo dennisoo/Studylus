@@ -1,0 +1,95 @@
+{
+  "id": "advanced/ml-prepare-data/05-fix-leak",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html",
+    "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Prepare data for a model",
+      "title": "Fix the leak"
+    }
+  },
+  "examples": [
+    {
+      "expression": "scale_both([10, 20, 30], [100, 40])",
+      "expected": "([-1.22, 0.0, 1.22], [9.8, 2.45])"
+    },
+    {
+      "expression": "scale_both([1, 3], [5])",
+      "expected": "([-1.0, 1.0], [3.0])"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "train",
+      "type": "list[float]",
+      "example": "[10, 20, 30]"
+    },
+    {
+      "name": "test",
+      "type": "list[float]",
+      "example": "[100, 40]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Fitted on train and test together",
+      "code": "from sklearn.preprocessing import StandardScaler\n\n\ndef scale_both(train, test):\n    scaler = StandardScaler()\n    scaler.fit([[value] for value in train + test])\n    train_scaled = scaler.transform([[value] for value in train])\n    test_scaled = scaler.transform([[value] for value in test])\n    return train_scaled.ravel().round(2).tolist(), test_scaled.ravel().round(2).tolist()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`fit` gets the test numbers too (`train + test`).",
+            "why": "The mean and the spread are then influenced by the test rows. That is data leakage: with the test value 100, the mean is no longer the mean of the training numbers.",
+            "hints": [
+              "Which numbers does `scaler.fit` see in your code?",
+              "Calculate the mean of `[10, 20, 30]` and compare it with `scaler.mean_`.",
+              "Fit on the training rows only: `scaler.fit([[value] for value in train])`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Fitted again on the test numbers",
+      "code": "from sklearn.preprocessing import StandardScaler\n\n\ndef scale_both(train, test):\n    scaler = StandardScaler()\n    train_scaled = scaler.fit_transform([[value] for value in train])\n    test_scaled = scaler.fit_transform([[value] for value in test])\n    return train_scaled.ravel().round(2).tolist(), test_scaled.ravel().round(2).tolist()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`fit_transform` on the test numbers fits a new scaler.",
+            "why": "The test numbers are then scaled with their own mean and spread. A single test value always becomes 0.0, however unusual it is.",
+            "hints": [
+              "What is the scaled value of a single test number in your result?",
+              "`fit_transform` learns from the data it gets. The test rows should only be transformed.",
+              "Use `scaler.transform(...)` for the test rows."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from sklearn.preprocessing import StandardScaler\n\n\ndef scale_both(train, test):\n    scaler = StandardScaler().fit([[value] for value in train])\n    train_scaled = scaler.transform([[value] for value in train])\n    test_scaled = scaler.transform([[value] for value in test])\n    return train_scaled.ravel().round(2).tolist(), test_scaled.ravel().round(2).tolist()\n",
+    "from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n\ndef scale_both(train, test):\n    scaler = make_pipeline(StandardScaler())\n    train_scaled = scaler.fit_transform([[value] for value in train])\n    test_scaled = scaler.transform([[value] for value in test])\n    return train_scaled.ravel().round(2).tolist(), test_scaled.ravel().round(2).tolist()\n"
+  ]
+}

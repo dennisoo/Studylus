@@ -1,0 +1,1 @@
+Use `bestReading offered target forbidden` to choose an offered measurement as close as possible to the target in absolute distance. Ignore each occurrence of `forbidden`. If different eligible measurements have the same distance, return the one appearing first in the offer list. Return `none` if there is no eligible measurement.

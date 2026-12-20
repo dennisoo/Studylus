@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/window-grip-marks",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Regrip the window"
+    }
+  },
+  "examples": [
+    {
+      "expression": "regrips(3, [2,1,-1,2,-3])",
+      "expected": "[3]"
+    },
+    {
+      "expression": "regrips(2, [-2,-1,-2,2])",
+      "expected": "[1, 2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "reach",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "moves",
+      "type": "number[]",
+      "example": "[2,1,-1,2,-3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops the move that needed a new grip",
+      "code": "function regrips(reach, moves) {\n  const result = [];\n  let mark = 0;\n  for (const [i, move] of moves.entries()) {\n    if (Math.abs(mark + move) > reach) {\n      result.push(i);\n      mark = 0;\n      continue;\n    }\n    mark += move;\n  }\n  return result;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The grip finishes the event at zero instead of at the new move's endpoint.",
+            "why": "A fresh grip changes the starting mark; the move still takes place.",
+            "hints": [
+              "Try three consecutive moves equal to the full reach.",
+              "Where is the grip after the second full move?",
+              "When a regrip is needed, reset the mark before applying the move normally."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function regrips(reach, moves) {\n  const sums = [0];\n  for (const move of moves) sums.push(sums[sums.length - 1] + move);\n  let base = 0;\n  return Array.from(moves.keys()).filter(i => {\n    if (Math.abs(sums[i + 1] - base) <= reach) return false;\n    base = sums[i];\n    return true;\n  });\n}",
+    "function regrips(reach, moves) {\n  const stops = [];\n  let first = 0;\n  while (first < moves.length) {\n    let total = moves[first];\n    let next = first + 1;\n    while (next < moves.length && Math.abs(total + moves[next]) <= reach) {\n      total += moves[next++];\n    }\n    if (next < moves.length) stops.push(next);\n    first = next;\n  }\n  return stops;\n}"
+  ]
+}

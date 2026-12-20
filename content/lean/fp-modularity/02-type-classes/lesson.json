@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-modularity/02-type-classes",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Class-Declarations/#class",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Synthesis/#instance-synth"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Type classes: one name for many types",
+      "term": "Type class",
+      "termSummary": "A class is a structure of functions that is indexed by a type; an instance is one value of it for one type. A constraint such as `[Priority α]` is a hidden argument that Lean fills in at each call by searching the instances for the type `α`. If none fits, Lean reports that it failed to synthesize the instance.",
+      "tryPrompt": "Add `instance : Priority String where rank s := s.length` below the demo and run `#eval mostUrgent [\"a\", \"abc\", \"ab\"]`. Then delete the instance and read the error message.",
+      "stepNotes": {},
+      "simplified": "The search for an instance is described as \"look at the type and find an instance that fits\"; the real algorithm also uses priorities, default instances and output parameters (see the later lessons). `Type` is used for all types; Lean has a hierarchy of universes `Type u`, which is not needed here."
+    }
+  }
+}

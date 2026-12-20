@@ -1,0 +1,8 @@
+#eval Studylus.check "flagReceipts [(\"x\",true),(\"y\",true)]" (flagReceipts [("x",true),("y",true)]) (["x", "y"])
+#eval Studylus.check "flagReceipts []" (flagReceipts []) ([])
+#eval Studylus.check "flagReceipts [(\"x\",false)]" (flagReceipts [("x",false)]) ([])
+#eval Studylus.check "flagReceipts [(\"x\",true),(\"x\",true),(\"x\",false)]" (flagReceipts [("x",true),("x",true),("x",false)]) (["x", "x"])
+#eval Studylus.check "flagReceipts [(\"\",true),(\"q\",false),(\"\",false)]" (flagReceipts [("",true),("q",false),("",false)]) (["", ""])
+#eval Studylus.check "flagReceipts [(\"a\",true),(\"b\",true),(\"a\",false),(\"c\",true)]" (flagReceipts [("a",true),("b",true),("a",false),("c",true)]) (["a", "b", "a", "c"])
+#eval Studylus.check "flagReceipts [(\"a\",true),(\"b\",true),(\"a\",false),(\"a\",true)]" (flagReceipts [("a",true),("b",true),("a",false),("a",true)]) (["a", "b", "a", "a"])
+#eval Studylus.check "flagReceipts [(\"a\",true),(\"b\",true),(\"a\",true)]" (flagReceipts [("a",true),("b",true),("a",true)]) (["a", "b"])

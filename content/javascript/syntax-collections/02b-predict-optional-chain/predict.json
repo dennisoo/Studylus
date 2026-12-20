@@ -1,0 +1,24 @@
+{
+  "id": "javascript/syntax-collections/02b-predict-optional-chain",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining"
+  ],
+  "expectedOutput": "Berlin\nunknown\n",
+  "i18n": {
+    "en": {
+      "title": "Optional chaining (?.) and nullish fallback",
+      "explanation": "`b?.profile?.city` short-circuits to `undefined` when `profile` is `null`, and `?? \"unknown\"` provides the fallback."
+    }
+  }
+}

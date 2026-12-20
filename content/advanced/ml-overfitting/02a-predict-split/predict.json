@@ -1,0 +1,25 @@
+{
+  "id": "advanced/ml-overfitting/02a-predict-split",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html"
+  ],
+  "expectedOutput": "5 2 5\n4 3\n",
+  "i18n": {
+    "en": {
+      "title": "Sizes after a split",
+      "explanation": "A float `test_size` is rounded up: `7 * 0.25 = 1.75` becomes 2 test rows. The training part gets the other 5 rows, and `y_train` always has as many entries as `X_train`. An integer `test_size` is the exact number of test rows, so `3` leaves `7 - 3 = 4` rows for training."
+    }
+  }
+}

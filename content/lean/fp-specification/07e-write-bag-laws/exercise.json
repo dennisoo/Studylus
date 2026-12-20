@@ -1,0 +1,145 @@
+{
+  "id": "lean/fp-specification/07e-write-bag-laws",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/#List",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/#The-Lean-Language-Reference--Basic-Types--Booleans--Booleans-and-Propositions"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Specification: say what a function must do, then test it",
+      "title": "The laws of a bag"
+    }
+  },
+  "examples": [
+    {
+      "expression": "addLaws bagAdd bagCount 3 3 [3]",
+      "expected": "true"
+    },
+    {
+      "expression": "addLaws addNoRepeat bagCount 3 3 [3]",
+      "expected": "false"
+    },
+    {
+      "expression": "removeLaws removeEvery bagCount 3 3 [3, 3]",
+      "expected": "false"
+    },
+    {
+      "expression": "bagOk bagAdd bagRemove bagCount 3 4 [3, 4, 4]",
+      "expected": "true"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The second add law is demanded for every y",
+      "code": "-- A bag is a list of numbers. The order does not matter, but a number can be in it many times.\n-- Given: a correct bag.\ndef bagAdd (x : Nat) (b : List Nat) : List Nat := x :: b\ndef bagRemove (x : Nat) (b : List Nat) : List Nat := b.erase x\ndef bagCount (x : Nat) (b : List Nat) : Nat := b.count x\n\n-- Step 1\ndef emptyLaw (count : Nat -> List Nat -> Nat) (x : Nat) : Bool :=\n  count x [] == 0\n\n-- Step 2\ndef addLaws (add : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (add x b) == count x b + 1 && count y (add x b) == count y b\n\n-- Step 3\ndef removeLaws (remove : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (remove x b) == count x b - 1 && (y == x || count y (remove x b) == count y b)\n\n-- Step 4\ndef bagOk (add : Nat -> List Nat -> List Nat) (remove : Nat -> List Nat -> List Nat)\n    (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  emptyLaw count x && addLaws add count x y b && removeLaws remove count x y b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "The second law is asked for every `y`. For `y == x` it says that adding `x` does not change the count of `x`, which contradicts the first law. A correct bag is rejected.",
+            "why": "\"The other numbers stay as they are\" is about numbers that differ from `x`. For `x` itself the first law says what happens. The condition `y != x` belongs to this law.",
+            "hints": [
+              "Which `true` test do you answer with `false`? What are `x` and `y` there?",
+              "If `y` is the same number as `x`, what do the two laws say about `count y (add x b)`?",
+              "Write the law as `y == x || count y (add x b) == count y b`: nothing is demanded for `y == x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Removing from a bag without the number",
+      "code": "-- A bag is a list of numbers. The order does not matter, but a number can be in it many times.\n-- Given: a correct bag.\ndef bagAdd (x : Nat) (b : List Nat) : List Nat := x :: b\ndef bagRemove (x : Nat) (b : List Nat) : List Nat := b.erase x\ndef bagCount (x : Nat) (b : List Nat) : Nat := b.count x\n\n-- Step 1\ndef emptyLaw (count : Nat -> List Nat -> Nat) (x : Nat) : Bool :=\n  count x [] == 0\n\n-- Step 2\ndef addLaws (add : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (add x b) == count x b + 1 && (y == x || count y (add x b) == count y b)\n\n-- Step 3\ndef removeLaws (remove : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (remove x b) + 1 == count x b && (y == x || count y (remove x b) == count y b)\n\n-- Step 4\ndef bagOk (add : Nat -> List Nat -> List Nat) (remove : Nat -> List Nat -> List Nat)\n    (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  emptyLaw count x && addLaws add count x y b && removeLaws remove count x y b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "This says that one `x` is gone after `remove`. If there is no `x` in the bag, nothing can be removed: the count stays `0`, and `0 + 1 == 0` is false. A correct bag is rejected.",
+            "why": "The law is \"the count goes down by one, but not below zero\". With Nat subtraction `count x b - 1` stays `0`, so the law can be written in that form.",
+            "hints": [
+              "Which `true` test do you answer with `false`? Is `x` in the bag there?",
+              "What is `count 3 []`, and what must it be after `remove 3 []`?",
+              "Write `count x (remove x b) == count x b - 1`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Add must not change other numbers: forgotten",
+      "code": "-- A bag is a list of numbers. The order does not matter, but a number can be in it many times.\n-- Given: a correct bag.\ndef bagAdd (x : Nat) (b : List Nat) : List Nat := x :: b\ndef bagRemove (x : Nat) (b : List Nat) : List Nat := b.erase x\ndef bagCount (x : Nat) (b : List Nat) : Nat := b.count x\n\n-- Step 1\ndef emptyLaw (count : Nat -> List Nat -> Nat) (x : Nat) : Bool :=\n  count x [] == 0\n\n-- Step 2\ndef addLaws (add : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (add x b) == count x b + 1\n\n-- Step 3\ndef removeLaws (remove : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (remove x b) == count x b - 1 && (y == x || count y (remove x b) == count y b)\n\n-- Step 4\ndef bagOk (add : Nat -> List Nat -> List Nat) (remove : Nat -> List Nat -> List Nat)\n    (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  emptyLaw count x && addLaws add count x y b && removeLaws remove count x y b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Only the count of `x` is checked. An `add` that also puts another number into the bag passes.",
+            "why": "The laws must say what happens to **all** numbers. Without the second law, `add` may do anything to the other numbers.",
+            "hints": [
+              "Look at the test with `addTwoValues`. Which input shows the wrong function?",
+              "Which number does `addTwoValues 1` change besides `1`? Does your law look at it?",
+              "Add the second law for `y` different from `x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Remove must not change other numbers: forgotten",
+      "code": "-- A bag is a list of numbers. The order does not matter, but a number can be in it many times.\n-- Given: a correct bag.\ndef bagAdd (x : Nat) (b : List Nat) : List Nat := x :: b\ndef bagRemove (x : Nat) (b : List Nat) : List Nat := b.erase x\ndef bagCount (x : Nat) (b : List Nat) : Nat := b.count x\n\n-- Step 1\ndef emptyLaw (count : Nat -> List Nat -> Nat) (x : Nat) : Bool :=\n  count x [] == 0\n\n-- Step 2\ndef addLaws (add : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (add x b) == count x b + 1 && (y == x || count y (add x b) == count y b)\n\n-- Step 3\ndef removeLaws (remove : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (remove x b) == count x b - 1\n\n-- Step 4\ndef bagOk (add : Nat -> List Nat -> List Nat) (remove : Nat -> List Nat -> List Nat)\n    (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  emptyLaw count x && addLaws add count x y b && removeLaws remove count x y b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "Only the count of `x` is checked after `remove`. A function that throws away the first item of the bag, whatever it is, passes.",
+            "why": "A law for the number that is removed is not enough. The other numbers must keep their counts, too.",
+            "hints": [
+              "Look at the test with `removeFirstItem 9 1 [1]`. What happens to the number `1`?",
+              "Does your law look at any number other than `x`?",
+              "Add: for `y` different from `x`, `count y (remove x b) == count y b`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "One law is enough",
+      "code": "-- A bag is a list of numbers. The order does not matter, but a number can be in it many times.\n-- Given: a correct bag.\ndef bagAdd (x : Nat) (b : List Nat) : List Nat := x :: b\ndef bagRemove (x : Nat) (b : List Nat) : List Nat := b.erase x\ndef bagCount (x : Nat) (b : List Nat) : Nat := b.count x\n\n-- Step 1\ndef emptyLaw (count : Nat -> List Nat -> Nat) (x : Nat) : Bool :=\n  count x [] == 0\n\n-- Step 2\ndef addLaws (add : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (add x b) == count x b + 1 && (y == x || count y (add x b) == count y b)\n\n-- Step 3\ndef removeLaws (remove : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (remove x b) == count x b - 1 && (y == x || count y (remove x b) == count y b)\n\n-- Step 4\ndef bagOk (add : Nat -> List Nat -> List Nat) (remove : Nat -> List Nat -> List Nat)\n    (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  emptyLaw count x || addLaws add count x y b || removeLaws remove count x y b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "`||` is `true` if any single law holds. A wrong function breaks one law and usually keeps the others, so it passes.",
+            "why": "All laws must hold together: use `&&`.",
+            "hints": [
+              "Look at the tests for `bagOk` with a wrong function. Which answer is wrong?",
+              "The function `addNoRepeat` breaks the add law. Does it break the other two laws?",
+              "Combine the three laws with `&&`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "-- A bag is a list of numbers. The order does not matter, but a number can be in it many times.\n-- Given: a correct bag.\ndef bagAdd (x : Nat) (b : List Nat) : List Nat := x :: b\ndef bagRemove (x : Nat) (b : List Nat) : List Nat := b.erase x\ndef bagCount (x : Nat) (b : List Nat) : Nat := b.count x\n\n-- Step 1\ndef emptyLaw (count : Nat -> List Nat -> Nat) (x : Nat) : Bool :=\n  if count x [] = 0 then true else false\n\n-- Step 2\ndef addLaws (add : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  let firstLaw := count x (add x b) == count x b + 1\n  let otherLaw := if y != x then count y (add x b) == count y b else true\n  firstLaw && otherLaw\n\n-- Step 3\ndef removeLaws (remove : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  let firstLaw := count x (remove x b) == count x b - 1\n  let otherLaw := if y != x then count y (remove x b) == count y b else true\n  firstLaw && otherLaw\n\n-- Step 4\ndef bagOk (add : Nat -> List Nat -> List Nat) (remove : Nat -> List Nat -> List Nat)\n    (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  [emptyLaw count x, addLaws add count x y b, removeLaws remove count x y b].all (fun law => law)\n",
+    "-- A bag is a list of numbers. The order does not matter, but a number can be in it many times.\n-- Given: a correct bag.\ndef bagAdd (x : Nat) (b : List Nat) : List Nat := x :: b\ndef bagRemove (x : Nat) (b : List Nat) : List Nat := b.erase x\ndef bagCount (x : Nat) (b : List Nat) : Nat := b.count x\n\n-- Step 1\ndef emptyLaw (count : Nat -> List Nat -> Nat) (x : Nat) : Bool :=\n  count x [] == 0\n\n-- Step 2\ndef addLaws (add : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (add x b) == count x b + 1 && (x == y || count y (add x b) == count y b)\n\n-- Step 3\ndef removeLaws (remove : Nat -> List Nat -> List Nat) (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  count x (remove x b) + (if count x b == 0 then 0 else 1) == count x b && (x == y || count y (remove x b) == count y b)\n\n-- Step 4\ndef bagOk (add : Nat -> List Nat -> List Nat) (remove : Nat -> List Nat -> List Nat)\n    (count : Nat -> List Nat -> Nat) (x y : Nat) (b : List Nat) : Bool :=\n  emptyLaw count x && (addLaws add count x y b && removeLaws remove count x y b)\n"
+  ]
+}

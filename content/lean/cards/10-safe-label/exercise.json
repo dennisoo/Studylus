@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/10-safe-label",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "data",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Data & matching",
+      "title": "Use a nonempty label"
+    }
+  },
+  "examples": [
+    {
+      "expression": "safeLabel \"\"",
+      "expected": "none"
+    },
+    {
+      "expression": "safeLabel \"x\"",
+      "expected": "some \"x\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects a single character",
+      "code": "def safeLabel (label : String) : Option String :=\n  if label.length <= 1 then none else some label\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Treats zero and one character as equally empty.",
+            "why": "A one-character string is already a usable label.",
+            "hints": [
+              "What should happen to a label containing only x?",
+              "Find a condition true for zero characters, not for one.",
+              "Test whether the string is empty rather than whether it is short."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def safeLabel (label : String) : Option String :=\n  match label.toList with\n  | [] => none\n  | _ :: _ => some label",
+    "def safeLabel (label : String) : Option String :=\n  if label == \"\" then none else some label"
+  ]
+}

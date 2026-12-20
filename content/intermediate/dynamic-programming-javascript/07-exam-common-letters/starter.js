@@ -1,0 +1,2 @@
+function commonLength(first, second) {
+}

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/longest-constrained-separator-walk",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Longest constrained separator walk"
+    }
+  },
+  "examples": [
+    {
+      "expression": "seamWalk [\"ab\", \"bc\", \"cd\"]",
+      "expected": "3"
+    },
+    {
+      "expression": "seamWalk [\"ab\", \"bb\", \"bc\", \"cd\"]",
+      "expected": "3"
+    },
+    {
+      "expression": "seamWalk []",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops the current seam when its letter repeats",
+      "code": "def seamWalk (fields : List String) : Nat :=\n  let rec walk (rest : List String) (previous : Option Char) (seam : Option Char)\n      (length : Nat) (best : Nat) : Nat :=\n    match rest with\n    | [] => best\n    | field :: tail =>\n      let next := field.toList.head?\n      let current := if previous == next && next.isSome then next else none\n      let length :=\n        if current.isNone then 1\n        else if current == seam then 1\n        else length + 1\n      walk tail field.toList.getLast? current length (max best length)\n  walk fields none none 0 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Drops the current seam when its letter repeats.",
+            "why": "The collision branch resets the length to one, even though the current allowed seam connects two fields.",
+            "hints": [
+              "Try three seams where only the first two use the same letter.",
+              "Can the second repeated seam still join its own two fields?",
+              "After an equal-letter collision keep the new seam as a two-field chain."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def seamWalk (fields : List String) : Nat := Id.run do\n  let fields := fields.toArray\n  let mut best := 0\n  for start in [:fields.size] do\n    best := max 1 best\n    let mut previous : Option Char := none\n    for finish in [start + 1:fields.size] do\n      let opening := (fields[finish]!).toList.head?\n      if opening.isNone || opening != (fields[finish - 1]!).toList.getLast? ||\n          opening == previous then break\n      previous := opening\n      best := max best (finish + 1 - start)\n  return best\n",
+    "def seamWalk (fields : List String) : Nat :=\n  match fields with\n  | [] => 0\n  | _ :: tail =>\n    let seams := (fields.zip tail).map fun (a, b) =>\n      let first := b.toList.head?\n      if first == a.toList.getLast? then first else none\n    let segments := seams.splitBy (fun a b => a.isSome && b.isSome && a != b)\n    1 + (segments.map (fun segment => (segment.filter Option.isSome).length)).foldl max 0\n"
+  ]
+}

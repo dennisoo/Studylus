@@ -1,0 +1,75 @@
+{
+  "id": "javascript/puzzles/notes-survive-each-soft-reset",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Notes survive each soft reset"
+    }
+  },
+  "examples": [
+    {
+      "expression": "notes([true, true], [0, 0, -1])",
+      "expected": "[false, true]"
+    },
+    {
+      "expression": "notes([true], [-1])",
+      "expected": "[true]"
+    },
+    {
+      "expression": "notes([true, true], [-2, 1, -1])",
+      "expected": "[false, false]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "initial",
+      "type": "boolean[]",
+      "example": "[true, true]"
+    },
+    {
+      "name": "events",
+      "type": "number[]",
+      "example": "[0, 0, -1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Clears untouched flags on a soft reset",
+      "code": "function notes(initial, events) {\n  const flags = initial.slice();\n  const touched = new Set();\n  for (const event of events) {\n    if (event === -2) {\n      flags.fill(false);\n      touched.clear();\n    } else if (event === -1) {\n      flags.fill(false);\n      touched.clear();\n    } else {\n      flags[event] = !flags[event];\n      touched.add(event);\n    }\n  }\n  return flags;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Clears untouched flags on a soft reset.",
+            "why": "A soft reset clears only slots toggled since the previous reset.",
+            "hints": [
+              "Try a soft reset with an initially true, untouched slot.",
+              "Should its value change?",
+              "Clear only slots recorded as touched."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function notes(initial, events) {\n  return initial.map((flag, slot) => {\n    let odd = false;\n    let afterSoft = false;\n    for (let i = events.length - 1; i >= 0; i -= 1) {\n      const e = events[i];\n      if (e === -2) return odd;\n      if (e === -1) afterSoft = true;\n      if (e === slot) {\n        if (afterSoft) return odd;\n        odd = !odd;\n      }\n    }\n    return flag !== odd;\n  });\n}\n",
+    "function notes(initial, events) {\n  const hard = events.lastIndexOf(-2);\n  const stream = events.slice(hard + 1);\n  const soft = stream.lastIndexOf(-1);\n  const cleared = new Set(stream.slice(0, soft + 1).filter((entry) => entry >= 0));\n  const odd = new Set();\n  for (const entry of stream.slice(soft + 1)) {\n    if (odd.has(entry)) odd.delete(entry);\n    else odd.add(entry);\n  }\n  return initial.map((flag, i) => (hard < 0 && flag && !cleared.has(i)) !== odd.has(i));\n}\n"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/14-count-vowels",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#text"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Count vowels in text"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_vowels('Studylus')",
+      "expected": "2"
+    },
+    {
+      "expression": "count_vowels('rhythm')",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"Studylus\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checking only lowercase misses uppercase vowels",
+      "code": "def count_vowels(text):\n    count = 0\n    for ch in text:\n        if ch in \"aeiou\":\n            count += 1\n    return count",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Only lowercase vowels are checked here, so `\"Apple\"` misses `\"A\"`.",
+            "why": "String membership in Python is case-sensitive.",
+            "hints": [
+              "Test an uppercase vowel like `\"A\"` or `\"E\"`.",
+              "Normalize each character or include uppercase vowels too.",
+              "Iterate over `text.lower()` or check `ch in \"aeiouAEIOU\"`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_vowels(text):\n    count = 0\n    for ch in text.lower():\n        if ch in \"aeiou\":\n            count += 1\n    return count",
+    "def count_vowels(text):\n    return len([ch for ch in text if ch in \"aeiouAEIOU\"])"
+  ]
+}

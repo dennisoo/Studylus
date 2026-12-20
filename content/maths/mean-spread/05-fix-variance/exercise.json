@@ -1,0 +1,94 @@
+{
+  "id": "maths/mean-spread/05-fix-variance",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "ml-maths"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "statistics",
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/statistics.html#statistics.pvariance",
+    "https://docs.python.org/3/library/statistics.html#statistics.variance"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Mean and spread",
+      "title": "Fix the variance"
+    }
+  },
+  "examples": [
+    {
+      "expression": "variance([1, 3])",
+      "expected": "1.0"
+    },
+    {
+      "expression": "variance([2, 4, 4, 4, 5, 5, 7, 9])",
+      "expected": "4.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[float]",
+      "example": "[1, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Divides by n - 1",
+      "code": "def variance(values):\n    if not values:\n        raise ValueError(\"no values\")\n    mean = sum(values) / len(values)\n    squares = [(value - mean) ** 2 for value in values]\n    return sum(squares) / (len(values) - 1)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This is the sample variance, but the task asks for the population variance.",
+            "why": "The list is all the data we have, so we divide by the count. With one value, $n - 1$ is 0 and the division fails.",
+            "hints": [
+              "Call `variance([5])`. What happens?",
+              "The variance is the **mean** of the squared distances. What do you divide by to get a mean?",
+              "Divide by `len(values)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets to square",
+      "code": "def variance(values):\n    if not values:\n        raise ValueError(\"no values\")\n    mean = sum(values) / len(values)\n    distances = [value - mean for value in values]\n    return sum(distances) / len(values)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The distances are added without squaring them.",
+            "why": "The distances to the mean always add up to 0, so the result is 0 for every list.",
+            "hints": [
+              "What is the sum of the distances for `[1, 3]`?",
+              "Squaring makes every distance positive.",
+              "Use `(value - mean) ** 2` for each value."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def variance(values):\n    if len(values) == 0:\n        raise ValueError(\"no values\")\n    mean = sum(values) / len(values)\n    total = 0\n    for value in values:\n        total += (value - mean) ** 2\n    return total / len(values)\n",
+    "def variance(values):\n    if not values:\n        raise ValueError(\"no values\")\n    count = len(values)\n    mean = sum(values) / count\n    return sum((value - mean) ** 2 for value in values) / count\n"
+  ]
+}

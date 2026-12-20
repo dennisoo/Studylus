@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/reopen-the-tray-compass",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Reopen the tray compass"
+    }
+  },
+  "examples": [
+    {
+      "expression": "compassMoves [0,2,1,3,1]",
+      "expected": "[some false, some false, some false, none, some true]"
+    },
+    {
+      "expression": "compassMoves [2,0,3,0,3]",
+      "expected": "[none, none, none, some false, none]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Leaves the old direction when unsealing",
+      "code": "def compassMoves (events : List Nat) : List (Option Bool) := \n  let (_,_,out) := events.foldl (fun (closed,point,out) code =>\n    let (sealed,next) :=\n      if code == 3 then (false,point) else\n      if code == 2 then (true,point) else\n      if code <= 1 && !closed then (false,some (code == 1)) else (closed,point)\n    (sealed,next,next::out)) (false,none,[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Keeps the old direction instead of clearing it when unsealing.",
+            "why": "Event 3 returns `(false, point)` rather than `(false, none)`, leaving the previous direction active after unsealing.",
+            "hints": [
+              "Point left and then open the compass.",
+              "Opening affects direction as well as whether moves are allowed.",
+              "Report no direction immediately after an opening."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def compassMoves (events : List Nat) : List (Option Bool) := \n  let out := events.zipIdx.map fun (_,i) =>\n    let history := (events.take (i+1)).zipIdx.reverse\n    let reset := (history.find? (fun p => p.1 == 3)).map Prod.snd\n    let set := history.find? fun (code,j) =>\n      code <= 1 && reset.all (fun r => j > r) &&\n        let prior := (events.take j).reverse.find? (fun x => x == 2 || x == 3)\n        prior != some 2\n    set.map (fun p => p.1 == 1)\n  out\n",
+    "def compassMoves (events : List Nat) : List (Option Bool) := \n  let (tail,epochs) := events.foldl (fun (block,complete) event =>\n    if event == 3 then ([],block.reverse::complete) else (event::block,complete))\n    (([] : List Nat),([] : List (List Nat)))\n  let epoch := fun (list : List Nat) =>\n    let openPart := list.takeWhile (· != 2)\n    let (direction,reverseOut) := openPart.foldl (fun (point,out) event =>\n      let next := if event <= 1 then some (event == 1) else point\n      (next,next::out)) ((none : Option Bool),[])\n    reverseOut.reverse ++ List.replicate (list.length-openPart.length) direction\n  (epochs.reverse.flatMap (fun period => epoch period ++ [none])) ++ epoch tail.reverse\n"
+  ]
+}

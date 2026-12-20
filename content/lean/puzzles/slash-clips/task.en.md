@@ -1,0 +1,1 @@
+`slashClips text` returns the number of exclamation marks left after editing slash-separated fields. Remove exactly one exclamation mark from the end of each field that ends with one. Do not remove internal marks, and do not repeat the removal if the field still ends with an exclamation mark.

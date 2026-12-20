@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/the-narrower-circular-access",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "The narrower circular access"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sharedArc 8 0 2 7 1",
+      "expected": "[0, 6, 7]"
+    },
+    {
+      "expression": "sharedArc 8 0 4 3 0",
+      "expected": "[3]"
+    },
+    {
+      "expression": "sharedArc 0 0 1 0 1",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores passages that wrap around zero",
+      "code": "def sharedArc (size a radiusA b radiusB : Nat) : List Nat :=\n  let within := fun center radius i =>\n    let distance := if i > center then i - center else center - i\n    distance ≤ radius\n  (List.range size).filter (fun i => within a radiusA i && within b radiusB i)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Ignores passages that wrap around zero.",
+            "why": "Linear distance ignores a shorter route across the circle's endpoints.",
+            "hints": [
+              "Try positions on opposite sides of the wrap at zero.",
+              "What are the two routes around the circle?",
+              "Use the smaller distance of the two, including the route through zero."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sharedArc (size a radiusA b radiusB : Nat) : List Nat :=\n  let reach := fun center radius =>\n    let r := min size radius\n    (List.range (r + 1)).flatMap fun step =>\n      [(center + step) % size, (center + size - step) % size]\n  if size == 0 then [] else\n    let first := (reach a radiusA).eraseDups\n    let second := reach b radiusB\n    (first.filter second.contains).mergeSort\n",
+    "def sharedArc (size a radiusA b radiusB : Nat) : List Nat :=\n  let segments := fun center radius =>\n    if size == 0 then []\n    else if radius ≥ size / 2 then [(0, size - 1)]\n    else\n      let first := (center + size - radius) % size\n      let last := (center + radius) % size\n      if first ≤ last then [(first, last)] else [(0, last), (first, size - 1)]\n  (((segments a radiusA).flatMap fun (loA, hiA) =>\n    (segments b radiusB).flatMap fun (loB, hiB) =>\n      let lo := max loA loB\n      let hi := min hiA hiB\n      List.range' lo (hi + 1 - lo)).mergeSort)\n"
+  ]
+}

@@ -1,0 +1,7 @@
+#eval Studylus.check "stitch \"\" 'x' \"-\"" (stitch "" 'x' "-") ("")
+#eval Studylus.check "stitch \"axx\" 'x' \"-\"" (stitch "axx" 'x' "-") ("a-x-x")
+#eval Studylus.check "stitch \"--x-x\" 'x' \"--\"" (stitch "--x-x" 'x' "--") ("--x---x")
+#eval Studylus.check "stitch \"xxx\" 'x' \"\"" (stitch "xxx" 'x' "") ("xxx")
+#eval Studylus.check "stitch \"xx\" 'x' \"xx\"" (stitch "xx" 'x' "xx") ("xxxxxx")
+#eval Studylus.check "stitch \"abc\" '?' \"ab\"" (stitch "abc" '?' "ab") ("abc")
+#eval Studylus.check "stitch \"猫猫\" '猫' \"é\"" (stitch "猫猫" '猫' "é") ("é猫é猫")

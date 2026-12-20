@@ -1,0 +1,62 @@
+{
+  "id": "javascript/pz-logic-state/07-exam-rate-limiter",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Sliding-window rate limiter"
+    }
+  },
+  "examples": [
+    {
+      "expression": "allowRequests([1, 2, 3, 4, 11], 2, 10)",
+      "expected": "[true, true, false, false, true]"
+    },
+    {
+      "expression": "allowRequests([], 2, 5)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "timestamps",
+      "type": "number[]",
+      "example": "[1, 2, 3, 4, 11]"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "windowSize",
+      "type": "number",
+      "example": "10"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allowing <= limit instead of < limit admits one extra request",
+      "code": "function allowRequests(timestamps, limit, windowSize) {\n  const accepted = [];\n  let head = 0;\n  const result = [];\n  for (const t of timestamps) {\n    while (head < accepted.length && accepted[head] < t - windowSize + 1) {\n      head += 1;\n    }\n    const activeCount = accepted.length - head;\n    if (activeCount <= limit) {\n      accepted.push(t);\n      result.push(true);\n    } else {\n      result.push(false);\n    }\n  }\n  return result;\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function allowRequests(timestamps, limit, windowSize) {\n  const kept = [];\n  let start = 0;\n  return timestamps.map((t) => {\n    const cutoff = t - windowSize + 1;\n    while (start < kept.length && kept[start] < cutoff) {\n      start += 1;\n    }\n    if (kept.length - start < limit) {\n      kept.push(t);\n      return true;\n    }\n    return false;\n  });\n}",
+    "function allowRequests(timestamps, limit, windowSize) {\n  const queue = [];\n  const out = [];\n  for (const ts of timestamps) {\n    while (queue.length > 0 && queue[0] <= ts - windowSize) {\n      queue.shift();\n    }\n    if (queue.length < limit) {\n      queue.push(ts);\n      out.push(true);\n    } else {\n      out.push(false);\n    }\n  }\n  return out;\n}"
+  ]
+}

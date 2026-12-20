@@ -1,0 +1,34 @@
+{
+  "id": "maths/change-gradient",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "prerequisites": [
+    "maths/functions-lines"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Change and gradient: how a model learns",
+      "summary": "Measure the slope of a curve, walk downhill step by step, and see how a model lowers its error by adjusting its weights."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-step",
+    "02b-predict-rate"
+  ],
+  "write": [
+    "03-slope-at",
+    "04-descend",
+    "05-fix-uphill"
+  ],
+  "prove": [
+    "06-exam-gradient",
+    "07-exam-fit-slope"
+  ]
+}

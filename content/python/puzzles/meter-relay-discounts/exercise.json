@@ -1,0 +1,80 @@
+{
+  "id": "python/puzzles/meter-relay-discounts",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/math.html#math.lcm"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "High meter sum on open days"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_discount_days(10, 2, 3)",
+      "expected": "1"
+    },
+    {
+      "expression": "count_discount_days(5, 1, 1)",
+      "expected": "2"
+    },
+    {
+      "expression": "count_discount_days(0, 2, 3)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "days",
+      "type": "int",
+      "example": "10"
+    },
+    {
+      "name": "first_period",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "second_period",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the second meter's offset",
+      "code": "def count_discount_days(days, first_period, second_period):\n    from math import lcm\n\n    period = lcm(first_period, second_period, 5)\n    cycles, tail = divmod(days, period)\n    required = max(first_period, second_period) - 1\n    return sum(cycles + (i < tail) for i in range(period)\n               if i % 5 < 2 and i % first_period + i % second_period >= required)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "An open day can qualify at the wrong meter reading.",
+            "why": "The second remainder is based on the day plus one.",
+            "hints": [
+              "Use a day on which the second meter is just about to reset.",
+              "Which day number is fed to that meter?",
+              "Add one before taking the second meter's remainder."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_discount_days(days, first_period, second_period):\n    from math import gcd, lcm\n\n    length = lcm(first_period // gcd(first_period, 5),\n                 second_period // gcd(second_period, 5))\n    required = max(first_period, second_period) - 1\n    total = 0\n    for open_day in (0, 1):\n        slots = max(0, (days + 4 - open_day) // 5)\n        for j in range(min(length, slots)):\n            day = 5 * j + open_day\n            if day % first_period + (day + 1) % second_period >= required:\n                total += 1 + (slots - 1 - j) // length\n    return total\n",
+    "def count_discount_days(days, first_period, second_period):\n    from math import lcm\n\n    meter_cycle = lcm(first_period, second_period)\n    required = max(first_period, second_period) - 1\n    present = {i for i in range(meter_cycle)\n               if i % first_period + (i + 1) % second_period >= required}\n    full_cycle = lcm(meter_cycle, 5)\n    gate = set(range(0, full_cycle, 5)) | set(range(1, full_cycle, 5))\n    hits = {start + offset for start in range(0, full_cycle, meter_cycle)\n            for offset in present} & gate\n    cycles, tail = divmod(days, full_cycle)\n    return cycles * len(hits) + sum(point < tail for point in hits)\n"
+  ]
+}

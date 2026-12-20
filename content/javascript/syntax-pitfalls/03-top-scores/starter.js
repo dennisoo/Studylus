@@ -1,0 +1,2 @@
+function topScores(scores, n) {
+}

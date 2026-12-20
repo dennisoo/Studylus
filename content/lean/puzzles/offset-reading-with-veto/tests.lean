@@ -1,0 +1,7 @@
+#eval Studylus.check "safeOffset 10 (-4) 6 8 9" (safeOffset 10 (-4) 6 8 9) (some 6)
+#eval Studylus.check "safeOffset 4 2 0 8 6" (safeOffset 4 2 0 8 6) (some 2)
+#eval Studylus.check "safeOffset 0 (-2) (-4) 2 0" (safeOffset 0 (-2) (-4) 2 0) (some (-2))
+#eval Studylus.check "safeOffset 5 4 0 7 6" (safeOffset 5 4 0 7 6) (none)
+#eval Studylus.check "safeOffset 4 0 0 8 4" (safeOffset 4 0 0 8 4) (none)
+#eval Studylus.check "safeOffset 4 2 5 9 6" (safeOffset 4 2 5 9 6) (none)
+#eval Studylus.check "safeOffset 0 0 1 (-1) 3" (safeOffset 0 0 1 (-1) 3) (none)

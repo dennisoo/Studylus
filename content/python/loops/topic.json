@@ -1,0 +1,16 @@
+{
+  "id": "python/loops",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "i18n": {
+    "en": {
+      "title": "Loops",
+      "summary": "Repeat steps with for, range(), and while without losing track of totals."
+    }
+  },
+  "understand": ["01-understand"],
+  "predict": ["02a-predict-range", "02b-predict-while"],
+  "write": ["03-count-to-n", "04-sum-to-n", "05-fix-reset-in-loop"],
+  "prove": ["06-exam-even-numbers", "07-exam-countdown"]
+}

@@ -1,0 +1,6 @@
+#eval Studylus.check "rejectReadings 0 5 (-1) 4 4" (rejectReadings 0 5 (-1) 4 4) (some (1, 3))
+#eval Studylus.check "rejectReadings 20 (-5) 1 16 4" (rejectReadings 20 (-5) 1 16 4) (none)
+#eval Studylus.check "rejectReadings 1 (-4) 9 2 5" (rejectReadings 1 (-4) 9 2 5) (some (2, 3))
+#eval Studylus.check "rejectReadings 0 8 (-8) 1 5" (rejectReadings 0 8 (-8) 1 5) (some (1, 3))
+#eval Studylus.check "rejectReadings 0 1 9 10 5" (rejectReadings 0 1 9 10 5) (some (3, 3))
+#eval Studylus.check "rejectReadings 4 1 0 3 0" (rejectReadings 4 1 0 3 0) (none)

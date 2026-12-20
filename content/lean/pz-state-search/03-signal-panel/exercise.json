@@ -1,0 +1,61 @@
+{
+  "id": "lean/pz-state-search/03-signal-panel",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Update a signal panel"
+    }
+  },
+  "examples": [
+    {
+      "expression": "signalPanel [.flipLeft, .copyLeft]",
+      "expected": "(true, true)"
+    },
+    {
+      "expression": "signalPanel [.flipLeft, .copyLeft, .flipLeft]",
+      "expected": "(false, true)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The copy goes in the wrong direction",
+      "code": "inductive PanelCmd where\n  | flipLeft\n  | flipRight\n  | copyLeft\n  deriving Repr, BEq\n\ndef signalPanel (commands : List PanelCmd) : Bool × Bool :=\n  commands.foldl (fun (lamps : Bool × Bool) command =>\n    match command with\n    | .flipLeft => (not lamps.1, lamps.2)\n    | .flipRight => (lamps.1, not lamps.2)\n    | .copyLeft => (lamps.2, lamps.2)) (false, false)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "The copy command writes the right lamp into both positions.",
+            "why": "The right lamp is the destination, not the source.",
+            "hints": [
+              "Try turning on the left lamp and then copying.",
+              "Which of the two lamps must stay unchanged?",
+              "Use the old left value for both fields of the result."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive PanelCmd where\n  | flipLeft\n  | flipRight\n  | copyLeft\n  deriving Repr, BEq\n\ndef signalPanel (commands : List PanelCmd) : Bool × Bool :=\n  let rec run (left right : Bool) : List PanelCmd -> Bool × Bool\n    | [] => (left, right)\n    | .flipLeft :: rest => run (not left) right rest\n    | .flipRight :: rest => run left (not right) rest\n    | .copyLeft :: rest => run left left rest\n  run false false commands",
+    "inductive PanelCmd where\n  | flipLeft\n  | flipRight\n  | copyLeft\n  deriving Repr, BEq\n\ndef applyCmd (lamps : Bool × Bool) (command : PanelCmd) : Bool × Bool :=\n  let (left, right) := lamps\n  match command with\n  | .flipLeft => (!left, right)\n  | .flipRight => (left, !right)\n  | .copyLeft => (left, left)\n\ndef signalPanel (commands : List PanelCmd) : Bool × Bool :=\n  commands.foldl applyCmd (false, false)"
+  ]
+}

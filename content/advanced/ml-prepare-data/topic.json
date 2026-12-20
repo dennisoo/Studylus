@@ -1,0 +1,41 @@
+{
+  "id": "advanced/ml-prepare-data",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "pandas",
+    "matplotlib"
+  ],
+  "prerequisites": [
+    "python/kl-pandas",
+    "advanced/ml-overfitting",
+    "maths/mean-spread"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Prepare data for a model",
+      "summary": "Look at messy data first, fill gaps, turn text into numbers and scale columns. Then let a pipeline do the same steps without leaking the test data."
+    }
+  },
+  "understand": [
+    "01-understand",
+    "02-pipeline"
+  ],
+  "predict": [
+    "02a-predict-one-hot",
+    "02b-predict-scaler-fit"
+  ],
+  "write": [
+    "03-fill-missing",
+    "04-one-hot",
+    "05-fix-leak"
+  ],
+  "prove": [
+    "06-exam-standardize",
+    "07-exam-scaled-neighbours"
+  ]
+}

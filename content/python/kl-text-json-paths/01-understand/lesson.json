@@ -1,0 +1,31 @@
+{
+  "id": "python/kl-text-json-paths/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/json.html",
+    "https://docs.python.org/3/library/pathlib.html",
+    "https://docs.python.org/3/library/re.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "JSON, regular expressions, and pathlib",
+      "term": "Structured text & paths",
+      "termSummary": "`json.loads` converts JSON text into Python dicts, lists, booleans, and numbers; `re.findall` extracts regex matches using raw strings (`r\"...\"`); `PurePosixPath` separates `.name`, `.stem`, and `.suffix` without fragile string splitting.",
+      "tryPrompt": "Change the file path string to `\"v1.2/README\"` and check what `path.name` and `path.suffix` become.",
+      "stepNotes": {
+        "1": "Import the standard library `json` module.",
+        "2": "Import `re` for regular expressions.",
+        "3": "Import `PurePosixPath` for platform-independent path parsing.",
+        "5": "Store a JSON object string (notice JSON uses `true` rather than Python's `True`).",
+        "6": "`json.loads` parses the JSON string into a Python `dict`.",
+        "7": "`PurePosixPath` wraps the path string so its parts can be read safely.",
+        "8": "`re.findall(r\"\\d+\", path.stem)` extracts digit runs from `'run-42'`.",
+        "9": "Print the file name, extension, parsed integers, and boolean flag."
+      }
+    }
+  }
+}

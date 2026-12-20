@@ -1,0 +1,7 @@
+#eval Studylus.check "purchaseTickets 17 19 10" (purchaseTickets 17 19 10) ((1, 2))
+#eval Studylus.check "purchaseTickets 18 18 10" (purchaseTickets 18 18 10) ((2, 1))
+#eval Studylus.check "purchaseTickets 15 25 10" (purchaseTickets 15 25 10) ((1, 2))
+#eval Studylus.check "purchaseTickets 5 5 1" (purchaseTickets 5 5 1) ((5, 5))
+#eval Studylus.check "purchaseTickets 14 0 9" (purchaseTickets 14 0 9) ((2, 0))
+#eval Studylus.check "purchaseTickets 17 16 10" (purchaseTickets 17 16 10) ((2, 1))
+#eval Studylus.check "purchaseTickets 2 5 10" (purchaseTickets 2 5 10) ((0, 0))

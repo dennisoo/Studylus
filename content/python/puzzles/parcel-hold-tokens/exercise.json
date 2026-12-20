@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/parcel-hold-tokens",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.join"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Matching parcel slips"
+    }
+  },
+  "examples": [
+    {
+      "expression": "collect('A|aA')",
+      "expected": "'a'"
+    },
+    {
+      "expression": "collect('AB|baAB')",
+      "expected": "'ba'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "log",
+      "type": "str",
+      "example": "'A|aA'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Spends two slips of the same age",
+      "code": "def collect(log):\n    from collections import Counter\n\n    old = Counter()\n    got = []\n    for minute in log.split(\"|\"):\n        new = Counter(c.lower() for c in minute if c.isupper())\n        for c in minute:\n            if c.islower() and old[c] + new[c] >= 2:\n                got.append(c)\n                old[c] -= 1\n                new[c] -= 1\n        old.update(new)\n    return \"\".join(got)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A pickup can pass without an older slip or without a new one.",
+            "why": "A total count cannot establish where the two slips came from.",
+            "hints": [
+              "Try two deliveries and a request in the first minute.",
+              "How many slips of each age are required?",
+              "Check both balances before spending either slip."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def collect(log):\n    from collections import Counter\n\n    stock = Counter()\n    out = []\n    for group in log.split(\"|\"):\n        counts = Counter(group)\n        quota = {c: min(amount, counts[c.upper()], stock[c])\n                 for c, amount in counts.items() if c.islower()}\n        for name, used in quota.items():\n            stock[name] -= 2 * used\n        stock.update(c.lower() for c in group if c.isupper())\n        for name in group:\n            if quota.get(name, 0):\n                out.append(name)\n                quota[name] -= 1\n    return \"\".join(out)\n",
+    "def collect(log):\n    from collections import defaultdict, deque\n\n    held = defaultdict(deque)\n    receipts = []\n    for time, block in enumerate(log.split(\"|\")):\n        for char in block:\n            if char.isupper():\n                held[char.lower()].append(time)\n        for char in block:\n            if char.islower():\n                stamps = held[char]\n                if stamps and stamps[0] < time and stamps[-1] == time:\n                    stamps.popleft()\n                    stamps.pop()\n                    receipts.append(char)\n    return \"\".join(receipts)\n"
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "id": "lean/fp-specification/10-exam-search-tree",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Gen.lean",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/#List"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Specification: say what a function must do, then test it",
+      "title": "Specify and test insertion into a search tree"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Tree.toList smallTree",
+      "expected": "[1, 3, 5]"
+    },
+    {
+      "expression": "Tree.ordered crookedTree",
+      "expected": "false"
+    },
+    {
+      "expression": "insertOk Tree.insert 4 smallTree",
+      "expected": "true"
+    },
+    {
+      "expression": "samples that failed or are not search trees",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only the children are compared",
+      "code": "import Plausible\nopen Plausible\n\n-- A search tree of numbers. In every node, all values of the left subtree are\n-- smaller, and all values of the right subtree are bigger than the value of the node.\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n  deriving Repr, BEq\n\n-- Two trees to try your functions on.\ndef smallTree : Tree := .node (.node .leaf 1 .leaf) 3 (.node .leaf 5 .leaf)\n-- Not a search tree: 7 is in the left subtree of 5.\ndef crookedTree : Tree := .node (.node .leaf 3 (.node .leaf 7 .leaf)) 5 (.node .leaf 8 .leaf)\n\n-- Given: are the numbers strictly ascending (each one bigger than the one before)?\ndef strictlyAscending : List Nat -> Bool\n  | x :: y :: rest => x < y && strictlyAscending (y :: rest)\n  | _ => true\n\n-- Step 1\ndef Tree.toList (t : Tree) : List Nat :=\n  match t with\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\n-- Step 2\ndef Tree.ordered (t : Tree) : Bool :=\n  match t with\n  | .leaf => true\n  | .node l v r =>\n    let leftOk := match l with\n      | .leaf => true\n      | .node _ lv _ => lv < v\n    let rightOk := match r with\n      | .leaf => true\n      | .node _ rv _ => v < rv\n    leftOk && rightOk && l.ordered && r.ordered\n\n-- Step 3\ndef Tree.insert (x : Nat) (t : Tree) : Tree :=\n  match t with\n  | .leaf => .node .leaf x .leaf\n  | .node l v r =>\n    if x < v then .node (l.insert x) v r\n    else if x > v then .node l v (r.insert x)\n    else t\n\n-- Step 4\ndef insertOk (ins : Nat -> Tree -> Tree) (x : Nat) (t : Tree) : Bool :=\n  let before := t.toList\n  let result := ins x t\n  let expected :=\n    if before.contains x then before\n    else before.filter (fun y => y < x) ++ [x] ++ before.filter (fun y => y > x)\n  !t.ordered || (result.ordered && result.toList == expected)\n\n-- Step 5\ndef genTree : Gen Tree :=\n  do\n    let xs <- Gen.listOf (Arbitrary.arbitrary : Gen Nat)\n    return xs.foldl (fun tree x => tree.insert x) Tree.leaf\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "This compares a node only with the values of its two children. A value deeper in the tree, like the `7` in the left subtree of `5`, is not compared with the node `5`.",
+            "why": "The rule is about **all** values of a subtree, not only its top. `crookedTree` passes every local comparison, but the in-order list `[3, 7, 5, 8]` is not ascending.",
+            "hints": [
+              "Which test with `crookedTree` or the tree with the `2` on the right side of `4` do you answer wrongly?",
+              "Is the `7` smaller than the `5` above it? Which comparison would notice it?",
+              "A tree is ordered if its in-order list is strictly ascending: `strictlyAscending t.toList`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Equal values go into the right subtree",
+      "code": "import Plausible\nopen Plausible\n\n-- A search tree of numbers. In every node, all values of the left subtree are\n-- smaller, and all values of the right subtree are bigger than the value of the node.\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n  deriving Repr, BEq\n\n-- Two trees to try your functions on.\ndef smallTree : Tree := .node (.node .leaf 1 .leaf) 3 (.node .leaf 5 .leaf)\n-- Not a search tree: 7 is in the left subtree of 5.\ndef crookedTree : Tree := .node (.node .leaf 3 (.node .leaf 7 .leaf)) 5 (.node .leaf 8 .leaf)\n\n-- Given: are the numbers strictly ascending (each one bigger than the one before)?\ndef strictlyAscending : List Nat -> Bool\n  | x :: y :: rest => x < y && strictlyAscending (y :: rest)\n  | _ => true\n\n-- Step 1\ndef Tree.toList (t : Tree) : List Nat :=\n  match t with\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\n-- Step 2\ndef Tree.ordered (t : Tree) : Bool :=\n  strictlyAscending t.toList\n\n-- Step 3\ndef Tree.insert (x : Nat) (t : Tree) : Tree :=\n  match t with\n  | .leaf => .node .leaf x .leaf\n  | .node l v r =>\n    if x < v then .node (l.insert x) v r\n    else .node l v (r.insert x)\n\n-- Step 4\ndef insertOk (ins : Nat -> Tree -> Tree) (x : Nat) (t : Tree) : Bool :=\n  let before := t.toList\n  let result := ins x t\n  let expected :=\n    if before.contains x then before\n    else before.filter (fun y => y < x) ++ [x] ++ before.filter (fun y => y > x)\n  !t.ordered || (result.ordered && result.toList == expected)\n\n-- Step 5\ndef genTree : Gen Tree :=\n  do\n    let xs <- Gen.listOf (Arbitrary.arbitrary : Gen Nat)\n    return xs.foldl (fun tree x => tree.insert x) Tree.leaf\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 37,
+        "i18n": {
+          "en": {
+            "what": "A value that is already in the tree is added a second time, in the right subtree. The tree has two equal values, so it is no longer ordered.",
+            "why": "In this tree every value stands once: the order is strictly ascending. For a value that is already there the tree must stay as it is.",
+            "hints": [
+              "What does `Tree.insert 3 smallTree` give? Compare with the expected tree.",
+              "Which `if` decides what happens when `x` is equal to `v`?",
+              "Add a case: `x > v` goes right, and otherwise (equal) return the tree unchanged."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The precondition is forgotten",
+      "code": "import Plausible\nopen Plausible\n\n-- A search tree of numbers. In every node, all values of the left subtree are\n-- smaller, and all values of the right subtree are bigger than the value of the node.\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n  deriving Repr, BEq\n\n-- Two trees to try your functions on.\ndef smallTree : Tree := .node (.node .leaf 1 .leaf) 3 (.node .leaf 5 .leaf)\n-- Not a search tree: 7 is in the left subtree of 5.\ndef crookedTree : Tree := .node (.node .leaf 3 (.node .leaf 7 .leaf)) 5 (.node .leaf 8 .leaf)\n\n-- Given: are the numbers strictly ascending (each one bigger than the one before)?\ndef strictlyAscending : List Nat -> Bool\n  | x :: y :: rest => x < y && strictlyAscending (y :: rest)\n  | _ => true\n\n-- Step 1\ndef Tree.toList (t : Tree) : List Nat :=\n  match t with\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\n-- Step 2\ndef Tree.ordered (t : Tree) : Bool :=\n  strictlyAscending t.toList\n\n-- Step 3\ndef Tree.insert (x : Nat) (t : Tree) : Tree :=\n  match t with\n  | .leaf => .node .leaf x .leaf\n  | .node l v r =>\n    if x < v then .node (l.insert x) v r\n    else if x > v then .node l v (r.insert x)\n    else t\n\n-- Step 4\ndef insertOk (ins : Nat -> Tree -> Tree) (x : Nat) (t : Tree) : Bool :=\n  let before := t.toList\n  let result := ins x t\n  let expected :=\n    if before.contains x then before\n    else before.filter (fun y => y < x) ++ [x] ++ before.filter (fun y => y > x)\n  result.ordered && result.toList == expected\n\n-- Step 5\ndef genTree : Gen Tree :=\n  do\n    let xs <- Gen.listOf (Arbitrary.arbitrary : Gen Nat)\n    return xs.foldl (fun tree x => tree.insert x) Tree.leaf\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 47,
+        "i18n": {
+          "en": {
+            "what": "The result is demanded to be ordered even if `t` is not ordered. Then nobody can fulfil it, and a correct `insert` is rejected for `crookedTree`.",
+            "why": "A property says \"if the tree is a search tree, then ...\". An input that breaks the precondition is outside of the promise, so the answer must be `true` there.",
+            "hints": [
+              "Which `true` test do you answer with `false`? Which tree is used there?",
+              "Is `crookedTree` a search tree? What can insert promise for it?",
+              "Start with `!t.ordered ||`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the order of the result is checked",
+      "code": "import Plausible\nopen Plausible\n\n-- A search tree of numbers. In every node, all values of the left subtree are\n-- smaller, and all values of the right subtree are bigger than the value of the node.\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n  deriving Repr, BEq\n\n-- Two trees to try your functions on.\ndef smallTree : Tree := .node (.node .leaf 1 .leaf) 3 (.node .leaf 5 .leaf)\n-- Not a search tree: 7 is in the left subtree of 5.\ndef crookedTree : Tree := .node (.node .leaf 3 (.node .leaf 7 .leaf)) 5 (.node .leaf 8 .leaf)\n\n-- Given: are the numbers strictly ascending (each one bigger than the one before)?\ndef strictlyAscending : List Nat -> Bool\n  | x :: y :: rest => x < y && strictlyAscending (y :: rest)\n  | _ => true\n\n-- Step 1\ndef Tree.toList (t : Tree) : List Nat :=\n  match t with\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\n-- Step 2\ndef Tree.ordered (t : Tree) : Bool :=\n  strictlyAscending t.toList\n\n-- Step 3\ndef Tree.insert (x : Nat) (t : Tree) : Tree :=\n  match t with\n  | .leaf => .node .leaf x .leaf\n  | .node l v r =>\n    if x < v then .node (l.insert x) v r\n    else if x > v then .node l v (r.insert x)\n    else t\n\n-- Step 4\ndef insertOk (ins : Nat -> Tree -> Tree) (x : Nat) (t : Tree) : Bool :=\n  let result := ins x t\n  !t.ordered || result.ordered\n\n-- Step 5\ndef genTree : Gen Tree :=\n  do\n    let xs <- Gen.listOf (Arbitrary.arbitrary : Gen Nat)\n    return xs.foldl (fun tree x => tree.insert x) Tree.leaf\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 43,
+        "i18n": {
+          "en": {
+            "what": "An ordered result is not enough. A function that throws away a subtree still returns an ordered tree.",
+            "why": "The result must also hold the right values: the old values and `x`. The in-order list of the result says that.",
+            "hints": [
+              "Look at the test with `insertLosesRight`. What does your property answer?",
+              "Which values are missing in the result of that function?",
+              "Compare `result.toList` with the in-order list of `t` with `x` added at the right place."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The generator makes only tiny trees",
+      "code": "import Plausible\nopen Plausible\n\n-- A search tree of numbers. In every node, all values of the left subtree are\n-- smaller, and all values of the right subtree are bigger than the value of the node.\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n  deriving Repr, BEq\n\n-- Two trees to try your functions on.\ndef smallTree : Tree := .node (.node .leaf 1 .leaf) 3 (.node .leaf 5 .leaf)\n-- Not a search tree: 7 is in the left subtree of 5.\ndef crookedTree : Tree := .node (.node .leaf 3 (.node .leaf 7 .leaf)) 5 (.node .leaf 8 .leaf)\n\n-- Given: are the numbers strictly ascending (each one bigger than the one before)?\ndef strictlyAscending : List Nat -> Bool\n  | x :: y :: rest => x < y && strictlyAscending (y :: rest)\n  | _ => true\n\n-- Step 1\ndef Tree.toList (t : Tree) : List Nat :=\n  match t with\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\n-- Step 2\ndef Tree.ordered (t : Tree) : Bool :=\n  strictlyAscending t.toList\n\n-- Step 3\ndef Tree.insert (x : Nat) (t : Tree) : Tree :=\n  match t with\n  | .leaf => .node .leaf x .leaf\n  | .node l v r =>\n    if x < v then .node (l.insert x) v r\n    else if x > v then .node l v (r.insert x)\n    else t\n\n-- Step 4\ndef insertOk (ins : Nat -> Tree -> Tree) (x : Nat) (t : Tree) : Bool :=\n  let before := t.toList\n  let result := ins x t\n  let expected :=\n    if before.contains x then before\n    else before.filter (fun y => y < x) ++ [x] ++ before.filter (fun y => y > x)\n  !t.ordered || (result.ordered && result.toList == expected)\n\n-- Step 5\ndef genTree : Gen Tree :=\n  do\n    let xs <- Gen.listOf (Arbitrary.arbitrary : Gen Nat)\n    return (xs.take 2).foldl (fun tree x => tree.insert x) Tree.leaf\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 53,
+        "i18n": {
+          "en": {
+            "what": "`take 2` cuts the list, so a tree has at most two values. The trees are valid but never big enough to show a bug that needs more values.",
+            "why": "A generator must reach all sizes that matter. Here the property would be tested on the same few tiny trees.",
+            "hints": [
+              "Which test fails although all trees are search trees?",
+              "What is the biggest tree that your generator can make?",
+              "Insert all values of the random list."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import Plausible\nopen Plausible\n\n-- A search tree of numbers. In every node, all values of the left subtree are\n-- smaller, and all values of the right subtree are bigger than the value of the node.\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n  deriving Repr, BEq\n\n-- Two trees to try your functions on.\ndef smallTree : Tree := .node (.node .leaf 1 .leaf) 3 (.node .leaf 5 .leaf)\n-- Not a search tree: 7 is in the left subtree of 5.\ndef crookedTree : Tree := .node (.node .leaf 3 (.node .leaf 7 .leaf)) 5 (.node .leaf 8 .leaf)\n\n-- Given: are the numbers strictly ascending (each one bigger than the one before)?\ndef strictlyAscending : List Nat -> Bool\n  | x :: y :: rest => x < y && strictlyAscending (y :: rest)\n  | _ => true\n\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Tree.toList (t : Tree) : List Nat :=\n  let rec onto (t : Tree) (acc : List Nat) : List Nat :=\n    match t with\n    | .leaf => acc\n    | .node l v r => onto l (v :: onto r acc)\n  onto t []\n\n-- Step 2\ndef Tree.ordered (t : Tree) : Bool :=\n  let rec below (bound : Nat) (t : Tree) : Bool :=\n    match t with\n    | .leaf => true\n    | .node l v r => v < bound && below bound l && below bound r\n  let rec above (bound : Nat) (t : Tree) : Bool :=\n    match t with\n    | .leaf => true\n    | .node l v r => bound < v && above bound l && above bound r\n  match t with\n  | .leaf => true\n  | .node l v r => below v l && above v r && l.ordered && r.ordered\n\n-- Step 3\ndef Tree.insert (x : Nat) (t : Tree) : Tree :=\n  match t with\n  | .leaf => .node .leaf x .leaf\n  | .node l v r =>\n    if x < v then .node (l.insert x) v r\n    else if x > v then .node l v (r.insert x)\n    else t\n\n-- Step 4\ndef insertOk (ins : Nat -> Tree -> Tree) (x : Nat) (t : Tree) : Bool :=\n  let r := ins x t\n  if t.ordered then\n    r.ordered && r.toList == (if t.toList.contains x then t.toList else (t.toList.filter (· < x)) ++ x :: (t.toList.filter (· > x)))\n  else\n    true\n\n-- Step 5\ndef genTree : Gen Tree :=\n  do\n    let n <- Gen.chooseNat\n    let xs <- Gen.listOf (between 0 (n + 5))\n    return xs.foldl (fun tree x => tree.insert x) Tree.leaf\n",
+    "import Plausible\nopen Plausible\n\n-- A search tree of numbers. In every node, all values of the left subtree are\n-- smaller, and all values of the right subtree are bigger than the value of the node.\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n  deriving Repr, BEq\n\n-- Two trees to try your functions on.\ndef smallTree : Tree := .node (.node .leaf 1 .leaf) 3 (.node .leaf 5 .leaf)\n-- Not a search tree: 7 is in the left subtree of 5.\ndef crookedTree : Tree := .node (.node .leaf 3 (.node .leaf 7 .leaf)) 5 (.node .leaf 8 .leaf)\n\n-- Given: are the numbers strictly ascending (each one bigger than the one before)?\ndef strictlyAscending : List Nat -> Bool\n  | x :: y :: rest => x < y && strictlyAscending (y :: rest)\n  | _ => true\n\n-- Step 1\ndef Tree.toList (t : Tree) : List Nat :=\n  match t with\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\n-- Step 2\ndef Tree.ordered (t : Tree) : Bool :=\n  let values := t.toList\n  values.zip (values.drop 1) |>.all (fun p => p.1 < p.2)\n\n-- Step 3\ndef Tree.insert (x : Nat) (t : Tree) : Tree :=\n  match t with\n  | .leaf => .node .leaf x .leaf\n  | .node l v r =>\n    match compare x v with\n    | .lt => .node (l.insert x) v r\n    | .gt => .node l v (r.insert x)\n    | .eq => t\n\n-- Step 4\ndef insertOk (ins : Nat -> Tree -> Tree) (x : Nat) (t : Tree) : Bool :=\n  let before := t.toList\n  let result := ins x t\n  let expected :=\n    if before.contains x then before\n    else before.filter (fun y => y < x) ++ [x] ++ before.filter (fun y => y > x)\n  !t.ordered || (result.ordered && result.toList == expected)\n\n-- Step 5\ndef genTree : Gen Tree :=\n  do\n    let xs <- Gen.arrayOf (Arbitrary.arbitrary : Gen Nat)\n    return xs.foldl (fun tree x => tree.insert x) Tree.leaf\n",
+    "import Plausible\nopen Plausible\n\n-- A search tree of numbers. In every node, all values of the left subtree are\n-- smaller, and all values of the right subtree are bigger than the value of the node.\ninductive Tree where\n  | leaf\n  | node (left : Tree) (value : Nat) (right : Tree)\n  deriving Repr, BEq\n\n-- Two trees to try your functions on.\ndef smallTree : Tree := .node (.node .leaf 1 .leaf) 3 (.node .leaf 5 .leaf)\n-- Not a search tree: 7 is in the left subtree of 5.\ndef crookedTree : Tree := .node (.node .leaf 3 (.node .leaf 7 .leaf)) 5 (.node .leaf 8 .leaf)\n\n-- Given: are the numbers strictly ascending (each one bigger than the one before)?\ndef strictlyAscending : List Nat -> Bool\n  | x :: y :: rest => x < y && strictlyAscending (y :: rest)\n  | _ => true\n\n-- Step 1\ndef Tree.toList (t : Tree) : List Nat :=\n  match t with\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\n-- Step 2\ndef Tree.ordered (t : Tree) : Bool :=\n  strictlyAscending t.toList\n\n-- Step 3\ndef Tree.insert (x : Nat) (t : Tree) : Tree :=\n  match t with\n  | .leaf => .node .leaf x .leaf\n  | .node l v r =>\n    if x < v then .node (l.insert x) v r\n    else if x > v then .node l v (r.insert x)\n    else t\n\n-- Step 4\ndef insertOk (ins : Nat -> Tree -> Tree) (x : Nat) (t : Tree) : Bool :=\n  let before := t.toList\n  let result := ins x t\n  let expected :=\n    if before.contains x then before\n    else before.filter (fun y => y < x) ++ [x] ++ before.filter (fun y => y > x)\n  !t.ordered || (result.ordered && result.toList == expected)\n\n-- Step 5\ndef genTree : Gen Tree := do\n  let coin <- Gen.choose Nat 0 2 (by omega)\n  if coin.val == 0 then\n    return Tree.leaf\n  else\n    let x <- Gen.chooseNat\n    let xs <- Gen.listOf (Gen.chooseNat)\n    return xs.foldl (fun tree y => tree.insert y) (Tree.node Tree.leaf x Tree.leaf)\n"
+  ]
+}

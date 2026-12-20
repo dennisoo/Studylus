@@ -1,0 +1,101 @@
+{
+  "id": "advanced/ml-prepare-data/07-exam-scaled-neighbours",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.make_pipeline.html",
+    "https://scikit-learn.org/stable/modules/neighbors.html#classification",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Prepare data for a model",
+      "title": "Pipeline with scaler and neighbours"
+    }
+  },
+  "examples": [
+    {
+      "expression": "predict_new([[60, 41000], [31, 48000], [28, 38000], [55, 90000], [35, 60000], [24, 30000], [58, 45000]], [\"no\", \"yes\", \"yes\", \"no\", \"yes\", \"yes\", \"no\"], [[30, 42000], [57, 47000], [45, 70000]])",
+      "expected": "['yes', 'no', 'yes']"
+    },
+    {
+      "expression": "predict_new([[60, 41000], [31, 48000], [28, 38000], [55, 90000], [35, 60000], [24, 30000], [58, 45000]], [\"no\", \"yes\", \"yes\", \"no\", \"yes\", \"yes\", \"no\"], [[45, 78000]])",
+      "expected": "['yes']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "train_rows",
+      "type": "list[list[float]]",
+      "example": "[[60, 41000], [31, 48000], [28, 38000], [55, 90000], [35, 60000], [24, 30000], [58, 45000]]"
+    },
+    {
+      "name": "labels",
+      "type": "list[str]",
+      "example": "[\"no\", \"yes\", \"yes\", \"no\", \"yes\", \"yes\", \"no\"]"
+    },
+    {
+      "name": "new_rows",
+      "type": "list[list[float]]",
+      "example": "[[30, 42000], [57, 47000], [45, 70000]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No scaler",
+      "code": "from sklearn.neighbors import KNeighborsClassifier\n\n\ndef predict_new(train_rows, labels, new_rows):\n    model = KNeighborsClassifier(n_neighbors=3)\n    model.fit(train_rows, labels)\n    return model.predict(new_rows).tolist()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The model compares the raw numbers.",
+            "why": "The income is in the tens of thousands and the age in the tens, so the age hardly matters for the distance.",
+            "hints": [
+              "For the first new row, which training row is nearest by the raw numbers? Is it also nearest when age and income count equally?",
+              "The columns need the same scale before the neighbours are searched.",
+              "Use `make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=3))`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "New rows are not scaled",
+      "code": "from sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.preprocessing import StandardScaler\n\n\ndef predict_new(train_rows, labels, new_rows):\n    scaler = StandardScaler()\n    model = KNeighborsClassifier(n_neighbors=3)\n    model.fit(scaler.fit_transform(train_rows), labels)\n    return model.predict(new_rows).tolist()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The model was trained on scaled rows, but `new_rows` are given to it unscaled.",
+            "why": "The new person is then compared in the wrong units: an income of 42000 is far away from every scaled row.",
+            "hints": [
+              "Do the training rows and the new rows have the same units in `predict`?",
+              "The scaler learned numbers in `fit_transform`. Apply them to the new rows.",
+              "`scaler.transform(new_rows)`, or a pipeline that does it for you."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.preprocessing import StandardScaler\n\n\ndef predict_new(train_rows, labels, new_rows):\n    scaler = StandardScaler().fit(train_rows)\n    model = KNeighborsClassifier(n_neighbors=3)\n    model.fit(scaler.transform(train_rows), labels)\n    return model.predict(scaler.transform(new_rows)).tolist()\n",
+    "from sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\n\ndef predict_new(train_rows, labels, new_rows):\n    steps = [(\"scale\", StandardScaler()), (\"neighbours\", KNeighborsClassifier(n_neighbors=3))]\n    return Pipeline(steps).fit(train_rows, labels).predict(new_rows).tolist()\n"
+  ]
+}

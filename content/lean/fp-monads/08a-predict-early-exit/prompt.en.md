@@ -1,0 +1,1 @@
+Write what each `#eval` shows, one line per `#eval`. In an `Except` chain, the first error stops everything after it. `let r := e` only gives a name to the value `e`, and `let a <- e` runs `e` as a step. Lean prints `Except` values as `Except.ok ...` or `Except.error ...`.

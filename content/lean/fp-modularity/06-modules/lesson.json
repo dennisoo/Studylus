@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-modularity/06-modules",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/#module-headers",
+    "https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/#Private-and-Public-Definitions",
+    "https://lean-lang.org/doc/reference/latest/Namespaces-and-Sections/#namespaces-sections"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Modules: files, imports and borders",
+      "term": "Module",
+      "termSummary": "A module is a Lean file; `import Name` at the top uses another file, and imports must not form a circle. A `private` name cannot be used in another file, so a border between two files is a real wall. Put the names of each module in a namespace, keep the interface small, and let the imports point from the program to the general parts.",
+      "tryPrompt": "Change `Duration` in the demo so that it stores two private fields, `mins` and `secs` (with `secs` below 60), and keep all public functions. Run the last `#eval` again: it must still show `\"7:06\"`. Which code outside of the namespace had to change?",
+      "stepNotes": {},
+      "simplified": "The lesson uses ordinary files (without a `module` header). Lean also has a newer module system (`module` and `public import`), where names are private by default and imports are not passed on; it is not used here. The files of the lesson were compiled by hand with `lean -o`; a larger project would use Lake with hierarchical module names such as `Shop.Stock`. The demo of this lesson is one file, because a lesson has only one file."
+    }
+  }
+}

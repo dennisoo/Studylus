@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/equal-bucket-levels",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Swap pure colors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "colorSwap 4 4 2",
+      "expected": "some 3"
+    },
+    {
+      "expression": "colorSwap 2 7 2",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rounds the target down",
+      "code": "def colorSwap (red blue scale : Nat) : Option Nat :=\n  let need := (scale+1)*red*blue\n  let gain := scale*(red+blue)\n  let amount := need/gain\n  if amount ≤ min red blue then some amount else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "An amount below the required contrast can be returned.",
+            "why": "A partial unit of required swap cannot be supplied by the lower whole amount.",
+            "hints": [
+              "Try two jars of size three.",
+              "Does the lower neighboring whole amount reach the target?",
+              "Choose the first whole amount on the qualifying side of the threshold."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def colorSwap (red blue scale : Nat) : Option Nat :=\n  (List.range (min red blue+1)).find? fun x =>\n    scale*x*red ≥ red*blue + scale*(red-x)*blue\n",
+    "def colorSwap (red blue scale : Nat) : Option Nat :=\n  let reaches (x : Nat) := decide (scale*red*x ≥ red*blue + scale*blue*(red-x))\n  let cap := min red blue\n  let rec narrow : Nat → Nat → Nat → Nat\n    | 0, _, hi => hi\n    | fuel+1, lo, hi =>\n      if lo ≥ hi then hi else\n        let m := (lo+hi)/2\n        if reaches m then narrow fuel lo m else narrow fuel (m+1) hi\n  if reaches cap then some (narrow (cap.log2+2) 0 cap) else none\n"
+  ]
+}

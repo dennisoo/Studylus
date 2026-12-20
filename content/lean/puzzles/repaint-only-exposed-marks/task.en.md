@@ -1,0 +1,1 @@
+Use `repaint board old fresh` to replace each tile of color `old` that has no tile of color `old` immediately to its left or right. Use `fresh` for the replacements. Decide every change from the original board, not from already repainted cells. Do not compare cells in different rows. Rows can have different lengths.

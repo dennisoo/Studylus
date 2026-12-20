@@ -1,0 +1,24 @@
+{
+  "id": "maths/vectors/02b-predict-dot",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip",
+    "https://openstax.org/books/calculus-volume-3/pages/2-3-the-dot-product",
+    "https://docs.python.org/3/library/math.html#math.hypot"
+  ],
+  "expectedOutput": "0\n-5\n10.0\n",
+  "i18n": {
+    "en": {
+      "title": "Dot product and length",
+      "explanation": "`u` and `v` form a right angle: $2 \\cdot (-1) + 1 \\cdot 2 = 0$. `u` and `w` point in opposite directions: $2 \\cdot (-2) + 1 \\cdot (-1) = -5$. The length of `[6, 8]` is $\\sqrt{36 + 64} = 10$. `math.hypot` returns a float, so it prints as `10.0`."
+    }
+  }
+}

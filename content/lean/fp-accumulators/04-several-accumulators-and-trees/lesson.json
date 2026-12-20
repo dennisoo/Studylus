@@ -1,0 +1,27 @@
+{
+  "id": "lean/fp-accumulators/04-several-accumulators-and-trees",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#inductive-types",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Several accumulators and trees",
+      "term": "Accumulator for the rest of the answer",
+      "termSummary": "A function can carry several accumulators, or one structure. In a tree function, an accumulator that holds what comes after this part of the answer replaces `++`.",
+      "tryPrompt": "Add `#eval fibGo 5 8 3` and predict it with the steps picture: which two numbers does the sequence go through? Then try `t.onto [7, 8]` and say where `7` and `8` end up.",
+      "stepNotes": {},
+      "simplified": "The cost of `Tree.toList` is counted as the length of the left list at each node, which is the work of `++`. Real running time also depends on the compiler. The claim that only the right side of `Tree.onto` piles up was measured on chains of 200000 nodes."
+    }
+  }
+}

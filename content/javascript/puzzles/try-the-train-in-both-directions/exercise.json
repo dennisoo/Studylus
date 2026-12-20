@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/try-the-train-in-both-directions",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Try the train in both directions"
+    }
+  },
+  "examples": [
+    {
+      "expression": "trainStart([\"a\", \"b\", \"c\"], [\"a\", \"c\"])",
+      "expected": "[1, -1]"
+    },
+    {
+      "expression": "trainStart([\"a\", \"b\"], [])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "stops",
+      "type": "string[]",
+      "example": "[\"a\", \"b\", \"c\"]"
+    },
+    {
+      "name": "demand",
+      "type": "string[]",
+      "example": "[\"a\", \"c\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a start that works in both directions",
+      "code": "function trainStart(stops, demand) {\n  const n = stops.length;\n  function serves(start, step) {\n    let next = 0;\n    for (let visit = 0; visit < n && next < demand.length; visit += 1) {\n      const i = (start + step * visit + n) % n;\n      if (stops[i] === demand[next]) {\n        next += 1;\n      }\n    }\n    return next === demand.length;\n  }\n  for (let i = 0; i < n; i += 1) {\n    const forward = serves(i, 1);\n    const backward = serves(i, -1);\n    if (forward || backward) {\n      return [i, forward ? 1 : -1];\n    }\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "Accepts a starting stop even when both forward and backward directions serve all demands.",
+            "why": "Using || instead of !== treats starts that succeed in both directions as valid.",
+            "hints": [
+              "Try a route that satisfies the order clockwise and counterclockwise.",
+              "Having a valid direction is not enough.",
+              "Return the start only when exactly one direction succeeds."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function trainStart(stops, demand) {\n  const n = stops.length;\n  const forward = stops.concat(stops);\n  const reverse = stops.slice().reverse();\n  const backward = reverse.concat(reverse);\n  function fits(path, start) {\n    let after = start;\n    for (const label of demand) {\n      const next = path.indexOf(label, after);\n      if (next < 0 || next >= start + n) {\n        return false;\n      }\n      after = next + 1;\n    }\n    return true;\n  }\n  for (let i = 0; i < n; i += 1) {\n    const a = fits(forward, i);\n    const b = fits(backward, n - i - 1);\n    if (a !== b) {\n      return [i, a ? 1 : -1];\n    }\n  }\n  return [];\n}\n",
+    "function trainStart(stops, demand) {\n  const n = stops.length;\n  function fits(start, direction) {\n    let required = demand.length - 1;\n    for (let offset = n - 1; offset >= 0 && required >= 0; offset -= 1) {\n      const seat = (start + direction * offset + n) % n;\n      if (stops[seat] === demand[required]) {\n        required -= 1;\n      }\n    }\n    return required === -1;\n  }\n  const start = [...stops.keys()].findIndex(i => fits(i, 1) !== fits(i, -1));\n  return start < 0 ? [] : [start, fits(start, 1) ? 1 : -1];\n}\n"
+  ]
+}

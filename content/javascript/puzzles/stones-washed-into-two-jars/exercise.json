@@ -1,0 +1,75 @@
+{
+  "id": "javascript/puzzles/stones-washed-into-two-jars",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Stones washed into two jars"
+    }
+  },
+  "examples": [
+    {
+      "expression": "washed([5, 0], [[0, 1, 2], [0, 1, 8], [0, 1, 1]])",
+      "expected": "[0, 0]"
+    },
+    {
+      "expression": "washed([4], [[0, 0, 2], [0, 0, 0]])",
+      "expected": "[4]"
+    },
+    {
+      "expression": "washed([], [])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "jars",
+      "type": "number[]",
+      "example": "[5, 0]"
+    },
+    {
+      "name": "moves",
+      "type": "[number, number, number][]",
+      "example": "[[0, 1, 2]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores arrivals that transfer no stones",
+      "code": "function washed(jars, moves) {\n  const amounts = jars.slice();\n  const arrivals = jars.map(() => 0);\n  for (const [from, to, requested] of moves) {\n    const moved = Math.min(requested, amounts[from]);\n    amounts[from] -= moved;\n    amounts[to] += moved;\n    if (moved > 0) arrivals[to] += 1;\n    if (arrivals[to] % 3 === 0) amounts[to] = 0;\n  }\n  return amounts;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Ignores arrivals that transfer no stones.",
+            "why": "An attempted move records a destination arrival even when no stones were transferred.",
+            "hints": [
+              "Try a zero request as the third arrival.",
+              "Does arrival depend on moving a positive number of stones?",
+              "Increment the destination's count for each listed move, then drain if appropriate."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function washed(jars, moves) {\n  const times = jars.map(() => []);\n  moves.forEach(([, to], i) => times[to].push(i));\n  const drains = new Set(times.flatMap(\n    (visits) => visits.flatMap((visit, n) => n % 3 === 2 ? [visit] : []),\n  ));\n  return moves.reduce((amounts, [source, target, request], index) => {\n    const actual = Math.min(amounts[source], request);\n    const update = amounts.slice();\n    update[source] -= actual;\n    update[target] += actual;\n    if (drains.has(index)) update[target] = 0;\n    return update;\n  }, jars.slice());\n}\n",
+    "function washed(jars, moves) {\n  const quantities = new Map(jars.entries());\n  moves.forEach(([source, destination, amount], index) => {\n    const earlier = moves.slice(0, index + 1)\n      .filter((move) => move[1] === destination).length;\n    const available = quantities.get(source);\n    const moved = Math.min(amount, available);\n    quantities.set(source, available - moved);\n    const updated = quantities.get(destination) + moved;\n    quantities.set(destination, earlier % 3 === 0 ? 0 : updated);\n  });\n  return [...quantities.values()];\n}\n"
+  ]
+}

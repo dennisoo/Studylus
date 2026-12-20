@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/dynamic-programming-javascript/06-exam-best-value",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/knapsackProblem.html",
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Pack the backpack"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bestValue([[2, 3], [3, 4], [4, 5]], 5)",
+      "expected": "7"
+    },
+    {
+      "expression": "bestValue([[5, 10]], 4)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "[number, number][]",
+      "example": "[[2, 3], [3, 4], [4, 5]]"
+    },
+    {
+      "name": "capacity",
+      "type": "number",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Takes the most valuable items first",
+      "code": "function bestValue(items, capacity) {\n  let total = 0;\n  for (const [weight, value] of items.toSorted((a, b) => b[1] - a[1])) {\n    if (weight <= capacity) {\n      capacity -= weight;\n      total += value;\n    }\n  }\n  return total;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This always packs the most valuable item that still fits.",
+            "why": "One valuable item can take the space of several others that are worth more together.",
+            "hints": [
+              "The capacity is 4. One item weighs 4 and is worth 7, two others weigh 2 and are worth 4 each. What does your function pack?",
+              "For each item there are two choices. Which ones?",
+              "Find the best value for every smaller capacity, with and without the current item."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Packs an item more than once",
+      "code": "function bestValue(items, capacity) {\n  const best = new Array(capacity + 1).fill(0);\n  for (const [weight, value] of items) {\n    for (let room = weight; room <= capacity; room++) {\n      best[room] = Math.max(best[room], best[room - weight] + value);\n    }\n  }\n  return best[capacity];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This can use a cell that already contains the current item, and then adds the item again.",
+            "why": "The loop goes from small to large capacities. So the smaller cell was already updated for this item.",
+            "hints": [
+              "What does your function return for one item with weight 1 and capacity 3?",
+              "Which cells still show the values from before the current item?",
+              "Go through the capacities from large to small, or use a new row for every item."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function bestValue(items, capacity) {\n  const best = new Array(capacity + 1).fill(0);\n  for (const [weight, value] of items) {\n    for (let room = capacity; room >= weight; room--) {\n      best[room] = Math.max(best[room], best[room - weight] + value);\n    }\n  }\n  return best[capacity];\n}\n",
+    "function bestValue(items, capacity) {\n  const memo = new Map();\n\n  function best(count, room) {\n    if (count === 0) {\n      return 0;\n    }\n    const key = `${count},${room}`;\n    if (!memo.has(key)) {\n      const [weight, value] = items[count - 1];\n      const without = best(count - 1, room);\n      const taken = weight <= room ? best(count - 1, room - weight) + value : 0;\n      memo.set(key, Math.max(without, taken));\n    }\n    return memo.get(key);\n  }\n\n  return best(items.length, capacity);\n}\n"
+  ]
+}

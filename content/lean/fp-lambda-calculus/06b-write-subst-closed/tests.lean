@@ -1,0 +1,26 @@
+def v (x : String) : Term := .var x
+def lam (x : String) (b : Term) : Term := .lam x b
+def ap (f a : Term) : Term := .app f a
+def idy : Term := lam "y" (v "y")
+def selfApp : Term := lam "z" (ap (v "z") (v "z"))
+
+#eval Studylus.check "Term.subst (v \"x\") \"x\" idy" (Term.subst (v "x") "x" idy) (lam "y" (v "y"))
+#eval Studylus.check "Term.subst (v \"w\") \"x\" idy" (Term.subst (v "w") "x" idy) (v "w")
+#eval Studylus.check "Term.subst (v \"x\") \"x\" selfApp" (Term.subst (v "x") "x" selfApp) (lam "z" (ap (v "z") (v "z")))
+#eval Studylus.check "Term.subst (ap (v \"x\") (v \"x\")) \"x\" idy" (Term.subst (ap (v "x") (v "x")) "x" idy) (ap (lam "y" (v "y")) (lam "y" (v "y")))
+#eval Studylus.check "Term.subst (ap (v \"x\") (v \"w\")) \"x\" idy" (Term.subst (ap (v "x") (v "w")) "x" idy) (ap (lam "y" (v "y")) (v "w"))
+#eval Studylus.check "Term.subst (ap (v \"w\") (v \"x\")) \"x\" idy" (Term.subst (ap (v "w") (v "x")) "x" idy) (ap (v "w") (lam "y" (v "y")))
+#eval Studylus.check "Term.subst (lam \"z\" (v \"x\")) \"x\" idy" (Term.subst (lam "z" (v "x")) "x" idy) (lam "z" (lam "y" (v "y")))
+#eval Studylus.check "Term.subst (lam \"z\" (v \"z\")) \"x\" idy" (Term.subst (lam "z" (v "z")) "x" idy) (lam "z" (v "z"))
+#eval Studylus.check "Term.subst (lam \"x\" (v \"x\")) \"x\" idy" (Term.subst (lam "x" (v "x")) "x" idy) (lam "x" (v "x"))
+#eval Studylus.check "Term.subst (lam \"x\" (ap (v \"x\") (v \"w\"))) \"x\" idy" (Term.subst (lam "x" (ap (v "x") (v "w"))) "x" idy) (lam "x" (ap (v "x") (v "w")))
+#eval Studylus.check "Term.subst (lam \"z\" (ap (v \"z\") (v \"x\"))) \"x\" idy" (Term.subst (lam "z" (ap (v "z") (v "x"))) "x" idy) (lam "z" (ap (v "z") (lam "y" (v "y"))))
+#eval Studylus.check "Term.subst (ap (lam \"x\" (v \"x\")) (v \"x\")) \"x\" idy" (Term.subst (ap (lam "x" (v "x")) (v "x")) "x" idy) (ap (lam "x" (v "x")) (lam "y" (v "y")))
+#eval Studylus.check "Term.subst (ap (lam \"x\" (ap (v \"x\") (v \"x\"))) (v \"x\")) \"x\" idy" (Term.subst (ap (lam "x" (ap (v "x") (v "x"))) (v "x")) "x" idy) (ap (lam "x" (ap (v "x") (v "x"))) (lam "y" (v "y")))
+#eval Studylus.check "Term.subst (lam \"y\" (lam \"x\" (v \"x\"))) \"x\" idy" (Term.subst (lam "y" (lam "x" (v "x"))) "x" idy) (lam "y" (lam "x" (v "x")))
+#eval Studylus.check "Term.subst (lam \"y\" (lam \"z\" (ap (v \"x\") (v \"z\")))) \"x\" selfApp" (Term.subst (lam "y" (lam "z" (ap (v "x") (v "z")))) "x" selfApp) (lam "y" (lam "z" (ap (lam "z" (ap (v "z") (v "z"))) (v "z"))))
+#eval Studylus.check "Term.subst (lam \"z\" (lam \"x\" (ap (v \"x\") (v \"z\")))) \"x\" selfApp" (Term.subst (lam "z" (lam "x" (ap (v "x") (v "z")))) "x" selfApp) (lam "z" (lam "x" (ap (v "x") (v "z"))))
+#eval Studylus.check "Term.subst (ap (v \"y\") (v \"x\")) \"x\" idy" (Term.subst (ap (v "y") (v "x")) "x" idy) (ap (v "y") (lam "y" (v "y")))
+#eval Studylus.check "Term.subst (lam \"z\" (ap (v \"x\") (lam \"x\" (v \"x\")))) \"x\" idy" (Term.subst (lam "z" (ap (v "x") (lam "x" (v "x")))) "x" idy) (lam "z" (ap (lam "y" (v "y")) (lam "x" (v "x"))))
+#eval Studylus.check "Term.subst (lam \"z\" (ap (v \"x\") (lam \"w\" (ap (v \"x\") (v \"w\"))))) \"x\" selfApp" (Term.subst (lam "z" (ap (v "x") (lam "w" (ap (v "x") (v "w"))))) "x" selfApp) (lam "z" (ap (lam "z" (ap (v "z") (v "z"))) (lam "w" (ap (lam "z" (ap (v "z") (v "z"))) (v "w")))))
+#eval Studylus.check "Term.subst (ap (lam \"x\" (v \"x\")) (lam \"z\" (ap (v \"x\") (v \"z\")))) \"x\" selfApp" (Term.subst (ap (lam "x" (v "x")) (lam "z" (ap (v "x") (v "z")))) "x" selfApp) (ap (lam "x" (v "x")) (lam "z" (ap (lam "z" (ap (v "z") (v "z"))) (v "z"))))

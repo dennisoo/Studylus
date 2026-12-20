@@ -1,0 +1,49 @@
+{
+  "id": "python/conditions/05-fix-pass-mark",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "program",
+  "task": "fix",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#comparisons"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Conditions",
+      "title": "Fix the pass boundary"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 50", "expected": "pass" },
+    { "expression": "Input: 49", "expected": "retry" }
+  ],
+  "inputs": [
+    {
+      "name": "points",
+      "type": "str",
+      "example": "\"50\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using > 50 leaves out exactly 50 points",
+      "code": "points = int(input())\nif points > 50:\n    print(\"pass\")\nelse:\n    print(\"retry\")\n",
+      "rule": "wrong-boundary"
+    },
+    {
+      "label": "Forgetting to convert points to int",
+      "code": "points = input()\nif points >= 50:\n    print(\"pass\")\nelse:\n    print(\"retry\")\n",
+      "rule": "input-not-converted"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "points = int(input())\nif points < 50:\n    print(\"retry\")\nelse:\n    print(\"pass\")\n",
+    "points = int(input())\nprint(\"pass\" if points >= 50 else \"retry\")\n"
+  ]
+}

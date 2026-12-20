@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/panel-with-rewind-pins",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Panel with rewind pins"
+    }
+  },
+  "examples": [
+    {
+      "expression": "zoneRewind 2 2 [(0,0,0,4),(1,0,9,0),(0,0,0,7),(0,0,1,6),(0,1,0,8),(2,0,9,0)]",
+      "expected": "[[4, 0], [8, 0]]"
+    },
+    {
+      "expression": "zoneRewind 1 1 [(1,0,1,0),(0,0,0,3),(1,0,1,0),(0,0,0,5),(2,0,1,0)]",
+      "expected": "[[3]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Deletes a pin after using it",
+      "code": "def zoneRewind (zones cells : Nat) (events : List (Nat × Nat × Nat × Nat)) : List (List Nat) := \n  let initial := List.replicate zones (List.replicate cells 0)\n  let (panel,_) := events.foldl (fun (panel,pins) (code,zone,arg,value) =>\n    match panel[zone]? with\n    | none => (panel,pins)\n    | some row =>\n      if code == 0 then (panel.set zone (row.set arg value),pins)\n      else if code == 1 then (panel,(zone,arg,row)::pins)\n      else if code == 2 then\n        match pins.find? (fun (z,name,_) => z == zone && name == arg) with\n        | some (_,_,saved) =>\n          (panel.set zone saved,pins.filter (fun (z,name,_) => z != zone || name != arg))\n        | none => (panel,pins)\n      else (panel,pins)) (initial, ([] : List (Nat × Nat × List Nat)))\n  panel\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "Deletes the saved pin after restoring it once.",
+            "why": "Filtering out `(zone, name)` on restore makes any later restore of the same pin fail, even though pins must remain saved.",
+            "hints": [
+              "Restore the same pin twice with a write in between.",
+              "A restore does not remove any saved pin.",
+              "Leave the pin collection unchanged after reading the snapshot."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def zoneRewind (zones cells : Nat) (events : List (Nat × Nat × Nat × Nat)) : List (List Nat) := \n  let localZone := fun z =>\n    let requests := events.filter (fun (_,zone,_,_) => zone == z)\n    let (_,line) := requests.foldl (fun (saved,line) (code,_,arg,value) =>\n      if code == 0 then\n        let after := fun c => if c == arg then value else line c\n        (saved,after)\n      else if code == 1 then ((arg,line)::saved,line)\n      else if code == 2 then (saved,((saved.find? (fun p => p.1 == arg)).map Prod.snd).getD line)\n      else (saved,line)) (([] : List (Nat × (Nat → Nat))), (fun (_ : Nat) => 0))\n    (List.range cells).map line\n  (List.range zones).map localZone\n",
+    "def zoneRewind (zones cells : Nat) (events : List (Nat × Nat × Nat × Nat)) : List (List Nat) := \n  let rec seek (history : List (Nat × Nat × Nat × Nat)) (fuel zone column : Nat) : Nat :=\n    match fuel with\n    | 0 => 0\n    | left+1 =>\n      match history with\n      | [] => 0\n      | (code,z,arg,value) :: rest =>\n        if z != zone then seek rest left zone column\n        else if code == 0 && arg == column then value\n        else if code == 2 then\n          let saved := rest.dropWhile (fun (c,other,name,_) => c != 1 || other != zone || name != arg)\n          if saved.isEmpty then seek rest left zone column else seek (saved.drop 1) left zone column\n        else seek rest left zone column\n  (List.range zones).map fun zone =>\n    (List.range cells).map (fun c => seek events.reverse events.length zone c)\n"
+  ]
+}

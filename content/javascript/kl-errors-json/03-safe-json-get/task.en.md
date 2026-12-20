@@ -1,0 +1,1 @@
+Write `parseJsonObject(text)` returning the parsed plain object if `text` is valid JSON representing a non-null, non-array object, or `null` otherwise (including invalid JSON, arrays, numbers, strings, or `null`).

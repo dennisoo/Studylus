@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/first-fitting-badge",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functools.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Dust on the badge reader"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lens('aaaaa babaa aabab')",
+      "expected": "3"
+    },
+    {
+      "expression": "lens('aaa bba')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "str",
+      "example": "'aaaaa babaa aabab'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A single visible difference is treated as enough",
+      "code": "from functools import cache\n\n\ndef lens(line):\n    badges = line.split()\n    if len(badges) < 2:\n        return 0\n    target, *others = badges\n    width = len(target)\n    impossible = width + 1\n\n    @cache\n    def least(i, needs):\n        if not any(needs):\n            return 0\n        if i >= width:\n            return impossible\n        pairs = zip(needs, others)\n        after = tuple(max(0, n - (tag[i] != target[i])) for n, tag in pairs)\n        return min(least(i + 1, needs), 1 + least(i + 2, after))\n\n    best = least(0, (1,) * len(others))\n    return best if best <= width else -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "A single visible difference is treated as enough.",
+            "why": "Dust could cover the only window that tells a particular rival apart.",
+            "hints": [
+              "Imagine losing the most useful window.",
+              "For each rival, count independent visible differences.",
+              "Every rival must differ from the target in at least two chosen windows."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def lens(line):\n    badges = line.split()\n    if len(badges) < 2:\n        return 0\n    target, *others = badges\n    masks = [sum((tag[i] != c) << k for k, tag in enumerate(others))\n             for i, c in enumerate(target)]\n    full = (1 << len(others)) - 1\n    front = {(0, 0): -2}\n    count = 0\n    while front:\n        if (full, full) in front:\n            return count\n        later = {}\n        for (one, two), last in front.items():\n            for i in range(last + 2, len(masks)):\n                mask = masks[i]\n                state = (one | mask, two | (one & mask))\n                if state != (one, two):\n                    later[state] = min(i, later.get(state, len(masks)))\n        front = later\n        count += 1\n    return -1\n",
+    "def lens(line):\n    badges = line.split()\n    if len(badges) < 2:\n        return 0\n    target, *others = badges\n    masks = [sum((tag[i] != c) << k for k, tag in enumerate(others))\n             for i, c in enumerate(target)]\n    full = (1 << len(others)) - 1\n    mid = len(target) // 2\n\n    def half(columns):\n        found = {}\n\n        def visit(i, one, two, count, border):\n            if i >= len(columns):\n                key = (one, two, border)\n                found[key] = min(found.get(key, count), count)\n                return\n            visit(i + 1, one, two, count, border)\n            mask = columns[i]\n            visit(i + 2, one | mask, two | (one & mask), count + 1, border or i == 0)\n\n        visit(0, 0, 0, 0, False)\n        return found\n\n    left = half(masks[:mid][::-1])\n    right = half(masks[mid:])\n    best = len(target) + 1\n    for (a, aa, edge), count in left.items():\n        for (b, bb, other_edge), extra in right.items():\n            if not (edge and other_edge) and aa | bb | (a & b) == full:\n                best = min(best, count + extra)\n    return best if best <= len(target) else -1\n"
+  ]
+}

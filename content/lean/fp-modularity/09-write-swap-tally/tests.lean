@@ -1,0 +1,32 @@
+def agree (ws probe : List String) : Bool :=
+  let a : ListTally := Tally.ofWords ws
+  let b : PairTally := Tally.ofWords ws
+  Tally.total a == Tally.total b && Tally.distinct a == Tally.distinct b
+    && probe.all (fun w => Tally.count w a == Tally.count w b)
+
+#eval Studylus.check "(Tally.empty : PairTally).pairs" ((Tally.empty : PairTally).pairs) (([] : List (String × Nat)))
+#eval Studylus.check "(Tally.ofWords [\"a\"] : PairTally).pairs" ((Tally.ofWords ["a"] : PairTally).pairs) (([("a", 1)] : List (String × Nat)))
+#eval Studylus.check "(Tally.ofWords [\"to\", \"be\", \"or\", \"to\"] : PairTally).pairs" ((Tally.ofWords ["to", "be", "or", "to"] : PairTally).pairs) (([("to", 2), ("be", 1), ("or", 1)] : List (String × Nat)))
+#eval Studylus.check "(Tally.ofWords [\"x\", \"x\", \"x\"] : PairTally).pairs" ((Tally.ofWords ["x", "x", "x"] : PairTally).pairs) (([("x", 3)] : List (String × Nat)))
+#eval Studylus.check "(Tally.ofWords [\"b\", \"a\", \"b\", \"c\", \"a\", \"b\"] : PairTally).pairs" ((Tally.ofWords ["b", "a", "b", "c", "a", "b"] : PairTally).pairs) (([("b", 3), ("a", 2), ("c", 1)] : List (String × Nat)))
+#eval Studylus.check "(Tally.ofWords [] : PairTally).pairs" ((Tally.ofWords [] : PairTally).pairs) (([] : List (String × Nat)))
+#eval Studylus.check "Tally.count \"b\" (Tally.ofWords [\"b\", \"a\", \"b\", \"c\", \"a\", \"b\"] : PairTally)" (Tally.count "b" (Tally.ofWords ["b", "a", "b", "c", "a", "b"] : PairTally)) (3)
+#eval Studylus.check "Tally.count \"a\" (Tally.ofWords [\"b\", \"a\", \"b\", \"c\", \"a\", \"b\"] : PairTally)" (Tally.count "a" (Tally.ofWords ["b", "a", "b", "c", "a", "b"] : PairTally)) (2)
+#eval Studylus.check "Tally.count \"c\" (Tally.ofWords [\"b\", \"a\", \"b\", \"c\", \"a\", \"b\"] : PairTally)" (Tally.count "c" (Tally.ofWords ["b", "a", "b", "c", "a", "b"] : PairTally)) (1)
+#eval Studylus.check "Tally.count \"z\" (Tally.ofWords [\"b\", \"a\", \"b\", \"c\", \"a\", \"b\"] : PairTally)" (Tally.count "z" (Tally.ofWords ["b", "a", "b", "c", "a", "b"] : PairTally)) (0)
+#eval Studylus.check "Tally.count \"\" (Tally.ofWords [\"b\", \"a\", \"b\", \"c\", \"a\", \"b\"] : PairTally)" (Tally.count "" (Tally.ofWords ["b", "a", "b", "c", "a", "b"] : PairTally)) (0)
+#eval Studylus.check "Tally.count \"a\" (Tally.empty : PairTally)" (Tally.count "a" (Tally.empty : PairTally)) (0)
+#eval Studylus.check "Tally.total (Tally.ofWords [] : PairTally)" (Tally.total (Tally.ofWords [] : PairTally)) (0)
+#eval Studylus.check "Tally.distinct (Tally.ofWords [] : PairTally)" (Tally.distinct (Tally.ofWords [] : PairTally)) (0)
+#eval Studylus.check "Tally.total (Tally.ofWords [\"a\"] : PairTally)" (Tally.total (Tally.ofWords ["a"] : PairTally)) (1)
+#eval Studylus.check "Tally.distinct (Tally.ofWords [\"a\"] : PairTally)" (Tally.distinct (Tally.ofWords ["a"] : PairTally)) (1)
+#eval Studylus.check "Tally.total (Tally.ofWords [\"a\", \"a\"] : PairTally)" (Tally.total (Tally.ofWords ["a", "a"] : PairTally)) (2)
+#eval Studylus.check "Tally.distinct (Tally.ofWords [\"a\", \"a\"] : PairTally)" (Tally.distinct (Tally.ofWords ["a", "a"] : PairTally)) (1)
+#eval Studylus.check "Tally.total (Tally.ofWords [\"b\", \"a\", \"b\", \"c\", \"a\", \"b\"] : PairTally)" (Tally.total (Tally.ofWords ["b", "a", "b", "c", "a", "b"] : PairTally)) (6)
+#eval Studylus.check "Tally.distinct (Tally.ofWords [\"b\", \"a\", \"b\", \"c\", \"a\", \"b\"] : PairTally)" (Tally.distinct (Tally.ofWords ["b", "a", "b", "c", "a", "b"] : PairTally)) (3)
+#eval Studylus.check "Tally.repeats (Tally.ofWords [\"x\", \"x\", \"x\", \"y\"] : PairTally)" (Tally.repeats (Tally.ofWords ["x", "x", "x", "y"] : PairTally)) (2)
+#eval Studylus.check "Tally.repeats (Tally.ofWords [] : PairTally)" (Tally.repeats (Tally.ofWords [] : PairTally)) (0)
+#eval Studylus.check "agree [] [\"a\"]" (agree [] ["a"]) (true)
+#eval Studylus.check "agree [\"a\", \"b\", \"a\", \"c\", \"a\"] [\"a\", \"b\", \"c\", \"d\"]" (agree ["a", "b", "a", "c", "a"] ["a", "b", "c", "d"]) (true)
+#eval Studylus.check "agree [\"q\", \"q\"] [\"q\", \"r\"]" (agree ["q", "q"] ["q", "r"]) (true)
+#eval Studylus.check "(Tally.add \"k\" (Tally.ofWords [\"k\", \"m\"] : PairTally)).pairs" ((Tally.add "k" (Tally.ofWords ["k", "m"] : PairTally)).pairs) (([("k", 2), ("m", 1)] : List (String × Nat)))

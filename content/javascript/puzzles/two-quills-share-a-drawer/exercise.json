@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/two-quills-share-a-drawer",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Two quills share a drawer"
+    }
+  },
+  "examples": [
+    {
+      "expression": "quillRequests([1, 2, 1, 2, 2], 2)",
+      "expected": "[true, false, true, false, true]"
+    },
+    {
+      "expression": "quillRequests([1, 2, 1], 0)",
+      "expected": "[true, true, true]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "writers",
+      "type": "number[]",
+      "example": "[1, 2, 1, 2, 2]"
+    },
+    {
+      "name": "length",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Refuses requests at the exact end",
+      "code": "function quillRequests(writers, length) {\n  let owner = null;\n  let end = -1;\n  return writers.map((writer,index) => {\n    if (writer !== owner && index <= end) return false;\n    owner = writer;\n    end = index + length;\n    return true;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A different writer can be refused one event too long.",
+            "why": "The eligibility check includes the end position for a refusal.",
+            "hints": [
+              "Try a different writer at the end of the lease.",
+              "Is the quill already available at that position?",
+              "Use a strict comparison for refusing a different writer."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function quillRequests(writers, length) {\n  const positions = new Map();\n  for (const [index,writer] of writers.entries()) {\n    if (!positions.has(writer)) positions.set(writer, []);\n    positions.get(writer).push(index);\n  }\n  function nextSame(index) {\n    const row = positions.get(writers[index]);\n    let low = 0;\n    let high = row.length;\n    while (low < high) {\n      const middle = (low + high) >>> 1;\n      if (row[middle] <= index) low = middle + 1;\n      else high = middle;\n    }\n    return row[low] ?? Infinity;\n  }\n  const accepted = writers.map(() => false);\n  for (let index = 0; index < writers.length;) {\n    accepted[index] = true;\n    index = Math.min(nextSame(index),index + Math.max(1,length));\n  }\n  return accepted;\n}\n",
+    "function quillRequests(writers, length) {\n  const allowed = writers.map(() => true);\n  for (let index = 0; index < writers.length; index += 1) {\n    if (!allowed[index]) continue;\n    const end = Math.min(writers.length,index + length);\n    for (let covered = index + 1; covered < end; covered += 1) {\n      if (writers[covered] !== writers[index]) allowed[covered] = false;\n    }\n  }\n  return allowed;\n}\n"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/the-fair-time-to-close-two-doors",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/some"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "The fair time to close two doors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fairDoors([[0, 0], [0, 1]], [[0, 0], [0, 1]], [[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1]])",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "fairDoors([[1, 2]], [[0, 0], [0, 1]], [[0, 0, 0, 1]])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "number[][]",
+      "example": "[[0, 0], [0, 1]]"
+    },
+    {
+      "name": "starts",
+      "type": "[number, number][]",
+      "example": "[[0, 0], [0, 1]]"
+    },
+    {
+      "name": "doors",
+      "type": "[number, number, number, number][]",
+      "example": "[[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 1, 1], [1, 0, 1, 1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only closes the first selected door",
+      "code": "function fairDoors(board, starts, doors) {\n  const height = board.length;\n  const width = board[0].length;\n  function walk([row, col], closed) {\n    let r = row;\n    let c = col;\n    let reward = board[r][c];\n    function open(y, x) {\n      return y < height && x < width && !closed.some(([a, b, v, w]) =>\n        a === r && b === c && v === y && w === x,\n      );\n    }\n    while (true) {\n      const right = open(r, c + 1);\n      const down = open(r + 1, c);\n      if (!right && !down) {\n        return reward;\n      }\n      if (right && (!down || board[r][c + 1] >= board[r + 1][c])) {\n        c += 1;\n      } else {\n        r += 1;\n      }\n      reward += board[r][c];\n    }\n  }\n  for (let first = 0; first < doors.length; first += 1) {\n    for (let second = first + 1; second < doors.length; second += 1) {\n      const closed = [doors[first]];\n      if (walk(starts[0], closed) === walk(starts[1], closed)) {\n        return [first, second];\n      }\n    }\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "Pairs are evaluated with only the first door closed, ignoring the second door.",
+            "why": "The closed array omits doors[second], so the second door never blocks either walker.",
+            "hints": [
+              "Try a pairing where either one closed door is insufficient.",
+              "A walker can be affected by both chosen edges.",
+              "Use both door records when constructing the blocked set."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function fairDoors(board, starts, doors) {\n  const h = board.length;\n  const w = board[0].length;\n  const key = (r, c, right) => (r * w + c) * 2 + Number(right);\n  const gates = doors.map(([r, c, , x]) => key(r, c, x > c));\n  for (let a = 0; a < gates.length; a += 1) {\n    for (let b = a + 1; b < gates.length; b += 1) {\n      const block = id => id === gates[a] || id === gates[b];\n      const totals = Array.from({length: h}, () => Array(w).fill(0));\n      for (let r = h - 1; r >= 0; r -= 1) {\n        for (let c = w - 1; c >= 0; c -= 1) {\n          const east = c + 1 < w && !block(key(r, c, true));\n          const south = r + 1 < h && !block(key(r, c, false));\n          if (east && (!south || board[r][c + 1] >= board[r + 1][c])) {\n            totals[r][c] = board[r][c] + totals[r][c + 1];\n          } else if (south) {\n            totals[r][c] = board[r][c] + totals[r + 1][c];\n          } else {\n            totals[r][c] = board[r][c];\n          }\n        }\n      }\n      const [[r1, c1], [r2, c2]] = starts;\n      if (totals[r1][c1] === totals[r2][c2]) {\n        return [a, b];\n      }\n    }\n  }\n  return [];\n}\n",
+    "function fairDoors(board, starts, doors) {\n  const width = board[0].length;\n  const rewards = board.flat();\n  const outgoing = [...rewards.keys()].map(i => {\n    const r = Math.floor(i / width);\n    const c = i % width;\n    const legal = [];\n    if (c + 1 < width) {\n      legal.push(i + 1);\n    }\n    if (r + 1 < board.length) {\n      legal.push(i + width);\n    }\n    return legal.sort((a, b) => rewards[b] - rewards[a] || a - b).map(destination => {\n      const door = doors.findIndex(([y, x, a, b]) => y === r && x === c &&\n        a * width + b === destination);\n      return [destination, door];\n    });\n  });\n  const startsAt = starts.map(([r, c]) => r * width + c);\n  const pairings = [];\n  for (let a = 0; a < doors.length; a += 1) {\n    for (let b = a + 1; b < doors.length; b += 1) {\n      pairings.push([a, b]);\n    }\n  }\n  return pairings.find(([a, b]) => {\n    const cached = new Map();\n    function total(position) {\n      if (!cached.has(position)) {\n        const next = outgoing[position].find(([, id]) => id !== a && id !== b);\n        cached.set(position, rewards[position] + (next ? total(next[0]) : 0));\n      }\n      return cached.get(position);\n    }\n    return total(startsAt[0]) === total(startsAt[1]);\n  }) ?? [];\n}\n"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/14-pair-smaller",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "recursion",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Pair smaller values"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pairSmaller [3, 1, 4] [2, 5, 4]",
+      "expected": "[2, 1, 4]"
+    },
+    {
+      "expression": "pairSmaller [4, 4, 9] [4]",
+      "expected": "[4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Copies an unpaired suffix",
+      "code": "def pairSmaller : List Nat -> List Nat -> List Nat\n  | a :: left, b :: right => min a b :: pairSmaller left right\n  | left, [] => left\n  | [], _ => []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Adds leftover numbers from the first list when the second ends.",
+            "why": "Without a partner there is no shared position to compare.",
+            "hints": [
+              "Try two numbers on the left and none on the right.",
+              "Stop at either empty list, not just an empty left list.",
+              "Return an empty result in the empty-right case."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pairSmaller (left right : List Nat) : List Nat :=\n  List.zipWith min left right",
+    "def pairSmaller (left right : List Nat) : List Nat :=\n  (left.zip right).map (fun pair => min pair.1 pair.2)"
+  ]
+}

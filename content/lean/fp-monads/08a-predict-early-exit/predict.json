@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-monads/08a-predict-early-exit",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Syntax/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/"
+  ],
+  "expectedOutput": "Except.ok \"Ada (30)\"\nExcept.error \"empty name\"\nExcept.error \"too young: 12\"\nExcept.ok 0\nExcept.error \"too young: 5\"\nsome 20\n",
+  "i18n": {
+    "en": {
+      "title": "Where does the chain stop?",
+      "explanation": "Line 1: both checks pass, so the result is `Except.ok \"Ada (30)\"`. Line 2: the name is empty, so the chain stops at the first step. The age 12 would also fail, but that step is never run, so the error is `\"empty name\"`. Line 3: the name is fine and the age fails, so the error is `\"too young: 12\"`. Line 4: `let r := checkAge age` only names the `Except` value, nothing is run, so the error does not stop anything. The `match` then sees `.error _` and gives `pure 0`, which is `Except.ok 0`. Line 5: with `<-` the step is run, and the error leaves the whole block: `Except.error \"too young: 5\"`. Line 6: `head?` gives `some 4` and the tail's head is `some 5`, so the result is `some 20`."
+    }
+  }
+}

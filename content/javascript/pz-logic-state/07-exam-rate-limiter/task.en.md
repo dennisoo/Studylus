@@ -1,0 +1,1 @@
+Write `allowRequests(timestamps, limit, windowSize)` given a sorted array of integer `timestamps`. Process each timestamp in order: allow it if strictly fewer than `limit` *previously allowed* requests fall within `[t - windowSize + 1, t]`. Return a boolean array of the same length.

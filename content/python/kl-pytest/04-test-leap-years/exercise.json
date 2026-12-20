@@ -1,0 +1,95 @@
+{
+  "id": "python/kl-pytest/04-test-leap-years",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pytest"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+    "https://docs.python.org/3/library/calendar.html#calendar.isleap"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "pytest: write tests that find bugs",
+      "title": "One test for all leap year rules"
+    }
+  },
+  "examples": [
+    {
+      "expression": "test_is_leap(2024, True)",
+      "expected": "None"
+    },
+    {
+      "expression": "test_is_leap(1900, False)",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "year",
+      "type": "int",
+      "example": "2024"
+    },
+    {
+      "name": "expected",
+      "type": "bool",
+      "example": "True"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No century in the list",
+      "code": "import pytest\n\n\ndef is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\n\n@pytest.mark.parametrize(\n    \"year, expected\",\n    [(2024, True), (2023, False)],\n)\ndef test_is_leap(year, expected):\n    assert is_leap(year) == expected\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The list covers only the first rule.",
+            "why": "`is_leap` could ignore the 100 and the 400 completely, and your test would still pass.",
+            "hints": [
+              "Which years make the second and the third rule matter?",
+              "You need a year that is divisible by 100 but not by 400, and one that is divisible by 400.",
+              "Add `(1900, False)` and `(2000, True)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "expected is never used",
+      "code": "import pytest\n\n\ndef is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\n\n@pytest.mark.parametrize(\n    \"year, expected\",\n    [(2024, True), (2023, False), (1900, False), (2000, True)],\n)\ndef test_is_leap(year, expected):\n    assert is_leap(year)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This line demands that every year is a leap year.",
+            "why": "`expected` says which answer is right for this year, but the test never looks at it.",
+            "hints": [
+              "What should happen for 2023?",
+              "Compare the answer with the second parameter.",
+              "Write `assert is_leap(year) == expected`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import pytest\n\n\ndef is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\n\n@pytest.mark.parametrize((\"year\", \"expected\"), [(2028, True), (2027, False), (2100, False), (2400, True)])\ndef test_is_leap(year, expected):\n    assert is_leap(year) is expected\n",
+    "import pytest\n\n\ndef is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\n\nYEARS = {1996: True, 1997: False, 1800: False, 1600: True}\n\n\n@pytest.mark.parametrize(\"year, expected\", YEARS.items())\ndef test_is_leap(year, expected):\n    if expected:\n        assert is_leap(year)\n    else:\n        assert not is_leap(year)\n"
+  ]
+}

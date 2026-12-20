@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("bid('', 'a')", lambda: mod.bid('', 'a'), 0)
+    case("bid('a', '')", lambda: mod.bid('a', ''), 0)
+    case("bid('ab', 'ab a b')", lambda: mod.bid('ab', 'ab a b'), 5)
+    case("bid('aa', 'a')", lambda: mod.bid('aa', 'a'), 1)
+    case("bid('aaa', 'a')", lambda: mod.bid('aaa', 'a'), 2)
+    case("bid('aa', 'a a')", lambda: mod.bid('aa', 'a a'), 2)
+    case("bid('aaa', 'a aa')", lambda: mod.bid('aaa', 'a aa'), 3)
+    case("bid('x', 'a bb')", lambda: mod.bid('x', 'a bb'), 0)
+    case("bid('abb', 'ab b')", lambda: mod.bid('abb', 'ab b'), 3)

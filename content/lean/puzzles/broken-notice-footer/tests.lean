@@ -1,0 +1,7 @@
+#eval Studylus.check "noticeFooter \"a..# old...#not\"" (noticeFooter "a..# old...#not") (some "old...#not")
+#eval Studylus.check "noticeFooter \"..# old....#  \"" (noticeFooter "..# old....#  ") (some "")
+#eval Studylus.check "noticeFooter \"#text.#x\"" (noticeFooter "#text.#x") (none)
+#eval Studylus.check "noticeFooter \"abc#\"" (noticeFooter "abc#") (none)
+#eval Studylus.check "noticeFooter \"..# x..# tail \"" (noticeFooter "..# x..# tail ") (some "tail ")
+#eval Studylus.check "noticeFooter \"..#\\tX\"" (noticeFooter "..#\tX") (some "\tX")
+#eval Studylus.check "noticeFooter \"\"" (noticeFooter "") (none)

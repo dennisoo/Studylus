@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/cross-marks-belong-to-left-lane",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Cross marks belong to left lane"
+    }
+  },
+  "examples": [
+    {
+      "expression": "crossOwners([\"aa\", \"aa\"])",
+      "expected": "[\"HV\", \"HH\"]"
+    },
+    {
+      "expression": "crossOwners([\".x.\", \"xxx\", \".x.\"])",
+      "expected": "[\"H\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"aa\", \"aa\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Gives ties to the vertical run",
+      "code": "function crossOwners(board) {\n  return board.map((line,row) => {\n    let owners = \"\";\n    for (let col = 0; col < line.length; col += 1) {\n      const mark = line[col];\n      if (mark === \".\" || (line[col - 1] !== mark && line[col + 1] !== mark) ||\n          (board[row - 1]?.[col] !== mark && board[row + 1]?.[col] !== mark)) continue;\n      let firstCol = col;\n      let firstRow = row;\n      while (line[firstCol - 1] === mark) firstCol -= 1;\n      while (board[firstRow - 1]?.[col] === mark) firstRow -= 1;\n      owners += col - firstCol < row - firstRow ? \"H\" : \"V\";\n    }\n    return owners;\n  }).filter(Boolean);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "A crossing at equal distances becomes V.",
+            "why": "The horizontal choice requires its distance to be strictly smaller.",
+            "hints": [
+              "Look at a crossing on the starts of both runs.",
+              "When the distances tie, which run wins?",
+              "Use an inclusive comparison for the horizontal distance."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function crossOwners(board) {\n  const heights = Array(board[0]?.length ?? 0).fill(0);\n  return board.map((line,row) => {\n    let width = 0;\n    let result = \"\";\n    for (let col = 0; col < line.length; col += 1) {\n      const mark = line[col];\n      width = mark === line[col - 1] ? width + 1 : 0;\n      heights[col] = mark === board[row - 1]?.[col] ? heights[col] + 1 : 0;\n      if (mark !== \".\" && (width || mark === line[col + 1]) &&\n          (heights[col] || mark === board[row + 1]?.[col])) {\n        result += width <= heights[col] ? \"H\" : \"V\";\n      }\n    }\n    return result;\n  }).filter(Boolean);\n}\n",
+    "function crossOwners(board) {\n  const horizontal = new Map();\n  const vertical = new Map();\n  function track(line, hits, coords) {\n    for (const match of line.matchAll(/([a-z])\\1+/g)) {\n      for (let offset = 0; offset < match[0].length; offset += 1) {\n        hits.set(coords(match.index + offset),offset);\n      }\n    }\n  }\n  for (const [row,line] of board.entries()) track(line,horizontal,(col) => row + \":\" + col);\n  for (let col = 0; col < (board[0]?.length ?? 0); col += 1) {\n    track(board.map((line) => line[col]).join(\"\"),vertical,(row) => row + \":\" + col);\n  }\n  const lines = board.map(() => \"\");\n  for (const [key, distance] of horizontal) {\n    if (vertical.has(key)) {\n      const row = Number(key.split(\":\")[0]);\n      lines[row] += distance <= vertical.get(key) ? \"H\" : \"V\";\n    }\n  }\n  return lines.filter(Boolean);\n}\n"
+  ]
+}

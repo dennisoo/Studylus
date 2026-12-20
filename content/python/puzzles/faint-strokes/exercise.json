@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/faint-strokes",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Faint strokes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "replace_underscores('A_a__')",
+      "expected": "'A_a..'"
+    },
+    {
+      "expression": "replace_underscores('_a_b_')",
+      "expected": "'.a.b.'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'A_a__'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares neighboring letters case-sensitively",
+      "code": "def replace_underscores(text):\n    result = []\n    for i, char in enumerate(text):\n        if char == '_':\n            left = text[i - 1] if i > 0 else ''\n            right = text[i + 1:i + 2]\n            if not (\n                left.isascii() and left.isalpha()\n                and right.isascii() and right.isalpha()\n                and left == right\n            ):\n                char = '.'\n        result.append(char)\n    return ''.join(result)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Compares neighboring letters case-sensitively.",
+            "why": "The same letter with different case is still a match.",
+            "hints": [
+              "Try an uppercase letter on one side and its lowercase form on the other.",
+              "Does capitalization matter for matching?",
+              "Compare both neighbors after the same case conversion."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def replace_underscores(text):\n    import re\n\n    def adjust(match):\n        i = match.start()\n        pair = (' ' + text + ' ')[i:i + 3:2]\n        return '_' if pair.isascii() and pair.isalpha() and pair[0].lower() == (\n            pair[1].lower()\n        ) else '.'\n\n    return re.sub('_', adjust, text)\n",
+    "def replace_underscores(text):\n    from string import ascii_letters\n\n    previous = ' ' + text\n    following = text[1:] + ' '\n    return ''.join(\n        char if char != '_' or (\n            left in ascii_letters and right in ascii_letters\n            and left.upper() == right.upper()\n        ) else '.'\n        for left, char, right in zip(previous, text, following)\n    )\n"
+  ]
+}

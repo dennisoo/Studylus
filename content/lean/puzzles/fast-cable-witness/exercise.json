@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/fast-cable-witness",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Exactly one solo label"
+    }
+  },
+  "examples": [
+    {
+      "expression": "soloSlices [1, 2, 1]",
+      "expected": "4"
+    },
+    {
+      "expression": "soloSlices [0, 1, 0, 2]",
+      "expected": "6"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Subtracts sizes without checking overlap",
+      "code": "def soloSlices (labels : List Nat) : Nat :=\n  Id.run do\n    let mut oldA := 0\n    let mut lastA := 0\n    let mut oldB := 0\n    let mut lastB := 0\n    let mut total := 0\n    for (x, i) in labels.zipIdx do\n      if x == 1 then\n        oldA := lastA\n        lastA := i + 1\n      if x == 2 then\n        oldB := lastB\n        lastB := i + 1\n      let waysA := lastA - oldA\n      let waysB := lastB - oldB\n      total := total + (max waysA waysB - min waysA waysB)\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The two counts can be equal even though different slices qualify.",
+            "why": "Subtracting their sizes assumes that the smaller set of starts lies inside the larger one.",
+            "hints": [
+              "List the possible starts at the end of [1, 2, 1].",
+              "Knowing the size of each set of starts does not say where they overlap.",
+              "Use both recent positions of each label to measure the intersection, then discard it from both counts."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def soloSlices (labels : List Nat) : Nat :=\n  Id.run do\n    let mut counts := Array.replicate 9 0\n    let mut answer := 0\n    for x in labels do\n      counts := counts.modify 0 (· + 1)\n      let mut next := Array.replicate 9 0\n      for i in [:9] do\n        let a := min 2 (i / 3 + (if x == 1 then 1 else 0))\n        let b := min 2 (i % 3 + (if x == 2 then 1 else 0))\n        next := next.modify (3 * a + b) (· + counts[i]!)\n      counts := next\n      answer := answer + counts[1]! + counts[3]! + counts[5]! + counts[7]!\n    return answer\n",
+    "def soloSlices (labels : List Nat) : Nat :=\n  let n := labels.length\n  let marked := labels.zipIdx.filter fun p => p.1 == 1 || p.1 == 2\n  let widths := fun (marks : List Nat) =>\n    (marks.zip ((0 :: marks).zip (marks.tail ++ [n + 1]))).map fun (p, l, r) =>\n      (p - l, r - p)\n  let singles := fun color =>\n    let ps := (marked.filter (fun t => t.1 == color)).map fun t => t.2 + 1\n    (widths ps).foldl (fun total (l, r) => total + l * r) 0\n  let tagged := marked.zip (widths (marked.map fun t => t.2 + 1))\n  let both := (tagged.zip tagged.tail).foldl (fun total (first, second) =>\n    if first.1.1 != second.1.1 then total + first.2.1 * second.2.2 else total) 0\n  singles 1 + singles 2 - 2 * both\n"
+  ]
+}

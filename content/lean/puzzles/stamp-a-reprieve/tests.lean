@@ -1,0 +1,5 @@
+#eval Studylus.check "reprieve 3 1 [(0,0),(1,9),(2,2),(1,0),(1,0),(0,0)]" (reprieve 3 1 [(0,0),(1,9),(2,2),(1,0),(1,0),(0,0)]) ([0, 0, 2, 3, 3, 2])
+#eval Studylus.check "reprieve 2 7 [(9,2),(0,0),(1,0)]" (reprieve 2 7 [(9,2),(0,0),(1,0)]) ([2, 1, 2])
+#eval Studylus.check "reprieve 3 2 []" (reprieve 3 2 []) ([])
+#eval Studylus.check "reprieve 0 9 [(0,4),(1,4),(2,4)]" (reprieve 0 9 [(0,4),(1,4),(2,4)]) ([0,0,0])
+#eval Studylus.check "reprieve 2 0 [(1,0),(2,1),(0,0),(2,7)]" (reprieve 2 0 [(1,0),(2,1),(0,0),(2,7)]) ([0,1,0,2])

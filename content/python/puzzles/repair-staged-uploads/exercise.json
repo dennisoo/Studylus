@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/repair-staged-uploads",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/tutorial/datastructures.html#using-lists-as-stacks",
+    "https://docs.python.org/3.14/tutorial/datastructures.html#the-del-statement"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Staged note uploads"
+    }
+  },
+  "examples": [
+    {
+      "expression": "notes(['a', '[', 'b', '!'])",
+      "expected": "['a']"
+    },
+    {
+      "expression": "notes(['[', 'a', '[', ']', '!'])",
+      "expected": "[]"
+    },
+    {
+      "expression": "notes(['[', 'a', '[', '!'])",
+      "expected": "['a']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "list[str]",
+      "example": "['a', '[', 'b', '!']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Closes the oldest batch",
+      "code": "def notes(events):\n    kept = []\n    boundaries = []\n    for event in events:\n        if event not in (\"[\", \"]\", \"!\"):\n            kept.append(event)\n        elif event == \"[\":\n            boundaries.append(len(kept))\n        elif boundaries:\n            start = boundaries.pop(0)\n            if event == \"!\":\n                del kept[start:]\n    return kept\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Closing an inner batch can close an older batch instead.",
+            "why": "Index zero points to the boundary saved first, not to the most recent boundary.",
+            "hints": [
+              "Try keeping one note in an outer batch and cancelling its inner batch.",
+              "Which saved boundary belongs to the inner batch?",
+              "Remove the boundary most recently added to the list."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def notes(events):\n    batches = [[]]\n    for event in events:\n        if event not in (\"[\", \"]\", \"!\"):\n            batches[-1].append(event)\n        elif event == \"[\":\n            batches.append([])\n        elif len(batches) > 1:\n            finished = batches.pop()\n            if event == \"]\":\n                batches[-1].extend(finished)\n    return [note for batch in batches for note in batch]\n",
+    "def notes(events):\n    starts = []\n    kept = []\n    coverage_changes = [0] * (len(events) + 1)\n    for position, event in enumerate(events):\n        if event not in (\"[\", \"]\", \"!\"):\n            kept.append((position, event))\n        elif event == \"[\":\n            starts.append(position)\n        elif starts:\n            start = starts.pop()\n            if event == \"!\":\n                coverage_changes[start] += 1\n                coverage_changes[position] -= 1\n    result = []\n    active_cancellations = 0\n    note_index = 0\n    for position, change in enumerate(coverage_changes):\n        active_cancellations += change\n        if note_index < len(kept) and kept[note_index][0] == position:\n            if not active_cancellations:\n                result.append(kept[note_index][1])\n            note_index += 1\n    return result\n"
+  ]
+}

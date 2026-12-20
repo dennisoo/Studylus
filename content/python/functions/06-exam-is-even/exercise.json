@@ -1,0 +1,63 @@
+{
+  "id": "python/functions/06-exam-is-even",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#boolean-type-bool"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions",
+      "title": "Is it even?"
+    }
+  },
+  "examples": [
+    { "expression": "is_even(4)", "expected": "True" },
+    { "expression": "is_even(7)", "expected": "False" }
+  ],
+  "inputs": [
+    {
+      "name": "number",
+      "type": "int",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Printing True or False instead of returning",
+      "code": "def is_even(number):\n    if number % 2 == 0:\n        print(True)\n    else:\n        print(False)\n",
+      "rule": "print-instead-of-return"
+    },
+    {
+      "label": "Returning strings instead of booleans",
+      "code": "def is_even(number):\n    if number % 2 == 0:\n        return \"True\"\n    return \"False\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This returns the text `\"True\"` instead of the boolean value `True`.",
+            "why": "Quotes always create a string. Python distinguishes booleans (`True` / `False`) from strings.",
+            "hints": [
+              "Compare `'True'` in Your result with `True` in Expected.",
+              "Remove the quotes around `True` and `False`.",
+              "Return `True` or `False`, or directly `return number % 2 == 0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def is_even(number):\n    if number % 2 == 0:\n        return True\n    return False\n",
+    "def is_even(number):\n    if number % 2 == 0:\n        return True\n    else:\n        return False\n"
+  ]
+}

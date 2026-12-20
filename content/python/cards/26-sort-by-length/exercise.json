@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/26-sort-by-length",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/howto/sorting.html#key-functions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Sort words by length"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sort_by_length(['banana', 'pie', 'go'])",
+      "expected": "['go', 'pie', 'banana']"
+    },
+    {
+      "expression": "sort_by_length([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "list[str]",
+      "example": "['banana', 'pie', 'go']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sorting alphabetically without key=len",
+      "code": "def sort_by_length(words):\n    return sorted(words)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`sorted(words)` sorts alphabetically instead of by length.",
+            "why": "Pass `key=len` to tell `sorted` what property to compare.",
+            "hints": [
+              "In alphabetical order `\"banana\"` comes before `\"pie\"`.",
+              "Which `key=` argument measures string length?",
+              "Return `sorted(words, key=len)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sort_by_length(words):\n    return sorted(words, key=lambda word: len(word))",
+    "def sort_by_length(words):\n    copy = list(words)\n    copy.sort(key=len)\n    return copy"
+  ]
+}

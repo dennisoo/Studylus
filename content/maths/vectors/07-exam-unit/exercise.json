@@ -1,0 +1,93 @@
+{
+  "id": "maths/vectors/07-exam-unit",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "forbiddenImports": [
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/math.html#math.hypot",
+    "https://openstax.org/books/calculus-volume-3/pages/2-1-vectors-in-the-plane"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Vectors: arrows and lists of numbers",
+      "title": "Make a vector of length 1"
+    }
+  },
+  "examples": [
+    {
+      "expression": "unit([3, 4])",
+      "expected": "[0.6, 0.8]"
+    },
+    {
+      "expression": "unit([0, 0, 5])",
+      "expected": "[0.0, 0.0, 1.0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "v",
+      "type": "list[float]",
+      "example": "[3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Divides by the length squared",
+      "code": "import math\n\n\ndef unit(v):\n    size = sum(x * x for x in v)\n    if size == 0:\n        raise ValueError(\"zero vector\")\n    return [round(x / size, 3) for x in v]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`size` is the sum of the squares, the root is missing.",
+            "why": "For `[3, 4]` this divides by 25 and gives `[0.12, 0.16]`. The result is too short.",
+            "hints": [
+              "Check the length of your result with `[3, 4]`.",
+              "Dividing by the length gives length 1, so the length itself must be the divisor.",
+              "Take `math.sqrt` of the sum of squares."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Zero vector gives zeros",
+      "code": "import math\n\n\ndef unit(v):\n    size = math.sqrt(sum(x * x for x in v))\n    if size == 0:\n        return [0.0 for _ in v]\n    return [round(x / size, 3) for x in v]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The zero vector has no direction, so there is no vector of length 1 to return.",
+            "why": "`[0, 0]` is not a unit vector, so the function would quietly give a wrong answer. The task asks for an error.",
+            "hints": [
+              "Which direction does `[0, 0]` have?",
+              "Silent wrong answers are worse than a clear error.",
+              "Use `raise ValueError(...)` for the zero vector."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import math\n\n\ndef unit(v):\n    size = math.hypot(*v)\n    if size == 0:\n        raise ValueError(\"the zero vector has no direction\")\n    return [round(x / size, 3) for x in v]\n",
+    "import math\n\n\ndef unit(v):\n    if not any(v):\n        raise ValueError(\"the zero vector has no direction\")\n    size = math.sqrt(sum(x**2 for x in v))\n    result = []\n    for x in v:\n        result.append(round(x / size, 3))\n    return result\n"
+  ]
+}

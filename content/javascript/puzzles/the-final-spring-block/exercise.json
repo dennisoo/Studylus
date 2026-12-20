@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/the-final-spring-block",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "The final spring block"
+    }
+  },
+  "examples": [
+    {
+      "expression": "springBlock([\".#.\", \"#.#\", \".#.\"])",
+      "expected": "[1, 1, -4]"
+    },
+    {
+      "expression": "springBlock([\"...\", \"...\", \"...\"])",
+      "expected": "[1, 1, 4]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\".#.\", \"#.#\", \".#.\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets later tied dots replace earlier ones",
+      "code": "function springBlock(board) {\n  let best = [];\n  let most = -1;\n  for (let row = 1; row < board.length - 1; row += 1) {\n    for (let col = 1; col < board[row].length - 1; col += 1) {\n      if (board[row][col] !== \".\") continue;\n      const neighbors = [board[row - 1][col],board[row + 1][col],board[row][col - 1],board[row][col + 1]];\n      const count = neighbors.filter((cell) => cell === \"#\").length;\n      if (count >= most) {\n        most = count;\n        best = [row,col,4 - 2 * count];\n      }\n    }\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A later dot wins when its count ties the best.",
+            "why": "The update allows an equal count to replace the earlier location.",
+            "hints": [
+              "Try a board with two equally good interior dots.",
+              "In which order does the scan reach tied locations?",
+              "Once a best cell is known, replace it only with a strictly better cell."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function springBlock(board) {\n  const height = board.length;\n  const width = board[0]?.length ?? 0;\n  const votes = board.map((row) => [...row].map(() => 0));\n  for (let row = 0; row < height; row += 1) {\n    for (let col = 0; col < width; col += 1) {\n      if (board[row][col] !== \"#\") continue;\n      for (const [r,c] of [[row - 1,col],[row + 1,col],[row,col - 1],[row,col + 1]]) {\n        if (r > 0 && r < height - 1 && c > 0 && c < width - 1) votes[r][c] += 1;\n      }\n    }\n  }\n  for (let score = 4; score >= 0; score -= 1) {\n    for (let row = 1; row < height - 1; row += 1) {\n      const col = votes[row].findIndex((count, index) => count === score && index > 0 &&\n        index < width - 1 && board[row][index] === \".\");\n      if (col >= 0) return [row,col,4 - 2 * score];\n    }\n  }\n  return [];\n}\n",
+    "function springBlock(board) {\n  function perimeter(grid) {\n    let result = 0;\n    for (let row = 0; row < grid.length; row += 1) {\n      for (let col = 0; col < grid[row].length; col += 1) {\n        if (grid[row][col] !== \"#\") continue;\n        result += 4 - 2 * Number(grid[row - 1]?.[col] === \"#\") - 2 * Number(grid[row][col - 1] === \"#\");\n      }\n    }\n    return result;\n  }\n  const old = perimeter(board);\n  let best = [];\n  for (let row = 1; row < board.length - 1; row += 1) {\n    for (let col = 1; col < board[row].length - 1; col += 1) {\n      if (board[row][col] !== \".\") continue;\n      const edited = board.slice();\n      edited[row] = board[row].slice(0,col) + \"#\" + board[row].slice(col + 1);\n      const change = perimeter(edited) - old;\n      if (!best.length || change < best[2]) best = [row,col,change];\n    }\n  }\n  return best;\n}\n"
+  ]
+}

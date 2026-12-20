@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/short-lap-logbooks",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-arithmetic-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Which way did the lap begin?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_valid_lap('24', '4422')",
+      "expected": "[1, 1]"
+    },
+    {
+      "expression": "first_valid_lap('132', '112233')",
+      "expected": "[-1, 0]"
+    },
+    {
+      "expression": "first_valid_lap('2', '13')",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "readings",
+      "type": "str",
+      "example": "'24'"
+    },
+    {
+      "name": "bounds",
+      "type": "str",
+      "example": "'4422'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Does not require any limit hit",
+      "code": "def first_valid_lap(readings, bounds):\n    size = len(readings)\n    for step in (1, -1):\n        for start in range(size):\n            positions = [(start + i * step) % size for i in range(size)]\n            pairs = [bounds[2 * j:2 * j + 2] for j in positions]\n            if all(low <= value <= high for value, (low, high) in zip(readings, pairs)):\n                return [step, start]\n    return []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A lap of strictly interior readings can qualify incorrectly.",
+            "why": "A valid rotation must reach at least one endpoint.",
+            "hints": [
+              "Try a reading that lies strictly inside its interval.",
+              "Is it enough for every reading to fit?",
+              "Require an exact endpoint match somewhere in the chosen lap."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_valid_lap(readings, bounds):\n    pairs = list(zip(bounds[::2], bounds[1::2]))\n    for step, order in ((1, pairs), (-1, pairs[::-1])):\n        for start in range(len(readings)):\n            pivot = start if step > 0 else len(readings) - 1 - start\n            rotated = order[pivot:] + order[:pivot]\n            constraints = list(zip(readings, rotated))\n            if all(low <= value <= high for value, (low, high) in constraints):\n                if any(value in pair for value, pair in constraints):\n                    return [step, start]\n    return []\n",
+    "def first_valid_lap(readings, bounds):\n    slots = list(zip(bounds[::2], bounds[1::2]))\n    size = len(slots)\n    possible = {}\n    endpoints = {}\n    for value in set(readings):\n        possible[value] = {\n            i for i, (low, high) in enumerate(slots) if low <= value <= high\n        }\n        endpoints[value] = {i for i, pair in enumerate(slots) if value in pair}\n    for direction in (1, -1):\n        candidates = set(range(size))\n        with_edge = set()\n        for i, value in enumerate(readings):\n            offset = direction * i\n            candidates &= {(slot - offset) % size for slot in possible[value]}\n            with_edge |= {(slot - offset) % size for slot in endpoints[value]}\n        eligible = candidates & with_edge\n        if eligible:\n            return [direction, min(eligible)]\n    return []\n"
+  ]
+}

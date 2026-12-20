@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/two-tokens-and-a-receipt",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Two tokens and a receipt"
+    }
+  },
+  "examples": [
+    {
+      "expression": "receiptTokens [(1,2),(0,2),(3,4),(3,2)] 4",
+      "expected": "some (0, 3)"
+    },
+    {
+      "expression": "receiptTokens [(1,2),(3,2)] 4",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts the endpoints without an interior witness",
+      "code": "def receiptTokens (tokens : List (Int × Nat)) (total : Int) : Option (Nat × Nat) := \n  let indexed := tokens.zipIdx\n  indexed.findSome? fun ((first,color),i) =>\n    (indexed.find? (fun ((value,shade),j) =>\n      i < j && color == shade && first+value == total)).map (fun (_,j) => (i,j))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Accepts two same-colored tokens without checking for a third token of that color strictly between them.",
+            "why": "The filter checks only index order, color equality, and the value sum, omitting the required interior witness.",
+            "hints": [
+              "Try two matching colors with no token between them.",
+              "The extra occurrence must be strictly inside the pair.",
+              "Search the open interval between the chosen positions for that color."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def receiptTokens (tokens : List (Int × Nat)) (total : Int) : Option (Nat × Nat) := \n  let kinds := (tokens.map Prod.snd).eraseDups\n  let candidates := kinds.filterMap fun color =>\n    let segment := tokens.zipIdx.filter (fun ((_,tag),_) => tag == color)\n    segment.zipIdx.findSome? fun (((a,_),i),within) =>\n      ((segment.drop (within+2)).find? (fun ((b,_),_) => a+b == total)).map\n        (fun (_,j) => (i,j))\n  (candidates.mergeSort (fun (i,j) (a,b) => i < a || (i == a && j <= b))).head?\n",
+    "def receiptTokens (tokens : List (Int × Nat)) (total : Int) : Option (Nat × Nat) := Id.run do\n  let mut earliest : Option (Nat × Nat) := none\n  let mut seen : List (Int × Nat × Nat) := []\n  let mut eligible : List (Int × Nat × Nat) := []\n  for ((v,k),i) in tokens.zipIdx do\n    if let some (_,_,j) := eligible.find? (fun (previous,c,_) => c == k && previous == total-v) then\n      if earliest.all (fun (a,b) => j < a || (j == a && i < b)) then earliest := some (j,i)\n    let prior := seen.filter (fun (_,c,_) => c == k)\n    eligible := (eligible ++ prior).mergeSort (fun (_,_,a) (_,_,b) => a <= b)\n    seen := seen.filter (fun (_,c,_) => c != k)\n    seen := seen++[(v,k,i)]\n  return earliest\n"
+  ]
+}

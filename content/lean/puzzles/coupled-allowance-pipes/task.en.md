@@ -1,0 +1,1 @@
+`recordGrants budget requests` returns accepted grants in order and the budget left. For each request, propose the smaller of the remaining budget and the request. If the part of the request not covered by that grant is greater than the proposed grant itself, stop without making or recording that grant. Otherwise record it, subtract it, and proceed. Record an accepted zero grant.

@@ -1,0 +1,2 @@
+function fewestBoats(weights, limit) {
+}

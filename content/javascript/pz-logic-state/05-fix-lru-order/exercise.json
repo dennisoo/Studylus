@@ -1,0 +1,52 @@
+{
+  "id": "javascript/pz-logic-state/05-fix-lru-order",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/abs"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Fix elevator stop tracker"
+    }
+  },
+  "examples": [
+    {
+      "expression": "simulateStops([3, 1, 4])",
+      "expected": "8"
+    },
+    {
+      "expression": "simulateStops([])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "requests",
+      "type": "number[]",
+      "example": "[3, 1, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Resetting current = 0 inside loop",
+      "code": "function simulateStops(requests) {\n  let distance = 0;\n  let current = 0;\n  for (const floor of requests) {\n    current = 0;\n    distance += Math.abs(floor - current);\n    current = floor;\n  }\n  return distance;\n}",
+      "rule": "reset-in-loop"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function simulateStops(requests) {\n  let total = 0;\n  let prev = 0;\n  for (const target of requests) {\n    total += Math.abs(target - prev);\n    prev = target;\n  }\n  return total;\n}",
+    "function simulateStops(requests) {\n  return requests.reduce(\n    (acc, floor, idx) => acc + Math.abs(floor - (idx === 0 ? 0 : requests[idx - 1])),\n    0\n  );\n}"
+  ]
+}

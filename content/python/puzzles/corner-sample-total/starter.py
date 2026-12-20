@@ -1,0 +1,2 @@
+def stamps(grid):
+    pass

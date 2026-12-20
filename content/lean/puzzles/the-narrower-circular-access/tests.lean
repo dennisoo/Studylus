@@ -1,0 +1,7 @@
+#eval Studylus.check "sharedArc 8 0 2 7 1" (sharedArc 8 0 2 7 1) ([0, 6, 7])
+#eval Studylus.check "sharedArc 8 0 4 3 0" (sharedArc 8 0 4 3 0) ([3])
+#eval Studylus.check "sharedArc 0 0 1 0 1" (sharedArc 0 0 1 0 1) ([])
+#eval Studylus.check "sharedArc 10 0 1 5 1" (sharedArc 10 0 1 5 1) ([])
+#eval Studylus.check "sharedArc 1 0 50 0 0" (sharedArc 1 0 50 0 0) ([0])
+#eval Studylus.check "sharedArc 5 1 2 0 1" (sharedArc 5 1 2 0 1) ([0, 1, 4])
+#eval Studylus.check "sharedArc 6 5 1 0 0" (sharedArc 6 5 1 0 0) ([0])

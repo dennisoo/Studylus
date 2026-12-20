@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/field-note-escapes",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/at"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Read a field note"
+    }
+  },
+  "examples": [
+    {
+      "expression": "readNote(\"a\\\\~b\")",
+      "expected": "\"a b\""
+    },
+    {
+      "expression": "readNote(\"plain\")",
+      "expected": "\"plain\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"a\\\\~b\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses a pair twice",
+      "code": "function readNote(text) {\n  let out = \"\";\n  for (let i = 0; i < text.length; i++) {\n    const ch = text[i];\n    if (ch !== \"\\\\\" || i + 1 === text.length) {\n      out += ch;\n      continue;\n    }\n    const next = text[i + 1];\n    out += next === \"~\" ? \" \" : next === \"\\\\\" ? \"\\\\\" : ch + next;\n  }\n  return out;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The second character of a pair is read again.",
+            "why": "A decoded or copied pair accounts for two input characters.",
+            "hints": [
+              "Try one backslash and a tilde.",
+              "Which character is read after the pair?",
+              "Move beyond both characters after processing a pair."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function readNote(text) {\n  return text.replace(/\\\\[\\s\\S]/g, pair => {\n    if (pair === \"\\\\~\") {\n      return \" \";\n    }\n    return pair === \"\\\\\\\\\" ? \"\\\\\" : pair;\n  });\n}\n",
+    "function readNote(text) {\n  let waiting = false;\n  const pieces = [];\n  for (const ch of text) {\n    if (waiting) {\n      pieces.push(ch === \"~\" ? \" \" : ch === \"\\\\\" ? ch : \"\\\\\" + ch);\n      waiting = false;\n    } else if (ch === \"\\\\\") {\n      waiting = true;\n    } else {\n      pieces.push(ch);\n    }\n  }\n  return pieces.join(\"\") + (waiting ? \"\\\\\" : \"\");\n}\n"
+  ]
+}

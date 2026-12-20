@@ -1,0 +1,11 @@
+#eval Studylus.check "ticketPrice 3 false" (ticketPrice 3 false) 0
+#eval Studylus.check "ticketPrice 5 true" (ticketPrice 5 true) 0
+#eval Studylus.check "ticketPrice 6 false" (ticketPrice 6 false) 8
+#eval Studylus.check "ticketPrice 17 true" (ticketPrice 17 true) 8
+#eval Studylus.check "ticketPrice 18 false" (ticketPrice 18 false) 15
+#eval Studylus.check "ticketPrice 18 true" (ticketPrice 18 true) 10
+#eval Studylus.check "ticketPrice 64 false" (ticketPrice 64 false) 15
+#eval Studylus.check "ticketPrice 65 false" (ticketPrice 65 false) 10
+#eval Studylus.check "ticketPrice 0 false" (ticketPrice 0 false) 0
+#eval Studylus.check "ticketPrice 17 false" (ticketPrice 17 false) 8
+#eval Studylus.check "ticketPrice 70 true" (ticketPrice 70 true) 10

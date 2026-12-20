@@ -1,0 +1,118 @@
+{
+  "id": "maths/mean-spread/07-exam-outliers",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "ml-maths"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "statistics",
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/statistics.html#statistics.pstdev",
+    "https://docs.python.org/3/library/functions.html#abs"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Mean and spread",
+      "title": "Find the outliers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "outliers([2, 4, 4, 4, 5, 5, 7, 9], 1)",
+      "expected": "[2, 9]"
+    },
+    {
+      "expression": "outliers([10, 12, 11, 13, 12, 95], 2)",
+      "expected": "[95]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[float]",
+      "example": "[2, 4, 4, 4, 5, 5, 7, 9]"
+    },
+    {
+      "name": "limit",
+      "type": "float",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only high values",
+      "code": "def outliers(values, limit):\n    if not values:\n        raise ValueError(\"no values\")\n    count = len(values)\n    mean = sum(values) / count\n    spread = (sum((value - mean) ** 2 for value in values) / count) ** 0.5\n    return [value for value in values if (value - mean) / spread > limit]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A value far **below** the mean has a negative z-score, so it is never greater than the limit.",
+            "why": "In `[2, 4, 4, 4, 5, 5, 7, 9]` the value 2 is 1.5 standard deviations below the mean. It is as unusual as a value 1.5 above.",
+            "hints": [
+              "What is the z-score of 2 in the first example?",
+              "Only the distance matters, not the direction.",
+              "Compare `abs(value - mean) / spread` with the limit."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Sample standard deviation",
+      "code": "def outliers(values, limit):\n    if not values:\n        raise ValueError(\"no values\")\n    count = len(values)\n    mean = sum(values) / count\n    spread = (sum((value - mean) ** 2 for value in values) / (count - 1)) ** 0.5\n    return [value for value in values if abs(value - mean) / spread > limit]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The sum is divided by `count - 1`.",
+            "why": "The task uses the population standard deviation. The spread gets larger, so values that are just above the limit are missed. A single value would also divide by 0.",
+            "hints": [
+              "Try `outliers([2, 4, 4, 4, 5, 5, 7, 9], 1.9)`. The value 9 is 2.0 standard deviations away.",
+              "Which divisor does the population standard deviation use?",
+              "Divide by `count`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Limit itself counts",
+      "code": "def outliers(values, limit):\n    if not values:\n        raise ValueError(\"no values\")\n    count = len(values)\n    mean = sum(values) / count\n    spread = (sum((value - mean) ** 2 for value in values) / count) ** 0.5\n    if spread == 0:\n        return []\n    return [value for value in values if abs(value - mean) / spread >= limit]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "`>=` also returns values that are exactly `limit` standard deviations away.",
+            "why": "The task asks for values **more than** `limit` standard deviations away. In the first example, 2 and 9 are 1.5 and 2.0 away: with the limit 2, only values beyond 2.0 count, so there are none.",
+            "hints": [
+              "Call `outliers([2, 4, 4, 4, 5, 5, 7, 9], 2)`. How far away is the value 9?",
+              "\"More than\" excludes the limit itself.",
+              "Use `>` instead of `>=`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def outliers(values, limit):\n    if not values:\n        raise ValueError(\"no values\")\n    count = len(values)\n    mean = sum(values) / count\n    variance = sum((value - mean) ** 2 for value in values) / count\n    if variance == 0:\n        return []\n    spread = variance**0.5\n    found = []\n    for value in values:\n        if abs((value - mean) / spread) > limit:\n            found.append(value)\n    return found\n",
+    "def outliers(values, limit):\n    if not values:\n        raise ValueError(\"no values\")\n    mean = sum(values) / len(values)\n    spread = (sum((value - mean) ** 2 for value in values) / len(values)) ** 0.5\n    return [value for value in values if abs(value - mean) > limit * spread]\n"
+  ]
+}

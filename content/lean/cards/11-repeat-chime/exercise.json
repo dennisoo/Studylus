@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/11-repeat-chime",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "recursion",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Repeat a chime"
+    }
+  },
+  "examples": [
+    {
+      "expression": "repeatChime 3 \"ting\"",
+      "expected": "[\"ting\", \"ting\", \"ting\"]"
+    },
+    {
+      "expression": "repeatChime 0 \"ting\"",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rings once too often",
+      "code": "def repeatChime : Nat -> String -> List String\n  | 0, chime => [chime]\n  | n + 1, chime => chime :: repeatChime n chime\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Puts a chime in the list even when the count is zero.",
+            "why": "Every positive step adds one copy, so the base case must contribute none.",
+            "hints": [
+              "Look at the smallest possible count.",
+              "A singleton list holds one string, even when that string is empty.",
+              "Make the zero case an empty list."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def repeatChime (count : Nat) (chime : String) : List String :=\n  List.replicate count chime",
+    "def repeatChime (count : Nat) (chime : String) : List String :=\n  (List.range count).map (fun _ => chime)"
+  ]
+}

@@ -1,0 +1,2 @@
+function turnedSlots(size, strips) {
+}

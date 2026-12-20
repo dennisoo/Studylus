@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/dynamic-programming/04-fewest-coins",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html",
+    "https://xlinux.nist.gov/dads/HTML/greedyalgo.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Pay with the fewest coins"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fewest_coins([1, 3, 4], 6)",
+      "expected": "2"
+    },
+    {
+      "expression": "fewest_coins([2], 3)",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "coins",
+      "type": "list[int]",
+      "example": "[1, 3, 4]"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "example": "6"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always takes the largest coin",
+      "code": "def fewest_coins(coins, amount):\n    count = 0\n    for coin in sorted(coins, reverse=True):\n        count += amount // coin\n        amount %= coin\n    return count if amount == 0 else None\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This takes as many of the largest coins as possible and never reconsiders that choice.",
+            "why": "The largest coin can leave a bad remainder. With 1, 3 and 4, this pays 6 as 4 + 1 + 1, although 3 + 3 needs fewer coins.",
+            "hints": [
+              "Which coins does your function use for the first example?",
+              "What would be the answer if the last coin was a 3?",
+              "Find the best answer for every smaller amount first. Then try each coin as the last one."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Returns infinity for impossible amounts",
+      "code": "def fewest_coins(coins, amount):\n    best = [0] + [float(\"inf\")] * amount\n    for total in range(1, amount + 1):\n        for coin in coins:\n            if coin <= total:\n                best[total] = min(best[total], best[total - coin] + 1)\n    return best[amount]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "If no combination fits, this returns the start value of the table.",
+            "why": "Infinity is only a placeholder for \"not possible\". The task asks for a different result in this case.",
+            "hints": [
+              "What does your function return for the second example?",
+              "How can you tell from the last cell that the amount is impossible?",
+              "Return `None` if the last cell still holds infinity."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fewest_coins(coins, amount):\n    memo = {0: 0}\n\n    def fewest(total):\n        if total not in memo:\n            options = [fewest(total - coin) for coin in coins if coin <= total]\n            options = [count for count in options if count is not None]\n            memo[total] = min(options) + 1 if options else None\n        return memo[total]\n\n    return fewest(amount)\n",
+    "def fewest_coins(coins, amount):\n    counts = {0: 0}\n    waiting = [0]\n    for total in waiting:\n        for coin in coins:\n            if total + coin <= amount and total + coin not in counts:\n                counts[total + coin] = counts[total] + 1\n                waiting.append(total + coin)\n    return counts.get(amount)\n"
+  ]
+}

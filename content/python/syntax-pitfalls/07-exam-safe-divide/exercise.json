@@ -1,0 +1,66 @@
+{
+  "id": "python/syntax-pitfalls/07-exam-safe-divide",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/exceptions.html#ZeroDivisionError"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Common Python pitfalls",
+      "title": "Safe division with fallback"
+    }
+  },
+  "examples": [
+    {
+      "expression": "safe_divide(9, 2)",
+      "expected": "4.5"
+    },
+    {
+      "expression": "safe_divide(9, 0, fallback=-1)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "float",
+      "example": "9"
+    },
+    {
+      "name": "b",
+      "type": "float",
+      "example": "2"
+    },
+    {
+      "name": "fallback",
+      "type": "float",
+      "example": "0.0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Dividing without handling zero",
+      "code": "def safe_divide(a, b, fallback=0.0):\n    return a / b",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def safe_divide(a, b, fallback=0.0):\n    if b == 0:\n        return fallback\n    return a / b",
+    "def safe_divide(a, b, fallback=0.0):\n    return fallback if b == 0 else a / b"
+  ]
+}

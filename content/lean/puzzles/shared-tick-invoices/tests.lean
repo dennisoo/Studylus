@@ -1,0 +1,6 @@
+#eval Studylus.check "tickInvoice 4 1 3 6" (tickInvoice 4 1 3 6) (14)
+#eval Studylus.check "tickInvoice 3 3 0 5" (tickInvoice 3 3 0 5) (6)
+#eval Studylus.check "tickInvoice 5 0 4 4" (tickInvoice 5 0 4 4) (0)
+#eval Studylus.check "tickInvoice 0 7 2 3" (tickInvoice 0 7 2 3) (0)
+#eval Studylus.check "tickInvoice 5 1 1 4" (tickInvoice 5 1 1 4) (9)
+#eval Studylus.check "tickInvoice 4 100 2 4" (tickInvoice 4 100 2 4) (4)

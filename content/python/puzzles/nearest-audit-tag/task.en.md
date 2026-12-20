@@ -1,0 +1,1 @@
+`audit_tag_gaps(tags)` takes a list of tag numbers. For each tag at index i, look at its most recent earlier occurrence at index j. If at least one other position lies between j and i, append i - j to the result. Ignore new tags and immediate repeats. Return distances in the order they were found.

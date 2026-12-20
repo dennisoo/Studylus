@@ -1,0 +1,6 @@
+#eval Studylus.check "slashClips \"!!/a!/!b\"" (slashClips "!!/a!/!b") (2)
+#eval Studylus.check "slashClips \"!a/!/!!/\"" (slashClips "!a/!/!!/") (2)
+#eval Studylus.check "slashClips \"/a//\"" (slashClips "/a//") (0)
+#eval Studylus.check "slashClips \"!!/!!/!!\"" (slashClips "!!/!!/!!") (3)
+#eval Studylus.check "slashClips \"! /!x/!\"" (slashClips "! /!x/!") (2)
+#eval Studylus.check "slashClips \"\"" (slashClips "") (0)

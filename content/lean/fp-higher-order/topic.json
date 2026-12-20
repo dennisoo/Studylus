@@ -1,0 +1,39 @@
+{
+  "id": "lean/fp-higher-order",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Higher-order functions: map, filter and fold",
+      "summary": "Pass functions around: write map, filter and fold by hand, then use the library versions, and derive the fold of your own tree type."
+    }
+  },
+  "understand": [
+    "01-functions-as-values",
+    "02-map-and-filter",
+    "03-fold",
+    "03b-fold-your-own-types"
+  ],
+  "predict": [
+    "04a-predict-fold-order",
+    "04b-predict-partial-application",
+    "04c-predict-reserve"
+  ],
+  "write": [
+    "05-write-my-map",
+    "06-write-sum-even-squares",
+    "06b-write-build-functions",
+    "06c-write-order-pipeline",
+    "07-fix-reverse-fold",
+    "07b-write-fold-plan",
+    "07c-write-tree-toolkit"
+  ],
+  "prove": [
+    "08-exam-my-filter",
+    "09-exam-tree-count-if",
+    "10-exam-expr-toolkit"
+  ]
+}

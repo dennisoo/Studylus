@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/seam-color-price",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Seam color price"
+    }
+  },
+  "examples": [
+    {
+      "expression": "seamPrice [[(1,5),(2,1),(2,7)],[(3,9),(1,3)]]",
+      "expected": "10"
+    },
+    {
+      "expression": "seamPrice [[(1,0)],[],[(2,8)]]",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores an upward height difference",
+      "code": "def seamPrice (board : List (List (Nat × Nat))) : Nat := \n  board.foldl (fun n line =>\n    (line.zip (line.drop 1)).foldl (fun n ((a,h),(b,k)) =>\n      if a != b then n+(h-k) else n) n) 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "When the right tile is taller than the left tile, its height difference is counted as zero.",
+            "why": "`Nat` subtraction `h - k` truncates to `0` whenever `h < k`, instead of computing the absolute difference `|h - k|`.",
+            "hints": [
+              "Try an unlike-colored pair whose second tile is taller.",
+              "A height difference has the same size in both directions.",
+              "Subtract the smaller height from the larger height."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def seamPrice (board : List (List (Nat × Nat))) : Nat := \n  let rec nonoverlap : List (Nat × Nat) → Nat\n    | (a,h) :: (b,k) :: rest =>\n      let price := if a == b then 0 else (Int.ofNat h - Int.ofNat k).natAbs\n      price + nonoverlap rest\n    | _ => 0\n  board.foldl (fun n line => n+nonoverlap line+nonoverlap (line.drop 1)) 0\n",
+    "def seamPrice (board : List (List (Nat × Nat))) : Nat := \n  let rowPrice := fun (line : List (Nat × Nat)) =>\n    let runs := line.foldl (fun (rev : List (Nat × Nat × Nat)) (color,height) =>\n      match rev with\n      | (prior,start,_) :: tail =>\n        if color == prior then (color,start,height)::tail else (color,height,height)::rev\n      | [] => [(color,height,height)]) []\n    (runs.zip (runs.drop 1)).foldl (fun total ((_,start,_),(_,_,before)) =>\n      total+(start-before)+(before-start)) 0\n  (board.map rowPrice).foldl (· + ·) 0\n"
+  ]
+}

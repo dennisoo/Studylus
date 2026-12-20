@@ -1,0 +1,2 @@
+function ratioSummary(a, b) {
+}

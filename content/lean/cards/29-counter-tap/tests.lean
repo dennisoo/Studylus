@@ -1,0 +1,5 @@
+#eval Studylus.check "counterTap 0 0" (counterTap 0 0) ((0, 0))
+#eval Studylus.check "counterTap 1 4" (counterTap 1 4) ((4, 5))
+#eval Studylus.check "counterTap 9 0" (counterTap 9 0) ((0, 9))
+#eval Studylus.check "counterTap 0 7" (counterTap 0 7) ((7, 7))
+#eval Studylus.check "counterTap 3 3" (counterTap 3 3) ((3, 6))

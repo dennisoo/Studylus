@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/29-counter-tap",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "classes-monads",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Tuples/",
+    "https://lean-lang.org/doc/api/Init/Control/State.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Classes & monads",
+      "title": "Take a counter step"
+    }
+  },
+  "examples": [
+    {
+      "expression": "counterTap 1 4",
+      "expected": "(4, 5)"
+    },
+    {
+      "expression": "counterTap 3 3",
+      "expected": "(3, 6)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reading after the update",
+      "code": "def counterTap (amount : Nat) : Nat -> Nat × Nat :=\n  fun current => (current + amount, current + amount)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Both positions hold the new counter.",
+            "why": "The first part is the value observed before the update.",
+            "hints": [
+              "Tap a counter at 4 with amount 1.",
+              "Which position should still show 4?",
+              "Keep the original input in the first position."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def counterTap (amount : Nat) : Nat -> Nat × Nat :=\n  let tap : StateM Nat Nat := do\n    let old <- get\n    set (old + amount)\n    pure old\n  tap.run",
+    "def counterTap (amount current : Nat) : Nat × Nat :=\n  (current, current + amount)"
+  ]
+}

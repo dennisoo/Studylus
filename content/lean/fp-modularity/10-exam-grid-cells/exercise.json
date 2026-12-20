@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-modularity/10-exam-grid-cells",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#structure-constructors",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Basic-Classes/#basic-classes",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Deriving-Instances/#deriving-instances"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Modularity: abstraction, interfaces and modules",
+      "title": "Cells on a small board"
+    }
+  },
+  "examples": [
+    {
+      "expression": "showOpt (Cell.make? 3 4)",
+      "expected": "some \"(3,4)\""
+    },
+    {
+      "expression": "compare (cell 0 4) (cell 1 0)",
+      "expected": "Ordering.lt"
+    },
+    {
+      "expression": "(Cell.neighbours (cell 0 0)).map toString",
+      "expected": "[\"(1,0)\", \"(0,1)\"]"
+    },
+    {
+      "expression": "Cell.distance (cell 0 4) (cell 3 0)",
+      "expected": "7"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "`make?` accepts one row too many",
+      "code": "structure Cell where\n  private mk ::\n  private r : Nat\n  private c : Nat\n  deriving Repr, BEq, Ord\n\nnamespace Cell\n\ndef row (x : Cell) : Nat := x.r\n\ndef col (x : Cell) : Nat := x.c\n\ndef make? (row col : Nat) : Option Cell :=\n  if row <= 4 && col < 5 then some (Cell.mk row col) else none\n\ninstance : ToString Cell where\n  toString x := \"(\" ++ toString x.r ++ \",\" ++ toString x.c ++ \")\"\n\ndef step (x : Cell) (dr dc : Int) : Option Cell :=\n  let r := Int.ofNat x.r + dr\n  let c := Int.ofNat x.c + dc\n  if r < 0 || c < 0 then none else make? r.toNat c.toNat\n\ndef neighbours (x : Cell) : List Cell :=\n  [x.step (-1) 0, x.step 1 0, x.step 0 (-1), x.step 0 1].filterMap (fun o => o)\n\ndef distance (a b : Cell) : Nat :=\n  (Int.ofNat a.r - Int.ofNat b.r).natAbs + (Int.ofNat a.c - Int.ofNat b.c).natAbs\n\nend Cell\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "The test for the row is `row <= 4`, so row `4` is accepted although the board has rows `0` to `3`.",
+            "why": "A board with 4 rows has the rows 0, 1, 2 and 3. The border value of the invariant has to be tested with the exact comparison.",
+            "hints": [
+              "What does `Cell.make? 4 0` give?",
+              "How many rows does the board have, and what is the number of the last one?",
+              "Use `row < 4`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The text has row and column swapped",
+      "code": "structure Cell where\n  private mk ::\n  private r : Nat\n  private c : Nat\n  deriving Repr, BEq, Ord\n\nnamespace Cell\n\ndef row (x : Cell) : Nat := x.r\n\ndef col (x : Cell) : Nat := x.c\n\ndef make? (row col : Nat) : Option Cell :=\n  if row < 4 && col < 5 then some (Cell.mk row col) else none\n\ninstance : ToString Cell where\n  toString x := \"(\" ++ toString x.c ++ \",\" ++ toString x.r ++ \")\"\n\ndef step (x : Cell) (dr dc : Int) : Option Cell :=\n  let r := Int.ofNat x.r + dr\n  let c := Int.ofNat x.c + dc\n  if r < 0 || c < 0 then none else make? r.toNat c.toNat\n\ndef neighbours (x : Cell) : List Cell :=\n  [x.step (-1) 0, x.step 1 0, x.step 0 (-1), x.step 0 1].filterMap (fun o => o)\n\ndef distance (a b : Cell) : Nat :=\n  (Int.ofNat a.r - Int.ofNat b.r).natAbs + (Int.ofNat a.c - Int.ofNat b.c).natAbs\n\nend Cell\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "`toString` writes the column first and the row second.",
+            "why": "The task says: row, then column. Both are `Nat`, so Lean does not warn when they are swapped.",
+            "hints": [
+              "What is `toString` of the cell in row 1 and column 3?",
+              "Which field comes first in the text?",
+              "Write `x.r` before `x.c`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A step to a negative number is not refused",
+      "code": "structure Cell where\n  private mk ::\n  private r : Nat\n  private c : Nat\n  deriving Repr, BEq, Ord\n\nnamespace Cell\n\ndef row (x : Cell) : Nat := x.r\n\ndef col (x : Cell) : Nat := x.c\n\ndef make? (row col : Nat) : Option Cell :=\n  if row < 4 && col < 5 then some (Cell.mk row col) else none\n\ninstance : ToString Cell where\n  toString x := \"(\" ++ toString x.r ++ \",\" ++ toString x.c ++ \")\"\n\ndef step (x : Cell) (dr dc : Int) : Option Cell :=\n  let r := Int.ofNat x.r + dr\n  let c := Int.ofNat x.c + dc\n  make? r.toNat c.toNat\n\ndef neighbours (x : Cell) : List Cell :=\n  [x.step (-1) 0, x.step 1 0, x.step 0 (-1), x.step 0 1].filterMap (fun o => o)\n\ndef distance (a b : Cell) : Nat :=\n  (Int.ofNat a.r - Int.ofNat b.r).natAbs + (Int.ofNat a.c - Int.ofNat b.c).natAbs\n\nend Cell\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "A negative row or column is not checked. `Int.toNat` turns a negative number into `0`, so the step stays on the edge instead of leaving the board.",
+            "why": "A step from row `0` by `-1` rows is outside of the board and has to give `none`. After `toNat` the information that the number was negative is lost, so the test has to come before.",
+            "hints": [
+              "What is `Cell.step` of cell `(0,0)` by `-1` rows? It should be `none`.",
+              "What does `(-1 : Int).toNat` give?",
+              "Test `r < 0 || c < 0` before you call `make?`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The neighbours are in another order",
+      "code": "structure Cell where\n  private mk ::\n  private r : Nat\n  private c : Nat\n  deriving Repr, BEq, Ord\n\nnamespace Cell\n\ndef row (x : Cell) : Nat := x.r\n\ndef col (x : Cell) : Nat := x.c\n\ndef make? (row col : Nat) : Option Cell :=\n  if row < 4 && col < 5 then some (Cell.mk row col) else none\n\ninstance : ToString Cell where\n  toString x := \"(\" ++ toString x.r ++ \",\" ++ toString x.c ++ \")\"\n\ndef step (x : Cell) (dr dc : Int) : Option Cell :=\n  let r := Int.ofNat x.r + dr\n  let c := Int.ofNat x.c + dc\n  if r < 0 || c < 0 then none else make? r.toNat c.toNat\n\ndef neighbours (x : Cell) : List Cell :=\n  [x.step 0 (-1), x.step 0 1, x.step (-1) 0, x.step 1 0].filterMap (fun o => o)\n\ndef distance (a b : Cell) : Nat :=\n  (Int.ofNat a.r - Int.ofNat b.r).natAbs + (Int.ofNat a.c - Int.ofNat b.c).natAbs\n\nend Cell\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 25,
+        "i18n": {
+          "en": {
+            "what": "The list starts with left and right, but the task says up, down, left, right.",
+            "why": "The order is part of the task, because the result is a list and a list has an order.",
+            "hints": [
+              "What are the neighbours of `(1,1)`? Which one comes first?",
+              "Which direction is the first in the task?",
+              "Up is one row less: `x.step (-1) 0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The order starts with the column",
+      "code": "structure Cell where\n  private mk ::\n  private r : Nat\n  private c : Nat\n  deriving Repr, BEq\n\ninstance : Ord Cell where\n  compare a b :=\n    match compare a.c b.c with\n    | .eq => compare a.r b.r\n    | o => o\n\nnamespace Cell\n\ndef row (x : Cell) : Nat := x.r\n\ndef col (x : Cell) : Nat := x.c\n\ndef make? (row col : Nat) : Option Cell :=\n  if row < 4 && col < 5 then some (Cell.mk row col) else none\n\ninstance : ToString Cell where\n  toString x := \"(\" ++ toString x.r ++ \",\" ++ toString x.c ++ \")\"\n\ndef step (x : Cell) (dr dc : Int) : Option Cell :=\n  let r := Int.ofNat x.r + dr\n  let c := Int.ofNat x.c + dc\n  if r < 0 || c < 0 then none else make? r.toNat c.toNat\n\ndef neighbours (x : Cell) : List Cell :=\n  [x.step (-1) 0, x.step 1 0, x.step 0 (-1), x.step 0 1].filterMap (fun o => o)\n\ndef distance (a b : Cell) : Nat :=\n  (Int.ofNat a.r - Int.ofNat b.r).natAbs + (Int.ofNat a.c - Int.ofNat b.c).natAbs\n\nend Cell\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The instance compares the columns first and the rows second.",
+            "why": "The cells are ordered row by row: first by row, and the column only decides between cells of the same row.",
+            "hints": [
+              "Is `(0,4)` before `(1,0)`? Which comes first in the task?",
+              "Which field does your `compare` look at first?",
+              "Compare `a.r` with `b.r` first."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Cell where\n  private mk ::\n  private r : Nat\n  private c : Nat\n  deriving Repr, BEq\n\ninstance : Ord Cell where\n  compare a b :=\n    match compare a.r b.r with\n    | .eq => compare a.c b.c\n    | o => o\n\nnamespace Cell\n\ndef row (x : Cell) : Nat := x.r\n\ndef col (x : Cell) : Nat := x.c\n\ndef make? (row col : Nat) : Option Cell :=\n  if row < 4 && col < 5 then some (Cell.mk row col) else none\n\ninstance : ToString Cell where\n  toString x := \"(\" ++ toString x.r ++ \",\" ++ toString x.c ++ \")\"\n\ndef step (x : Cell) (dr dc : Int) : Option Cell :=\n  let r := Int.ofNat x.r + dr\n  let c := Int.ofNat x.c + dc\n  if r < 0 || c < 0 then none else make? r.toNat c.toNat\n\ndef neighbours (x : Cell) : List Cell :=\n  [x.step (-1) 0, x.step 1 0, x.step 0 (-1), x.step 0 1].filterMap (fun o => o)\n\ndef distance (a b : Cell) : Nat :=\n  (Int.ofNat a.r - Int.ofNat b.r).natAbs + (Int.ofNat a.c - Int.ofNat b.c).natAbs\n\nend Cell\n",
+    "structure Cell where\n  private mk ::\n  private r : Nat\n  private c : Nat\n  deriving Repr, BEq, Ord\n\nnamespace Cell\n\ndef row (x : Cell) : Nat := x.r\n\ndef col (x : Cell) : Nat := x.c\n\ndef make? (row col : Nat) : Option Cell :=\n  if row < 4 && col < 5 then some (Cell.mk row col) else none\n\ninstance : ToString Cell where\n  toString x := \"(\" ++ toString x.r ++ \",\" ++ toString x.c ++ \")\"\n\ndef step (x : Cell) (dr dc : Int) : Option Cell :=\n  let r := Int.ofNat x.r + dr\n  let c := Int.ofNat x.c + dc\n  if r >= 0 && c >= 0 then make? r.toNat c.toNat else none\n\ndef neighbours (x : Cell) : List Cell :=\n  let moves : List (Int × Int) := [(-1, 0), (1, 0), (0, -1), (0, 1)]\n  moves.filterMap (fun m => x.step m.1 m.2)\n\ndef distance (a b : Cell) : Nat :=\n  (Int.ofNat a.r - Int.ofNat b.r).natAbs + (Int.ofNat a.c - Int.ofNat b.c).natAbs\n\nend Cell\n"
+  ]
+}

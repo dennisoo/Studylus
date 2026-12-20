@@ -1,0 +1,41 @@
+{
+  "id": "intermediate/graphs-javascript",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "pillar": "structures",
+  "prerequisites": [
+    "intermediate/recursion-javascript",
+    "intermediate/hashmaps-javascript",
+    "intermediate/stacks-queues-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "i18n": {
+    "en": {
+      "title": "Graphs",
+      "summary": "Store nodes and connections, visit them with breadth-first and depth-first search, and find the shortest path."
+    }
+  },
+  "understand": [
+    "intermediate/graphs/00-concept",
+    "01-javascript-understand"
+  ],
+  "predict": [
+    "02a-predict-breadth-first",
+    "02b-predict-depth-first"
+  ],
+  "write": [
+    "03-build-graph",
+    "04-visit-order",
+    "05-fix-has-path"
+  ],
+  "prove": [
+    "06-exam-count-groups",
+    "07-exam-shortest-path"
+  ]
+}

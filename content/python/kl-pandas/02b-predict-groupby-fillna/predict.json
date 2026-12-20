@@ -1,0 +1,19 @@
+{
+  "id": "python/kl-pandas/02b-predict-groupby-fillna",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "packages": ["pandas"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://pandas.pydata.org/docs/user_guide/groupby.html"
+  ],
+  "expectedOutput": "[0, 15]\n",
+  "i18n": {
+    "en": {
+      "title": "fillna and sorted groupby totals",
+      "explanation": "`fillna(0)` turns `blue`'s missing score into `0`, and `groupby('team')` sums `blue` to `0` and `red` to `15`."
+    }
+  }
+}

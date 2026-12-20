@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/repair-tray-labels-by-type",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Repair tray labels by type"
+    }
+  },
+  "examples": [
+    {
+      "expression": "trayDifferences [Sum.inl 5,Sum.inr 2,Sum.inl 6]",
+      "expected": "[3, 4]"
+    },
+    {
+      "expression": "trayDifferences [Sum.inr 2,Sum.inl 2,Sum.inl 5]",
+      "expected": "[0]"
+    },
+    {
+      "expression": "trayDifferences []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses directed natural subtraction instead of absolute difference",
+      "code": "def trayDifferences (labels : List (Sum Nat Nat)) : List Nat :=\n  let rec scan : List (Sum Nat Nat) → List Nat\n    | first :: second :: rest =>\n      let later := scan (second :: rest)\n      match first, second with\n      | .inl a, .inr b | .inr a, .inl b => (a - b) :: later\n      | _, _ => later\n    | _ => []\n  scan labels\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Uses directed natural subtraction instead of absolute difference.",
+            "why": "Natural subtraction truncates at zero instead of measuring unsigned distance in both directions.",
+            "hints": [
+              "Try an opposite-variant pair with the larger number second.",
+              "What does natural subtraction do when the left number is smaller?",
+              "Measure the difference without assuming which number is larger."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def trayDifferences (labels : List (Sum Nat Nat)) : List Nat :=\n  let typed := labels.map fun entry =>\n    match entry with\n    | .inl n => (false, n)\n    | .inr n => (true, n)\n  (typed.zip (typed.drop 1)).filterMap fun ((left, a), (right, b)) =>\n    if left == right then none else some (max a b - min a b)\n",
+    "def trayDifferences (labels : List (Sum Nat Nat)) : List Nat := Id.run do\n  let mut result := #[]\n  let mut prior : Option Int := none\n  for entry in labels do\n    let n := match entry with\n      | .inl value => Int.ofNat value + 1\n      | .inr value => -(Int.ofNat value + 1)\n    if let some p := prior then\n      if p.sign != n.sign then\n        result := result.push (max p.natAbs n.natAbs - min p.natAbs n.natAbs)\n    prior := some n\n  return result.toList\n"
+  ]
+}

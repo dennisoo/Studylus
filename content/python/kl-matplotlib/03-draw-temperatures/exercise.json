@@ -1,0 +1,96 @@
+{
+  "id": "python/kl-matplotlib/03-draw-temperatures",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://matplotlib.org/stable/users/explain/quick_start.html",
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.plot.html",
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.set_title.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Matplotlib: draw and read charts",
+      "title": "Draw a line chart"
+    }
+  },
+  "examples": [
+    {
+      "expression": "draw_temperatures([1, 2], [5, 7]).get_title()",
+      "expected": "'Temperatures'"
+    },
+    {
+      "expression": "[float(t) for t in draw_temperatures([1, 2, 3], [5, 7, 4]).lines[0].get_ydata()]",
+      "expected": "[5.0, 7.0, 4.0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "days",
+      "type": "list[float]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "temps",
+      "type": "list[float]",
+      "example": "[5, 7]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Points instead of a line",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef draw_temperatures(days, temps):\n    fig, ax = plt.subplots()\n    ax.scatter(days, temps)\n    ax.set_title(\"Temperatures\")\n    ax.set_xlabel(\"Day\")\n    ax.set_ylabel(\"Temperature\")\n    return ax\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`ax.scatter` draws points, not a line.",
+            "why": "The points are stored in `ax.collections`. `ax.lines` stays empty, so there is no line to find.",
+            "hints": [
+              "How many entries does `ax.lines` have after your function ran?",
+              "A line chart is drawn with a different method of `ax`.",
+              "Use `ax.plot(days, temps)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "x and y swapped",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef draw_temperatures(days, temps):\n    fig, ax = plt.subplots()\n    ax.plot(temps, days)\n    ax.set_title(\"Temperatures\")\n    ax.set_xlabel(\"Day\")\n    ax.set_ylabel(\"Temperature\")\n    return ax\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The first argument is drawn on the x axis, the second on the y axis.",
+            "why": "The temperatures end up on the x axis, although the labels say the opposite.",
+            "hints": [
+              "Compare the labels with what you pass to `plot`.",
+              "The days are on the x axis.",
+              "Write `ax.plot(days, temps)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import matplotlib.pyplot as plt\n\n\ndef draw_temperatures(days, temps):\n    fig, ax = plt.subplots()\n    ax.plot(days, temps, marker=\"o\")\n    ax.set(title=\"Temperatures\", xlabel=\"Day\", ylabel=\"Temperature\")\n    return ax\n",
+    "import matplotlib.pyplot as plt\n\n\ndef draw_temperatures(days, temps):\n    fig = plt.figure()\n    ax = fig.add_subplot()\n    ax.plot(days, temps)\n    ax.set_title(\"Temperatures\")\n    ax.set_xlabel(\"Day\")\n    ax.set_ylabel(\"Temperature\")\n    return ax\n"
+  ]
+}

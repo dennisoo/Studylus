@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/rows-that-skip-their-own-value",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Rows that skip their own value"
+    }
+  },
+  "examples": [
+    {
+      "expression": "skipOwnRows([[\"a\", \"b\", 9], [\"b\", \"c\", 8], [\"c\", \"d\", 7]])",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "skipOwnRows([[\"a\", \"b\", 2], [\"z\", \"x\", 5], [\"x\", \"a\", 5]])",
+      "expected": "[1, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "[string,string,number][]",
+      "example": "[[\"a\", \"b\", 9], [\"b\", \"c\", 8], [\"c\", \"d\", 7]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Remembers the last checked row",
+      "code": "function skipOwnRows(rows) {\n  const indices = [...rows.keys()].sort((a,b) => rows[b][2] - rows[a][2] || a - b);\n  const kept = [];\n  let prior = null;\n  for (const index of indices) {\n    const [input,output] = rows[index];\n    if (input !== prior) {\n      kept.push(index);\n    }\n    prior = output;\n  }\n  return kept;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A skipped row can influence a later choice.",
+            "why": "The previous output is updated outside the kept-row case.",
+            "hints": [
+              "Try two skipped rows separated by no kept row.",
+              "Which prior row is allowed to affect the next comparison?",
+              "Update the saved output label only when keeping a row."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function skipOwnRows(rows) {\n  const heap = [];\n  function ahead(a,b) { return rows[a][2] > rows[b][2] || (rows[a][2] === rows[b][2] && a < b); }\n  for (const id of rows.keys()) {\n    let spot = heap.length;\n    heap.push(id);\n    while (spot > 0) {\n      const parent = (spot - 1) >>> 1;\n      if (!ahead(id,heap[parent])) break;\n      heap[spot] = heap[parent];\n      spot = parent;\n    }\n    heap[spot] = id;\n  }\n  const kept = [];\n  while (heap.length) {\n    const id = heap[0];\n    const tail = heap.pop();\n    if (heap.length) {\n      let spot = 0;\n      while (spot * 2 + 1 < heap.length) {\n        let pick = spot * 2 + 1;\n        if (pick + 1 < heap.length && ahead(heap[pick + 1],heap[pick])) pick += 1;\n        if (!ahead(heap[pick],tail)) break;\n        heap[spot] = heap[pick];\n        spot = pick;\n      }\n      heap[spot] = tail;\n    }\n    if (!kept.length || rows[kept.at(-1)][1] !== rows[id][0]) kept.push(id);\n  }\n  return kept;\n}\n",
+    "function skipOwnRows(rows) {\n  const batches = new Map();\n  for (const [id,[input,output,priority]] of rows.entries()) {\n    if (!batches.has(priority)) batches.set(priority,[]);\n    batches.get(priority).push([input,output,id]);\n  }\n  return [...batches.keys()].sort((a,b) => b - a).reduce((state,priority) => {\n    for (const [input,output,id] of batches.get(priority)) {\n      if (state.label !== input) {\n        state.label = output;\n        state.indices.push(id);\n      }\n    }\n    return state;\n  },{ label:null,indices:[] }).indices;\n}\n"
+  ]
+}

@@ -1,0 +1,1 @@
+`gaugeMarks lower upper digit` counts integers between `lower` and `upper`, inclusive, whose absolute value ends in the given decimal digit. Include zero once when it belongs to the interval and the digit is zero. Negative and positive readings are distinct. Return zero when the interval is reversed. The digit is 0 through 9 and both endpoints lie between −10,000 and 10,000.

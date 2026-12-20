@@ -1,0 +1,18 @@
+{
+  "id": "python/conditions/02a-predict-elif",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+  ],
+  "expectedOutput": "pass\n",
+  "i18n": {
+    "en": {
+      "title": "First matching elif",
+      "explanation": "`85 >= 60` is true, so Python runs `print(\"pass\")` and skips the `elif` below, even though `85 >= 80` is also true."
+    }
+  }
+}

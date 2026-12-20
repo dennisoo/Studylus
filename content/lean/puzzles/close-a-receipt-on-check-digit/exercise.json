@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/close-a-receipt-on-check-digit",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Print the alternating receipt stripe"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stripeReceipts 8 12 0",
+      "expected": "1"
+    },
+    {
+      "expression": "stripeReceipts 10 10 4",
+      "expected": "1"
+    },
+    {
+      "expression": "stripeReceipts 0 4 2",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses absolute magnitude rather than the nonnegative remainder",
+      "code": "def stripeReceipts (lower upper stripe : Nat) : Nat :=\n  let rec balance (fuel n : Nat) : Int :=\n    match fuel with\n    | 0 => 0\n    | fuel + 1 => if n == 0 then 0 else Int.ofNat (n % 10) - balance fuel (n / 10)\n  (List.range' lower (upper + 1 - lower)).countP\n    (fun n => (balance 5 n).natAbs % 5 == stripe)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Uses absolute magnitude rather than the nonnegative remainder.",
+            "why": "Taking an absolute value changes stripes for negative alternating sums.",
+            "hints": [
+              "Inspect a number whose alternating sum is negative.",
+              "Does an absolute value produce the same stripe as a modulo remainder?",
+              "Use the nonnegative remainder even for negative sums."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stripeReceipts (lower upper stripe : Nat) : Nat :=\n  let printable := fun n : Nat =>\n    let digits := (toString n).toList.reverse\n    (digits.zipIdx.map fun (c, i) =>\n      let digit := Int.ofNat (c.toNat - '0'.toNat)\n      if i % 2 == 0 then digit else -digit).sum\n  Id.run do\n    let mut count := 0\n    for i in [lower:upper + 1] do\n      if printable i % 5 == Int.ofNat stripe then count := count + 1\n    return count\n",
+    "def stripeReceipts (lower upper stripe : Nat) : Nat :=\n  if lower > upper then 0\n  else\n    ((List.range' (lower / 10) (upper / 10 + 1 - lower / 10)).map fun block =>\n      let shift := Int.ofNat (block % 10) - Int.ofNat (block / 10 % 10) +\n        Int.ofNat (block / 100 % 10)\n      let residue := ((Int.ofNat stripe + shift) % 5).toNat\n      let first := max lower (block * 10) - block * 10\n      let last := min upper (block * 10 + 9) - block * 10\n      let aligned := first + (residue + 5 - first % 5) % 5\n      if aligned ≤ last then 1 + (last - aligned) / 5 else 0).sum\n"
+  ]
+}

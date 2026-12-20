@@ -1,0 +1,142 @@
+{
+  "id": "lean/fp-specification/07a-write-handshakes-model",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/#List",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/#The-Lean-Language-Reference--Basic-Types--Booleans--Booleans-and-Propositions"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Specification: say what a function must do, then test it",
+      "title": "Check a formula against a simple model"
+    }
+  },
+  "examples": [
+    {
+      "expression": "handshakesSlow 5",
+      "expected": "10"
+    },
+    {
+      "expression": "agrees (fun n => n * n / 2) 4",
+      "expected": "false"
+    },
+    {
+      "expression": "agreesUpTo (fun n => if n == 7 then 0 else n * (n - 1) / 2) 20",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Everybody also shakes hands with themselves",
+      "code": "-- Step 1\ndef handshakesSlow (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => handshakesSlow k + (k + 1)\n\n-- Step 2\ndef agrees (f : Nat -> Nat) (n : Nat) : Bool :=\n  f n == handshakesSlow n\n\n-- Step 3\ndef agreesUpTo (f : Nat -> Nat) (n : Nat) : Bool :=\n  (List.range (n + 1)).all (fun k => agrees f k)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The new person shakes hands with `k + 1` people instead of `k`. Person number `k + 1` is new, so only the `k` people who were there before are met.",
+            "why": "With one person nobody can shake hands: `handshakesSlow 1` must be `0`. The step adds the number of people that were already in the room, which is `k`, not `k + 1`.",
+            "hints": [
+              "What does `handshakesSlow 1` give, and what is the right answer?",
+              "When the second person arrives (`k = 1`), how many people do they meet?",
+              "Use `handshakesSlow k + k`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the last number is compared",
+      "code": "-- Step 1\ndef handshakesSlow (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => handshakesSlow k + k\n\n-- Step 2\ndef agrees (f : Nat -> Nat) (n : Nat) : Bool :=\n  f n == handshakesSlow n\n\n-- Step 3\ndef agreesUpTo (f : Nat -> Nat) (n : Nat) : Bool :=\n  agrees f n\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This compares `f` with the simple version at `n` only. A mistake at a smaller number is not seen.",
+            "why": "`agreesUpTo f n` is about all numbers from `0` to `n`. A function that is wrong at `7` only is caught by `agreesUpTo f 20` only if the number `7` is tried too.",
+            "hints": [
+              "Look at the tests for the function that is wrong at `7`. Which input does your function answer `true` for?",
+              "How many numbers does your function compare with the simple version?",
+              "Check every `k` from `0` to `n`: `(List.range (n + 1)).all (fun k => agrees f k)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The number n itself is left out",
+      "code": "-- Step 1\ndef handshakesSlow (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => handshakesSlow k + k\n\n-- Step 2\ndef agrees (f : Nat -> Nat) (n : Nat) : Bool :=\n  f n == handshakesSlow n\n\n-- Step 3\ndef agreesUpTo (f : Nat -> Nat) (n : Nat) : Bool :=\n  (List.range n).all (fun k => agrees f k)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "`List.range n` is `[0, ..., n - 1]`: the number `n` is not in it, so `f n` is never compared.",
+            "why": "\"From `0` to `n`, both included\" has `n + 1` numbers. `List.range` stops one before its argument.",
+            "hints": [
+              "What does `agreesUpTo f 0` do with your code? How many numbers does it compare?",
+              "Try `#eval List.range 3` and count what is in the list.",
+              "Use `List.range (n + 1)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The number 0 is skipped",
+      "code": "-- Step 1\ndef handshakesSlow (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => handshakesSlow k + k\n\n-- Step 2\ndef agrees (f : Nat -> Nat) (n : Nat) : Bool :=\n  f n == handshakesSlow n\n\n-- Step 3\ndef agreesUpTo (f : Nat -> Nat) (n : Nat) : Bool :=\n  ((List.range (n + 1)).drop 1).all (fun k => agrees f k)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "`drop 1` throws away the first number of the list, which is `0`. A function that is wrong at `0` is not noticed.",
+            "why": "The task says from `0`. The smallest input is the case where mistakes like to hide.",
+            "hints": [
+              "Which test with a function that is wrong at `0` does your code get wrong?",
+              "What does `.drop 1` do to `[0, 1, 2]`?",
+              "Do not drop anything: `(List.range (n + 1)).all (fun k => agrees f k)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Smaller answers are accepted",
+      "code": "-- Step 1\ndef handshakesSlow (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => handshakesSlow k + k\n\n-- Step 2\ndef agrees (f : Nat -> Nat) (n : Nat) : Bool :=\n  f n <= handshakesSlow n\n\n-- Step 3\ndef agreesUpTo (f : Nat -> Nat) (n : Nat) : Bool :=\n  (List.range (n + 1)).all (fun k => agrees f k)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "`<=` also says `true` when `f n` is smaller than the right answer. Only a bigger answer is rejected.",
+            "why": "\"Agrees\" means equal. A function that gives `0` where `21` is right does not agree.",
+            "hints": [
+              "Look at the test for the function that is wrong at `7`: it answers `0`. What does `0 <= 21` give?",
+              "Which comparison says `true` only if the two numbers are the same?",
+              "Use `f n == handshakesSlow n`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "-- Step 1\ndef handshakesSlow : Nat -> Nat\n  | 0 => 0\n  | k + 1 => handshakesSlow k + k\n\n-- Step 2\ndef agrees (f : Nat -> Nat) (n : Nat) : Bool :=\n  if f n = handshakesSlow n then true else false\n\n-- Step 3\ndef agreesUpTo (f : Nat -> Nat) : Nat -> Bool\n  | 0 => agrees f 0\n  | n + 1 => agrees f (n + 1) && agreesUpTo f n\n",
+    "-- Step 1\ndef handshakesSlow (n : Nat) : Nat :=\n  (List.range n).foldl (fun total k => total + k) 0\n\n-- Step 2\ndef agrees (f : Nat -> Nat) (n : Nat) : Bool :=\n  f n == handshakesSlow n\n\n-- Step 3\ndef agreesUpTo (f : Nat -> Nat) (n : Nat) : Bool :=\n  (List.range (n + 1)).all (agrees f)\n"
+  ]
+}

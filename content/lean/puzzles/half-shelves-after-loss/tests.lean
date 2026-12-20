@@ -1,0 +1,6 @@
+#eval Studylus.check "newRows 16 4 6 5 2 2" (newRows 16 4 6 5 2 2) (some 2)
+#eval Studylus.check "newRows 4 4 6 4 1 1" (newRows 4 4 6 4 1 1) (some 1)
+#eval Studylus.check "newRows 18 4 6 3 1 3" (newRows 18 4 6 3 1 3) (none)
+#eval Studylus.check "newRows 0 0 0 1 0 1" (newRows 0 0 0 1 0 1) (some 0)
+#eval Studylus.check "newRows 3 4 6 4 1 1" (newRows 3 4 6 4 1 1) (some 1)
+#eval Studylus.check "newRows 10 4 6 4 2 4" (newRows 10 4 6 4 2 4) (some 0)

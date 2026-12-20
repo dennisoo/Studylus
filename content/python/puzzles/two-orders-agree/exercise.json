@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/two-orders-agree",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Two orders, one compromise"
+    }
+  },
+  "examples": [
+    {
+      "expression": "truce('abc', 'cba')",
+      "expected": "'b'"
+    },
+    {
+      "expression": "truce('ab', 'ab')",
+      "expected": "''"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first",
+      "type": "str",
+      "example": "'abc'"
+    },
+    {
+      "name": "other",
+      "type": "str",
+      "example": "'cba'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A jointly worse candidate can win",
+      "code": "def truce(first, other):\n    places = {name: j for j, name in enumerate(other)}\n    before = len(other)\n    best = None\n    for i, name in enumerate(first):\n        j = places[name]\n        if i and 0 < j:\n            rank = (abs(i - j), i, name)\n            if best is None or rank < best:\n                best = rank\n        before = min(before, j)\n    return '' if best is None else best[2]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A jointly worse candidate can win.",
+            "why": "A small position gap does not help when both voters prefer another letter.",
+            "hints": [
+              "Try identical rankings.",
+              "Can any non-first choice qualify there?",
+              "Check the second positions of all candidates already seen in the first ranking."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def truce(first, other):\n    choices = []\n    for i, name in enumerate(first):\n        j = other.index(name)\n        if i and j and set(first[:i]).isdisjoint(other[:j]):\n            choices.append(name)\n    return min(choices, key=lambda x: abs(first.index(x) - other.index(x)), default='')\n",
+    "def truce(first, other):\n    n = len(first)\n    for gap in range(n):\n        for i in range(1, n):\n            name = first[i]\n            j = other.index(name)\n            if j and abs(i - j) == gap:\n                favored = first[:i]\n                if all(other.index(x) > j for x in favored):\n                    return name\n    return ''\n"
+  ]
+}

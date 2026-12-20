@@ -1,0 +1,57 @@
+{
+  "id": "javascript/kl-errors-json/04-require-positive",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/throw"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Errors, validation & JSON",
+      "title": "Throw explicit Error on invalid input"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dividePositive(10, 2)",
+      "expected": "5"
+    },
+    {
+      "expression": "dividePositive(9, 4)",
+      "expected": "2.25"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "number",
+      "example": "10"
+    },
+    {
+      "name": "b",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allowing b === 0 returns Infinity instead of throwing",
+      "code": "function dividePositive(a, b) {\n  if (b < 0) {\n    throw new Error(\"b must be positive\");\n  }\n  return a / b;\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function dividePositive(a, b) {\n  if (!(b > 0)) throw new Error(\"b must be positive\");\n  return a / b;\n}",
+    "function dividePositive(a, b) {\n  if (b <= 0) {\n    throw new RangeError(\"b must be positive\");\n  }\n  return a / b;\n}"
+  ]
+}

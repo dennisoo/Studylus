@@ -1,0 +1,2 @@
+def shift(stencil):
+    pass

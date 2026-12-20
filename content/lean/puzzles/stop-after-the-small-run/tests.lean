@@ -1,0 +1,5 @@
+#eval Studylus.check "pauseAtEnd 4 2 [(0,0),(1,0),(1,0),(1,0),(3,7)]" (pauseAtEnd 4 2 [(0,0),(1,0),(1,0),(1,0),(3,7)]) ((2, 0, true))
+#eval Studylus.check "pauseAtEnd 0 3 [(0,0),(2,1),(1,0),(1,0),(1,0)]" (pauseAtEnd 0 3 [(0,0),(2,1),(1,0),(1,0),(1,0)]) ((0, 0, true))
+#eval Studylus.check "pauseAtEnd 0 0 [(0,0),(2,3)]" (pauseAtEnd 0 0 [(0,0),(2,3)]) ((0,0,true))
+#eval Studylus.check "pauseAtEnd 2 0 [(0,0),(1,0),(4,0),(3,1),(1,0)]" (pauseAtEnd 2 0 [(0,0),(1,0),(4,0),(3,1),(1,0)]) ((0,0,false))
+#eval Studylus.check "pauseAtEnd 2 2 [(0,0),(1,0),(0,0),(1,0),(4,0),(3,3)]" (pauseAtEnd 2 2 [(0,0),(1,0),(0,0),(1,0),(4,0),(3,3)]) ((0,3,false))

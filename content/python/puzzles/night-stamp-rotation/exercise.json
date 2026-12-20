@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/night-stamp-rotation",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/tutorial/datastructures.html#more-on-lists"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Watch the stamp on a changing ring"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stamp_rotation_log('abc', '>-<')",
+      "expected": "'bca'"
+    },
+    {
+      "expression": "stamp_rotation_log('a', '-b>')",
+      "expected": "'.bb'"
+    },
+    {
+      "expression": "stamp_rotation_log('', '<a>')",
+      "expected": "'.aa'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "stamps",
+      "type": "str",
+      "example": "'abc'"
+    },
+    {
+      "name": "commands",
+      "type": "str",
+      "example": "'>-<'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stops at the last surviving stamp",
+      "code": "def stamp_rotation_log(stamps, commands):\n    ring = list(stamps)\n    current = 0\n    log = []\n    for event in commands:\n        if event == '-':\n            if ring:\n                ring.pop(current)\n                current = min(current, len(ring) - 1) if ring else 0\n        elif event in '<>':\n            if ring:\n                current = (current + (1 if event == '>' else -1)) % len(ring)\n        elif event not in ring:\n            ring.insert(current + 1, event)\n        log.append(ring[current] if ring else '.')\n    return ''.join(log)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Deleting the last stamp can select its predecessor.",
+            "why": "The clockwise successor wraps around to the first stamp.",
+            "hints": [
+              "Delete the last stamp in the current array order.",
+              "Which surviving stamp is clockwise from that position?",
+              "Wrap the pointer to the start when the deleted position was at the end."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stamp_rotation_log(stamps, commands):\n    from collections import deque\n\n    ring = deque(stamps)\n    log = []\n    for event in commands:\n        if event == '-':\n            if ring:\n                ring.popleft()\n        elif event in '<>':\n            ring.rotate(-1 if event == '>' else 1)\n        elif event not in ring:\n            ring.insert(min(1, len(ring)), event)\n        log.append(ring[0] if ring else '.')\n    return ''.join(log)\n",
+    "def stamp_rotation_log(stamps, commands):\n    following, previous = {}, {}\n    if stamps:\n        for first, second in zip(stamps, stamps[1:] + stamps[:1]):\n            following[first] = second\n            previous[second] = first\n    pointer = stamps[:1]\n    result = []\n    for event in commands:\n        if event == '-':\n            if pointer:\n                successor = following.pop(pointer)\n                predecessor = previous.pop(pointer)\n                if successor != pointer:\n                    following[predecessor] = successor\n                    previous[successor] = predecessor\n                    pointer = successor\n                else:\n                    pointer = ''\n        elif event in '<>':\n            if pointer:\n                pointer = (following if event == '>' else previous)[pointer]\n        elif event not in following:\n            if not pointer:\n                following[event] = previous[event] = event\n                pointer = event\n            else:\n                successor = following[pointer]\n                following[pointer] = event\n                previous[event] = pointer\n                following[event] = successor\n                previous[successor] = event\n        result.append(pointer or '.')\n    return ''.join(result)\n"
+  ]
+}

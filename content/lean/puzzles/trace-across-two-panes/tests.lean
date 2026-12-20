@@ -1,0 +1,5 @@
+#eval Studylus.check "pastePanes [[some 0,none],[]] [[none,some 2],[some 7]]" (pastePanes [[some 0,none],[]] [[none,some 2],[some 7]]) (Sum.inr [[some 0, some 2], [some 7]])
+#eval Studylus.check "pastePanes [[some 3],[some 2]] [[some 8],[some 9]]" (pastePanes [[some 3],[some 2]] [[some 8],[some 9]]) (Sum.inl (0, 0))
+#eval Studylus.check "pastePanes [] []" (pastePanes [] []) (Sum.inr [])
+#eval Studylus.check "pastePanes [[],[some 5]] [[none,some 2]]" (pastePanes [[],[some 5]] [[none,some 2]]) (Sum.inr [[none,some 2],[some 5]])
+#eval Studylus.check "pastePanes [[some 0,some 2],[some 1]] [[some 0,some 3],[some 8]]" (pastePanes [[some 0,some 2],[some 1]] [[some 0,some 3],[some 8]]) (Sum.inl (0,1))

@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/page-turn-warnings",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Missing spaces after punctuation"
+    }
+  },
+  "examples": [
+    {
+      "expression": "punctuation_warnings('a!?b')",
+      "expected": "[2]"
+    },
+    {
+      "expression": "punctuation_warnings('a! b?')",
+      "expected": "[]"
+    },
+    {
+      "expression": "punctuation_warnings('1.2!a')",
+      "expected": "[3]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'a!?b'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats decimals as sentence ends",
+      "code": "def punctuation_warnings(text):\n    return [i for i in range(len(text) - 1)\n            if text[i] in '.!?' and text[i + 1] not in ' .!?']\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A decimal point between digits can be incorrectly flagged.",
+            "why": "The final punctuation test needs the decimal exception.",
+            "hints": [
+              "Try a period surrounded by two digits.",
+              "Does that single period end a sentence in this task?",
+              "Handle an isolated period with adjacent digits as a decimal point before reporting it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def punctuation_warnings(text):\n    import re\n\n    result = []\n    for run in re.finditer(r'[.!?]+', text):\n        left, right = run.span()\n        if right == len(text) or text[right] == ' ':\n            continue\n        if run[0] == '.' and left and text[left - 1] in '0123456789':\n            if text[right] in '0123456789':\n                continue\n        result.append(right - 1)\n    return result\n",
+    "def punctuation_warnings(text):\n    from itertools import groupby\n\n    offset = 0\n    result = []\n    for punctuation, group in groupby(text, key=lambda ch: ch in '.!?'):\n        length = len(list(group))\n        end = offset + length\n        if punctuation and end < len(text) and text[end] != ' ':\n            decimal = (length == 1 and text[offset] == '.' and offset > 0\n                       and text[offset - 1] in '0123456789'\n                       and text[end] in '0123456789')\n            if not decimal:\n                result.append(end - 1)\n        offset = end\n    return result\n"
+  ]
+}

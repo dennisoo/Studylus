@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/skipping-a-batch-seam",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Skipping a batch seam"
+    }
+  },
+  "examples": [
+    {
+      "expression": "joinBatchRows [[9],[1,9,2],[7,2],[3]]",
+      "expected": "[9, 9, 2, 2, 3]"
+    },
+    {
+      "expression": "joinBatchRows [[4],[],[9,4]]",
+      "expected": "[4, 9, 4]"
+    },
+    {
+      "expression": "joinBatchRows [[1],[9,1],[9,1]]",
+      "expected": "[1, 1, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops a first item even without a valid matching seam",
+      "code": "def joinBatchRows (rows : List (List Nat)) : List Nat :=\n  let rec append (remaining : List (List Nat)) (earlier : Option Nat) : List Nat :=\n    match remaining with\n    | [] => []\n    | row :: tail =>\n      let part := match row, earlier with\n        | _ :: b :: rest, some n => if b == n then b :: rest else row\n        | _, _ => row.drop 1\n      part ++ append tail row.getLast?\n  append rows none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Drops a first item even without a valid matching seam.",
+            "why": "The fallback drops the first item without first finding a second item and a matching predecessor.",
+            "hints": [
+              "Try a row with one item after a long row.",
+              "What needs to exist before the first item can be dropped?",
+              "Leave the row intact if there is no second item or no usable predecessor."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def joinBatchRows (rows : List (List Nat)) : List Nat :=\n  (rows.zip ([] :: rows)).flatMap fun (row, prior) =>\n    match row[1]?, prior.getLast? with\n    | some a, some b => if a == b then row.drop 1 else row\n    | _, _ => row\n",
+    "def joinBatchRows (rows : List (List Nat)) : List Nat :=\n  let (_, _, excluded) := rows.foldl (fun (offset, marker, excluded) row =>\n    let drop := match marker, row[1]? with\n      | some a, some b => a == b\n      | _, _ => false\n    (offset + row.length, row.getLast?, if drop then offset :: excluded else excluded))\n    ((0, none, []) : Nat × Option Nat × List Nat)\n  (rows.flatten.zipIdx).filterMap fun (n, index) =>\n    if excluded.contains index then none else some n\n"
+  ]
+}

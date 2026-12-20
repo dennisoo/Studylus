@@ -1,0 +1,1 @@
+`roundedCharges(charges, unit)` receives integer charges from 0 through 1,000,000 and an integer unit from 1 through 1,000. Round each charge to a multiple of unit: the first charge rounds up, the second rounds down, and continue alternating. A charge already on a multiple stays unchanged. Return the total after rounding. There are at most 10,000 charges.

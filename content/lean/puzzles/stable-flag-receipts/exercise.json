@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/stable-flag-receipts",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Stable flag receipts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "flagReceipts [(\"x\",true),(\"y\",true)]",
+      "expected": "[\"x\", \"y\"]"
+    },
+    {
+      "expression": "flagReceipts [(\"a\",true),(\"b\",true),(\"a\",false),(\"c\",true)]",
+      "expected": "[\"a\", \"b\", \"a\", \"c\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only the immediately preceding event is remembered.",
+      "code": "def flagReceipts (events : List (String × Bool)) : List String :=\n  let (receipts, _) := events.foldl (fun (s : List String × Option (String × Bool)) e =>\n    let (out, previous) := s\n    let old := match previous with\n      | some (name, value) => name == e.1 && value\n      | none => false\n    (if old == e.2 then out else e.1 :: out, some e)) ([], none)\n  receipts.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A setting is compared with the preceding event, even when the flag was last set earlier.",
+            "why": "An event for another name does not erase the old value of this flag.",
+            "hints": [
+              "Try switching A on, then B on, then A off.",
+              "Which earlier event supplies the old setting of A?",
+              "Remember settings separately for different names."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def flagReceipts (events : List (String × Bool)) : List String :=\n  events.zipIdx.filterMap (fun entry =>\n    let ((name, value), index) := entry\n    let previous := (events.take index).reverse.find? (fun p => p.1 == name)\n    if (previous.map Prod.snd).getD false == value then none else some name)\n",
+    "def flagReceipts (events : List (String × Bool)) : List String :=\n  let rec emit : (String -> Bool) -> List (String × Bool) -> List String\n    | _, [] => []\n    | state, (name, value) :: rest =>\n      let tail := emit (fun k => if k == name then value else state k) rest\n      if state name != value then name :: tail else tail\n  emit (fun _ => false) events\n"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "intermediate/dynamic-programming-javascript/05-fix-count-paths",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Fix the path counter"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countPaths([[0, 1, 0], [0, 0, 0]])",
+      "expected": "1"
+    },
+    {
+      "expression": "countPaths([[0, 0, 0], [0, 1, 0], [0, 0, 0]])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "number[][]",
+      "example": "[[0, 1, 0], [0, 0, 0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores blocked squares at the edge",
+      "code": "function countPaths(grid) {\n  const rows = grid.length;\n  const columns = grid[0].length;\n  const table = Array.from({ length: rows }, () => new Array(columns).fill(1));\n  for (let row = 1; row < rows; row++) {\n    for (let column = 1; column < columns; column++) {\n      if (grid[row][column] === 1) {\n        table[row][column] = 0;\n      } else {\n        table[row][column] = table[row - 1][column] + table[row][column - 1];\n      }\n    }\n  }\n  return table[rows - 1][columns - 1];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This gives every square in the first row and the first column one path, even if a square on the way is blocked.",
+            "why": "Along the edge there is only one way. A blocked square closes it for everything behind it.",
+            "hints": [
+              "Compare row 0 of the grid with row 0 of the table. Which cells are wrong?",
+              "How many paths lead to a square on the top edge if the one before it is blocked?",
+              "Start with 0 everywhere and 1 at the start. Then go through all rows and columns, and only add neighbors that exist."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Walks through blocked squares",
+      "code": "function countPaths(grid) {\n  const rows = grid.length;\n  const columns = grid[0].length;\n  const table = Array.from({ length: rows }, () => new Array(columns).fill(1));\n  for (let row = 1; row < rows; row++) {\n    for (let column = 1; column < columns; column++) {\n      table[row][column] = table[row - 1][column] + table[row][column - 1];\n    }\n  }\n  return table[rows - 1][columns - 1];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This never looks at the squares of the grid, so blocked squares are counted like free ones.",
+            "why": "No path leads to a blocked square. Its cell has to be 0, so that nothing is added behind it.",
+            "hints": [
+              "What does your function return if the goal is blocked?",
+              "How many paths lead to a blocked square?",
+              "Check the grid before you fill a cell."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function countPaths(grid) {\n  const paths = new Array(grid[0].length).fill(0);\n  paths[0] = 1;\n  for (const squares of grid) {\n    for (const [column, square] of squares.entries()) {\n      if (square === 1) {\n        paths[column] = 0;\n      } else if (column > 0) {\n        paths[column] += paths[column - 1];\n      }\n    }\n  }\n  return paths.at(-1);\n}\n",
+    "function countPaths(grid) {\n  const memo = new Map([[\"0,0\", 1]]);\n\n  function paths(row, column) {\n    if (row < 0 || column < 0 || grid[row][column] === 1) {\n      return 0;\n    }\n    const key = `${row},${column}`;\n    if (!memo.has(key)) {\n      memo.set(key, paths(row - 1, column) + paths(row, column - 1));\n    }\n    return memo.get(key);\n  }\n\n  return paths(grid.length - 1, grid[0].length - 1);\n}\n"
+  ]
+}

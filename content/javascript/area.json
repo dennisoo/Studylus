@@ -1,0 +1,92 @@
+{
+  "id": "javascript",
+  "language": "javascript",
+  "order": 2,
+  "names": {
+    "en": "JavaScript"
+  },
+  "i18n": {
+    "en": {
+      "summary": "ES2023 syntax transitions, arrays & objects, coding puzzles, and spaced-repetition flashcards."
+    }
+  },
+  "paths": {
+    "learn-syntax": [
+      "syntax-basics",
+      "syntax-control-flow",
+      "syntax-functions",
+      "syntax-collections",
+      "syntax-pitfalls",
+      "intermediate/hashmaps-javascript",
+      "intermediate/stacks-queues-javascript"
+    ],
+    "keep-learning": [
+      "kl-arrays-iterables",
+      "kl-objects-maps-sets",
+      "kl-errors-json",
+      "intermediate/trees-javascript",
+      "intermediate/sorting-searching-javascript",
+      "intermediate/graphs-javascript",
+      "intermediate/strategies-javascript",
+      "intermediate/dynamic-programming-javascript"
+    ]
+  },
+  "topicPillars": [
+    {
+      "id": "stdlib",
+      "i18n": {
+        "en": {
+          "title": "Built-in APIs & collections",
+          "summary": "Transform arrays cleanly and model keyed or unique data with objects, Map, and Set."
+        }
+      }
+    },
+    {
+      "id": "patterns",
+      "i18n": {
+        "en": {
+          "title": "Data & defensive JavaScript",
+          "summary": "Handle runtime errors, validate inputs, and serialize structured data safely with JSON."
+        }
+      }
+    },
+    {
+      "id": "structures",
+      "i18n": {
+        "en": {
+          "title": "Data structures & algorithms",
+          "summary": "Organize data that branches or forms a network, sort it, find values and paths, and reuse results."
+        }
+      }
+    }
+  ],
+  "cardDecks": [
+    {
+      "id": "basics",
+      "i18n": {
+        "en": {
+          "title": "Basics",
+          "summary": "Strict comparisons, loops, functions, arrays, and plain objects."
+        }
+      }
+    },
+    {
+      "id": "idioms",
+      "i18n": {
+        "en": {
+          "title": "Language quirks",
+          "summary": "Destructuring, spread, rest parameters, numeric sort comparators, and array methods."
+        }
+      }
+    },
+    {
+      "id": "classics",
+      "i18n": {
+        "en": {
+          "title": "Small classics",
+          "summary": "Short algorithmic drills: manual reversal, deduplication, frequency maps, and two-sum."
+        }
+      }
+    }
+  ]
+}

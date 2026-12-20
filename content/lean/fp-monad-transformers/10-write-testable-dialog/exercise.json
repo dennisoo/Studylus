@@ -1,0 +1,126 @@
+{
+  "id": "lean/fp-monad-transformers/10-write-testable-dialog",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Lifting-Monads/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Combining monads",
+      "title": "A dialog that can be tested"
+    }
+  },
+  "examples": [
+    {
+      "expression": "play Console.ask [\"x\", \"y\"] []",
+      "expected": "(some \"x\", { input := [\"y\"], output := [] })"
+    },
+    {
+      "expression": "play (askNumber 2) [\"a\", \"b\", \"5\"] []",
+      "expected": "(none, { input := [\"5\"], output := [\"a is not a number\", \"b is not a number\"] })"
+    },
+    {
+      "expression": "rounds 2 [\"4\", \"8\"]",
+      "expected": "(12, [\"total 4\", \"total 12\"])"
+    },
+    {
+      "expression": "rounds 3 [\"x\", \"6\"]",
+      "expected": "(6, [\"x is not a number\", \"total 6\", \"skipped\", \"skipped\"])"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "ask does not remove the line",
+      "code": "class Console (m : Type -> Type) where\n  say : String -> m Unit\n  ask : m (Option String)\n\nstructure Script where\n  input : List String\n  output : List String\n  deriving Repr, BEq\n\ninstance : Console (StateM Script) where\n  say text := modify (fun s => { s with output := s.output ++ [text] })\n  ask := do\n    let s <- get\n    match s.input with\n    | [] => pure none\n    | line :: _ =>\n      pure (some line)\n\ninstance {σ : Type} {m : Type -> Type} [Monad m] [Console m] : Console (StateT σ m) where\n  say text := liftM (Console.say text : m Unit)\n  ask := liftM (Console.ask : m (Option String))\n\ndef askNumber {m : Type -> Type} [Monad m] [Console m] : Nat -> m (Option Nat)\n  | 0 => pure none\n  | tries + 1 => do\n    let some line <- Console.ask | pure none\n    match line.toNat? with\n    | some n => pure (some n)\n    | none => do\n      Console.say s!\"{line} is not a number\"\n      askNumber tries\n\ndef addRounds {m : Type -> Type} [Monad m] [Console m] [MonadStateOf Nat m] : Nat -> m Unit\n  | 0 => pure ()\n  | rounds + 1 => do\n    match (<- askNumber 2) with\n    | some n => do\n      modify (fun total => total + n)\n      Console.say s!\"total {<- get}\"\n    | none => Console.say \"skipped\"\n    addRounds rounds\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "`ask` gives the first line but leaves it in the input, so the next `ask` gets the same line again.",
+            "why": "A person types every line once. The state has to say what is still to come.",
+            "hints": [
+              "What is left in `input` after `play Console.ask [\"x\", \"y\"] []`?",
+              "Which part of the list does the next `ask` need?",
+              "Set the state to the script with `rest` as its input, then give the line."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "New output goes to the front",
+      "code": "class Console (m : Type -> Type) where\n  say : String -> m Unit\n  ask : m (Option String)\n\nstructure Script where\n  input : List String\n  output : List String\n  deriving Repr, BEq\n\ninstance : Console (StateM Script) where\n  say text := modify (fun s => { s with output := text :: s.output })\n  ask := do\n    let s <- get\n    match s.input with\n    | [] => pure none\n    | line :: rest =>\n      set { s with input := rest }\n      pure (some line)\n\ninstance {σ : Type} {m : Type -> Type} [Monad m] [Console m] : Console (StateT σ m) where\n  say text := liftM (Console.say text : m Unit)\n  ask := liftM (Console.ask : m (Option String))\n\ndef askNumber {m : Type -> Type} [Monad m] [Console m] : Nat -> m (Option Nat)\n  | 0 => pure none\n  | tries + 1 => do\n    let some line <- Console.ask | pure none\n    match line.toNat? with\n    | some n => pure (some n)\n    | none => do\n      Console.say s!\"{line} is not a number\"\n      askNumber tries\n\ndef addRounds {m : Type -> Type} [Monad m] [Console m] [MonadStateOf Nat m] : Nat -> m Unit\n  | 0 => pure ()\n  | rounds + 1 => do\n    match (<- askNumber 2) with\n    | some n => do\n      modify (fun total => total + n)\n      Console.say s!\"total {<- get}\"\n    | none => Console.say \"skipped\"\n    addRounds rounds\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "The newest line is put at the front, so the output is in the wrong order.",
+            "why": "The task wants the lines in the order in which they were shown.",
+            "hints": [
+              "What is the output of `play (Console.say \"c\") [] [\"a\", \"b\"]`?",
+              "At which end of the list is the newest line?",
+              "Use `s.output ++ [text]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The total is said before it changes",
+      "code": "class Console (m : Type -> Type) where\n  say : String -> m Unit\n  ask : m (Option String)\n\nstructure Script where\n  input : List String\n  output : List String\n  deriving Repr, BEq\n\ninstance : Console (StateM Script) where\n  say text := modify (fun s => { s with output := s.output ++ [text] })\n  ask := do\n    let s <- get\n    match s.input with\n    | [] => pure none\n    | line :: rest =>\n      set { s with input := rest }\n      pure (some line)\n\ninstance {σ : Type} {m : Type -> Type} [Monad m] [Console m] : Console (StateT σ m) where\n  say text := liftM (Console.say text : m Unit)\n  ask := liftM (Console.ask : m (Option String))\n\ndef askNumber {m : Type -> Type} [Monad m] [Console m] : Nat -> m (Option Nat)\n  | 0 => pure none\n  | tries + 1 => do\n    let some line <- Console.ask | pure none\n    match line.toNat? with\n    | some n => pure (some n)\n    | none => do\n      Console.say s!\"{line} is not a number\"\n      askNumber tries\n\ndef addRounds {m : Type -> Type} [Monad m] [Console m] [MonadStateOf Nat m] : Nat -> m Unit\n  | 0 => pure ()\n  | rounds + 1 => do\n    match (<- askNumber 2) with\n    | some n => do\n      Console.say s!\"total {<- get}\"\n      modify (fun total => total + n)\n    | none => Console.say \"skipped\"\n    addRounds rounds\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "The line shows the total from before this round.",
+            "why": "In a `do` block the lines run from top to bottom. `get` gives the state as it is at that moment.",
+            "hints": [
+              "What does `rounds 2 [\"4\", \"8\"]` show in the first round?",
+              "Which line runs first, `modify` or `say`?",
+              "Change the total first, then say it."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Wrong lines are dropped without an answer",
+      "code": "class Console (m : Type -> Type) where\n  say : String -> m Unit\n  ask : m (Option String)\n\nstructure Script where\n  input : List String\n  output : List String\n  deriving Repr, BEq\n\ninstance : Console (StateM Script) where\n  say text := modify (fun s => { s with output := s.output ++ [text] })\n  ask := do\n    let s <- get\n    match s.input with\n    | [] => pure none\n    | line :: rest =>\n      set { s with input := rest }\n      pure (some line)\n\ninstance {σ : Type} {m : Type -> Type} [Monad m] [Console m] : Console (StateT σ m) where\n  say text := liftM (Console.say text : m Unit)\n  ask := liftM (Console.ask : m (Option String))\n\ndef askNumber {m : Type -> Type} [Monad m] [Console m] : Nat -> m (Option Nat)\n  | 0 => pure none\n  | tries + 1 => do\n    let some line <- Console.ask | pure none\n    match line.toNat? with\n    | some n => pure (some n)\n    | none => askNumber tries\n\ndef addRounds {m : Type -> Type} [Monad m] [Console m] [MonadStateOf Nat m] : Nat -> m Unit\n  | 0 => pure ()\n  | rounds + 1 => do\n    match (<- askNumber 2) with\n    | some n => do\n      modify (fun total => total + n)\n      Console.say s!\"total {<- get}\"\n    | none => Console.say \"skipped\"\n    addRounds rounds\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 30,
+        "i18n": {
+          "en": {
+            "what": "After a wrong line, the program asks again without saying anything.",
+            "why": "The person has to know why the question comes again. The task wants a line such as `\"abc is not a number\"`.",
+            "hints": [
+              "What is the output of `play (askNumber 3) [\"a\", \"b\", \"5\"] []`?",
+              "What should happen between a wrong line and the next try?",
+              "Call `Console.say` with the line and then `askNumber tries`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "class Console (m : Type -> Type) where\n  say : String -> m Unit\n  ask : m (Option String)\n\nstructure Script where\n  input : List String\n  output : List String\n  deriving Repr, BEq\n\ninstance : Console (StateM Script) where\n  say text := modify (fun s => { s with output := s.output ++ [text] })\n  ask := modifyGet (fun s =>\n    match s.input with\n    | [] => (none, s)\n    | line :: rest => (some line, { s with input := rest }))\n\ninstance {σ : Type} {m : Type -> Type} [Monad m] [Console m] : Console (StateT σ m) where\n  say text := liftM (Console.say text : m Unit)\n  ask := liftM (Console.ask : m (Option String))\n\ndef askNumber {m : Type -> Type} [Monad m] [Console m] : Nat -> m (Option Nat)\n  | 0 => pure none\n  | tries + 1 => do\n    let some line <- Console.ask | pure none\n    match line.toNat? with\n    | some n => pure (some n)\n    | none => do\n      Console.say s!\"{line} is not a number\"\n      askNumber tries\n\ndef addRounds {m : Type -> Type} [Monad m] [Console m] [MonadStateOf Nat m] : Nat -> m Unit\n  | 0 => pure ()\n  | rounds + 1 => do\n    match (<- askNumber 2) with\n    | some n => do\n      modify (fun total => total + n)\n      Console.say s!\"total {<- get}\"\n    | none => Console.say \"skipped\"\n    addRounds rounds\n",
+    "class Console (m : Type -> Type) where\n  say : String -> m Unit\n  ask : m (Option String)\n\nstructure Script where\n  input : List String\n  output : List String\n  deriving Repr, BEq\n\ninstance : Console (StateM Script) where\n  say text := modify (fun s => { s with output := s.output ++ [text] })\n  ask := do\n    let s <- get\n    match s.input with\n    | [] => pure none\n    | line :: rest =>\n      set { s with input := rest }\n      pure (some line)\n\ninstance {σ : Type} {m : Type -> Type} [Monad m] [Console m] : Console (StateT σ m) where\n  say text := liftM (Console.say text : m Unit)\n  ask := liftM (Console.ask : m (Option String))\n\ndef askNumber {m : Type -> Type} [Monad m] [Console m] : Nat -> m (Option Nat)\n  | 0 => pure none\n  | tries + 1 => do\n    match (<- Console.ask) with\n    | none => return none\n    | some line =>\n      if let some n := line.toNat? then return some n\n      Console.say (line ++ \" is not a number\")\n      askNumber tries\n\ndef addRounds {m : Type -> Type} [Monad m] [Console m] [MonadStateOf Nat m] : Nat -> m Unit\n  | 0 => pure ()\n  | rounds + 1 => do\n    match (<- askNumber 2) with\n    | some n => do\n      let total := (<- get) + n\n      set total\n      Console.say s!\"total {total}\"\n    | none => Console.say \"skipped\"\n    addRounds rounds\n"
+  ]
+}

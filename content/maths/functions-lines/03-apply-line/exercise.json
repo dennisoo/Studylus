@@ -1,0 +1,98 @@
+{
+  "id": "maths/functions-lines/03-apply-line",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://openstax.org/books/college-algebra-2e/pages/4-1-linear-functions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions and straight lines",
+      "title": "Apply a line"
+    }
+  },
+  "examples": [
+    {
+      "expression": "apply_line(2, 1, [0, 1, 2])",
+      "expected": "[1, 3, 5]"
+    },
+    {
+      "expression": "apply_line(-3, 4, [-1, 0, 2])",
+      "expected": "[7, 4, -2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "slope",
+      "type": "float",
+      "example": "2"
+    },
+    {
+      "name": "intercept",
+      "type": "float",
+      "example": "1"
+    },
+    {
+      "name": "xs",
+      "type": "list[float]",
+      "example": "[0, 1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds the intercept before multiplying",
+      "code": "def apply_line(slope, intercept, xs):\n    return [slope * (x + intercept) for x in xs]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The intercept is added inside the brackets, so it is multiplied by the slope too.",
+            "why": "The intercept is the value at $x = 0$. It is added once, after $\\text{slope} \\cdot x$.",
+            "hints": [
+              "Try `apply_line(2, 1, [0])` by hand. What should the value at 0 be?",
+              "Where do the brackets put the `+ intercept`?",
+              "Write `slope * x + intercept`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Subtracts the intercept",
+      "code": "def apply_line(slope, intercept, xs):\n    return [slope * x - intercept for x in xs]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The intercept is subtracted.",
+            "why": "A positive intercept moves the line up. $y = \\text{slope} \\cdot x + \\text{intercept}$ adds it.",
+            "hints": [
+              "Compare with the value at `x = 0`.",
+              "Which sign does the formula have?",
+              "Use `+ intercept`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def apply_line(slope, intercept, xs):\n    ys = []\n    for x in xs:\n        ys.append(slope * x + intercept)\n    return ys\n",
+    "def apply_line(slope, intercept, xs):\n    return list(map(lambda x: slope * x + intercept, xs))\n"
+  ]
+}

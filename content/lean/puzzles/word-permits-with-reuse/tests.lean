@@ -1,0 +1,6 @@
+#eval Studylus.check "permitWords [\"abacus\", \"abacus\", \"|\", \"abacus\"] [\"a\", \"ab\"]" (permitWords ["abacus", "abacus", "|", "abacus"] ["a", "ab"]) (["bacus", "acus", "|", "bacus"])
+#eval Studylus.check "permitWords [\"a\", \"a\", \"a\"] [\"a\", \"a\"]" (permitWords ["a", "a", "a"] ["a", "a"]) (["", "", "a"])
+#eval Studylus.check "permitWords [] [\"a\"]" (permitWords [] ["a"]) ([])
+#eval Studylus.check "permitWords [\"ab\", \"abc\", \"ab\"] [\"abc\", \"a\"]" (permitWords ["ab", "abc", "ab"] ["abc", "a"]) (["b", "", "ab"])
+#eval Studylus.check "permitWords [\"\", \"x\"] [\"\", \"x\"]" (permitWords ["", "x"] ["", "x"]) (["", ""])
+#eval Studylus.check "permitWords [\"|\", \"|\", \"abc\"] [\"ab\"]" (permitWords ["|", "|", "abc"] ["ab"]) (["|", "|", "c"])

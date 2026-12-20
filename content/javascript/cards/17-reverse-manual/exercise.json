@@ -1,0 +1,64 @@
+{
+  "id": "javascript/cards/17-reverse-manual",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "constraints": {
+    "forbiddenMethods": [
+      "reverse",
+      "toReversed"
+    ]
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Reverse an array manually"
+    }
+  },
+  "examples": [
+    {
+      "expression": "reverseArray([1, 2, 3])",
+      "expected": "[3, 2, 1]"
+    },
+    {
+      "expression": "reverseArray([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "number[]",
+      "example": "[1, 2, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using forbidden .reverse() method",
+      "code": "function reverseArray(items) {\n  return [...items].reverse();\n}",
+      "rule": "forbidden-shortcut"
+    },
+    {
+      "label": "Using forbidden .toReversed() method",
+      "code": "function reverseArray(items) {\n  return items.toReversed();\n}",
+      "rule": "forbidden-shortcut"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function reverseArray(items) {\n  const out = [];\n  for (const item of items) {\n    out.unshift(item);\n  }\n  return out;\n}",
+    "function reverseArray(items) {\n  const out = [...items];\n  let left = 0;\n  let right = out.length - 1;\n  while (left < right) {\n    const tmp = out[left];\n    out[left] = out[right];\n    out[right] = tmp;\n    left += 1;\n    right -= 1;\n  }\n  return out;\n}"
+  ]
+}

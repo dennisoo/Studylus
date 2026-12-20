@@ -1,0 +1,6 @@
+#eval Studylus.check "unequalLedges [[some 1,some 8],[some 4,none]] [[some 1,some 9],[some 6,none]] [0] 2" (unequalLedges [[some 1,some 8],[some 4,none]] [[some 1,some 9],[some 6,none]] [0] 2) (some (0, some 1, some 1))
+#eval Studylus.check "unequalLedges [[none,some 3]] [] [] 2" (unequalLedges [[none,some 3]] [] [] 2) (some (1, some 0, none))
+#eval Studylus.check "unequalLedges [] [] [] 0" (unequalLedges [] [] [] 0) (none)
+#eval Studylus.check "unequalLedges [[none],[some 4]] [[some 4]] [] 1" (unequalLedges [[none],[some 4]] [[some 4]] [] 1) (none)
+#eval Studylus.check "unequalLedges [[some 1,some 8]] [[some 1,some 7]] [] 2" (unequalLedges [[some 1,some 8]] [[some 1,some 7]] [] 2) (some (1,some 0,some 0))
+#eval Studylus.check "unequalLedges [[some 1]] [[some 3]] [0] 1" (unequalLedges [[some 1]] [[some 3]] [0] 1) (none)

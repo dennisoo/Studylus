@@ -1,0 +1,144 @@
+{
+  "id": "lean/fp-monads/10c-write-price-rules",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/#ReaderT"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "Price rules from shop settings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(discounted 999).run shopB",
+      "expected": "750"
+    },
+    {
+      "expression": "(label 1205).run shopA",
+      "expected": "\"12.05 EUR\""
+    },
+    {
+      "expression": "(receiptLine \"Ticket\" 1000).run shopA",
+      "expected": "\"Ticket: 9.00 EUR\""
+    },
+    {
+      "expression": "(twoPrices 1000 50).run shopA",
+      "expected": "(900, 500, 900)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The rounding rule is ignored",
+      "code": "structure Reader (ρ α : Type) where\n  run : ρ -> α\n\ninstance {ρ : Type} : Monad (Reader ρ) where\n  pure x := Reader.mk (fun _ => x)\n  bind m f := Reader.mk (fun r => (f (m.run r)).run r)\n\ndef Reader.read {ρ : Type} : Reader ρ ρ := Reader.mk (fun r => r)\n\nstructure Shop where\n  currency : String\n  discount : Nat\n  roundUp : Bool\n\ndef discounted (price : Nat) : Reader Shop Nat := do\n  let shop <- Reader.read\n  let cut := price * (100 - shop.discount)\n  pure (cut / 100)\n\ndef label (price : Nat) : Reader Shop String := do\n  let shop <- Reader.read\n  let cents := price % 100\n  let pad := if cents < 10 then \"0\" else \"\"\n  pure s!\"{price / 100}.{pad}{cents} {shop.currency}\"\n\ndef receiptLine (name : String) (price : Nat) : Reader Shop String := do\n  let shown <- label (<- discounted price)\n  pure s!\"{name}: {shown}\"\n\ndef total : List Nat -> Reader Shop Nat\n  | [] => pure 0\n  | p :: rest => do\n    let first <- discounted p\n    let others <- total rest\n    pure (first + others)\n\ndef withDiscount {α : Type} (percent : Nat) (part : Reader Shop α) : Reader Shop α :=\n  Reader.mk (fun shop => part.run { shop with discount := percent })\n\ndef twoPrices (price sale : Nat) : Reader Shop (Nat × Nat × Nat) := do\n  let normal <- discounted price\n  let cheap <- withDiscount sale (discounted price)\n  let again <- discounted price\n  pure (normal, cheap, again)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "The price is always rounded down, also when `roundUp` is `true`.",
+            "why": "The setting `roundUp` is part of the shop. A function that depends on the settings has to read all of the ones it needs. For `999` cents with a discount of `25`, the exact price is `749.25`, and rounding up gives `750`.",
+            "hints": [
+              "What is `(discounted 999).run shopB`? Is the answer what the rounding rule says?",
+              "Which field of `shop` do you never read?",
+              "If `shop.roundUp` is true, add `99` to `cut` before you divide."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The price is computed as price minus the discount",
+      "code": "structure Reader (ρ α : Type) where\n  run : ρ -> α\n\ninstance {ρ : Type} : Monad (Reader ρ) where\n  pure x := Reader.mk (fun _ => x)\n  bind m f := Reader.mk (fun r => (f (m.run r)).run r)\n\ndef Reader.read {ρ : Type} : Reader ρ ρ := Reader.mk (fun r => r)\n\nstructure Shop where\n  currency : String\n  discount : Nat\n  roundUp : Bool\n\ndef discounted (price : Nat) : Reader Shop Nat := do\n  let shop <- Reader.read\n  let cut := price * (100 - shop.discount)\n  pure (price - price * shop.discount / 100)\n\ndef label (price : Nat) : Reader Shop String := do\n  let shop <- Reader.read\n  let cents := price % 100\n  let pad := if cents < 10 then \"0\" else \"\"\n  pure s!\"{price / 100}.{pad}{cents} {shop.currency}\"\n\ndef receiptLine (name : String) (price : Nat) : Reader Shop String := do\n  let shown <- label (<- discounted price)\n  pure s!\"{name}: {shown}\"\n\ndef total : List Nat -> Reader Shop Nat\n  | [] => pure 0\n  | p :: rest => do\n    let first <- discounted p\n    let others <- total rest\n    pure (first + others)\n\ndef withDiscount {α : Type} (percent : Nat) (part : Reader Shop α) : Reader Shop α :=\n  Reader.mk (fun shop => part.run { shop with discount := percent })\n\ndef twoPrices (price sale : Nat) : Reader Shop (Nat × Nat × Nat) := do\n  let normal <- discounted price\n  let cheap <- withDiscount sale (discounted price)\n  let again <- discounted price\n  pure (normal, cheap, again)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "The discount is cut off with a division that rounds down, and then it is subtracted. This rounds the price in the wrong direction, and the setting `roundUp` is not read.",
+            "why": "If the discount amount is rounded down, the price after it is rounded up. The rule asks for the price itself to be rounded, down or up, as `roundUp` says.",
+            "hints": [
+              "What is `(discounted 999).run shopA`? It should be `899`.",
+              "Which number do you round in your code: the price or the discount?",
+              "Compute `price * (100 - shop.discount)` first, then divide by `100`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The cents are not padded",
+      "code": "structure Reader (ρ α : Type) where\n  run : ρ -> α\n\ninstance {ρ : Type} : Monad (Reader ρ) where\n  pure x := Reader.mk (fun _ => x)\n  bind m f := Reader.mk (fun r => (f (m.run r)).run r)\n\ndef Reader.read {ρ : Type} : Reader ρ ρ := Reader.mk (fun r => r)\n\nstructure Shop where\n  currency : String\n  discount : Nat\n  roundUp : Bool\n\ndef discounted (price : Nat) : Reader Shop Nat := do\n  let shop <- Reader.read\n  let cut := price * (100 - shop.discount)\n  pure (if shop.roundUp then (cut + 99) / 100 else cut / 100)\n\ndef label (price : Nat) : Reader Shop String := do\n  let shop <- Reader.read\n  let cents := price % 100\n  let pad := \"\"\n  pure s!\"{price / 100}.{pad}{cents} {shop.currency}\"\n\ndef receiptLine (name : String) (price : Nat) : Reader Shop String := do\n  let shown <- label (<- discounted price)\n  pure s!\"{name}: {shown}\"\n\ndef total : List Nat -> Reader Shop Nat\n  | [] => pure 0\n  | p :: rest => do\n    let first <- discounted p\n    let others <- total rest\n    pure (first + others)\n\ndef withDiscount {α : Type} (percent : Nat) (part : Reader Shop α) : Reader Shop α :=\n  Reader.mk (fun shop => part.run { shop with discount := percent })\n\ndef twoPrices (price sale : Nat) : Reader Shop (Nat × Nat × Nat) := do\n  let normal <- discounted price\n  let cheap <- withDiscount sale (discounted price)\n  let again <- discounted price\n  pure (normal, cheap, again)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 23,
+        "i18n": {
+          "en": {
+            "what": "`1205` cents give `\"12.5 EUR\"`, but the cents are always **two** digits.",
+            "why": "`5` as text is `\"5\"`. The text for 5 cents has to be `\"05\"`, so a zero has to be put in front when the cents are less than `10`.",
+            "hints": [
+              "What is `(label 1205).run shopA`?",
+              "What is `toString 5`? How many digits does the task want?",
+              "If `cents < 10`, put `\"0\"` before the cents."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "total discounts the sum, not each price",
+      "code": "structure Reader (ρ α : Type) where\n  run : ρ -> α\n\ninstance {ρ : Type} : Monad (Reader ρ) where\n  pure x := Reader.mk (fun _ => x)\n  bind m f := Reader.mk (fun r => (f (m.run r)).run r)\n\ndef Reader.read {ρ : Type} : Reader ρ ρ := Reader.mk (fun r => r)\n\nstructure Shop where\n  currency : String\n  discount : Nat\n  roundUp : Bool\n\ndef discounted (price : Nat) : Reader Shop Nat := do\n  let shop <- Reader.read\n  let cut := price * (100 - shop.discount)\n  pure (if shop.roundUp then (cut + 99) / 100 else cut / 100)\n\ndef label (price : Nat) : Reader Shop String := do\n  let shop <- Reader.read\n  let cents := price % 100\n  let pad := if cents < 10 then \"0\" else \"\"\n  pure s!\"{price / 100}.{pad}{cents} {shop.currency}\"\n\ndef receiptLine (name : String) (price : Nat) : Reader Shop String := do\n  let shown <- label (<- discounted price)\n  pure s!\"{name}: {shown}\"\n\ndef total : List Nat -> Reader Shop Nat\n  | [] => pure 0\n  | ps => discounted (ps.foldl (fun a b => a + b) 0)\n\ndef withDiscount {α : Type} (percent : Nat) (part : Reader Shop α) : Reader Shop α :=\n  Reader.mk (fun shop => part.run { shop with discount := percent })\n\ndef twoPrices (price sale : Nat) : Reader Shop (Nat × Nat × Nat) := do\n  let normal <- discounted price\n  let cheap <- withDiscount sale (discounted price)\n  let again <- discounted price\n  pure (normal, cheap, again)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "The prices are added first and the sum is discounted once, so the rounding happens only once.",
+            "why": "In a shop every price is rounded on its own. Four prices of `1` cent with a discount of `25` and rounding up cost `1` cent each, so `4` in total, but `4` cents discounted once are `3`.",
+            "hints": [
+              "What is `(total [1, 1, 1, 1]).run shopB`? It should be `4`.",
+              "How many times do you call `discounted`?",
+              "Call `discounted` for each price, then add the results."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "withDiscount adds to the old discount",
+      "code": "structure Reader (ρ α : Type) where\n  run : ρ -> α\n\ninstance {ρ : Type} : Monad (Reader ρ) where\n  pure x := Reader.mk (fun _ => x)\n  bind m f := Reader.mk (fun r => (f (m.run r)).run r)\n\ndef Reader.read {ρ : Type} : Reader ρ ρ := Reader.mk (fun r => r)\n\nstructure Shop where\n  currency : String\n  discount : Nat\n  roundUp : Bool\n\ndef discounted (price : Nat) : Reader Shop Nat := do\n  let shop <- Reader.read\n  let cut := price * (100 - shop.discount)\n  pure (if shop.roundUp then (cut + 99) / 100 else cut / 100)\n\ndef label (price : Nat) : Reader Shop String := do\n  let shop <- Reader.read\n  let cents := price % 100\n  let pad := if cents < 10 then \"0\" else \"\"\n  pure s!\"{price / 100}.{pad}{cents} {shop.currency}\"\n\ndef receiptLine (name : String) (price : Nat) : Reader Shop String := do\n  let shown <- label (<- discounted price)\n  pure s!\"{name}: {shown}\"\n\ndef total : List Nat -> Reader Shop Nat\n  | [] => pure 0\n  | p :: rest => do\n    let first <- discounted p\n    let others <- total rest\n    pure (first + others)\n\ndef withDiscount {α : Type} (percent : Nat) (part : Reader Shop α) : Reader Shop α :=\n  Reader.mk (fun shop => part.run { shop with discount := shop.discount + percent })\n\ndef twoPrices (price sale : Nat) : Reader Shop (Nat × Nat × Nat) := do\n  let normal <- discounted price\n  let cheap <- withDiscount sale (discounted price)\n  let again <- discounted price\n  pure (normal, cheap, again)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 38,
+        "i18n": {
+          "en": {
+            "what": "The new discount is added to the old one, instead of replacing it.",
+            "why": "The task says that `discount` is **replaced** by `percent`. With `discount := 10` and `withDiscount 50`, the part has to see `50`, not `60`.",
+            "hints": [
+              "What is `(withDiscount 50 (discounted 1000)).run shopA`? It should be `500`.",
+              "Which value does the part see as its `discount`?",
+              "Write `discount := percent`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Reader (ρ α : Type) where\n  run : ρ -> α\n\ninstance {ρ : Type} : Monad (Reader ρ) where\n  pure x := Reader.mk (fun _ => x)\n  bind m f := Reader.mk (fun r => (f (m.run r)).run r)\n\ndef Reader.read {ρ : Type} : Reader ρ ρ := Reader.mk (fun r => r)\n\nstructure Shop where\n  currency : String\n  discount : Nat\n  roundUp : Bool\n\ndef discounted (price : Nat) : Reader Shop Nat :=\n  Reader.mk (fun shop =>\n    let cut := price * (100 - shop.discount)\n    if shop.roundUp then (cut + 99) / 100 else cut / 100)\n\ndef label (price : Nat) : Reader Shop String :=\n  Reader.mk (fun shop =>\n    let cents := price % 100\n    let pad := if cents < 10 then \"0\" else \"\"\n    s!\"{price / 100}.{pad}{cents} {shop.currency}\")\n\ndef receiptLine (name : String) (price : Nat) : Reader Shop String :=\n  discounted price >>= fun d =>\n  label d >>= fun shown =>\n  pure (name ++ \": \" ++ shown)\n\ndef total (prices : List Nat) : Reader Shop Nat :=\n  prices.foldr (fun p acc => do\n    let x <- discounted p\n    let rest <- acc\n    pure (x + rest)) (pure 0)\n\ndef withDiscount {α : Type} (percent : Nat) (part : Reader Shop α) : Reader Shop α :=\n  Reader.mk (fun shop => part.run (Shop.mk shop.currency percent shop.roundUp))\n\ndef twoPrices (price sale : Nat) : Reader Shop (Nat × Nat × Nat) :=\n  discounted price >>= fun a =>\n  withDiscount sale (discounted price) >>= fun b =>\n  discounted price >>= fun c =>\n  pure (a, b, c)\n",
+    "structure Reader (ρ α : Type) where\n  run : ρ -> α\n\ninstance {ρ : Type} : Monad (Reader ρ) where\n  pure x := Reader.mk (fun _ => x)\n  bind m f := Reader.mk (fun r => (f (m.run r)).run r)\n\ndef Reader.read {ρ : Type} : Reader ρ ρ := Reader.mk (fun r => r)\n\nstructure Shop where\n  currency : String\n  discount : Nat\n  roundUp : Bool\n\ndef discounted (price : Nat) : Reader Shop Nat := do\n  let shop <- Reader.read\n  if shop.roundUp then\n    pure ((price * (100 - shop.discount) + 99) / 100)\n  else\n    pure (price * (100 - shop.discount) / 100)\n\ndef label (price : Nat) : Reader Shop String := do\n  let shop <- Reader.read\n  let cents := price % 100\n  if cents < 10 then\n    pure s!\"{price / 100}.0{cents} {shop.currency}\"\n  else\n    pure s!\"{price / 100}.{cents} {shop.currency}\"\n\ndef receiptLine (name : String) (price : Nat) : Reader Shop String := do\n  let d <- discounted price\n  let shown <- label d\n  pure (name ++ \": \" ++ shown)\n\ndef total (prices : List Nat) : Reader Shop Nat := do\n  let mut sum := 0\n  for p in prices do\n    sum := sum + (<- discounted p)\n  pure sum\n\ndef withDiscount {α : Type} (percent : Nat) (part : Reader Shop α) : Reader Shop α :=\n  Reader.mk (fun shop => part.run { shop with discount := percent })\n\ndef twoPrices (price sale : Nat) : Reader Shop (Nat × Nat × Nat) := do\n  let a <- discounted price\n  let b <- withDiscount sale (discounted price)\n  let c <- discounted price\n  pure (a, b, c)\n"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "python/syntax-functions/03-apply-discount",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arguments & scope",
+      "title": "Apply discount with default rate"
+    }
+  },
+  "examples": [
+    {
+      "expression": "apply_discount(50)",
+      "expected": "45.0"
+    },
+    {
+      "expression": "apply_discount(50, rate=0.25)",
+      "expected": "37.5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "price",
+      "type": "float",
+      "example": "50"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "example": "0.1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignoring rate and subtracting fixed 0.1",
+      "code": "def apply_discount(price, rate=0.1):\n    return round(price * 0.9, 2)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This hardcodes `0.9` instead of using the `rate` parameter.",
+            "why": "Callers can pass a different `rate` such as `0.25`.",
+            "hints": [
+              "What happens when someone calls `apply_discount(50, rate=0.25)`?",
+              "Express the multiplier in terms of `rate`.",
+              "Use `1 - rate` instead of `0.9`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def apply_discount(price, rate=0.1):\n    discounted = price - price * rate\n    return round(discounted, 2)",
+    "def apply_discount(price, rate=0.1):\n    total = price * (1 - rate)\n    return round(total, 2)"
+  ]
+}

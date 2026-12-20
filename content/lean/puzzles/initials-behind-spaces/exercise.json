@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/initials-behind-spaces",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Initials behind spaces"
+    }
+  },
+  "examples": [
+    {
+      "expression": "caseGap \"a   B c\"",
+      "expected": "some 1"
+    },
+    {
+      "expression": "caseGap \" a A\"",
+      "expected": "some 2"
+    },
+    {
+      "expression": "caseGap \"a 9 B \"",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only checks the next character, not the end of the space run",
+      "code": "def caseGap (text : String) : Option Nat :=\n  let rec inspect (rest : List Char) (previous : Option Char) (index : Nat) : Option Nat :=\n    match rest with\n    | [] => none\n    | ' ' :: tail =>\n      let following := tail\n      match previous, following.head? with\n      | some a, some b =>\n        if (a.isUpper && b.isLower) || (a.isLower && b.isUpper) then some index\n        else inspect tail none (index + 1)\n      | _, _ => inspect tail none (index + 1)\n    | c :: tail => inspect tail (some c) (index + 1)\n  inspect text.toList none 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Only checks the next character, not the end of the space run.",
+            "why": "The immediate next character can be another space rather than the letter after the gap.",
+            "hints": [
+              "Try two letters with three spaces between them.",
+              "Which character on the right touches the whole space run?",
+              "Skip the remaining spaces before testing the right-hand character."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def caseGap (text : String) : Option Nat := Id.run do\n  let chars := text.toList.toArray\n  let mut left : Option Char := none\n  let mut gap : Option Nat := none\n  for i in [:chars.size] do\n    let c := chars[i]!\n    if c == ' ' then\n      if gap.isNone then gap := some i\n    else\n      if let (some a, some start) := (left, gap) then\n        if (a.isUpper && c.isLower) || (a.isLower && c.isUpper) then return some start\n      left := some c\n      gap := none\n  return none\n",
+    "def caseGap (text : String) : Option Nat :=\n  let chars := text.toList\n  (chars.zipIdx).findSome? fun (c, index) =>\n    if c != ' ' || index == 0 then none\n    else\n      match (chars.take index).getLast?, ((chars.drop index).dropWhile (· == ' ')).head? with\n      | some a, some b =>\n        if (a.isUpper && b.isLower) || (a.isLower && b.isUpper) then some index else none\n      | _, _ => none\n"
+  ]
+}

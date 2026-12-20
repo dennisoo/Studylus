@@ -1,0 +1,6 @@
+#eval Studylus.check "stickyReading 1 5" (stickyReading 1 5) (some (4, 1))
+#eval Studylus.check "stickyReading 0 5" (stickyReading 0 5) (some (5, 2))
+#eval Studylus.check "stickyReading 0 0" (stickyReading 0 0) (none)
+#eval Studylus.check "stickyReading 13 1" (stickyReading 13 1) (some (1, 0))
+#eval Studylus.check "stickyReading 0 4" (stickyReading 0 4) (some (2, 0))
+#eval Studylus.check "stickyReading 7 5" (stickyReading 7 5) (some (4, 2))

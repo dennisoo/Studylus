@@ -1,0 +1,6 @@
+#eval Studylus.check "closestRate 4 3 4 3" (closestRate 4 3 4 3) ((1, 2, 3))
+#eval Studylus.check "closestRate 3 1 0 2" (closestRate 3 1 0 2) ((0, 1, 2))
+#eval Studylus.check "closestRate 0 3 2 4" (closestRate 0 3 2 4) ((0, 1, 0))
+#eval Studylus.check "closestRate 5 12 4 3" (closestRate 5 12 4 3) ((0, 3, 8))
+#eval Studylus.check "closestRate 1 0 1 4" (closestRate 1 0 1 4) ((1, 1, 0))
+#eval Studylus.check "closestRate 6 4 6 1" (closestRate 6 4 6 1) ((0, 1, 3))

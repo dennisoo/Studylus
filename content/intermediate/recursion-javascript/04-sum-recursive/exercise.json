@@ -1,0 +1,84 @@
+{
+  "id": "intermediate/recursion-javascript/04-sum-recursive",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "constraints": {
+    "requireRecursion": "sumRecursive"
+  },
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Sum an array recursively"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sumRecursive([3, 7, -2])",
+      "expected": "8"
+    },
+    {
+      "expression": "sumRecursive([])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[3, 7, -2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using reduce instead of recursion",
+      "code": "function sumRecursive(numbers) {\n  return numbers.reduce((total, number) => total + number, 0);\n}",
+      "rule": "recursion-required"
+    },
+    {
+      "label": "Checking !numbers never stops, because an empty array is truthy",
+      "code": "function sumRecursive(numbers) {\n  if (!numbers) {\n    return 0;\n  }\n  return numbers[0] + sumRecursive(numbers.slice(1));\n}",
+      "rule": "missing-base-case"
+    },
+    {
+      "label": "Forgets return in the recursive step",
+      "code": "function sumRecursive(numbers) {\n  if (numbers.length === 0) {\n    return 0;\n  }\n  numbers[0] + sumRecursive(numbers.slice(1));\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This line computes the sum but never returns it.",
+            "why": "A call that ends without `return` gives `undefined`, so only the empty array gets an answer.",
+            "hints": [
+              "What does `sumRecursive([5])` give back to its caller?",
+              "Compare the base case with the last line. What is missing?",
+              "Put `return` in front of `numbers[0] + sumRecursive(numbers.slice(1))`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sumRecursive(numbers) {\n  function walk(index) {\n    if (index >= numbers.length) {\n      return 0;\n    }\n    return numbers[index] + walk(index + 1);\n  }\n  return walk(0);\n}",
+    "function sumRecursive(numbers) {\n  if (numbers.length === 0) {\n    return 0;\n  }\n  const [first, ...rest] = numbers;\n  return first + sumRecursive(rest);\n}"
+  ]
+}

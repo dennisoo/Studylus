@@ -1,0 +1,1 @@
+`ink(text)` counts changes of case between consecutive remembered ASCII letters. An ordinary space leaves the previous letter remembered. A character that is neither a letter nor an ordinary space clears it. An uppercase letter after a lowercase letter, or the reverse, earns one coupon. The first letter after a reset earns none.

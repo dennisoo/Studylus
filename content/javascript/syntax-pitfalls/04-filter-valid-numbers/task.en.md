@@ -1,0 +1,1 @@
+Write `finiteNumbers(values)` returning a new array keeping only items in `values` where `typeof item === "number" && Number.isFinite(item)` (skipping `NaN`, `Infinity`, `-Infinity`, and non-numbers).

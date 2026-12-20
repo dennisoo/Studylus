@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/copies-in-opposite-bins",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#set.intersection"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Labels on both sides"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_shared_label_index([2, 1], [1, 0, 1])",
+      "expected": "1"
+    },
+    {
+      "expression": "first_shared_label_index([1], [0, 1])",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "list[int]",
+      "example": "[2, 1]"
+    },
+    {
+      "name": "bins",
+      "type": "list[int]",
+      "example": "[1, 0, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts repeats on one side",
+      "code": "def first_shared_label_index(labels, bins):\n    for i, value in enumerate(labels):\n        if bins.count(value) > 1:\n            return i\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Two copies in the same part can qualify incorrectly.",
+            "why": "A total count loses the side of each copy.",
+            "hints": [
+              "Try a label that is repeated only before zero.",
+              "Can both copies come from the same part?",
+              "Record separate membership for the part before zero and the part after it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_shared_label_index(labels, bins):\n    split = bins.index(0)\n    for i, value in enumerate(labels):\n        if value in bins[:split] and value in bins[split + 1:]:\n            return i\n    return -1\n",
+    "def first_shared_label_index(labels, bins):\n    flags = {}\n    side = 1\n    for label in bins:\n        if label == 0:\n            side = 2\n        else:\n            flags[label] = flags.get(label, 0) | side\n    for i, label in enumerate(labels):\n        if flags.get(label) == 3:\n            return i\n    return -1\n"
+  ]
+}

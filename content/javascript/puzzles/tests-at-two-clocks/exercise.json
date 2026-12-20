@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/tests-at-two-clocks",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Tests at two clocks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "activeAtChecks([[0, 3, 3], [2, 3, 3], [3, 4, 5]], [[0, 3], [3, 3], [5, 3]])",
+      "expected": "[[true, 1], [true, 2], [false, 1]]"
+    },
+    {
+      "expression": "activeAtChecks([[1, 4, 5], [2, 4, 0]], [[1, 4], [2, 4]])",
+      "expected": "[[true, 1], [false, 0]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "starts",
+      "type": "[number,number,number][]",
+      "example": "[[0, 3, 3], [2, 3, 3], [3, 4, 5]]"
+    },
+    {
+      "name": "checks",
+      "type": "[number,number][]",
+      "example": "[[0, 3], [3, 3], [5, 3]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Old expiry cancels a newer lease",
+      "code": "function activeAtChecks(starts, checks) {\n  const actions = [];\n  for (const [index,[time,id,span]] of starts.entries()) {\n    actions.push([time,1,index,id,span]);\n    actions.push([time + span,0,index,id,span]);\n  }\n  for (const [index,[time,id]] of checks.entries()) actions.push([time,2,index,id,0]);\n  actions.sort((a,b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);\n  const active = new Map();\n  const output = [];\n  for (const [,kind,index,id,span] of actions) {\n    if (kind === 0) active.delete(id);\n    if (kind === 1) {\n      if (span > 0) active.set(id,index);\n      else active.delete(id);\n    }\n    if (kind === 2) output.push([active.has(id),active.size]);\n  }\n  return output;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "An active device can be removed too early.",
+            "why": "An expiration need not belong to the current lease.",
+            "hints": [
+              "Start the same device twice before the first lease ends.",
+              "Which lease does each expiration belong to?",
+              "Remove an active device only when the ending lease is still its latest one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function activeAtChecks(starts, checks) {\n  const byID = new Map();\n  const startsAt = [];\n  const endsAt = [];\n  for (const [time,id,span] of starts) {\n    if (!byID.has(id)) byID.set(id, []);\n    const schedule = byID.get(id);\n    if (schedule.length && schedule.at(-1)[1] > time) schedule.at(-1)[1] = time;\n    schedule.push([time,time + span]);\n  }\n  for (const schedule of byID.values()) {\n    for (const [first,last] of schedule) {\n      if (first < last) {\n        startsAt.push(first);\n        endsAt.push(last);\n      }\n    }\n  }\n  startsAt.sort((a,b) => a - b);\n  endsAt.sort((a,b) => a - b);\n  function rank(items, bound, point) {\n    let low = 0;\n    let high = items.length;\n    while (low < high) {\n      const mid = Math.floor((low + high) / 2);\n      if (point(items[mid]) <= bound) low = mid + 1;\n      else high = mid;\n    }\n    return low;\n  }\n  return checks.map(([time,id]) => {\n    const schedule = byID.get(id) ?? [];\n    const current = rank(schedule,time,(item) => item[0]) - 1;\n    return [current >= 0 && schedule[current][1] > time,\n      rank(startsAt,time,(item) => item) - rank(endsAt,time,(item) => item)];\n  });\n}\n",
+    "function activeAtChecks(starts, checks) {\n  const queue = [];\n  function push(entry) {\n    let index = queue.length;\n    queue.push(entry);\n    while (index > 0) {\n      const parent = (index - 1) >> 1;\n      if (queue[parent][0] <= entry[0]) break;\n      queue[index] = queue[parent];\n      index = parent;\n    }\n    queue[index] = entry;\n  }\n  function take() {\n    const first = queue[0];\n    const last = queue.pop();\n    if (!queue.length) return first;\n    let index = 0;\n    while (2 * index + 1 < queue.length) {\n      let child = 2 * index + 1;\n      if (child + 1 < queue.length && queue[child + 1][0] < queue[child][0]) child += 1;\n      if (last[0] <= queue[child][0]) break;\n      queue[index] = queue[child];\n      index = child;\n    }\n    queue[index] = last;\n    return first;\n  }\n  const active = new Map();\n  let next = 0;\n  return checks.map(([time,id]) => {\n    while (next < starts.length && starts[next][0] <= time) {\n      const [begin,key,span] = starts[next];\n      const entry = [begin + span,key];\n      active.set(key,entry);\n      push(entry);\n      next += 1;\n    }\n    while (queue.length && queue[0][0] <= time) {\n      const entry = take();\n      if (active.get(entry[1]) === entry) active.delete(entry[1]);\n    }\n    return [active.has(id),active.size];\n  });\n}\n"
+  ]
+}

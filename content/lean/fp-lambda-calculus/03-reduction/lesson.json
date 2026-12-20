@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-lambda-calculus/03-reduction",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://plato.stanford.edu/entries/lambda-calculus/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Reduction: redex, normal form, order",
+      "term": "Beta reduction",
+      "termSummary": "A redex `(λx. b) a` is replaced by `b[x := a]`. A term without a redex is in normal form. By the Church-Rosser theorem, a term has at most one normal form up to renaming bound variables. The order of steps can decide whether we reach it. Normal order always takes the leftmost outermost redex and finds a normal form whenever one exists.",
+      "tryPrompt": "Add `#eval (app (lam \"x\" (var \"x\")) (lam \"y\" (var \"y\"))).step.map Term.render` and then your own term with two redexes, and see which one `step` reduces.",
+      "stepNotes": {},
+      "simplified": "The Church-Rosser theorem and the theorem that normal order finds a normal form whenever one exists are stated without proof. Terms are treated up to renaming of bound variables."
+    }
+  }
+}

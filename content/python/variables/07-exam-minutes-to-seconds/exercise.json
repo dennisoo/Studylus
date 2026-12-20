@@ -1,0 +1,55 @@
+{
+  "id": "python/variables/07-exam-minutes-to-seconds",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#numbers",
+    "https://docs.python.org/3/library/stdtypes.html#str"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Variables",
+      "title": "Minutes to seconds"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 2, 15", "expected": "135 seconds" },
+    { "expression": "Input: 0, 45", "expected": "45 seconds" }
+  ],
+  "inputs": [
+    {
+      "name": "minutes",
+      "type": "str",
+      "example": "\"2\""
+    },
+    {
+      "name": "seconds",
+      "type": "str",
+      "example": "\"15\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Joining total seconds and text with +",
+      "code": "minutes = int(input())\nseconds = int(input())\ntotal = minutes * 60 + seconds\nprint(total + \" seconds\")\n",
+      "rule": "str-plus-number"
+    },
+    {
+      "label": "Leaving minutes and seconds as text",
+      "code": "minutes = input()\nseconds = input()\ntotal = minutes * 60 + seconds\nprint(f\"{total} seconds\")\n",
+      "rule": "input-not-converted"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "minutes = int(input())\nseconds = int(input())\ntotal = minutes * 60 + seconds\nprint(str(total) + \" seconds\")\n",
+    "minutes = int(input())\nseconds = int(input())\nprint(minutes * 60 + seconds, \"seconds\")\n"
+  ]
+}

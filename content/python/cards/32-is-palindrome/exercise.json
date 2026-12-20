@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/32-is-palindrome",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#str.isalnum"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Case-insensitive palindrome"
+    }
+  },
+  "examples": [
+    {
+      "expression": "is_palindrome('Race car!')",
+      "expected": "True"
+    },
+    {
+      "expression": "is_palindrome('hello')",
+      "expected": "False"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"Race car!\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Comparing raw text fails on spaces and uppercase",
+      "code": "def is_palindrome(text):\n    return text == text[::-1]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This compares raw characters including spaces, punctuation, and case.",
+            "why": "`\"Race car!\"` is only a palindrome after filtering to `ch.isalnum()` and lowercasing.",
+            "hints": [
+              "Keep only letters and digits (`ch.isalnum()`).",
+              "Lowercase each kept character with `ch.lower()`.",
+              "Check `cleaned == cleaned[::-1]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def is_palindrome(text):\n    cleaned = \"\".join(ch.lower() for ch in text if ch.isalnum())\n    return cleaned == cleaned[::-1]",
+    "def is_palindrome(text):\n    cleaned = [ch.lower() for ch in text if ch.isalnum()]\n    left = 0\n    right = len(cleaned) - 1\n    while left < right:\n        if cleaned[left] != cleaned[right]:\n            return False\n        left += 1\n        right -= 1\n    return True"
+  ]
+}

@@ -1,0 +1,6 @@
+#eval Studylus.check "relabel [1, 2, 1, 1] [(1, 2), (1, 5), (2, 9)]" (relabel [1, 2, 1, 1] [(1, 2), (1, 5), (2, 9)]) ([2, 9, 5, 1])
+#eval Studylus.check "relabel [3, 3] [(3, 3), (3, 7)]" (relabel [3, 3] [(3, 3), (3, 7)]) ([3, 7])
+#eval Studylus.check "relabel [] [(1, 2)]" (relabel [] [(1, 2)]) ([])
+#eval Studylus.check "relabel [1, 1] []" (relabel [1, 1] []) ([1, 1])
+#eval Studylus.check "relabel [1, 1, 1] [(1, 8), (1, 8)]" (relabel [1, 1, 1] [(1, 8), (1, 8)]) ([8, 8, 1])
+#eval Studylus.check "relabel [4, 0, 4] [(9, 5), (4, 0), (0, 2)]" (relabel [4, 0, 4] [(9, 5), (4, 0), (0, 2)]) ([0, 2, 4])

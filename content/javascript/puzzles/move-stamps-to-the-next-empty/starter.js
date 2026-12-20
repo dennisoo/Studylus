@@ -1,0 +1,2 @@
+function shiftStamps(slots, reach) {
+}

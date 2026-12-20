@@ -1,0 +1,2 @@
+function stampForms(labels, records) {
+}

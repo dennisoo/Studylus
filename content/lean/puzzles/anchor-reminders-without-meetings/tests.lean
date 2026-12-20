@@ -1,0 +1,6 @@
+#eval Studylus.check "reminderSlots [0,1,3] [(0,1,1),(3,3,1)] 2" (reminderSlots [0,1,3] [(0,1,1),(3,3,1)] 2) (some [0, 3])
+#eval Studylus.check "reminderSlots [1,1,3] [(1,3,2)] 3" (reminderSlots [1,1,3] [(1,3,2)] 3) (none)
+#eval Studylus.check "reminderSlots [] [] 5" (reminderSlots [] [] 5) (some [])
+#eval Studylus.check "reminderSlots [6,4,0,2,2] [(0,4,2),(2,6,2)] 2" (reminderSlots [6,4,0,2,2] [(0,4,2),(2,6,2)] 2) (some [2,4])
+#eval Studylus.check "reminderSlots [0,2,5] [(0,0,1),(2,2,1)] 2" (reminderSlots [0,2,5] [(0,0,1),(2,2,1)] 2) (some [0,2])
+#eval Studylus.check "reminderSlots [1,2] [(2,2,2)] 0" (reminderSlots [1,2] [(2,2,2)] 0) (none)

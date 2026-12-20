@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/partial-packet-weighing",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Partial packet weighing"
+    }
+  },
+  "examples": [
+    {
+      "expression": "packetMass(6, 2, 3, 5)",
+      "expected": "[3, 6]"
+    },
+    {
+      "expression": "packetMass(4, 2, 3, 2)",
+      "expected": "[2, 5]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "packets",
+      "type": "number",
+      "example": "6"
+    },
+    {
+      "name": "first",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "second",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "check",
+      "type": "number",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Removes rejected mass from the running total",
+      "code": "function packetMass(packets, first, second, check) {\n  let total = 0;\n  let kept = 0;\n  let mass = 0;\n  for (let i = 0; i < packets; i += 1) {\n    const next = i % 2 === 0 ? first : second;\n    if ((total + next) % check !== 0) {\n      total += next;\n      kept += 1;\n      mass += next;\n    }\n  }\n  return [kept,mass];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "One rejection can cause more incorrect rejections.",
+            "why": "The mass is added only when a packet is accepted.",
+            "hints": [
+              "Follow a packet that ends exactly on an inspection multiple.",
+              "Should that packet affect where the next packet ends?",
+              "Advance the global mass before deciding whether to keep the current packet."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function packetMass(packets, first, second, check) {\n  const paired = first + second;\n  const count = [0,0];\n  for (let type = 0; type < 2; type += 1) {\n    const length = Math.floor((packets + 1 - type) / 2);\n    const offset = type === 0 ? first : paired;\n    for (let index = 0; index < length; index += 1) {\n      if ((index * paired + offset) % check !== 0) count[type] += 1;\n    }\n  }\n  return [count[0] + count[1],count[0] * first + count[1] * second];\n}\n",
+    "function packetMass(packets, first, second, check) {\n  const pair = first + second;\n  let cycle = 1;\n  while ((cycle * pair) % check !== 0) cycle += 1;\n  function accepted(length,offset) {\n    let count = 0;\n    for (let phase = 0; phase < cycle && phase < length; phase += 1) {\n      if ((phase * pair + offset) % check !== 0) count += 1 + Math.floor((length - 1 - phase) / cycle);\n    }\n    return count;\n  }\n  const a = accepted(Math.ceil(packets / 2),first);\n  const b = accepted(Math.floor(packets / 2),pair);\n  return [a + b,a * first + b * second];\n}\n"
+  ]
+}

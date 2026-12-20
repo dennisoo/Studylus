@@ -1,0 +1,55 @@
+{
+  "id": "python/variables/05-fix-total-label",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "program",
+  "task": "fix",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#str",
+    "https://docs.python.org/3/library/functions.html#print"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Variables",
+      "title": "Fix the total line"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 4, 3", "expected": "Total: 12" },
+    { "expression": "Input: 7, 0", "expected": "Total: 0" }
+  ],
+  "inputs": [
+    {
+      "name": "price",
+      "type": "str",
+      "example": "\"4\""
+    },
+    {
+      "name": "count",
+      "type": "str",
+      "example": "\"3\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Joining text and a number directly with +",
+      "code": "price = int(input())\ncount = int(input())\ntotal = price * count\nprint(\"Total: \" + total)\n",
+      "rule": "str-plus-number"
+    },
+    {
+      "label": "Forgetting to convert both inputs to int",
+      "code": "price = input()\ncount = input()\ntotal = price * count\nprint(\"Total: \" + str(total))\n",
+      "rule": "input-not-converted"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "price = int(input())\ncount = int(input())\ntotal = price * count\nprint(f\"Total: {total}\")\n",
+    "price = int(input())\ncount = int(input())\ntotal = price * count\nprint(\"Total:\", total)\n"
+  ]
+}

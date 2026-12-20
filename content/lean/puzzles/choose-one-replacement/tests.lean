@@ -1,0 +1,7 @@
+#eval Studylus.check "replaceGap [] 2" (replaceGap [] 2) (none)
+#eval Studylus.check "replaceGap [1] 1" (replaceGap [1] 1) (none)
+#eval Studylus.check "replaceGap [1] 2" (replaceGap [1] 2) (some 0)
+#eval Studylus.check "replaceGap [1,1,1] 2" (replaceGap [1,1,1] 2) (some 1)
+#eval Studylus.check "replaceGap [1,2,2,3] 1" (replaceGap [1,2,2,3] 1) (some 2)
+#eval Studylus.check "replaceGap [1,1,2,2] 3" (replaceGap [1,1,2,2] 3) (none)
+#eval Studylus.check "replaceGap [2,3,2] 1" (replaceGap [2,3,2] 1) (some 0)

@@ -1,0 +1,6 @@
+#eval Studylus.check "shelfCorrection (1, 5, 8) (1, 9, 7)" (shelfCorrection (1, 5, 8) (1, 9, 7)) (-2)
+#eval Studylus.check "shelfCorrection (1, 5, 8) (2, 9, 7)" (shelfCorrection (1, 5, 8) (2, 9, 7)) (-4)
+#eval Studylus.check "shelfCorrection (1, 5, 8) (1, 11, 7)" (shelfCorrection (1, 5, 8) (1, 11, 7)) (1)
+#eval Studylus.check "shelfCorrection (7, 8, 8) (7, 4, 4)" (shelfCorrection (7, 8, 8) (7, 4, 4)) (0)
+#eval Studylus.check "shelfCorrection (1, 0, 4) (2, 2, 3)" (shelfCorrection (1, 0, 4) (2, 2, 3)) (-10)
+#eval Studylus.check "shelfCorrection (1, 6, 5) (2, 8, 5)" (shelfCorrection (1, 6, 5) (2, 8, 5)) (4)

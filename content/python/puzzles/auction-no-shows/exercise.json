@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/auction-no-shows",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#max"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Bids still on the board"
+    }
+  },
+  "examples": [
+    {
+      "expression": "winning_bid_ids([5, 5, -1])",
+      "expected": "[1, 1, 2]"
+    },
+    {
+      "expression": "winning_bid_ids([-1, 0, -2])",
+      "expected": "[0, 2, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "list[int]",
+      "example": "[5, 5, -1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ties prefer the later bid",
+      "code": "def winning_bid_ids(commands):\n    active = {}\n    results = []\n    for i, bid in enumerate(commands, 1):\n        if bid < 0:\n            active.pop(-bid, None)\n        else:\n            active[i] = bid\n        winner = max(active, key=lambda bid_id: (active[bid_id], bid_id), default=0)\n        results.append(winner)\n    return results\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The winning ID can be too large when bids match.",
+            "why": "The second part of the ranking prefers larger IDs.",
+            "hints": [
+              "Try two bids of the same size.",
+              "Which ID should win when the sizes match?",
+              "For the tie, rank smaller IDs ahead of larger IDs."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def winning_bid_ids(commands):\n    from heapq import heappop, heappush\n\n    bids = []\n    cancelled = set()\n    result = []\n    for i, bid in enumerate(commands, 1):\n        if bid < 0:\n            if -bid < i:\n                cancelled.add(-bid)\n        else:\n            heappush(bids, (-bid, i))\n        while bids and bids[0][1] in cancelled:\n            heappop(bids)\n        result.append(bids[0][1] if bids else 0)\n    return result\n",
+    "def winning_bid_ids(commands):\n    from bisect import insort\n\n    order = []\n    result = []\n    for i, bid in enumerate(commands, 1):\n        if bid >= 0:\n            insort(order, (bid, -i))\n        elif -bid < i and commands[-bid - 1] >= 0:\n            record = (commands[-bid - 1], bid)\n            if record in order:\n                order.remove(record)\n        result.append(-order[-1][1] if order else 0)\n    return result\n"
+  ]
+}

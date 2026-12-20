@@ -1,0 +1,2 @@
+def stretch(text):
+    pass

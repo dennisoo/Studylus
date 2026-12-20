@@ -1,0 +1,7 @@
+#eval Studylus.check "sealedPairs 2 2 4 8 false" (sealedPairs 2 2 4 8 false) (3)
+#eval Studylus.check "sealedPairs 2 2 4 8 true" (sealedPairs 2 2 4 8 true) (2)
+#eval Studylus.check "sealedPairs 0 0 0 0 false" (sealedPairs 0 0 0 0 false) (1)
+#eval Studylus.check "sealedPairs 0 0 0 0 true" (sealedPairs 0 0 0 0 true) (0)
+#eval Studylus.check "sealedPairs 9 3 8 7 true" (sealedPairs 9 3 8 7 true) (0)
+#eval Studylus.check "sealedPairs 0 5 1 5 true" (sealedPairs 0 5 1 5 true) (2)
+#eval Studylus.check "sealedPairs 20 20 9 10 true" (sealedPairs 20 20 9 10 true) (2)

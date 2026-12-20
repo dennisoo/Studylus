@@ -1,0 +1,2 @@
+function pairSums(left, right) {
+}

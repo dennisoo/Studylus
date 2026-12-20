@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-accumulators/05a-predict-accumulator-order",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "expectedOutput": "[3, 2, 1]\n[3, 2, 1, 9]\n[3, 4, 5]\n[1, 2, 3]\n",
+  "i18n": {
+    "en": {
+      "title": "Order turns around",
+      "explanation": "`collect [] [1, 2, 3]` puts `1` in front of `[]`, then `2` in front of `[1]`, then `3` in front of `[2, 1]`: the result is `[3, 2, 1]`. With the start `[9]` the same happens in front of `[9]`, so `9` stays at the end: `[3, 2, 1, 9]`. `collectBig` keeps only the numbers bigger than 2: `5`, `4` and `3` in this order, each put in front of the others, so the result is `[3, 4, 5]`. The last line turns the list around twice, so it is `[1, 2, 3]` again."
+    }
+  }
+}

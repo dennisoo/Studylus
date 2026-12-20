@@ -1,0 +1,1 @@
+`nearWallTiles(board)` gets a rectangular grid of dots and hashes. Count hashes that are exactly one row or column away from one outer edge and more than one row or column away from every other outer edge. The distance to the top is the zero-based row index, and similarly for the other three edges. A cell on an edge itself never counts. Return zero if no cell qualifies.

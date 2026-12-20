@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/corner-of-a-caption",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Corner of a caption"
+    }
+  },
+  "examples": [
+    {
+      "expression": "centered_substring('xabya', 'a', 'b')",
+      "expected": "'ab'"
+    },
+    {
+      "expression": "centered_substring('xaby', 'b', 'a')",
+      "expected": "''"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'xabya'"
+    },
+    {
+      "name": "first",
+      "type": "str",
+      "example": "'a'"
+    },
+    {
+      "name": "last",
+      "type": "str",
+      "example": "'b'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Omits the earlier of two possible centered starts",
+      "code": "def centered_substring(text, first, last):\n    size = len(text)\n    for width in range(2, size + 1):\n        gap = size - width\n        for start in range((gap + 1) // 2, (gap + 1) // 2 + 1):\n            piece = text[start:start + width]\n            index = piece.find(first)\n            if index >= 0 and piece.find(last, index + 1) >= 0:\n                return piece\n    return ''\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Omits the earlier of two possible centered starts.",
+            "why": "When the margins can be off by one, two centered starting positions can qualify.",
+            "hints": [
+              "Try a caption whose removed sides differ by exactly one.",
+              "Can the longer margin occur on either side?",
+              "Check both centered starts in that case, earlier first."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def centered_substring(text, first, last):\n    choices = []\n    right_markers = [j for j, char in enumerate(text) if char == last]\n    for i, char in enumerate(text):\n        if char != first:\n            continue\n        for j in right_markers:\n            if j <= i:\n                continue\n            available = len(text) - 1 - j\n            left = min(i, available + 1)\n            right = min(available, left + 1)\n            stop = len(text) - right\n            choices.append((stop - left, left, stop))\n    if not choices:\n        return ''\n    _, start, stop = min(choices)\n    return text[start:stop]\n",
+    "def centered_substring(text, first, last):\n    from collections import deque\n\n    def follows(lower, upper):\n        seen = False\n        for char in text[lower:upper]:\n            if char == last and seen:\n                return True\n            seen |= char == first\n        return False\n\n    work = deque([(0, len(text))])\n    visited = set(work)\n    winner = ''\n    rank = (len(text) + 1, 0)\n    while work:\n        lower, upper = work.popleft()\n        if not follows(lower, upper):\n            continue\n        score = (upper - lower, lower)\n        if score < rank:\n            rank = score\n            winner = text[lower:upper]\n        for next_low, next_high in [(lower + 1, upper), (lower, upper - 1)]:\n            if (abs(next_low - (len(text) - next_high)) <= 1\n                    and (next_low, next_high) not in visited):\n                visited.add((next_low, next_high))\n                work.append((next_low, next_high))\n    return winner\n"
+  ]
+}

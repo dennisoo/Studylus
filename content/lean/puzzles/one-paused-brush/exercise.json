@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/one-paused-brush",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "One paused brush"
+    }
+  },
+  "examples": [
+    {
+      "expression": "brushLog [(0,10),(0,20),(1,20),(2,20)]",
+      "expected": "[20]"
+    },
+    {
+      "expression": "brushLog [(0,1),(1,1),(0,2),(1,2),(2,2)]",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts a paused brush as an eligible earlier request",
+      "code": "def brushLog (events : List (Nat × Nat)) : List Nat := \n  let (_,_,removed) := events.foldl (fun (waiting,paused,out) (code,id) =>\n    if code == 0 && !waiting.contains id then (waiting++[id],paused,out)\n    else if code == 1 then (waiting,id::paused,out)\n    else if code == 2 && paused.contains id then\n      let earlier := waiting.takeWhile (· != id)\n      let dismiss := waiting.contains id && !earlier.isEmpty\n      (if dismiss then waiting.erase id else waiting,paused.filter (· != id),\n        if dismiss then id::out else out)\n    else (waiting,paused,out)) (([] : List Nat),([] : List Nat),[])\n  removed.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Dismisses the request whenever any earlier request is waiting, even if that brush is paused.",
+            "why": "Checking `!earlier.isEmpty` ignores whether any earlier waiting brush is currently unpaused.",
+            "hints": [
+              "Pause both an early brush and a later brush.",
+              "The early request still waits but is ineligible while paused.",
+              "Look for an earlier waiting request whose brush is not paused."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def brushLog (events : List (Nat × Nat)) : List Nat := Id.run do\n  let mut states : List (Nat × Bool) := []\n  let mut noRequest : List Nat := []\n  let mut out := #[]\n  for (code,id) in events do\n    let pos := states.findIdx? (fun p => p.1 == id)\n    if code == 0 && pos.isNone then\n      states := states ++ [(id,noRequest.contains id)]\n    else if code == 1 then\n      noRequest := id :: noRequest\n      states := states.map (fun (key,paused) => (key,paused || key == id))\n    else if code == 2 then\n      noRequest := noRequest.filter (· != id)\n      if let some i := pos then\n        if let some (_,true) := states[i]? then\n          if (states.take i).any (fun p => !p.2) then\n            states := (states.take i) ++ states.drop (i+1)\n            out := out.push id\n          else\n            states := states.map (fun (key,paused) => (key,paused && key != id))\n  return out.toList\n",
+    "def brushLog (events : List (Nat × Nat)) : List Nat := \n  let rec play (todo : List (Nat × Nat)) (waiting : Nat → Option Nat)\n      (paused : Nat → Bool) (ledger : List Nat) (i : Nat) : List Nat :=\n    match todo with\n    | [] => []\n    | (code,id) :: rest =>\n      let tick := i+1\n      if code == 0 && (waiting id).isNone then\n        play rest (fun k => if k == id then some tick else waiting k) paused (id::ledger) tick\n      else if code == 1 then\n        play rest waiting (fun k => k == id || paused k) ledger tick\n      else if code == 2 then\n        let after := fun k => k != id && paused k\n        match waiting id with\n        | none => play rest waiting after ledger tick\n        | some born =>\n          if paused id && ledger.any (fun k => !paused k && (waiting k).any (· < born)) then\n            id :: play rest (fun k => if k == id then none else waiting k) after ledger tick\n          else play rest waiting after ledger tick\n      else play rest waiting paused ledger tick\n  play events (fun _ => none) (fun _ => false) [] 0\n"
+  ]
+}

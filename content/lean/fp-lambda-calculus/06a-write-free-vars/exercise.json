@@ -1,0 +1,142 @@
+{
+  "id": "lean/fp-lambda-calculus/06a-write-free-vars",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://plato.stanford.edu/entries/lambda-calculus/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Lambda calculus: functions are enough",
+      "title": "Free variables of a term"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Term.freeVars (lam \"x\" (ap (v \"x\") (v \"y\")))",
+      "expected": "[\"y\"]"
+    },
+    {
+      "expression": "Term.freeVars (ap (lam \"x\" (v \"x\")) (v \"x\"))",
+      "expected": "[\"x\"]"
+    },
+    {
+      "expression": "Term.freeVars (ap (v \"b\") (ap (v \"a\") (v \"b\")))",
+      "expected": "[\"b\", \"a\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The parameter is not removed",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.freeVars (t : Term) : List String :=\n  match t with\n  | .var x => [x]\n  | .lam _ b => b.freeVars\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This keeps the parameter of the function in the result, although the function binds it.",
+            "why": "In `λx. b`, the name `x` is bound by the function. Its occurrences in `b` are not free in the whole term, so `x` has to be taken out of the list for `b`.",
+            "hints": [
+              "What does `Term.freeVars (lam \"x\" (v \"x\"))` give? It should be `[]`.",
+              "Which name does the lambda arm ignore (the `_`)?",
+              "Name the parameter, `.lam x b`, and keep only the names that are not `x`: `b.freeVars.filter (fun y => y != x)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Names that occur twice are listed twice",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.freeVars (t : Term) : List String :=\n  match t with\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => f.freeVars ++ a.freeVars\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This joins the two lists, so a name that is free on both sides appears twice.",
+            "why": "The task wants each name once. If `f` and `a` both have the free name `x`, the plain `++` gives `[\"x\", \"x\"]`.",
+            "hints": [
+              "What does `Term.freeVars (ap (v \"x\") (v \"x\"))` give? It should be `[\"x\"]`.",
+              "After `++`, which names are in the list two times?",
+              "Add only the names of `a` that are not yet in `f.freeVars`: `a.freeVars.filter (fun y => !f.freeVars.contains y)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The argument comes first",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.freeVars (t : Term) : List String :=\n  match t with\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y != x)\n  | .app f a => a.freeVars ++ f.freeVars.filter (fun y => !a.freeVars.contains y)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This lists the names of the argument before the names of the function part.",
+            "why": "The order is the order of the first free occurrence, reading from left to right. In `f a` the function part `f` stands first.",
+            "hints": [
+              "What does `Term.freeVars (ap (v \"z\") (v \"a\"))` give? It should be `[\"z\", \"a\"]`.",
+              "Which of the two lists comes first in the result?",
+              "Start with `f.freeVars` and add what is new from `a.freeVars`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A function has no free variables",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.freeVars (t : Term) : List String :=\n  match t with\n  | .var x => [x]\n  | .lam _ _ => []\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This says that everything below a lambda is bound.",
+            "why": "A lambda only binds its own parameter. Other names in the body, such as `y` in `λx. y`, are free in the whole term.",
+            "hints": [
+              "What does `Term.freeVars (lam \"x\" (v \"y\"))` give? It should be `[\"y\"]`.",
+              "How many names does the lambda arm bind?",
+              "Take the free names of the body and remove just the parameter."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The test is the wrong way round",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.freeVars (t : Term) : List String :=\n  match t with\n  | .var x => [x]\n  | .lam x b => b.freeVars.filter (fun y => y == x)\n  | .app f a => f.freeVars ++ a.freeVars.filter (fun y => !f.freeVars.contains y)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This keeps only the parameter and drops all the other names.",
+            "why": "`filter` keeps the elements for which the test is `true`. We want to keep the names that are different from `x`.",
+            "hints": [
+              "What does `Term.freeVars (lam \"x\" (v \"y\"))` give? It should be `[\"y\"]`.",
+              "Which names pass `y == x`?",
+              "Use `y != x` to keep every name except `x`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.freeVars (t : Term) : List String :=\n  match t with\n  | .var x => [x]\n  | .lam x b => b.freeVars.erase x\n  | .app f a => (f.freeVars ++ a.freeVars).eraseDups\n",
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.freeIn (bound : List String) : Term -> List String\n  | .var x => if bound.contains x then [] else [x]\n  | .lam x b => b.freeIn (x :: bound)\n  | .app f a => f.freeIn bound ++ a.freeIn bound\n\ndef Term.freeVars (t : Term) : List String :=\n  (t.freeIn []).eraseDups\n"
+  ]
+}

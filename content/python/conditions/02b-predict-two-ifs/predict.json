@@ -1,0 +1,18 @@
+{
+  "id": "python/conditions/02b-predict-two-ifs",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+  ],
+  "expectedOutput": "big\nvery big\n",
+  "i18n": {
+    "en": {
+      "title": "Two separate ifs",
+      "explanation": "Because the second check starts with a new `if` instead of `elif`, Python tests both conditions independently and runs both `print` lines."
+    }
+  }
+}

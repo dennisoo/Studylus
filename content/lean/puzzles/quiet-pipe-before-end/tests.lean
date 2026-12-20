@@ -1,0 +1,6 @@
+#eval Studylus.check "quietPipeCount \"ax|#x|x\" 'x'" (quietPipeCount "ax|#x|x" 'x') (2)
+#eval Studylus.check "quietPipeCount \"ax|x|\" 'x'" (quietPipeCount "ax|x|" 'x') (2)
+#eval Studylus.check "quietPipeCount \"|||\" 'x'" (quietPipeCount "|||" 'x') (0)
+#eval Studylus.check "quietPipeCount \"#\" '#'" (quietPipeCount "#" '#') (0)
+#eval Studylus.check "quietPipeCount \"x\" 'x'" (quietPipeCount "x" 'x') (1)
+#eval Studylus.check "quietPipeCount \"x||#x|\" 'x'" (quietPipeCount "x||#x|" 'x') (1)

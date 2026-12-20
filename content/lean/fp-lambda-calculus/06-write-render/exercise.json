@@ -1,0 +1,122 @@
+{
+  "id": "lean/fp-lambda-calculus/06-write-render",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Lambda calculus: functions are enough",
+      "title": "Print a term"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Term.render (ap (lam \"x\" (v \"x\")) (v \"y\"))",
+      "expected": "\"((fun x => x) y)\""
+    },
+    {
+      "expression": "Term.render (lam \"x\" (lam \"y\" (v \"x\")))",
+      "expected": "\"(fun x => (fun y => x))\""
+    },
+    {
+      "expression": "Term.render (ap (ap (v \"f\") (v \"x\")) (v \"y\"))",
+      "expected": "\"((f x) y)\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No brackets around an application",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render (t : Term) : String :=\n  match t with\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => f.render ++ \" \" ++ a.render\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "The application is printed without brackets, so `f x y` and `f (x y)` look the same.",
+            "why": "The result has to show the tree of the term. With brackets around every application, `((f x) y)` and `(f (x y))` are different texts. Without them, you cannot tell them apart.",
+            "hints": [
+              "Compare `Term.render (ap (v \"f\") (v \"x\"))` with `\"(f x)\"`.",
+              "Which characters does the application arm add around the two parts?",
+              "Put `\"(\"` in front and `\")\"` behind: `\"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Function and argument swapped",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render (t : Term) : String :=\n  match t with\n  | .var x => x\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ a.render ++ \" \" ++ f.render ++ \")\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "The argument is printed before the function.",
+            "why": "In an application the function comes first and the argument second: `f a`. Printing `a f` shows another term.",
+            "hints": [
+              "Compare `Term.render (ap (v \"f\") (v \"x\"))` with `\"(f x)\"`.",
+              "Which part is printed first in the application arm?",
+              "Print `f.render` first, then the space, then `a.render`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "No brackets around a function",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render (t : Term) : String :=\n  match t with\n  | .var x => x\n  | .lam x b => \"fun \" ++ x ++ \" => \" ++ b.render\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The function is printed without its brackets.",
+            "why": "The body of a function reaches as far to the right as possible. Without the closing bracket, `(fun x => x) y` and `fun x => (x y)` would look the same.",
+            "hints": [
+              "Compare `Term.render (ap (lam \"x\" (v \"x\")) (v \"y\"))` with `\"((fun x => x) y)\"`.",
+              "Does the text for a function start with `(` and end with `)`?",
+              "Write `\"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The same name for every variable",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render (t : Term) : String :=\n  match t with\n  | .var _ => \"x\"\n  | .lam x b => \"(fun \" ++ x ++ \" => \" ++ b.render ++ \")\"\n  | .app f a => \"(\" ++ f.render ++ \" \" ++ a.render ++ \")\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "This always prints the letter `x`, whatever the variable is called.",
+            "why": "The text of a variable is its name, a value you get from the pattern. The quotes make `\"x\"` a fixed text.",
+            "hints": [
+              "What does `Term.render (v \"abc\")` give? It should be `\"abc\"`.",
+              "Look at the first arm: where does the name of the variable go?",
+              "Bind the name in the pattern, `.var x`, and give `x` back."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render (t : Term) : String :=\n  match t with\n  | .var x => x\n  | .lam x b => s!\"(fun {x} => {b.render})\"\n  | .app f a => s!\"({f.render} {a.render})\"\n",
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.render : Term -> String\n  | .var x => x\n  | .lam x b => String.join [\"(fun \", x, \" => \", b.render, \")\"]\n  | .app f a => String.join [\"(\", f.render, \" \", a.render, \")\"]\n"
+  ]
+}

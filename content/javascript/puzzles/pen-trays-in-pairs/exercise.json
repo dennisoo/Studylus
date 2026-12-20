@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/pen-trays-in-pairs",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Pen trays in pairs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "penScore([3, 3, 7, 2, 9])",
+      "expected": "5"
+    },
+    {
+      "expression": "penScore([2, 8, 1, 1])",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "pens",
+      "type": "number[]",
+      "example": "[3, 3, 7, 2, 9]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the prior match state backward",
+      "code": "function penScore(pens) {\n  let total = 0;\n  let previousMatched = false;\n  for (let index = 0; index + 1 < pens.length; index += 2) {\n    const first = pens[index];\n    const second = pens[index + 1];\n    const matches = first === second;\n    if (!matches || previousMatched) total += Math.min(first,second);\n    previousMatched = matches;\n  }\n  return total;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The wrong matching pair may count.",
+            "why": "The test rewards a match when the preceding pair also matched.",
+            "hints": [
+              "Try a matching pair at the very start.",
+              "What should a previous matching pair do to the current match?",
+              "Suppress a matching pair rather than requiring it when the previous pair matched."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function penScore(pens) {\n  const lows = [];\n  const matches = [];\n  for (const [index,entry] of pens.entries()) {\n    if (index % 2 !== 0) {\n      lows.push(Math.min(pens[index - 1],entry));\n      matches.push(pens[index - 1] === entry);\n    }\n  }\n  return lows.reduce((total,value,index) =>\n    matches[index] && matches[index - 1] ? total : total + value,0,\n  );\n}\n",
+    "function penScore(pens) {\n  const reset = [];\n  let penalty = 0;\n  let matched = 0;\n  let unequal = 0;\n  for (let index = 1; index < pens.length; index += 2) {\n    const score = Math.min(pens[index - 1],pens[index]);\n    if (pens[index - 1] === pens[index]) {\n      matched += score;\n      reset.push(score);\n    } else {\n      penalty += reset.slice(1).reduce((sum,value) => sum + value,0);\n      reset.length = 0;\n      unequal += score;\n    }\n  }\n  penalty += reset.slice(1).reduce((sum,value) => sum + value,0);\n  return matched + unequal - penalty;\n}\n"
+  ]
+}

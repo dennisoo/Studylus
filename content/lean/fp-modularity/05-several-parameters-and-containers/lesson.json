@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-modularity/05-several-parameters-and-containers",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Class-Declarations/#class",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Synthesis/#instance-synth",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Synthesis/#class-output-parameters"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Several parameters, type constructors and output parameters",
+      "term": "Output parameter",
+      "termSummary": "A class can have several parameters. Lean does not search while a parameter is still unknown (\"stuck\"); a type annotation fixes this. A parameter marked `outParam` is decided by the instance found for the other parameters. A class over `f : Type → Type` describes type constructors such as `List` or `Array`.",
+      "tryPrompt": "Add `instance {α : Type} : Feed (Array α) α where next? a := match a[0]? with | none => none | some x => some (x, a.extract 1 a.size)` below the demo and run `#eval take 2 #[7, 8, 9]`. Why does `take` work without being changed?",
+      "stepNotes": {},
+      "simplified": "`Type → Type` is used where Lean writes `Type u → Type u` (universe levels are not explained). Output parameters are described by what they do; the reference describes the exact rule (\"output parameters are ignored when checking whether an instance matches\"). Convert uses integer division, so the Fahrenheit value is rounded down."
+    }
+  }
+}

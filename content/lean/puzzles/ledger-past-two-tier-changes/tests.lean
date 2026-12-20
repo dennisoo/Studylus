@@ -1,0 +1,7 @@
+#eval Studylus.check "firstLedger 11 11" (firstLedger 11 11) (some 7)
+#eval Studylus.check "firstLedger 12 10" (firstLedger 12 10) (none)
+#eval Studylus.check "firstLedger 12 11" (firstLedger 12 11) (some 11)
+#eval Studylus.check "firstLedger 10 8" (firstLedger 10 8) (some 6)
+#eval Studylus.check "firstLedger 0 0" (firstLedger 0 0) (some 0)
+#eval Studylus.check "firstLedger 5 3" (firstLedger 5 3) (none)
+#eval Studylus.check "firstLedger 16 13" (firstLedger 16 13) (some 12)

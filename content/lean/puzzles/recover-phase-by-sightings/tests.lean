@@ -1,0 +1,6 @@
+#eval Studylus.check "sightPhases [2,3,2] [(0,some 2),(3,some 2),(1,none)]" (sightPhases [2,3,2] [(0,some 2),(3,some 2),(1,none)]) ([0, 2])
+#eval Studylus.check "sightPhases [5,5] [(2,some 5),(2,some 5),(4,none)]" (sightPhases [5,5] [(2,some 5),(2,some 5),(4,none)]) ([])
+#eval Studylus.check "sightPhases [] [(0,some 1)]" (sightPhases [] [(0,some 1)]) ([])
+#eval Studylus.check "sightPhases [5,5] [(2,some 5),(3,some 5)]" (sightPhases [5,5] [(2,some 5),(3,some 5)]) ([])
+#eval Studylus.check "sightPhases [1,2] [(0,some 1),(2,some 2)]" (sightPhases [1,2] [(0,some 1),(2,some 2)]) ([])
+#eval Studylus.check "sightPhases [8,3] [(3,some 8),(1,some 8)]" (sightPhases [8,3] [(3,some 8),(1,some 8)]) ([1])

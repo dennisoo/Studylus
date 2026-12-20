@@ -1,0 +1,31 @@
+{
+  "id": "javascript/kl-errors-json",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "pillar": "patterns",
+  "i18n": {
+    "en": {
+      "title": "Errors, validation & JSON",
+      "summary": "try / catch / finally, throwing Error with clear messages, JSON.parse, and JSON.stringify."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-try-finally",
+    "02b-predict-json-stringify"
+  ],
+  "write": [
+    "03-safe-json-get",
+    "04-require-positive",
+    "05-fix-parse-records"
+  ],
+  "prove": [
+    "06-exam-safe-ratios",
+    "07-exam-validate-records"
+  ]
+}

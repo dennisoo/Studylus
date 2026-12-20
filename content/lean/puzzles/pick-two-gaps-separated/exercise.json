@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/pick-two-gaps-separated",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Pick two gaps separated"
+    }
+  },
+  "examples": [
+    {
+      "expression": "twoGaps [false,false,true,true,false,false,false] 2 3",
+      "expected": "some (0, 4)"
+    },
+    {
+      "expression": "twoGaps [false,false,false,false,false] 2 2",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reuses the interior of a gap",
+      "code": "def twoGaps (slots : List Bool) (firstMin secondMin : Nat) : Option (Nat × Nat) := \n  let runs := slots.zipIdx.filterMap fun (taken,i) =>\n    if taken then none else some (i,((slots.drop i).takeWhile not).length)\n  runs.zipIdx.findSome? fun ((r,len),i) =>\n    if len < firstMin then none else\n      ((runs.drop (i+1)).find? (fun p => p.2 >= secondMin)).map (fun p => (r,p.1))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Treats every false slot inside a single run as the start of a separate gap.",
+            "why": "Omitting the check that the previous slot is not `false` lets both chosen indices fall inside the same contiguous run of false slots.",
+            "hints": [
+              "Try a board with just one long empty gap.",
+              "Two start points in that run still represent the same gap.",
+              "Only register a false slot as a start if no false slot comes immediately before it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def twoGaps (slots : List Bool) (firstMin secondMin : Nat) : Option (Nat × Nat) := \n  let rec visit (line : List Bool) (index run : Nat) (first : Option Nat) : Option (Nat × Nat) :=\n    match line with\n    | false :: rest => visit rest (index+1) (run+1) first\n    | true :: rest =>\n      if let some start := first then\n        if run > 0 && run >= secondMin then some (start,index-run)\n        else visit rest (index+1) 0 first\n      else visit rest (index+1) 0 (if run > 0 && run >= firstMin then some (index-run) else none)\n    | [] =>\n      if run > 0 && run >= secondMin then first.map (·,index-run) else none\n  visit slots 0 0 none\n",
+    "def twoGaps (slots : List Bool) (firstMin secondMin : Nat) : Option (Nat × Nat) := \n  let cuts := ((slots.zipIdx.filter fun p => p.1).map (fun p => p.2+1)) ++ [slots.length+1]\n  let intervals := ([0]++cuts).zip cuts\n  let first := intervals.find? fun (a,b) => b > a+1 && b-a-1 >= firstMin\n  first.bind fun (a,_) =>\n    (intervals.find? fun (c,d) => c > a && d > c+1 && d-c-1 >= secondMin).map (fun (c,_) => (a,c))\n"
+  ]
+}

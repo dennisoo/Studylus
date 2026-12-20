@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/09-corner-tag",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "data",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Structures-and-Constructors/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Data & matching",
+      "title": "Retag a corner"
+    }
+  },
+  "examples": [
+    {
+      "expression": "retagCorner ⟨2, 5, \"old\"⟩ \"new\"",
+      "expected": "{ column := 2, row := 5, tag := \"new\" }"
+    },
+    {
+      "expression": "retagCorner ⟨-2, 0, \"q\"⟩ \"\"",
+      "expected": "{ column := -2, row := 0, tag := \"\" }"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds the tag instead of replacing it",
+      "code": "structure TaggedCorner where\n  column : Int\n  row : Int\n  tag : String\n  deriving Repr, BEq\n\ndef retagCorner (corner : TaggedCorner) (newTag : String) : TaggedCorner :=\n  { corner with tag := corner.tag ++ newTag }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Joins the old and new tags.",
+            "why": "The result should contain none of the old tag unless the new text includes it.",
+            "hints": [
+              "What does replacing a tag with an empty string mean?",
+              "Which tag belongs in the resulting record?",
+              "Use newTag alone as the value of the tag field."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure TaggedCorner where\n  column : Int\n  row : Int\n  tag : String\n  deriving Repr, BEq\n\ndef retagCorner : TaggedCorner -> String -> TaggedCorner\n  | ⟨column, row, _⟩, newTag => ⟨column, row, newTag⟩",
+    "structure TaggedCorner where\n  column : Int\n  row : Int\n  tag : String\n  deriving Repr, BEq\n\ndef retagCorner (corner : TaggedCorner) (newTag : String) : TaggedCorner :=\n  { column := corner.column, row := corner.row, tag := newTag }"
+  ]
+}

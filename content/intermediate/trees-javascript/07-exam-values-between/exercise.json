@@ -1,0 +1,100 @@
+{
+  "id": "intermediate/trees-javascript/07-exam-values-between",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Trees",
+      "title": "Values in a range"
+    }
+  },
+  "examples": [
+    {
+      "expression": "valuesBetween(new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10, null, new Node(14))), 3, 10)",
+      "expected": "[3, 6, 8, 10]"
+    },
+    {
+      "expression": "valuesBetween(new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10, null, new Node(14))), 4, 5)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "root",
+      "type": "{ value: number; left: object | null; right: object | null } | null",
+      "example": "new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10, null, new Node(14)))"
+    },
+    {
+      "name": "low",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "high",
+      "type": "number",
+      "example": "10"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds the node before its left subtree",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction valuesBetween(root, low, high) {\n  if (root === null) {\n    return [];\n  }\n  const left = low < root.value ? valuesBetween(root.left, low, high) : [];\n  const right = root.value < high ? valuesBetween(root.right, low, high) : [];\n  const middle = low <= root.value && root.value <= high ? [root.value] : [];\n  return [...middle, ...left, ...right];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "The value of the node is added before the values from its left subtree.",
+            "why": "Everything in the left subtree is smaller, so it has to come first in a sorted result.",
+            "hints": [
+              "Trace the first example. Which value is added first, and which one should be?",
+              "In which order do left subtree, node and right subtree give sorted values?",
+              "Add the values from the left subtree first, then the node, then the right subtree."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Leaves out the limits",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction valuesBetween(root, low, high) {\n  if (root === null) {\n    return [];\n  }\n  const left = low < root.value ? valuesBetween(root.left, low, high) : [];\n  const right = root.value < high ? valuesBetween(root.right, low, high) : [];\n  const middle = low < root.value && root.value < high ? [root.value] : [];\n  return [...left, ...middle, ...right];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "This leaves out values that are equal to `low` or `high`.",
+            "why": "The task says that both limits belong to the range.",
+            "hints": [
+              "What happens with the value `3` if `low` is `3`?",
+              "Which comparison also accepts equal values?",
+              "Use `<=` for both limits."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction valuesBetween(root, low, high) {\n  const values = [];\n  const walk = (node) => {\n    if (node === null) {\n      return;\n    }\n    walk(node.left);\n    if (node.value >= low && node.value <= high) {\n      values.push(node.value);\n    }\n    walk(node.right);\n  };\n  walk(root);\n  return values;\n}\n",
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction valuesBetween(root, low, high) {\n  const values = [];\n  const path = [];\n  let node = root;\n  while (path.length > 0 || node !== null) {\n    while (node !== null) {\n      path.push(node);\n      node = node.left;\n    }\n    node = path.pop();\n    if (low <= node.value && node.value <= high) {\n      values.push(node.value);\n    }\n    node = node.right;\n  }\n  return values;\n}\n"
+  ]
+}

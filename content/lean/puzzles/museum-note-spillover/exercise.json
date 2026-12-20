@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/museum-note-spillover",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Museum note spillover"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spillWidths \"x!!\" \"!!y\"",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "spillWidths \"!|a|a\" \"a|a|!\"",
+      "expected": "[]"
+    },
+    {
+      "expression": "spillWidths \"a|!\" \"!|b\"",
+      "expected": "[1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps both copies of the shared overlap",
+      "code": "def spillWidths (source target : String) : List Nat := Id.run do\n  let src := source.toList\n  let dst := target.toList\n  let combined := ((dst.map some) ++ [none] ++ (src.map some)).toArray\n  let mut z := Array.replicate combined.size 0\n  let mut low := 0\n  let mut high := 0\n  for i in [1:combined.size] do\n    let mut matched := if i < high then min (high - i) z[i - low]! else 0\n    while i + matched < combined.size && combined[matched]? == combined[i + matched]? do\n      matched := matched + 1\n    z := z.set! i matched\n    if i + matched > high then\n      low := i\n      high := i + matched\n  let qualifies := fun chars =>\n    let (closed, openMark) := chars.foldl (fun (n, current) char =>\n      if char == '|' then (if current then n + 1 else n, false)\n      else (n, current || char == '!')) (0, false)\n    (closed + if openMark then 1 else 0) == 1\n  let widths := List.range' 1 (min src.length dst.length)\n  return widths.filter (fun width =>\n    z[combined.size - width]! ≥ width && qualifies (src ++ dst))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 23,
+        "i18n": {
+          "en": {
+            "what": "Keeps both copies of the shared overlap.",
+            "why": "The joined field test uses the untrimmed target, allowing the overlap to appear twice.",
+            "hints": [
+              "Try an overlap that itself contains a marked field.",
+              "Does the joined result contain both copies of that field?",
+              "Drop the overlap from the target before counting marked fields."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def spillWidths (source target : String) : List Nat :=\n  let src := source.toList\n  let dst := target.toList\n  let marks := fun all =>\n    let sections : List (List Char) := all.foldr (fun c fields =>\n      if c == '|' then [] :: fields\n      else match fields with\n        | head :: tail => (c :: head) :: tail\n        | [] => [[c]]) [[]]\n    sections.countP (fun field => field.contains '!')\n  (List.range' 1 (min src.length dst.length)).filter fun width =>\n    let suffix := src.drop (src.length - width)\n    suffix.isPrefixOf dst && marks (src ++ dst.drop width) == 1\n",
+    "def spillWidths (source target : String) : List Nat := Id.run do\n  let src := source.toList\n  let dst := target.toList\n  let stream := ((dst.map some) ++ [none] ++ (src.map some)).toArray\n  let mut lengths := Array.replicate stream.size 0\n  for i in [1:stream.size] do\n    let mut k := lengths[i - 1]!\n    while k > 0 && stream[k]? != stream[i]? do k := lengths[k - 1]!\n    if stream[k]? == stream[i]? then k := k + 1\n    lengths := lengths.set! i k\n  let (complete, last) := src.foldl (fun (count, mark) c =>\n    if c == '|' then (count + if mark then 1 else 0, false)\n    else (count, mark || c == '!')) (0, false)\n  let (_, _, summaries) := dst.foldr (fun c (current, other, rows) =>\n    let next := if c == '|' then (false, other + if current then 1 else 0)\n      else (current || c == '!', other)\n    (next.1, next.2, next :: rows)) (false, 0, [(false, 0)])\n  let mut widths := []\n  let mut width := lengths.back!\n  while width > 0 do\n    let (first, rest) := summaries[width]!\n    if complete + rest + (if last || first then 1 else 0) == 1 then\n      widths := width :: widths\n    width := lengths[width - 1]!\n  return widths\n"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/24-dust-and-chunks",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "accumulators",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Tuples/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Accumulators",
+      "title": "Separate dust from chunks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dustAndChunks 3 [3]",
+      "expected": "(0, 3)"
+    },
+    {
+      "expression": "dustAndChunks 3 [1, 5, 2, 3, 1]",
+      "expected": "(4, 8)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The cutoff goes into dust",
+      "code": "def dustAndChunks (cutoff : Nat) (sizes : List Nat) : Nat × Nat :=\n  let rec sortMass (left : List Nat) (dust chunks : Nat) : Nat × Nat :=\n    match left with\n    | [] => (dust, chunks)\n    | x :: xs =>\n      if x <= cutoff then sortMass xs (dust + x) chunks\n      else sortMass xs dust (chunks + x)\n  sortMass sizes 0 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The code treats a size equal to the cutoff as dust.",
+            "why": "Only sizes strictly below the cutoff are dust.",
+            "hints": [
+              "Sort one piece whose size equals the cutoff.",
+              "Which of the two totals should contain it?",
+              "Use a test that excludes equality from the dust branch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def dustAndChunks (cutoff : Nat) (sizes : List Nat) : Nat × Nat :=\n  let dust := sizes.filter (fun x => decide (x < cutoff))\n  let chunks := sizes.filter (fun x => decide (cutoff <= x))\n  (dust.foldl (· + ·) 0, chunks.foldl (· + ·) 0)",
+    "def dustAndChunks (cutoff : Nat) (sizes : List Nat) : Nat × Nat :=\n  sizes.foldl (fun (totals : Nat × Nat) size =>\n    if size < cutoff then (totals.1 + size, totals.2)\n    else (totals.1, totals.2 + size)) (0, 0)"
+  ]
+}

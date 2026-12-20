@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-pitfalls/02a-predict-sort-return",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/howto/sorting.html"
+  ],
+  "expectedOutput": "None [1, 2, 3]\n[1, 2, 3]\n",
+  "i18n": {
+    "en": {
+      "title": "list.sort() returns None",
+      "explanation": "`items.sort()` modifies `items` in place and returns `None`. `sorted([3, 1, 2])` returns a brand-new list."
+    }
+  }
+}

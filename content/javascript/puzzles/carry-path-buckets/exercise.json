@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/carry-path-buckets",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Buckets on a path"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bucketTrips(5, 4, 3, [4,-4])",
+      "expected": "5"
+    },
+    {
+      "expression": "bucketTrips(4, 3, 0, [2,-1,1])",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "capacity",
+      "type": "number",
+      "example": "5"
+    },
+    {
+      "name": "left",
+      "type": "number",
+      "example": "4"
+    },
+    {
+      "name": "right",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "orders",
+      "type": "number[]",
+      "example": "[4,-4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts water that will not fit",
+      "code": "function bucketTrips(capacity, left, right, orders) {\n  let total = 0;\n  for (const order of orders) {\n    const change = order >= 0\n      ? Math.min(order, left, capacity)\n      : -Math.min(-order, right, capacity - left);\n    left -= change;\n    right += change;\n    total += Math.abs(change);\n  }\n  return total;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A rightward move can put more than capacity units in the right bucket.",
+            "why": "Checking total capacity is different from checking the space still free.",
+            "hints": [
+              "Try pouring into a bucket that is already full.",
+              "Which quantity limits the transfer at the receiving end?",
+              "Limit a positive move by capacity minus the right bucket's current amount."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function bucketTrips(capacity, left, right, orders) {\n  const water = left + right;\n  const low = Math.max(0, water - capacity);\n  const high = Math.min(capacity, water);\n  let distance = 0;\n  for (const order of orders) {\n    const next = Math.max(low, Math.min(high, left - order));\n    distance += Math.abs(next - left);\n    left = next;\n  }\n  return distance;\n}",
+    "function bucketTrips(capacity, left, right, orders) {\n  const levels = [left, right];\n  let trips = 0;\n  for (const order of orders) {\n    const from = order < 0 ? 1 : 0;\n    const to = 1 - from;\n    for (let k = 0; k < Math.abs(order) && levels[from] && levels[to] < capacity; k++) {\n      levels[from]--;\n      levels[to]++;\n      trips++;\n    }\n  }\n  return trips;\n}"
+  ]
+}

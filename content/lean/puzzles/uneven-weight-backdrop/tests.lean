@@ -1,0 +1,6 @@
+#eval Studylus.check "backdrop [[some 1,some 2],[some 2,some 1]]" (backdrop [[some 1,some 2],[some 2,some 1]]) (some (0, 0, 1, 1))
+#eval Studylus.check "backdrop [[some 2,some 2],[some 1,some 3]]" (backdrop [[some 2,some 2],[some 1,some 3]]) (none)
+#eval Studylus.check "backdrop []" (backdrop []) (none)
+#eval Studylus.check "backdrop [[some 1,some 3],[some 2,some 2]]" (backdrop [[some 1,some 3],[some 2,some 2]]) (none)
+#eval Studylus.check "backdrop [[some 1,some 2,some 1],[some 2,some 1,some 2]]" (backdrop [[some 1,some 2,some 1],[some 2,some 1,some 2]]) (some (0,0,1,1))
+#eval Studylus.check "backdrop [[some 1,some 2],[none,some 0],[some 2,some 1]]" (backdrop [[some 1,some 2],[none,some 0],[some 2,some 1]]) (none)

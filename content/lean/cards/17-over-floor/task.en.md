@@ -1,0 +1,1 @@
+Write `overFloor floor readings`. Keep only readings strictly greater than `floor`. Keep their order and any duplicates. The floor and readings may be negative. No readings give an empty list. Try `List.filter`.

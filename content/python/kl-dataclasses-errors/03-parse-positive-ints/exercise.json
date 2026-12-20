@@ -1,0 +1,50 @@
+{
+  "id": "python/kl-dataclasses-errors/03-parse-positive-ints",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dataclasses, typing & error handling",
+      "title": "Parse positive integers safely"
+    }
+  },
+  "examples": [
+    {
+      "expression": "parse_positive_ints(['10', 'bad', '-2', '0', '4'])",
+      "expected": "[10, 4]"
+    },
+    {
+      "expression": "parse_positive_ints([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[str]",
+      "example": "[\"10\", \"bad\", \"-2\", \"0\", \"4\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Converting with int() without catching ValueError",
+      "code": "def parse_positive_ints(items):\n    result = []\n    for text in items:\n        value = int(text)\n        if value > 0:\n            result.append(value)\n    return result",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def parse_positive_ints(items: list[str]) -> list[int]:\n    result: list[int] = []\n    for text in items:\n        try:\n            value = int(text)\n        except ValueError:\n            continue\n        else:\n            if value > 0:\n                result.append(value)\n    return result",
+    "def parse_positive_ints(items: list[str]) -> list[int]:\n    result: list[int] = []\n    for text in items:\n        stripped = text.strip()\n        if stripped.startswith('+'):\n            stripped = stripped[1:]\n        if stripped.isdigit():\n            value = int(stripped)\n            if value > 0:\n                result.append(value)\n    return result"
+  ]
+}

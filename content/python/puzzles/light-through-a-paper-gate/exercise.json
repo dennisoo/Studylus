@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/light-through-a-paper-gate",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.join"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Two passes per open gate"
+    }
+  },
+  "examples": [
+    {
+      "expression": "gate_passes('abc.d')",
+      "expected": "'abd'"
+    },
+    {
+      "expression": "gate_passes('#a.b')",
+      "expected": "'b'"
+    },
+    {
+      "expression": "gate_passes('...')",
+      "expected": "''"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "str",
+      "example": "'abc.d'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Never consumes a pass",
+      "code": "def gate_passes(events):\n    opened = True\n    sent = []\n    for item in events:\n        if item in '.#':\n            opened = item == '.'\n        elif opened:\n            sent.append(item)\n    return ''.join(sent)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A third letter can pass during one opening.",
+            "why": "Being open is not enough when both passes were used.",
+            "hints": [
+              "Try three letters without another opening.",
+              "Can a gate that has used two passes still admit another letter?",
+              "Subtract one available pass every time a letter is sent."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def gate_passes(events):\n    return ''.join(section.partition('#')[0][:2] for section in events.split('.'))\n",
+    "def gate_passes(events):\n    from itertools import groupby\n\n    blocked = False\n    sent = []\n    for special, tokens in groupby(events, key=lambda item: item in '.#'):\n        if special:\n            blocked = list(tokens)[-1] == '#'\n        elif not blocked:\n            first, second = next(tokens, ''), next(tokens, '')\n            sent.extend((first, second))\n    return ''.join(sent)\n"
+  ]
+}

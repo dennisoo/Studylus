@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/stuck-carriage",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.join"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Repeat the current line's last glyph"
+    }
+  },
+  "examples": [
+    {
+      "expression": "render_carriage('=a==')",
+      "expected": "'aaa'"
+    },
+    {
+      "expression": "render_carriage('a/=b')",
+      "expected": "'a/b'"
+    },
+    {
+      "expression": "render_carriage('===')",
+      "expected": "''"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'=a=='"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Prints a repeat command on a fresh line",
+      "code": "def render_carriage(text):\n    last = None\n    output = []\n    for char in text:\n        if char == '/':\n            output.append(char)\n            last = None\n        elif char == '=':\n            if last is not None:\n                output.append(last)\n            else:\n                output.append(char)\n        else:\n            output.append(char)\n            last = char\n    return ''.join(output)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "An equals sign can appear in the output on an empty line.",
+            "why": "The repeat branch has nothing to copy on a fresh line.",
+            "hints": [
+              "Try an equals sign as the first command after a slash.",
+              "Is there a preceding glyph on the new line?",
+              "Skip the repeat command when the current line has not written a glyph."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def render_carriage(text):\n    import re\n\n    def repeat(match):\n        return match[1] * len(match[0])\n\n    return '/'.join(\n        re.sub(r'([^=])=+', repeat, line.lstrip('=')) for line in text.split('/')\n    )\n",
+    "def render_carriage(text):\n    from itertools import groupby\n\n    lines = []\n    for line in text.split('/'):\n        output = []\n        last = ''\n        for repeated, section in groupby(line, key=lambda value: value == '='):\n            chunk = ''.join(section)\n            if repeated:\n                output.append(last * len(chunk))\n            else:\n                output.append(chunk)\n                last = chunk[-1]\n        lines.append(''.join(output))\n    return '/'.join(lines)\n"
+  ]
+}

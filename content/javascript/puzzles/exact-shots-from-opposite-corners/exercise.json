@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/exact-shots-from-opposite-corners",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Exact shots from opposite corners"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cornerSpots([[1, 1], [1, 1]])",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "cornerSpots([[1, 2], [3, 4]])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "number[][]",
+      "example": "[[1, 1], [1, 1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts unequal path weights",
+      "code": "function cornerSpots(board) {\n  const width = board[0].length;\n  const top = [];\n  const bottom = [];\n  let a = 0;\n  let b = 0;\n  for (let col = 0; col < width; col += 1) {\n    a += board[0][col];\n    top.push(a);\n    const right = width - 1 - col;\n    b += board.at(-1)[right];\n    bottom[right] = b;\n  }\n  const down = [];\n  const up = [];\n  for (let col = 0; col < width; col += 1) {\n    const total = board.reduce((sum,row) => sum + row[col],0);\n    down.push(total + top[col] - board[0][col]);\n    up.push(total + bottom[col] - board.at(-1)[col]);\n  }\n  let best = [];\n  let reach = Infinity;\n  for (let a = 0; a < width; a += 1) {\n    for (let b = a + 1; b < width; b += 1) {\n      if (down[a] >= up[b] && a - b < reach) {\n        best = [a,b];\n        reach = a - b;\n      }\n    }\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 25,
+        "i18n": {
+          "en": {
+            "what": "A pair can qualify when one route outweighs the other.",
+            "why": "The condition permits a heavier first route.",
+            "hints": [
+              "Try one high-value column and one zero-value column.",
+              "What relation must hold between the two weights?",
+              "Only compare distances after confirming exact weight equality."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function cornerSpots(board) {\n  const width = board[0].length;\n  const last = board.length - 1;\n  function route(column,upper) {\n    const visited = new Map();\n    const row = upper ? 0 : last;\n    const first = upper ? 0 : column;\n    const end = upper ? column : width - 1;\n    for (let x = first; x <= end; x += 1) visited.set(row * width + x,board[row][x]);\n    for (let y = 0; y <= last; y += 1) visited.set(y * width + column,board[y][column]);\n    return [visited,[...visited.values()].reduce((sum,weight) => sum + weight,0)];\n  }\n  const paths = [...Array(width).keys()].map((col) => [route(col,true),route(col,false)]);\n  let best = [];\n  let cost = Infinity;\n  for (const [a,[[pathA,weightA]]] of paths.entries()) {\n    for (const [b,[,[pathB,weightB]]] of paths.entries()) {\n      if (weightA !== weightB || [...pathA.keys()].some((cell) => pathB.has(cell))) continue;\n      const length = pathA.size + pathB.size - 2;\n      if (length < cost) {\n        best = [a,b];\n        cost = length;\n      }\n    }\n  }\n  return best;\n}\n",
+    "function cornerSpots(board) {\n  const width = board[0].length;\n  const firstSeen = new Map();\n  const columns = Array(width).fill(0);\n  for (const row of board) for (const [col,value] of row.entries()) columns[col] += value;\n  let lower = board.at(-1).reduce((sum,value) => sum + value,0);\n  let upper = 0;\n  let result = [];\n  let distance = Infinity;\n  for (let col = 0; col < width; col += 1) {\n    const weight = columns[col] + lower - board.at(-1)[col];\n    const start = firstSeen.get(weight);\n    const reach = start - col;\n    if (reach < distance || (reach === distance && start < result[0])) {\n      distance = reach;\n      result = [start,col];\n    }\n    const add = columns[col] + upper;\n    if (!firstSeen.has(add)) firstSeen.set(add,col);\n    upper += board[0][col];\n    lower -= board.at(-1)[col];\n  }\n  return result;\n}\n"
+  ]
+}

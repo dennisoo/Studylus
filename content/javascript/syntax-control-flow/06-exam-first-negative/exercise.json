@@ -1,0 +1,58 @@
+{
+  "id": "javascript/syntax-control-flow/06-exam-first-negative",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Control flow & iteration",
+      "title": "First negative value"
+    }
+  },
+  "examples": [
+    {
+      "expression": "firstNegative([3, -2, -5])",
+      "expected": "-2"
+    },
+    {
+      "expression": "firstNegative([0, 4])",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[3, -2, -5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treating 0 as negative with <=",
+      "code": "function firstNegative(numbers) {\n  for (const n of numbers) {\n    if (n <= 0) {\n      return n;\n    }\n  }\n  return null;\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [
+    ".find"
+  ],
+  "alternatives": [
+    "function firstNegative(numbers) {\n  return numbers.find((n) => n < 0) ?? null;\n}",
+    "function firstNegative(numbers) {\n  for (const value of numbers) {\n    if (value < 0) return value;\n  }\n  return null;\n}"
+  ]
+}

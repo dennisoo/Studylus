@@ -1,0 +1,78 @@
+{
+  "id": "python/cards/25-any-all-check",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#all"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Check range with all()"
+    }
+  },
+  "examples": [
+    {
+      "expression": "all_in_range([1, 5, 10], 1, 10)",
+      "expected": "True"
+    },
+    {
+      "expression": "all_in_range([1, 11], 1, 10)",
+      "expected": "False"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[1, 5, 10]"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "example": "1"
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "example": "10"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning True as soon as one element is in range",
+      "code": "def all_in_range(numbers, low, high):\n    for n in numbers:\n        if low <= n <= high:\n            return True\n    return False",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Returning `True` inside the loop checks only the first item (like `any`), not all items.",
+            "why": "To verify every item, you can return `False` on the first violation and `True` after the loop.",
+            "hints": [
+              "What happens on `[1, 11]` if the loop returns `True` on `1`?",
+              "Check for an item outside `[low, high]` and return `False` immediately.",
+              "Or use `return all(low <= n <= high for n in numbers)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def all_in_range(numbers, low, high):\n    for n in numbers:\n        if not (low <= n <= high):\n            return False\n    return True",
+    "def all_in_range(numbers, low, high):\n    return not any(n < low or n > high for n in numbers)"
+  ]
+}

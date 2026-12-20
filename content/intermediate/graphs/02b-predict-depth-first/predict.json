@@ -1,0 +1,24 @@
+{
+  "id": "intermediate/graphs/02b-predict-depth-first",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/depthfirst.html"
+  ],
+  "expectedOutput": "d\nb\na\nc\ne\n",
+  "i18n": {
+    "en": {
+      "title": "As deep as possible from d",
+      "explanation": "`d` calls `visit` for `b` first, and `b` is finished completely before `d` looks at `c`. From `b` the search goes to `a`, and from `a` to `c`, because `b` was already seen. `c` still finds `e`. When all calls return to `d`, `c` was already visited."
+    }
+  }
+}

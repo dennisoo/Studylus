@@ -1,0 +1,69 @@
+{
+  "id": "python/kl-collections/06-exam-recent-window",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/collections.html#collections.deque"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections & itertools",
+      "title": "Bounded recent items window"
+    }
+  },
+  "examples": [
+    {
+      "expression": "recent_window(['a', 'b', 'c', 'd'], 2)",
+      "expected": "['c', 'd']"
+    },
+    {
+      "expression": "recent_window(['a', 'b'], 0)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[Any]",
+      "example": "[\"a\", \"b\", \"c\", \"d\"]"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Slicing items[-limit:] when limit is 0",
+      "code": "def recent_window(items, limit):\n    return list(items[-limit:])",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "When `limit` is `0`, `items[-0:]` slices from index `0` and returns the whole list.",
+            "why": "In Python `-0 == 0`, so `items[-limit:]` only skips items when `limit > 0`.",
+            "hints": [
+              "Evaluate `['a', 'b'][-0:]` in your head.",
+              "Handle `limit <= 0` explicitly before slicing or creating a `deque`.",
+              "Return `[]` when `limit <= 0`, otherwise `list(deque(items, maxlen=limit))`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["deque", "collections.deque"],
+  "alternatives": [
+    "def recent_window(items, limit):\n    if limit <= 0:\n        return []\n    return list(items[-limit:])",
+    "from collections import deque\n\ndef recent_window(items, limit):\n    if limit <= 0:\n        return []\n    window = deque(maxlen=limit)\n    for item in items:\n        window.append(item)\n    return list(window)"
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "id": "lean/fp-lambda-calculus/07a-write-church-numbers",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Lambda calculus: functions are enough",
+      "title": "Church numbers: succ, add, mul, pow, isZero"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(Church.add (ch 2) (ch 3)).toNat",
+      "expected": "5"
+    },
+    {
+      "expression": "(Church.mul (ch 2) (ch 3)).toNat",
+      "expected": "6"
+    },
+    {
+      "expression": "(Church.pow (ch 2) (ch 3)).toNat",
+      "expected": "8"
+    },
+    {
+      "expression": "Church.isZero (ch 0)",
+      "expected": "true"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "succ forgets the extra step",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef Church.toNat (n : Church) : Nat := n Nat (fun k => k + 1) 0\n\ndef Church.zero : Church := fun _ _ z => z\n\ndef Church.succ (n : Church) : Church := fun α f z => n α f z\n\ndef Church.add (m n : Church) : Church := fun α f z => m α f (n α f z)\n\ndef Church.mul (m n : Church) : Church := fun α f => m α (n α f)\n\ndef Church.pow (b e : Church) : Church := fun α f z => e (α -> α) (b α) f z\n\ndef Church.isZero (n : Church) : Bool := n Bool (fun _ => false) true\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This gives back `n` itself: no extra `f` is applied.",
+            "why": "The number after `n` applies `f` one more time than `n` does. Here `f` is only handed to `n`.",
+            "hints": [
+              "What does `(Church.succ (ch 2)).toNat` give? It should be `3`.",
+              "How many times is `f` applied to `z` in the result?",
+              "Apply `f` once to what `n α f z` gives: `f (n α f z)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "add does the product",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef Church.toNat (n : Church) : Nat := n Nat (fun k => k + 1) 0\n\ndef Church.zero : Church := fun _ _ z => z\n\ndef Church.succ (n : Church) : Church := fun α f z => f (n α f z)\n\ndef Church.add (m n : Church) : Church := fun α f => m α (n α f)\n\ndef Church.mul (m n : Church) : Church := fun α f => m α (n α f)\n\ndef Church.pow (b e : Church) : Church := fun α f z => e (α -> α) (b α) f z\n\ndef Church.isZero (n : Church) : Bool := n Bool (fun _ => false) true\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "This is the definition of the product: it applies \"apply `f` `n` times\" `m` times.",
+            "why": "For the sum we need `m + n` applications of `f` in a row. Handing the step \"`f` `n` times\" to `m` gives `m * n` applications.",
+            "hints": [
+              "What does `(Church.add (ch 2) (ch 3)).toNat` give? It should be `5`.",
+              "How many `f` are applied in total? Count them for `2` and `3`.",
+              "First apply `f` `n` times to `z`, then apply `f` `m` more times to the result: `m α f (n α f z)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "mul does the sum",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef Church.toNat (n : Church) : Nat := n Nat (fun k => k + 1) 0\n\ndef Church.zero : Church := fun _ _ z => z\n\ndef Church.succ (n : Church) : Church := fun α f z => f (n α f z)\n\ndef Church.add (m n : Church) : Church := fun α f z => m α f (n α f z)\n\ndef Church.mul (m n : Church) : Church := fun α f z => m α f (n α f z)\n\ndef Church.pow (b e : Church) : Church := fun α f z => e (α -> α) (b α) f z\n\ndef Church.isZero (n : Church) : Bool := n Bool (fun _ => false) true\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This is the definition of the sum: `m` plus `n` applications of `f`.",
+            "why": "The product `m * n` is \"apply `f` `n` times\" repeated `m` times. Starting `m` on `z` with the step `f` only counts `m` steps.",
+            "hints": [
+              "What does `(Church.mul (ch 2) (ch 3)).toNat` give? It should be `6`.",
+              "What does `m` do with the step function it gets? It repeats it `m` times.",
+              "Give `m` the step \"apply `f` `n` times\", that is `n α f`: `m α (n α f)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "pow does the product",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef Church.toNat (n : Church) : Nat := n Nat (fun k => k + 1) 0\n\ndef Church.zero : Church := fun _ _ z => z\n\ndef Church.succ (n : Church) : Church := fun α f z => f (n α f z)\n\ndef Church.add (m n : Church) : Church := fun α f z => m α f (n α f z)\n\ndef Church.mul (m n : Church) : Church := fun α f => m α (n α f)\n\ndef Church.pow (b e : Church) : Church := fun α f z => e α (b α f) z\n\ndef Church.isZero (n : Church) : Bool := n Bool (fun _ => false) true\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This repeats \"apply `f` `b` times\" `e` times, which gives `b * e` applications, not `b ^ e`.",
+            "why": "In a power, the step has to be applied to the step: each of the `e` rounds multiplies the number of `f` by `b`. For this the value type of `e` must be `α -> α`.",
+            "hints": [
+              "What does `(Church.pow (ch 2) (ch 3)).toNat` give? It should be `8`.",
+              "Compare it with the definition of `mul`: where is the difference supposed to be?",
+              "Run `e` with the value type `α -> α` and the step `b α`, which turns a function `f` into `f` applied `b` times: `e (α -> α) (b α) f z`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "isZero flips the answer at every step",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef Church.toNat (n : Church) : Nat := n Nat (fun k => k + 1) 0\n\ndef Church.zero : Church := fun _ _ z => z\n\ndef Church.succ (n : Church) : Church := fun α f z => f (n α f z)\n\ndef Church.add (m n : Church) : Church := fun α f z => m α f (n α f z)\n\ndef Church.mul (m n : Church) : Church := fun α f => m α (n α f)\n\ndef Church.pow (b e : Church) : Church := fun α f z => e (α -> α) (b α) f z\n\ndef Church.isZero (n : Church) : Bool := n Bool (fun b => !b) true\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "This flips `true` and `false` at every step, so it only tells whether the number is even.",
+            "why": "The answer must become `false` as soon as there is one step, and stay `false`. Flipping gives `true` again after a second step.",
+            "hints": [
+              "What does `Church.isZero (ch 2)` give? It should be `false`.",
+              "What does the step function do after two steps?",
+              "The step should ignore its argument and always give `false`: `fun _ => false`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef Church.toNat (n : Church) : Nat := n Nat (fun k => k + 1) 0\n\ndef Church.zero : Church := fun _ _ z => z\n\ndef Church.succ (n : Church) : Church := fun α f z => n α f (f z)\n\ndef Church.add (m n : Church) : Church := fun α f z => n α f (m α f z)\n\ndef Church.mul (m n : Church) : Church := fun α f => m α (n α f)\n\ndef Church.pow (b e : Church) : Church := fun α => e (α -> α) (b α)\n\ndef Church.isZero (n : Church) : Bool := n Bool (fun _ => false) true\n",
+    "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef Church.toNat (n : Church) : Nat := n Nat (fun k => k + 1) 0\n\ndef Church.zero : Church := fun _ _ z => z\n\ndef Church.succ (n : Church) : Church := fun α f z => f (n α f z)\n\ndef Church.add (m n : Church) : Church := fun α f z => m α f (n α f z)\n\ndef Church.mul (m n : Church) : Church := fun α f z => m α (fun acc => n α f acc) z\n\ndef Church.pow (b e : Church) : Church := fun α f z => e (α -> α) (b α) f z\n\ndef Church.isZero (n : Church) : Bool := n Bool (fun _ => false) true\n"
+  ]
+}

@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("shift('abac')", lambda: mod.shift('abac'), 2)
+    case("shift('aabb')", lambda: mod.shift('aabb'), 1)
+    case("shift('')", lambda: mod.shift(''), -1)
+    case("shift('a.b')", lambda: mod.shift('a.b'), -1)
+    case("shift('aaa')", lambda: mod.shift('aaa'), -1)
+    case("shift('.abac')", lambda: mod.shift('.abac'), 2)
+    case("shift('a.a.')", lambda: mod.shift('a.a.'), -1)
+    case("shift('ab.ca')", lambda: mod.shift('ab.ca'), -1)
+    case("shift('aaab')", lambda: mod.shift('aaab'), 1)

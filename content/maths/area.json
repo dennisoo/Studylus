@@ -1,0 +1,18 @@
+{
+  "id": "maths",
+  "language": "python",
+  "section": "maths",
+  "order": 5,
+  "names": {
+    "en": "Maths"
+  },
+  "i18n": {
+    "en": {
+      "summary": "The maths behind the code, with pictures first and small Python functions to try it."
+    }
+  },
+  "paths": {
+    "maths-introduction": ["vectors", "matrices", "functions-lines"],
+    "ml-maths": ["mean-spread", "distance-similarity", "change-gradient"]
+  }
+}

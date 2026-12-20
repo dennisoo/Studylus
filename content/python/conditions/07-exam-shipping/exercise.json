@@ -1,0 +1,50 @@
+{
+  "id": "python/conditions/07-exam-shipping",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Conditions",
+      "title": "Shipping cost"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 50", "expected": "0" },
+    { "expression": "Input: 20", "expected": "4" },
+    { "expression": "Input: 19", "expected": "6" }
+  ],
+  "inputs": [
+    {
+      "name": "total",
+      "type": "str",
+      "example": "\"20\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using > 50 charges shipping on an order of 50",
+      "code": "total = int(input())\nif total > 50:\n    print(0)\nelif total >= 20:\n    print(4)\nelse:\n    print(6)\n",
+      "rule": "wrong-boundary"
+    },
+    {
+      "label": "Forgetting int() around input()",
+      "code": "total = input()\nif total >= 50:\n    print(0)\nelif total >= 20:\n    print(4)\nelse:\n    print(6)\n",
+      "rule": "input-not-converted"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "total = int(input())\nif total < 20:\n    print(6)\nelif total < 50:\n    print(4)\nelse:\n    print(0)\n",
+    "total = int(input())\nif total >= 50:\n    cost = 0\nelif total >= 20:\n    cost = 4\nelse:\n    cost = 6\nprint(cost)\n"
+  ]
+}

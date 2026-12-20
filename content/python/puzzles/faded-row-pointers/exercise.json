@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/faded-row-pointers",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#max"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Last mark outside the shadow"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rightmost_unshadowed_marks('x../.xx')",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "rightmost_unshadowed_marks('xx/xx')",
+      "expected": "[1, -1]"
+    },
+    {
+      "expression": "rightmost_unshadowed_marks('./x')",
+      "expected": "[-1, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'x../.xx'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Casts shadows only from visible marks",
+      "code": "def rightmost_unshadowed_marks(grid):\n    if not grid:\n        return []\n    shadow = set()\n    result = []\n    for row in grid.split('/'):\n        marks = {j for j, cell in enumerate(row) if cell == 'x'} - shadow\n        result.append(max(marks, default=-1))\n        shadow = marks | {j + 1 for j in marks}\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A hidden mark can fail to cast its shadow on the next row.",
+            "why": "The next shadow depends on every physical mark, not only visible ones.",
+            "hints": [
+              "Stack three marks in one column.",
+              "Can a hidden physical mark still cast a shadow?",
+              "Build the next row's shadow from all marks in the current row."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rightmost_unshadowed_marks(grid):\n    if not grid:\n        return []\n    rows = grid.split('/')\n    previous = 0\n    result = []\n    for row in rows:\n        mask = int(row.replace('.', '0').replace('x', '1')[::-1] or '0', 2)\n        visible = mask & ~(previous | (previous << 1))\n        result.append(visible.bit_length() - 1)\n        previous = mask\n    return result\n",
+    "def rightmost_unshadowed_marks(grid):\n    if not grid:\n        return []\n    rows = grid.split('/')\n    result = [-1] * len(rows)\n    for c, column in enumerate(zip(*rows)):\n        for r, value in enumerate(column):\n            if value == 'x' and (not r or rows[r - 1][c] == '.'):\n                if not r or not c or rows[r - 1][c - 1] == '.':\n                    result[r] = c\n    return result\n"
+  ]
+}

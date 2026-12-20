@@ -1,0 +1,24 @@
+{
+  "id": "javascript/syntax-functions/02a-predict-default-array",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Default_parameters"
+  ],
+  "expectedOutput": "[\"a\"]\n[\"b\"]\n",
+  "i18n": {
+    "en": {
+      "title": "Fresh defaults per call",
+      "explanation": "Unlike Python default arguments, JavaScript evaluates `list = []` fresh on every call where the second argument is omitted or `undefined`."
+    }
+  }
+}

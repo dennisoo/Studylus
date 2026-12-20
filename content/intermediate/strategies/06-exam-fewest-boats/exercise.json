@@ -1,0 +1,94 @@
+{
+  "id": "intermediate/strategies/06-exam-fewest-boats",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/greedyalgo.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "Cross the river"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fewest_boats([70, 50, 80, 50], 100)",
+      "expected": "3"
+    },
+    {
+      "expression": "fewest_boats([], 10)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "weights",
+      "type": "list[int]",
+      "example": "[70, 50, 80, 50]"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "example": "100"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Puts more than two people into a boat",
+      "code": "def fewest_boats(weights, limit):\n    boats = 0\n    free = 0\n    for weight in sorted(weights):\n        if weight > free:\n            boats += 1\n            free = limit\n        free -= weight\n    return boats\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This starts a new boat only when the weight does not fit anymore.",
+            "why": "A boat carries at most two people, even if they are light.",
+            "hints": [
+              "How many boats do four people with weight 1 need?",
+              "Which of the two rules for a boat does your code check?",
+              "Decide for each boat: one person, or two?"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Pairs neighbors in the sorted list",
+      "code": "def fewest_boats(weights, limit):\n    order = sorted(weights)\n    boats = 0\n    i = 0\n    while i < len(order):\n        boats += 1\n        if i + 1 < len(order) and order[i] + order[i + 1] <= limit:\n            i += 1\n        i += 1\n    return boats\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This puts the two lightest people together. The heavy ones then have to go alone.",
+            "why": "A light person is the best partner for a heavy one. Two light people in one boat waste that chance.",
+            "hints": [
+              "Which pairs does your function form for the weights 1, 2, 3, 4 and the limit 5?",
+              "Who is the hardest person to find a partner for?",
+              "Let the heaviest person go first, and add the lightest one if both fit."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from collections import deque\n\n\ndef fewest_boats(weights, limit):\n    waiting = deque(sorted(weights))\n    boats = 0\n    while waiting:\n        heaviest = waiting.pop()\n        if waiting and waiting[0] + heaviest <= limit:\n            waiting.popleft()\n        boats += 1\n    return boats\n",
+    "def fewest_boats(weights, limit):\n    order = sorted(weights, reverse=True)\n    end = len(order)\n    boats = 0\n    while boats < end:\n        if boats < end - 1 and order[boats] + order[end - 1] <= limit:\n            end -= 1\n        boats += 1\n    return boats\n"
+  ]
+}

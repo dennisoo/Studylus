@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/modular-tick-agreement",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Matching strip progress"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sync([6], [2, 3])",
+      "expected": "4"
+    },
+    {
+      "expression": "sync([4, 1], [4, 2])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "list[int]",
+      "example": "[6]"
+    },
+    {
+      "name": "right",
+      "type": "list[int]",
+      "example": "[2, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A fractional meeting is rounded to a tick",
+      "code": "def sync(left, right):\n    i = j = 0\n    a = b = 0\n    while i < len(left) and j < len(right):\n        width, length = left[i], right[j]\n        end_a, end_b = a + width, b + length\n        low, high = max(a, b, 1), min(end_a, end_b)\n        if width == length:\n            if a == b and low < high:\n                return low\n        else:\n            tick, remainder = divmod(a * length - b * width, length - width)\n            if low <= tick < high:\n                return tick\n        if end_a <= end_b:\n            i += 1\n            a = end_a\n        if end_b <= end_a:\n            j += 1\n            b = end_b\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "A fractional meeting is rounded to a tick.",
+            "why": "Only exact progress matches at integer ticks count.",
+            "hints": [
+              "Try strips whose progress lines meet between ticks.",
+              "What does the remainder of the division tell you?",
+              "Only accept a root with no remainder."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sync(left, right):\n    from itertools import accumulate\n    from bisect import bisect_right\n\n    ends = list(accumulate(right))\n    a = 0\n    for width in left:\n        stop = a + width\n        j = bisect_right(ends, a)\n        while j < len(ends):\n            b = ends[j - 1] if j else 0\n            if b >= stop:\n                break\n            length = right[j]\n            low, high = max(a, b, 1), min(stop, ends[j])\n            sign = 1 if length >= width else -1\n            limit = high\n            while low < high:\n                mid = (low + high) // 2\n                diff = (mid - a) * length - (mid - b) * width\n                if sign * diff < 0:\n                    low = mid + 1\n                else:\n                    high = mid\n            if low < limit and (low - a) * length == (low - b) * width:\n                return low\n            j += 1\n        a = stop\n    return -1\n",
+    "def sync(left, right):\n    from itertools import accumulate\n    from math import gcd\n\n    a_ends, b_ends = list(accumulate(left)), list(accumulate(right))\n    i = j = 0\n    for end in sorted(set(a_ends) | set(b_ends)):\n        if i == len(left) or j == len(right):\n            break\n        a, b = a_ends[i] - left[i], b_ends[j] - right[j]\n        parts = gcd(left[i], right[j])\n        unit_a, unit_b = left[i] // parts, right[j] // parts\n        if unit_a == unit_b:\n            if a == b and max(1, a) < end:\n                return max(1, a)\n        else:\n            part, rest = divmod(b - a, unit_a - unit_b)\n            if rest == 0 and 0 <= part < parts and a + part * unit_a > 0:\n                return a + part * unit_a\n        i += a_ends[i] == end\n        j += b_ends[j] == end\n    return -1\n"
+  ]
+}

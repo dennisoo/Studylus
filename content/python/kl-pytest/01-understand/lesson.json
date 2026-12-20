@@ -1,0 +1,40 @@
+{
+  "id": "python/kl-pytest/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pytest"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pytest.org/en/stable/how-to/assert.html",
+    "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+    "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+    "https://docs.pytest.org/en/stable/explanation/goodpractices.html",
+    "https://docs.pytest.org/en/stable/how-to/usage.html",
+    "https://docs.pytest.org/en/stable/reference/reference.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Tests that find bugs",
+      "term": "Unit test",
+      "termSummary": "A **unit test** is a function that runs a small piece of your code and checks the answer with `assert`. pytest finds functions whose names start with `test`, runs each one, and shows the values behind every check that fails.",
+      "tryPrompt": "Change `>=` to `>` in `shipping_cost` and run the program. Which `assert` stops it? Would you notice the bug if that line were missing?",
+      "simplified": "Here the program calls the test itself, so that you can follow it step by step. Normally pytest does that.",
+      "stepNotes": {
+        "4": "The code under test: shipping is free from 50 on.",
+        "8": "The test is a normal function. Its name starts with `test`, so pytest would find it.",
+        "9": "Just below the boundary: shipping still costs 5. If the check is true, nothing happens.",
+        "10": "Exactly on the boundary: here a `>` instead of `>=` would show.",
+        "13": "Call the test. If both checks hold, it returns without a word. That means: passed.",
+        "15": "The next call is supposed to fail. `pytest.raises` waits for a `TypeError` and catches it.",
+        "17": "`error` holds information about the caught exception. `error.type` is its class."
+      }
+    }
+  }
+}

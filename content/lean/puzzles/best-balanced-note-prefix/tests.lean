@@ -1,0 +1,7 @@
+#eval Studylus.check "wideNote \"ab;ba!xab\" 'a' 'b' '!'" (wideNote "ab;ba!xab" 'a' 'b' '!') (6)
+#eval Studylus.check "wideNote \"axx!bax\" 'a' 'b' '!'" (wideNote "axx!bax" 'a' 'b' '!') (6)
+#eval Studylus.check "wideNote \"!;ab\" 'a' 'b' '!'" (wideNote "!;ab" 'a' 'b' '!') (1)
+#eval Studylus.check "wideNote \"!!!!\" 'a' 'b' '!'" (wideNote "!!!!" 'a' 'b' '!') (4)
+#eval Studylus.check "wideNote \"aaaa\" 'a' 'b' '!'" (wideNote "aaaa" 'a' 'b' '!') (0)
+#eval Studylus.check "wideNote \"aa!bb;!b\" 'a' 'b' '!'" (wideNote "aa!bb;!b" 'a' 'b' '!') (5)
+#eval Studylus.check "wideNote \"!baaxa\" 'a' 'b' '!'" (wideNote "!baaxa" 'a' 'b' '!') (3)

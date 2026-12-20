@@ -1,0 +1,72 @@
+{
+  "id": "javascript/syntax-pitfalls/04-filter-valid-numbers",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/conditions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isFinite"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Common JS pitfalls",
+      "title": "Filter finite numbers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "finiteNumbers([1, NaN, '2', Infinity, 0, -5])",
+      "expected": "[1, 0, -5]"
+    },
+    {
+      "expression": "finiteNumbers([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "any[]",
+      "example": "[1, NaN, \"2\", Infinity, 0, -5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting Number.isFinite leaves NaN and Infinity",
+      "code": "function finiteNumbers(values) {\n  return values.filter((v) => typeof v === \"number\");\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`typeof v === \"number\"` is still `true` for `NaN` and `Infinity`.",
+            "why": "In JavaScript, `NaN`, `Infinity`, and `-Infinity` all have type `\"number\"`.",
+            "hints": [
+              "What does `typeof NaN` evaluate to?",
+              "Check a `Number` helper that rejects `NaN` and `Infinity`.",
+              "Use `Number.isFinite(v)` alongside or instead of `typeof v === \"number\"`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    ".filter"
+  ],
+  "alternatives": [
+    "function finiteNumbers(values) {\n  const result = [];\n  for (const item of values) {\n    if (typeof item === \"number\" && Number.isFinite(item)) {\n      result.push(item);\n    }\n  }\n  return result;\n}",
+    "const finiteNumbers = (values) => values.filter((x) => Number.isFinite(x));"
+  ]
+}

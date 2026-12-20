@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/delayed-passes-puzzle",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "One bypass on a charge route"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_starting_charge([-3, -4], [8, 8, 8])",
+      "expected": "3"
+    },
+    {
+      "expression": "min_starting_charge([-3, -4], [2, 2, 2])",
+      "expected": "-1"
+    },
+    {
+      "expression": "min_starting_charge([], [3])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "changes",
+      "type": "list[int]",
+      "example": "[-3, -4]"
+    },
+    {
+      "name": "capacities",
+      "type": "list[int]",
+      "example": "[8, 8, 8]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always saves the pass for the last loss",
+      "code": "def min_starting_charge(changes, capacities):\n    need, bypass = 0, False\n    for i in range(len(changes) - 1, -1, -1):\n        change = changes[i]\n        if change < 0 and not bypass:\n            bypass = True\n        else:\n            need = max(0, need - change)\n        if need > capacities[i]:\n            return -1\n    return need\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A route may need an earlier bypass to finish with less charge.",
+            "why": "The last negative change is chosen without comparing other choices.",
+            "hints": [
+              "Try a large charge loss followed by a smaller one.",
+              "Which earlier checkpoints could make saving the bypass a bad choice?",
+              "Compare the minimum requirement after bypassing here with keeping the bypass for later."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def min_starting_charge(changes, capacities):\n    def possible(start):\n        free, used = start, -1\n        for change, cap in zip(changes, capacities[1:]):\n            bypass = free if change < 0 else -1\n            used = max(used + change if used >= 0 else -1, bypass)\n            free = free + change if free >= 0 else -1\n            free, used = min(cap, max(-1, free)), min(cap, max(-1, used))\n        return max(free, used) >= 0\n\n    low, high = 0, capacities[0]\n    if not possible(high):\n        return -1\n    while low < high:\n        middle = (low + high) // 2\n        if possible(middle):\n            high = middle\n        else:\n            low = middle + 1\n    return low\n",
+    "def min_starting_charge(changes, capacities):\n    infinity = float('inf')\n    suffix = [0] * len(capacities)\n    for i in range(len(changes) - 1, -1, -1):\n        need = max(0, suffix[i + 1] - changes[i])\n        suffix[i] = need if need <= capacities[i] else infinity\n\n    result = suffix[0]\n    ceiling = capacities[0]\n    offset = required = 0\n    for i, change in enumerate(changes):\n        if change < 0 and suffix[i + 1] <= ceiling:\n            result = min(result, max(required, suffix[i + 1] - offset))\n        offset += change\n        ceiling = min(ceiling + change, capacities[i + 1])\n        if ceiling < 0:\n            break\n        required = max(required, -offset)\n    return int(result) if result < infinity else -1\n"
+  ]
+}

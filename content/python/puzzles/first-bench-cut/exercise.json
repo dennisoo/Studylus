@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/first-bench-cut",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#max"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A cut with a sum and a peak"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_matching_cut([2, 1, 3], 0)",
+      "expected": "2"
+    },
+    {
+      "expression": "first_matching_cut([1], 0)",
+      "expected": "-1"
+    },
+    {
+      "expression": "first_matching_cut([-1, -3], 2)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[int]",
+      "example": "[2, 1, 3]"
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the minimum on the right",
+      "code": "def first_matching_cut(values, target):\n    for i in range(1, len(values)):\n        if sum(values[:i]) - min(values[i:]) == target:\n            return i\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A cut can be accepted when its right peak makes it invalid.",
+            "why": "The right side is measured by its greatest value.",
+            "hints": [
+              "Try a suffix with one very small number and one very large number.",
+              "Which one affects a cut?",
+              "Use the maximum on the right, not the minimum."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_matching_cut(values, target):\n    for i in range(1, len(values)):\n        if sum(values[:i]) - max(values[i:]) == target:\n            return i\n    return -1\n",
+    "def first_matching_cut(values, target):\n    from heapq import heapify, heappop\n\n    heap = [(-value, index) for index, value in enumerate(values)]\n    heapify(heap)\n    total = 0\n    for i in range(1, len(values)):\n        total += values[i - 1]\n        while heap[0][1] < i:\n            heappop(heap)\n        if total + heap[0][0] == target:\n            return i\n    return -1\n"
+  ]
+}

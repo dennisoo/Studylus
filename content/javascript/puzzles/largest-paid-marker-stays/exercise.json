@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/largest-paid-marker-stays",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "The rightmost marker sits out"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sitOut([5, 1, 5, 0, -2, 3, 0, 0])",
+      "expected": "[5, 1, 0, -2, 0, 0]"
+    },
+    {
+      "expression": "sitOut([0, -2, 0])",
+      "expected": "[0, -2, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "marks",
+      "type": "number[]",
+      "example": "[5, 1, 5, 0, -2, 3, 0, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Removes the earliest of tied maxima",
+      "code": "function sitOut(marks) {\n  let last = -1;\n  let high = 0;\n  let start = 0;\n  const removed = new Set();\n  for (let index = 0; index <= marks.length; index += 1) {\n    if (marks[index] === 0 || index === marks.length) {\n      if (last >= start) removed.add(last);\n      last = -1;\n      high = 0;\n      start = index + 1;\n    } else if (marks[index] > 0 && marks[index] > high) {\n      last = index;\n      high = marks[index];\n    }\n  }\n  return marks.filter((value,index) => value === 0 || !removed.has(index));\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "A tied maximum may disappear from the wrong position.",
+            "why": "Equal maxima do not update a previously selected index.",
+            "hints": [
+              "Try a maximum repeated with a smaller marker between copies.",
+              "Which copy should be removed?",
+              "On a tie, keep advancing the removal index to the latest position."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sitOut(marks) {\n  const source = marks.concat(0);\n  const output = [];\n  let block = [];\n  for (const [id,mark] of source.entries()) {\n    if (mark !== 0) block.push([mark,id]);\n    else {\n      const positive = block.filter(([value]) => value > 0);\n      positive.sort((a,b) => b[0] - a[0] || b[1] - a[1]);\n      const rejected = positive[0]?.[1];\n      for (const [value,index] of block) if (index !== rejected) output.push(value);\n      if (id < marks.length) output.push(0);\n      block = [];\n    }\n  }\n  return output;\n}\n",
+    "function sitOut(marks) {\n  const maxima = [0];\n  const where = [];\n  for (const mark of marks) {\n    where.push(maxima.length - 1);\n    if (mark === 0) maxima.push(0);\n    else maxima[maxima.length - 1] = Math.max(maxima.at(-1),mark);\n  }\n  const done = new Set();\n  const reversed = [];\n  for (let index = marks.length - 1; index >= 0; index -= 1) {\n    const value = marks[index];\n    const block = where[index];\n    if (value > 0 && value === maxima[block] && !done.has(block)) done.add(block);\n    else reversed.push(value);\n  }\n  return reversed.reverse();\n}\n"
+  ]
+}

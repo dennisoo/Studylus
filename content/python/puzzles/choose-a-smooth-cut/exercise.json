@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/choose-a-smooth-cut",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "One shared measurement"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cuts([0, 0, 0, 1, 0, 2])",
+      "expected": "3"
+    },
+    {
+      "expression": "cuts([1, 1])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "strip",
+      "type": "list[int]",
+      "example": "[0, 0, 0, 1, 0, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Pieces that match twice are accepted",
+      "code": "def cuts(strip):\n    n = len(strip)\n    if not n:\n        return 0\n    spans = {}\n    best = {}\n    for end in range(1, n + 1):\n        low = high = strip[end - 1]\n        for start in range(end - 1, -1, -1):\n            low = min(low, strip[start])\n            high = max(high, strip[start])\n            spread = high - low\n            spans[start, end] = spread\n            if start == 0:\n                best[start, end] = 1\n                continue\n            best[start, end] = 0\n            for prev in range(start):\n                count = best[prev, start]\n                size_ok = start - prev == end - start\n                span_ok = spans[prev, start] == spread\n                if count and (size_ok or span_ok):\n                    best[start, end] = max(best[start, end], count + 1)\n    return max(best[i, n] for i in range(n))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "Pieces that match twice are accepted.",
+            "why": "Two one-mark pieces have the same size and the same zero span, so they cannot touch.",
+            "hints": [
+              "Try a strip of two marks.",
+              "How many measurements agree for two one-mark pieces?",
+              "Allow a join only when the two comparisons have different truth values."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from functools import cache\n\n\ndef cuts(strip):\n    @cache\n    def finish(i, width, span):\n        if i == len(strip):\n            return 0\n        best = -len(strip) - 1\n        low = high = strip[i]\n        for end in range(i + 1, len(strip) + 1):\n            low = min(low, strip[end - 1])\n            high = max(high, strip[end - 1])\n            w = end - i\n            s = high - low\n            if i == 0 or (w == width) != (s == span):\n                best = max(best, 1 + finish(end, w, s))\n        return best\n\n    return finish(0, 0, 0)\n",
+    "def cuts(strip):\n    n = len(strip)\n    incoming = [{} for _ in range(n + 1)]\n    for start in range(n):\n        by_span = {}\n        for width, (span, count) in incoming[start].items():\n            top = by_span.setdefault(span, [])\n            top.append((count, width))\n            top.sort(reverse=True)\n            del top[2:]\n        low = high = strip[start]\n        for end in range(start + 1, n + 1):\n            width = end - start\n            low = min(low, strip[end - 1])\n            high = max(high, strip[end - 1])\n            span = high - low\n            best = 1 if start == 0 else 0\n            if width in incoming[start]:\n                old, count = incoming[start][width]\n                if old != span:\n                    best = max(best, count + 1)\n            for count, other in by_span.get(span, ()):\n                if width != other:\n                    best = max(best, count + 1)\n            if best:\n                incoming[end][width] = (span, best)\n    return max((count for _, count in incoming[n].values()), default=0)\n"
+  ]
+}

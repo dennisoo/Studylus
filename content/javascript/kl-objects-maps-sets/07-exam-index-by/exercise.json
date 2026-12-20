@@ -1,0 +1,69 @@
+{
+  "id": "javascript/kl-objects-maps-sets/07-exam-index-by",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Objects, Map & Set",
+      "title": "Pick defaults and merge user records"
+    }
+  },
+  "examples": [
+    {
+      "expression": "applyDefaults([{ name: 'Ada' }, { name: 'Lin', role: 'admin' }], { role: 'viewer', active: true })",
+      "expected": "[{ role: \"viewer\", active: true, name: \"Ada\" }, { role: \"admin\", active: true, name: \"Lin\" }]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "records",
+      "type": "object[]",
+      "example": "[{ name: \"Ada\" }, { name: \"Lin\", role: \"admin\" }]"
+    },
+    {
+      "name": "defaults",
+      "type": "object",
+      "example": "{ role: \"viewer\", active: true }"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Spreading defaults after record overwrites record properties",
+      "code": "function applyDefaults(records, defaults) {\n  return records.map((record) => ({ ...record, ...defaults }));\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`{ ...record, ...defaults }` lets `defaults` overwrite properties already set on `record`.",
+            "why": "Later spreads override earlier ones, so defaults must come first.",
+            "hints": [
+              "Which object wins when a key appears in both `{ ...a, ...b }`?",
+              "Put `defaults` before `record` in the object literal.",
+              "Return `{ ...defaults, ...record }`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    ".map"
+  ],
+  "alternatives": [
+    "function applyDefaults(records, defaults) {\n  const result = [];\n  for (const record of records) {\n    result.push({ ...defaults, ...record });\n  }\n  return result;\n}",
+    "function applyDefaults(records, defaults) {\n  return records.map((record) => Object.assign({}, defaults, record));\n}"
+  ]
+}

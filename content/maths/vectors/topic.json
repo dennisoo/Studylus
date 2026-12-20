@@ -1,0 +1,32 @@
+{
+  "id": "maths/vectors",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "prerequisites": [],
+  "i18n": {
+    "en": {
+      "title": "Vectors: arrows and lists of numbers",
+      "summary": "See a vector as an arrow and as a list of numbers. Add, scale and measure vectors, and use the dot product to compare their directions."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-add",
+    "02b-predict-dot"
+  ],
+  "write": [
+    "03-add-vectors",
+    "04-length",
+    "05-fix-dot"
+  ],
+  "prove": [
+    "06-exam-walk",
+    "07-exam-unit"
+  ]
+}

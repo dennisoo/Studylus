@@ -1,0 +1,67 @@
+{
+  "id": "javascript/cards/19-word-freq",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Word frequency object"
+    }
+  },
+  "examples": [
+    {
+      "expression": "wordFreq('Go go stop')",
+      "expected": "{ go: 2, stop: 1 }"
+    },
+    {
+      "expression": "wordFreq('   ')",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"Go go stop\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Splitting empty string produces [\"\"] count instead of {}",
+      "code": "function wordFreq(text) {\n  const counts = {};\n  for (const raw of text.trim().split(/\\s+/)) {\n    const word = raw.toLowerCase();\n    counts[word] = (Object.hasOwn(counts, word) ? counts[word] : 0) + 1;\n  }\n  return counts;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "`\"\".split(/\\s+/)` returns `[\"\"]` rather than an empty array.",
+            "why": "Splitting an empty string creates a single empty string token that gets counted as `\"\"`.",
+            "hints": [
+              "What does `\"   \".trim().split(/\\s+/)` return?",
+              "Skip empty tokens when iterating.",
+              "Add `if (raw.length === 0) continue;` inside the loop."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function wordFreq(text) {\n  const map = new Map();\n  for (const part of text.toLowerCase().split(/\\s+/)) {\n    if (!part) continue;\n    map.set(part, (map.get(part) ?? 0) + 1);\n  }\n  return Object.fromEntries(map);\n}",
+    "function wordFreq(text) {\n  const words = text.trim() === \"\" ? [] : text.trim().toLowerCase().split(/\\s+/);\n  const out = {};\n  for (const w of words) {\n    out[w] = (Object.hasOwn(out, w) ? out[w] : 0) + 1;\n  }\n  return out;\n}"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "python/kl-pytest/05-fix-raises-block",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pytest"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pytest.org/en/stable/how-to/assert.html",
+    "https://docs.pytest.org/en/stable/reference/reference.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "pytest: write tests that find bugs",
+      "title": "Fix the checks that never run"
+    }
+  },
+  "examples": [
+    {
+      "expression": "test_withdraw()",
+      "expected": "None"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks after the call that raises",
+      "code": "import pytest\n\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"not enough money\")\n    return balance - amount\n\n\ndef test_withdraw():\n    with pytest.raises(ValueError):\n        withdraw(100, 101)\n        assert withdraw(100, 30) == 70\n        assert withdraw(100, 100) == 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This line is never reached.",
+            "why": "`withdraw(100, 101)` raises the expected error, and that ends the `with` block at once. The checks below it are skipped, and the test still passes.",
+            "hints": [
+              "Which line of the block is the last one that runs?",
+              "Only the call that should fail belongs in the block.",
+              "Move both `assert` lines out of the `with` block, one level to the left."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Checks before the call that raises, still inside the block",
+      "code": "import pytest\n\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"not enough money\")\n    return balance - amount\n\n\ndef test_withdraw():\n    with pytest.raises(ValueError):\n        assert withdraw(100, 30) == 70\n        assert withdraw(100, 100) == 0\n        withdraw(100, 101)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "If this call raised a `ValueError` by mistake, the test would pass.",
+            "why": "`pytest.raises` does not know which line you meant. Any `ValueError` inside the block is fine for it.",
+            "hints": [
+              "What happens if `withdraw(100, 100)` refuses to pay?",
+              "The block should hold only one call.",
+              "Move both `assert` lines out of the `with` block."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import pytest\n\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"not enough money\")\n    return balance - amount\n\n\ndef test_withdraw():\n    assert withdraw(100, 30) == 70\n    assert withdraw(100, 100) == 0\n    with pytest.raises(ValueError, match=\"not enough money\"):\n        withdraw(100, 101)\n",
+    "import pytest\n\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"not enough money\")\n    return balance - amount\n\n\ndef test_withdraw():\n    assert withdraw(100, 30) == 70\n    assert withdraw(100, 100) == 0\n\n\ndef test_withdraw_too_much():\n    with pytest.raises(ValueError):\n        withdraw(100, 101)\n"
+  ]
+}

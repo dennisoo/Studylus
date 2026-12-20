@@ -1,0 +1,153 @@
+{
+  "id": "lean/fp-monads/10b-write-generic-steps",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/One-API___-Many-Applications/#monad-api-examples"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "Generic steps for every monad"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mapSteps halve [2, 4, 6]",
+      "expected": "some [1, 2, 3]"
+    },
+    {
+      "expression": "foldSteps spend 10 [3, 8, 9]",
+      "expected": "Except.error \"cannot pay 8 with 7\""
+    },
+    {
+      "expression": "(mapSteps stamp [10, 20, 30]).run 0",
+      "expected": "([10, 21, 32], 3)"
+    },
+    {
+      "expression": "(repeatSteps 3 next).run 5",
+      "expected": "([5, 6, 7], 8)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "mapSteps runs the steps in reverse order",
+      "code": "structure Logged (α : Type) where\n  notes : List String\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Logged where\n  pure x := Logged.mk [] x\n  bind a f :=\n    let b := f a.value\n    Logged.mk (a.notes ++ b.notes) b.value\n\nstructure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef mapSteps {m : Type -> Type} [Monad m] {α β : Type} (f : α -> m β) : List α -> m (List β)\n  | [] => pure []\n  | x :: rest => do\n    let ys <- mapSteps f rest\n    let y <- f x\n    pure (y :: ys)\n\ndef foldSteps {m : Type -> Type} [Monad m] {α β : Type} (f : β -> α -> m β) (init : β) : List α -> m β\n  | [] => pure init\n  | x :: rest => do\n    let next <- f init x\n    foldSteps f next rest\n\ndef keepSteps {m : Type -> Type} [Monad m] {α : Type} (check : α -> m Bool) : List α -> m (List α)\n  | [] => pure []\n  | x :: rest => do\n    let ok <- check x\n    let kept <- keepSteps check rest\n    pure (if ok then x :: kept else kept)\n\ndef repeatSteps {m : Type -> Type} [Monad m] {α : Type} : Nat -> m α -> m (List α)\n  | 0, _ => pure []\n  | n + 1, step => do\n    let x <- step\n    let xs <- repeatSteps n step\n    pure (x :: xs)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 28,
+        "i18n": {
+          "en": {
+            "what": "The rest of the list is run before the first item, so the effects happen from the back.",
+            "why": "In a `do` block the lines run from top to bottom. The effect of `f x` has to come first, because `x` is the first item. The results still come out in list order, so only the notes or the state show it.",
+            "hints": [
+              "What are the notes of `mapSteps say [1, 2]`? Which note should come first?",
+              "Which line of your `do` block runs first, the one for the head or the one for the rest?",
+              "Put `let y <- f x` above the recursive call."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "foldSteps goes on with the old accumulator",
+      "code": "structure Logged (α : Type) where\n  notes : List String\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Logged where\n  pure x := Logged.mk [] x\n  bind a f :=\n    let b := f a.value\n    Logged.mk (a.notes ++ b.notes) b.value\n\nstructure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef mapSteps {m : Type -> Type} [Monad m] {α β : Type} (f : α -> m β) : List α -> m (List β)\n  | [] => pure []\n  | x :: rest => do\n    let y <- f x\n    let ys <- mapSteps f rest\n    pure (y :: ys)\n\ndef foldSteps {m : Type -> Type} [Monad m] {α β : Type} (f : β -> α -> m β) (init : β) : List α -> m β\n  | [] => pure init\n  | x :: rest => do\n    let next <- f init x\n    foldSteps f init rest\n\ndef keepSteps {m : Type -> Type} [Monad m] {α : Type} (check : α -> m Bool) : List α -> m (List α)\n  | [] => pure []\n  | x :: rest => do\n    let ok <- check x\n    let kept <- keepSteps check rest\n    pure (if ok then x :: kept else kept)\n\ndef repeatSteps {m : Type -> Type} [Monad m] {α : Type} : Nat -> m α -> m (List α)\n  | 0, _ => pure []\n  | n + 1, step => do\n    let x <- step\n    let xs <- repeatSteps n step\n    pure (x :: xs)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 36,
+        "i18n": {
+          "en": {
+            "what": "The result of the step is thrown away: the recursive call gets `init` again instead of the new accumulator.",
+            "why": "A fold hands the result of each step to the next one. If the next call starts again from `init`, only the effects add up, not the values.",
+            "hints": [
+              "What is `foldSteps adding 0 [1, 2, 3]`? The notes are right, but is the value?",
+              "Which name holds the result of `f init x`? Where do you use it?",
+              "Call `foldSteps f next rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "keepSteps stops at the first rejected item",
+      "code": "structure Logged (α : Type) where\n  notes : List String\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Logged where\n  pure x := Logged.mk [] x\n  bind a f :=\n    let b := f a.value\n    Logged.mk (a.notes ++ b.notes) b.value\n\nstructure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef mapSteps {m : Type -> Type} [Monad m] {α β : Type} (f : α -> m β) : List α -> m (List β)\n  | [] => pure []\n  | x :: rest => do\n    let y <- f x\n    let ys <- mapSteps f rest\n    pure (y :: ys)\n\ndef foldSteps {m : Type -> Type} [Monad m] {α β : Type} (f : β -> α -> m β) (init : β) : List α -> m β\n  | [] => pure init\n  | x :: rest => do\n    let next <- f init x\n    foldSteps f next rest\n\ndef keepSteps {m : Type -> Type} [Monad m] {α : Type} (check : α -> m Bool) : List α -> m (List α)\n  | [] => pure []\n  | x :: rest => do\n    let ok <- check x\n    let kept <- keepSteps check rest\n    pure (if ok then x :: kept else [])\n\ndef repeatSteps {m : Type -> Type} [Monad m] {α : Type} : Nat -> m α -> m (List α)\n  | 0, _ => pure []\n  | n + 1, step => do\n    let x <- step\n    let xs <- repeatSteps n step\n    pure (x :: xs)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 43,
+        "i18n": {
+          "en": {
+            "what": "When the check says `false`, the items after it are dropped as well.",
+            "why": "`false` means: leave out this item. The items after it are still judged on their own, so the answer for the rest has to be kept.",
+            "hints": [
+              "What is `keepSteps isBig [1, 3, 5]`? What does the `1` do to the other items?",
+              "What do you return in the `false` case? Where did the answer for `rest` go?",
+              "In the `false` case the result is `kept`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "repeatSteps runs the step only once",
+      "code": "structure Logged (α : Type) where\n  notes : List String\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Logged where\n  pure x := Logged.mk [] x\n  bind a f :=\n    let b := f a.value\n    Logged.mk (a.notes ++ b.notes) b.value\n\nstructure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef mapSteps {m : Type -> Type} [Monad m] {α β : Type} (f : α -> m β) : List α -> m (List β)\n  | [] => pure []\n  | x :: rest => do\n    let y <- f x\n    let ys <- mapSteps f rest\n    pure (y :: ys)\n\ndef foldSteps {m : Type -> Type} [Monad m] {α β : Type} (f : β -> α -> m β) (init : β) : List α -> m β\n  | [] => pure init\n  | x :: rest => do\n    let next <- f init x\n    foldSteps f next rest\n\ndef keepSteps {m : Type -> Type} [Monad m] {α : Type} (check : α -> m Bool) : List α -> m (List α)\n  | [] => pure []\n  | x :: rest => do\n    let ok <- check x\n    let kept <- keepSteps check rest\n    pure (if ok then x :: kept else kept)\n\ndef repeatSteps {m : Type -> Type} [Monad m] {α : Type} : Nat -> m α -> m (List α)\n  | 0, _ => pure []\n  | n + 1, step => do\n    let x <- step\n    pure (List.replicate (n + 1) x)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 49,
+        "i18n": {
+          "en": {
+            "what": "The step runs once and its result is copied `n + 1` times.",
+            "why": "A step with an effect has to run again for every repetition. With `next` the state changes each time, so the results are different. Copying a value is not the same as running the step again.",
+            "hints": [
+              "What is `(repeatSteps 3 next).run 5`? What is the state at the end?",
+              "How many times does the step run in your code?",
+              "Run `repeatSteps n step` for the rest and put the first result in front."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "keepSteps keeps the items the check rejects",
+      "code": "structure Logged (α : Type) where\n  notes : List String\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Logged where\n  pure x := Logged.mk [] x\n  bind a f :=\n    let b := f a.value\n    Logged.mk (a.notes ++ b.notes) b.value\n\nstructure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef mapSteps {m : Type -> Type} [Monad m] {α β : Type} (f : α -> m β) : List α -> m (List β)\n  | [] => pure []\n  | x :: rest => do\n    let y <- f x\n    let ys <- mapSteps f rest\n    pure (y :: ys)\n\ndef foldSteps {m : Type -> Type} [Monad m] {α β : Type} (f : β -> α -> m β) (init : β) : List α -> m β\n  | [] => pure init\n  | x :: rest => do\n    let next <- f init x\n    foldSteps f next rest\n\ndef keepSteps {m : Type -> Type} [Monad m] {α : Type} (check : α -> m Bool) : List α -> m (List α)\n  | [] => pure []\n  | x :: rest => do\n    let ok <- check x\n    let kept <- keepSteps check rest\n    pure (if ok then kept else x :: kept)\n\ndef repeatSteps {m : Type -> Type} [Monad m] {α : Type} : Nat -> m α -> m (List α)\n  | 0, _ => pure []\n  | n + 1, step => do\n    let x <- step\n    let xs <- repeatSteps n step\n    pure (x :: xs)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 43,
+        "i18n": {
+          "en": {
+            "what": "The two branches are swapped: an item is kept when its check said `false`.",
+            "why": "The task says to keep the items for which the check gave `true`.",
+            "hints": [
+              "What is `keepSteps isBig [1, 3, 5]`? Which items should stay?",
+              "Look at the two branches of your `if`.",
+              "Put `x :: kept` in the `then` branch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Logged (α : Type) where\n  notes : List String\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Logged where\n  pure x := Logged.mk [] x\n  bind a f :=\n    let b := f a.value\n    Logged.mk (a.notes ++ b.notes) b.value\n\nstructure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef mapSteps {m : Type -> Type} [Monad m] {α β : Type} (f : α -> m β) : List α -> m (List β)\n  | [] => pure []\n  | x :: rest => f x >>= fun y => mapSteps f rest >>= fun ys => pure (y :: ys)\n\ndef foldSteps {m : Type -> Type} [Monad m] {α β : Type} (f : β -> α -> m β) (init : β) : List α -> m β\n  | [] => pure init\n  | x :: rest => f init x >>= fun next => foldSteps f next rest\n\ndef keepSteps {m : Type -> Type} [Monad m] {α : Type} (check : α -> m Bool) : List α -> m (List α)\n  | [] => pure []\n  | x :: rest =>\n    check x >>= fun ok =>\n    keepSteps check rest >>= fun kept =>\n    pure (if ok then x :: kept else kept)\n\ndef repeatSteps {m : Type -> Type} [Monad m] {α : Type} : Nat -> m α -> m (List α)\n  | 0, _ => pure []\n  | n + 1, step => step >>= fun x => repeatSteps n step >>= fun xs => pure (x :: xs)\n",
+    "structure Logged (α : Type) where\n  notes : List String\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Logged where\n  pure x := Logged.mk [] x\n  bind a f :=\n    let b := f a.value\n    Logged.mk (a.notes ++ b.notes) b.value\n\nstructure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef mapSteps {m : Type -> Type} [Monad m] {α β : Type} (f : α -> m β) (xs : List α) : m (List β) :=\n  xs.foldr (fun x acc => do\n    let y <- f x\n    let ys <- acc\n    pure (y :: ys)) (pure [])\n\ndef foldSteps {m : Type -> Type} [Monad m] {α β : Type} (f : β -> α -> m β) (init : β) (xs : List α) : m β :=\n  xs.foldl (fun acc x => acc >>= fun a => f a x) (pure init)\n\ndef keepSteps {m : Type -> Type} [Monad m] {α : Type} (check : α -> m Bool) (xs : List α) : m (List α) :=\n  xs.foldr (fun x acc => do\n    let ok <- check x\n    let kept <- acc\n    pure (if ok then x :: kept else kept)) (pure [])\n\ndef repeatSteps {m : Type -> Type} [Monad m] {α : Type} (n : Nat) (step : m α) : m (List α) :=\n  (List.replicate n step).foldr (fun s acc => do\n    let x <- s\n    let xs <- acc\n    pure (x :: xs)) (pure [])\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.mapM",
+      "List.foldlM",
+      "List.filterM",
+      "List.forM"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "intermediate/recursion/02a-predict-countdown",
+  "area": "intermediate",
+  "language": "python",
+  "paths": ["intermediate"],
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  ],
+  "expectedOutput": "3\n2\n1\nGo!\n",
+  "i18n": {
+    "en": {
+      "title": "Countdown before recursing",
+      "explanation": "Each call prints `n` before calling `countdown(n - 1)`. When `n == 0`, it prints `Go!` and returns through all waiting calls."
+    }
+  }
+}

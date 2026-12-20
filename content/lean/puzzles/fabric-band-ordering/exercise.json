@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/fabric-band-ordering",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Fabric band ordering"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fabricBand 1 [[false],[true],[true]]",
+      "expected": "some 1"
+    },
+    {
+      "expression": "fabricBand 3 [[false,false,true],[true,false,true]]",
+      "expected": "some 1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An illegal band can recover",
+      "code": "def fabricBand (width : Nat) (bands : List (List Bool)) : Option Nat :=\n  let stitchHook := fun (full stitch : Bool) =>\n    if stitch then some (!full) else if full then some false else none\n  let step := fun (hook : Option Bool) (stitch : Bool) =>\n    stitchHook (hook.getD false) stitch\n  bands.findIdx? fun band =>\n    band.length == width && band.foldl step (some false) == some true\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A later stitch can turn a ruined band back into a valid one.",
+            "why": "The default treats a ruined band as a usable empty hook.",
+            "hints": [
+              "Try an illegal first stitch and then a stitch that fills the hook.",
+              "What is the difference between an empty hook and a failed band?",
+              "When a stitch has failed, leave the state failed for the rest of that band."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fabricBand (width : Nat) (bands : List (List Bool)) : Option Nat :=\n  let rec test : Bool -> List Bool -> Bool\n    | full, [] => full\n    | full, stitch :: tail =>\n      if stitch then test (!full) tail else full && test false tail\n  ((bands.zipIdx.filter fun (band, _) => band.length == width && test false band).head?).map Prod.snd\n",
+    "def fabricBand (width : Nat) (bands : List (List Bool)) : Option Nat :=\n  let valid := fun (band : List Bool) =>\n    band.length == width && width % 2 == 1 &&\n      band.zipIdx.all (fun (stitch, i) => stitch || i % 2 == 1)\n  (List.range bands.length).find? fun i =>\n    (bands[i]?.map valid).getD false\n"
+  ]
+}

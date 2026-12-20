@@ -1,0 +1,5 @@
+#eval Studylus.check "pegPair [(4,3),(2,1)] [(1,3),(3,2),(1,8)] 5" (pegPair [(4,3),(2,1)] [(1,3),(3,2),(1,8)] 5) (some (0, 2))
+#eval Studylus.check "pegPair [(-2,4)] [(1,4)] (-1)" (pegPair [(-2,4)] [(1,4)] (-1)) (none)
+#eval Studylus.check "pegPair [] [(1,3)] 1" (pegPair [] [(1,3)] 1) (none)
+#eval Studylus.check "pegPair [(-2,4)] [(1,5)] (-1)" (pegPair [(-2,4)] [(1,5)] (-1)) (some (0,0))
+#eval Studylus.check "pegPair [(4,9),(3,7)] [(2,8),(1,3)] 5" (pegPair [(4,9),(3,7)] [(2,8),(1,3)] 5) (some (0,1))

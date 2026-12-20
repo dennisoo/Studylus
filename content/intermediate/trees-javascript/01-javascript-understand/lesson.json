@@ -1,0 +1,49 @@
+{
+  "id": "intermediate/trees-javascript/01-javascript-understand",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Default_parameters",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion",
+    "https://xlinux.nist.gov/dads/HTML/binarytree.html",
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Trees in JavaScript",
+      "term": "Node class and null",
+      "termSummary": "A tree in JavaScript is usually built from a small `Node` class with a value and links to its children. `null` marks a missing child, and it is the base case of nearly every recursive tree function.",
+      "tryPrompt": "Add `7` to the end of the array and click Show steps. Watch which nodes `insert` passes before it finds the free place.",
+      "stepNotes": {
+        "3": "Store the value in the new node.",
+        "4": "Link the left child, or `null` if there is none.",
+        "5": "Link the right child, or `null` if there is none.",
+        "10": "Is this place free?",
+        "11": "Yes: the new node goes here.",
+        "13": "Smaller values belong on the left.",
+        "14": "Insert into the left subtree and store the result as the left child.",
+        "15": "Larger values belong on the right. An equal value is already in the tree and changes nothing.",
+        "16": "Insert into the right subtree and store the result as the right child.",
+        "18": "Return this node, so the caller can keep its link to it.",
+        "22": "An empty subtree has nothing to show.",
+        "25": "First everything that is smaller.",
+        "26": "Then the node itself.",
+        "27": "Then everything that is larger.",
+        "30": "Start with an empty tree.",
+        "31": "Take the next number.",
+        "32": "Insert it. Only the first insert changes which node is the root.",
+        "34": "Print all values in sorted order."
+      }
+    }
+  }
+}

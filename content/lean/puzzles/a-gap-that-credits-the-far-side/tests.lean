@@ -1,0 +1,6 @@
+#eval Studylus.check "gapCredit [3, 8, 3]" (gapCredit [3, 8, 3]) (some 6)
+#eval Studylus.check "gapCredit [4, -5, 1, 3]" (gapCredit [4, -5, 1, 3]) (some 5)
+#eval Studylus.check "gapCredit []" (gapCredit []) (none)
+#eval Studylus.check "gapCredit [-3, 10, -5]" (gapCredit [-3, 10, -5]) (some (-10))
+#eval Studylus.check "gapCredit [4, 9]" (gapCredit [4, 9]) (none)
+#eval Studylus.check "gapCredit [1, 2, 1, 1]" (gapCredit [1, 2, 1, 1]) (some 3)

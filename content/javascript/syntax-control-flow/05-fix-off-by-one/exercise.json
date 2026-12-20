@@ -1,0 +1,56 @@
+{
+  "id": "javascript/syntax-control-flow/05-fix-off-by-one",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Control flow & iteration",
+      "title": "Fix the off-by-one loop"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sumAll([2, 4, 6])",
+      "expected": "12"
+    },
+    {
+      "expression": "sumAll([])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[2, 4, 6]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using <= numbers.length reads undefined past the end",
+      "code": "function sumAll(numbers) {\n  let total = 0;\n  for (let i = 0; i <= numbers.length; i++) {\n    total += numbers[i];\n  }\n  return total;\n}",
+      "rule": "off-by-one-loop"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sumAll(numbers) {\n  let total = 0;\n  numbers.forEach((n) => {\n    total += n;\n  });\n  return total;\n}",
+    "function sumAll(numbers) {\n  return numbers.reduce((acc, n) => acc + n, 0);\n}"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "python/functions/05-fix-discount",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/reference/simple_stmts.html#the-return-statement"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions",
+      "title": "Fix the discount function"
+    }
+  },
+  "examples": [
+    { "expression": "final_price(100, 25)", "expected": "75" },
+    { "expression": "final_price(40, 0)", "expected": "40" }
+  ],
+  "inputs": [
+    {
+      "name": "price",
+      "type": "int",
+      "example": "100"
+    },
+    {
+      "name": "discount",
+      "type": "int",
+      "example": "25"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Printing total instead of returning it",
+      "code": "def final_price(price, discount):\n    total = price - discount\n    print(total)\n",
+      "rule": "print-instead-of-return"
+    },
+    {
+      "label": "Calculating total with no return statement",
+      "code": "def final_price(price, discount):\n    total = price - discount\n",
+      "rule": "missing-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def final_price(price, discount):\n    return price - discount\n",
+    "def final_price(price, discount):\n    reduced = price - discount\n    return reduced\n"
+  ]
+}

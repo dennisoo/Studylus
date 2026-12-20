@@ -1,0 +1,84 @@
+{
+  "id": "lean/fp-getting-started/07-exam-may-rent",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Function-Application/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Getting started: values, types and functions",
+      "title": "May this person rent a car?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mayRent 30 true false",
+      "expected": "true"
+    },
+    {
+      "expression": "mayRent 17 true false",
+      "expected": "false"
+    },
+    {
+      "expression": "mayRent 30 true true",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Age 18 is not allowed",
+      "code": "def mayRent (age : Nat) (hasLicense : Bool) (isBanned : Bool) : Bool :=\n  age > 18 && hasLicense && !isBanned",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`age > 18` excludes people who are exactly 18.",
+            "why": "\"At least 18\" includes 18. The comparison for that is `>=`.",
+            "hints": [
+              "What does `mayRent 18 true false` give?",
+              "Is `18 > 18` true?",
+              "Use `>=`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A licence or no ban is enough",
+      "code": "def mayRent (age : Nat) (hasLicense : Bool) (isBanned : Bool) : Bool :=\n  age >= 18 && (hasLicense || !isBanned)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`||` makes the rule too weak: a banned person with a licence, or an unbanned person without one, is accepted.",
+            "why": "All conditions must hold at once, so they are joined with `&&`. `||` is true as soon as one side is.",
+            "hints": [
+              "What does `mayRent 30 false false` give?",
+              "Which operator means \"and\"?",
+              "Replace `||` by `&&`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def mayRent (age : Nat) (hasLicense : Bool) (isBanned : Bool) : Bool :=\n  if age < 18 then false\n  else if !hasLicense then false\n  else !isBanned",
+    "def mayRent (age : Nat) (hasLicense : Bool) (isBanned : Bool) : Bool :=\n  !(age < 18 || !hasLicense || isBanned)"
+  ]
+}

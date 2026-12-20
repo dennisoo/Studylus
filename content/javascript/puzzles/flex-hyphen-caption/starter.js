@@ -1,0 +1,2 @@
+function cutCost(label, target) {
+}

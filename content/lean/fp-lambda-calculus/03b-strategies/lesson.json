@@ -1,0 +1,28 @@
+{
+  "id": "lean/fp-lambda-calculus/03b-strategies",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://plato.stanford.edu/entries/lambda-calculus/",
+    "https://lean-lang.org/doc/reference/latest/Interacting-with-Lean/",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Fuel, call by value and why Lean has no omega",
+      "term": "Evaluation strategy",
+      "termSummary": "Normal order puts arguments in as they are and reduces inside functions. Call by value computes arguments first and can stop at a function whose body still contains redexes. A fuel number makes the repeated step structural. Lean evaluates ordinary function arguments first. Simple function types rule out the self-application in Ω.",
+      "tryPrompt": "Add `#eval (Term.normalize 3 example3).map Term.render` and then try fuel `4` and `5`. For which fuel does the answer appear, and why?",
+      "stepNotes": {},
+      "simplified": "The trace illustrates compiled evaluation in Lean 4.27.0. We restrict the argument about `x x` to simple function types. Impredicative polymorphism in `Prop` permits `x x` for `x : {p : Prop} → p → p`, but this does not type Ω."
+    }
+  }
+}

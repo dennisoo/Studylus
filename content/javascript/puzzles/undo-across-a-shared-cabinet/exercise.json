@@ -1,0 +1,75 @@
+{
+  "id": "javascript/puzzles/undo-across-a-shared-cabinet",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Undo across a shared cabinet"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cabinet(1, [[\"w\", 0, 0, 3], [\"w\", 1, 0, 8], [\"u\", 1, 1]])",
+      "expected": "[3]"
+    },
+    {
+      "expression": "cabinet(1, [[\"w\", 0, 0, 3], [\"w\", 1, 0, 8], [\"u\", 0, 0]])",
+      "expected": "[8]"
+    },
+    {
+      "expression": "cabinet(2, [])",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "events",
+      "type": "([string, number, number, number] | [string, number, number])[]",
+      "example": "[[\"w\", 0, 0, 3], [\"u\", 0, 0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets the other writer undo a named edit",
+      "code": "function cabinet(size, events) {\n  const history = Array.from({length: size}, () => []);\n  const closed = new Set();\n  events.forEach(([kind, writer, slotOrEdit], i) => {\n    if (kind === \"w\") {\n      history[slotOrEdit].push(i);\n    } else {\n      const earlier = events[slotOrEdit];\n      if (slotOrEdit >= 0 && slotOrEdit < i && earlier[0] === \"w\"\n          && earlier[1] !== writer) {\n        closed.add(slotOrEdit);\n      }\n    }\n  });\n  return history.map((row) => {\n    for (let i = row.length - 1; i >= 0; i -= 1) {\n      if (!closed.has(row[i])) return events[row[i]][3];\n    }\n    return 0;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Lets the other writer undo a named edit.",
+            "why": "Ownership is checked in the wrong direction.",
+            "hints": [
+              "Try an undo made by the other writer.",
+              "Which writer owns the edit being targeted?",
+              "Allow undo only when the writer identifiers match."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function cabinet(size, events) {\n  const cancelled = new Set();\n  const filled = new Set();\n  const result = Array(size).fill(0);\n  for (let i = events.length - 1; i >= 0; i -= 1) {\n    const [kind, writer, slot, value] = events[i];\n    if (kind === \"u\") {\n      const write = events[slot];\n      if (slot < i && write?.[0] === \"w\" && write[1] === writer) cancelled.add(slot);\n    } else if (!cancelled.has(i) && !filled.has(slot)) {\n      result[slot] = value;\n      filled.add(slot);\n    }\n  }\n  return result;\n}\n",
+    "function cabinet(size, events) {\n  const heads = Array(size).fill(null);\n  const links = new Map();\n  events.forEach(([kind, writer, slot, value], id) => {\n    if (kind === \"w\") {\n      const older = heads[slot];\n      const node = {writer, slot, value, older, newer: null};\n      if (older !== null) older.newer = node;\n      heads[slot] = node;\n      links.set(id, node);\n      return;\n    }\n    const node = links.get(slot);\n    if (!node || node.writer !== writer) return;\n    if (node.newer !== null) node.newer.older = node.older;\n    else heads[node.slot] = node.older;\n    if (node.older !== null) node.older.newer = node.newer;\n    links.delete(slot);\n  });\n  return heads.map((node) => node?.value ?? 0);\n}\n"
+  ]
+}

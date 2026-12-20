@@ -1,0 +1,5 @@
+#eval Studylus.check "boxSeal 5 [(0,5),(1,3)]" (boxSeal 5 [(0,5),(1,3)]) ((5, true))
+#eval Studylus.check "boxSeal 5 [(0,5),(2,0),(1,2),(0,1)]" (boxSeal 5 [(0,5),(2,0),(1,2),(0,1)]) ((4, false))
+#eval Studylus.check "boxSeal 0 [(0,0),(0,1),(2,0)]" (boxSeal 0 [(0,0),(0,1),(2,0)]) ((0,false))
+#eval Studylus.check "boxSeal 8 [(0,3),(0,6),(1,9),(0,7)]" (boxSeal 8 [(0,3),(0,6),(1,9),(0,7)]) ((7,false))
+#eval Studylus.check "boxSeal 5 [(0,5),(1,9),(2,0),(0,0),(1,8),(0,5),(1,1)]" (boxSeal 5 [(0,5),(1,9),(2,0),(0,0),(1,8),(0,5),(1,1)]) ((5,true))

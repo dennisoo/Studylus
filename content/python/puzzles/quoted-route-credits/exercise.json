@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/quoted-route-credits",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/collections.html#collections.Counter"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Balanced spans between visible bars"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_balanced_bars('|:/|')",
+      "expected": "1"
+    },
+    {
+      "expression": "count_balanced_bars('||')",
+      "expected": "0"
+    },
+    {
+      "expression": "count_balanced_bars(\"|'/:|'|\")",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'|:/|'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts a span with no visible marks",
+      "code": "def count_balanced_bars(text):\n    from collections import Counter\n\n    balances = Counter()\n    current = result = 0\n    hidden = False\n    for value in text:\n        if value == \"'\":\n            hidden = not hidden\n        elif not hidden and value in ':/':\n            current += 1 if value == ':' else -1\n        elif not hidden and value == '|':\n            result += balances[current]\n            balances[current] += 1\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "A pair can count with zero visible colons and zero visible slashes.",
+            "why": "Equal counts alone are insufficient when both counts are zero.",
+            "hints": [
+              "Try two visible bars with no route marks between them.",
+              "Does equality alone meet the entire counting rule?",
+              "Exclude pairs for which the slash count has not changed."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_balanced_bars(text):\n    groups = {}\n    colon = slash = 0\n    for visible in text.split(\"'\")[::2]:\n        for token in visible:\n            if token == ':':\n                colon += 1\n            elif token == '/':\n                slash += 1\n            elif token == '|':\n                groups.setdefault(colon - slash, []).append(slash)\n    total = 0\n    for marks in groups.values():\n        level = -1\n        earlier = 0\n        for i, marker in enumerate(marks):\n            if marker != level:\n                level, earlier = marker, i\n            total += earlier\n    return total\n",
+    "def count_balanced_bars(text):\n    from collections import Counter\n    from itertools import accumulate\n\n    tokens = []\n    for i, chunk in enumerate(text.split(\"'\")):\n        if i % 2 == 0:\n            tokens.extend(char for char in chunk if char in '|:/')\n    colons = accumulate(char == ':' for char in tokens)\n    slashes = accumulate(char == '/' for char in tokens)\n    pairs = Counter((colon_count - slash_count, slash_count)\n                    for char, colon_count, slash_count in zip(tokens, colons, slashes)\n                    if char == '|')\n    totals = Counter()\n    answer = 0\n    for (balance, _), appearances in pairs.items():\n        answer += appearances * totals[balance]\n        totals[balance] += appearances\n    return answer\n"
+  ]
+}

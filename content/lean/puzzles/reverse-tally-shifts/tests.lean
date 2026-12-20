@@ -1,0 +1,8 @@
+#eval Studylus.check "missingCard (-7) 3 (-2) 8" (missingCard (-7) 3 (-2) 8) (some (-1, 1))
+#eval Studylus.check "missingCard 2 4 0 3" (missingCard 2 4 0 3) (some (-3, 1))
+#eval Studylus.check "missingCard 0 1 0 0" (missingCard 0 1 0 0) (some (0, 0))
+#eval Studylus.check "missingCard 30 2 1 2" (missingCard 30 2 1 2) (none)
+#eval Studylus.check "missingCard (-2) 3 2 9" (missingCard (-2) 3 2 9) (some (8, 9))
+#eval Studylus.check "missingCard 7 4 2 1" (missingCard 7 4 2 1) (some (1, 1))
+#eval Studylus.check "missingCard 3 2 (-1) 5" (missingCard 3 2 (-1) 5) (some (-5, -5))
+#eval Studylus.check "missingCard 0 1 (-101) 200" (missingCard 0 1 (-101) 200) (some (-101, -101))

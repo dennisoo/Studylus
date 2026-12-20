@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/step-off-ledge",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#enumerate",
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Contested landings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "land(['111', '030'])",
+      "expected": "1"
+    },
+    {
+      "expression": "land(['1111', '0202'])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[str]",
+      "example": "['111', '030']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Breaks ties using position",
+      "code": "def land(rows):\n    from collections import Counter\n\n    arrivals = Counter()\n    for r, (upper, lower) in enumerate(zip(rows, rows[1:])):\n        for c, mark in enumerate(upper):\n            options = sorted((lower[x], x) for x in (c - 1, c + 1)\n                             if 0 <= x < len(lower) and lower[x] > mark)\n            if options and (len(options) == 1 or options[0][1] != options[1][1]):\n                arrivals[r, options[0][1]] += 1\n    return sum(count == 2 for count in arrivals.values())\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A tied stone can add an arrival that should not exist.",
+            "why": "Distinct cell positions can show the same digit.",
+            "hints": [
+              "Find a stone with equal larger digits on both sides.",
+              "What exactly has to differ between the choices?",
+              "Compare the candidate digits rather than their column numbers."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def land(rows):\n    result = 0\n    for upper, lower in zip(rows, rows[1:]):\n        for c in range(1, len(lower) - 1):\n            chosen = True\n            for side in (-1, 1):\n                start = upper[c + side]\n                rival = c + 2 * side\n                if lower[c] <= start:\n                    chosen = False\n                elif 0 <= rival < len(lower) and start < lower[rival] <= lower[c]:\n                    chosen = False\n            result += chosen\n    return result\n",
+    "def land(rows):\n    total = 0\n    for upper, lower in zip(rows, rows[1:]):\n        left = set()\n        right = set()\n        for c in range(len(upper)):\n            a = lower[c - 1] if c and lower[c - 1] > upper[c] else ':'\n            b = lower[c + 1] if c + 1 < len(lower) and lower[c + 1] > upper[c] else ':'\n            if a < b:\n                left.add(c - 1)\n            elif b < a:\n                right.add(c + 1)\n        total += len(left & right)\n    return total\n"
+  ]
+}

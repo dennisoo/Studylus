@@ -1,0 +1,153 @@
+{
+  "id": "lean/fp-higher-order/10-exam-expr-toolkit",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "foldOnly": [
+      "Expr.eval",
+      "Expr.render",
+      "Expr.usesVar",
+      "Expr.subst"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions: map, filter and fold",
+      "title": "Fold an arithmetic expression: evaluate, print, substitute"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Expr.eval 4 e1",
+      "expected": "14"
+    },
+    {
+      "expression": "Expr.eval 5 e2",
+      "expected": "-6"
+    },
+    {
+      "expression": "Expr.render e1",
+      "expected": "\"(2 + (3 * x))\""
+    },
+    {
+      "expression": "Expr.usesVar e1",
+      "expected": "true"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The unknown is used for numbers",
+      "code": "\ninductive Expr where\n  | lit (n : Int)\n  | var\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.fold {β : Type} (lit : Int -> β) (var : β) (neg : β -> β) (add : β -> β -> β) (mul : β -> β -> β) : Expr -> β\n  | .lit n => lit n\n  | .var => var\n  | .neg e => neg (e.fold lit var neg add mul)\n  | .add a b => add (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n  | .mul a b => mul (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n\ndef Expr.eval (x : Int) (e : Expr) : Int :=\n  e.fold (fun _ => x) x (fun a => -a) (fun a b => a + b) (fun a b => a * b)\n\ndef Expr.render (e : Expr) : String :=\n  e.fold toString \"x\" (fun a => \"(-\" ++ a ++ \")\") (fun a b => \"(\" ++ a ++ \" + \" ++ b ++ \")\") (fun a b => \"(\" ++ a ++ \" * \" ++ b ++ \")\")\n\ndef Expr.usesVar (e : Expr) : Bool :=\n  e.fold (fun _ => false) true (fun a => a) (fun a b => a || b) (fun a b => a || b)\n\ndef Expr.subst (r : Expr) (e : Expr) : Expr :=\n  e.fold Expr.lit r Expr.neg Expr.add Expr.mul\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "This replaces every number by the value of the unknown.",
+            "why": "A `lit n` has to give its own value `n`. Only `var` gives `x`.",
+            "hints": [
+              "What does `Expr.eval 4 e1` give? It should be `14`.",
+              "Which constructor stands for a number and what should it give?",
+              "Use `fun n => n` for `lit`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A sum for the product",
+      "code": "\ninductive Expr where\n  | lit (n : Int)\n  | var\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.fold {β : Type} (lit : Int -> β) (var : β) (neg : β -> β) (add : β -> β -> β) (mul : β -> β -> β) : Expr -> β\n  | .lit n => lit n\n  | .var => var\n  | .neg e => neg (e.fold lit var neg add mul)\n  | .add a b => add (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n  | .mul a b => mul (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n\ndef Expr.eval (x : Int) (e : Expr) : Int :=\n  e.fold (fun n => n) x (fun a => -a) (fun a b => a + b) (fun a b => a + b)\n\ndef Expr.render (e : Expr) : String :=\n  e.fold toString \"x\" (fun a => \"(-\" ++ a ++ \")\") (fun a b => \"(\" ++ a ++ \" + \" ++ b ++ \")\") (fun a b => \"(\" ++ a ++ \" * \" ++ b ++ \")\")\n\ndef Expr.usesVar (e : Expr) : Bool :=\n  e.fold (fun _ => false) true (fun a => a) (fun a b => a || b) (fun a b => a || b)\n\ndef Expr.subst (r : Expr) (e : Expr) : Expr :=\n  e.fold Expr.lit r Expr.neg Expr.add Expr.mul\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "The product is calculated as a sum.",
+            "why": "The replacement for `mul` has to multiply the results of the two sides.",
+            "hints": [
+              "Compare `Expr.eval 3 e4` with `9`.",
+              "Which parameter belongs to `mul`: the last one.",
+              "Use `fun a b => a * b` for `mul`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Text without brackets around the minus",
+      "code": "\ninductive Expr where\n  | lit (n : Int)\n  | var\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.fold {β : Type} (lit : Int -> β) (var : β) (neg : β -> β) (add : β -> β -> β) (mul : β -> β -> β) : Expr -> β\n  | .lit n => lit n\n  | .var => var\n  | .neg e => neg (e.fold lit var neg add mul)\n  | .add a b => add (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n  | .mul a b => mul (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n\ndef Expr.eval (x : Int) (e : Expr) : Int :=\n  e.fold (fun n => n) x (fun a => -a) (fun a b => a + b) (fun a b => a * b)\n\ndef Expr.render (e : Expr) : String :=\n  e.fold toString \"x\" (fun a => \"-\" ++ a) (fun a b => \"(\" ++ a ++ \" + \" ++ b ++ \")\") (fun a b => \"(\" ++ a ++ \" * \" ++ b ++ \")\")\n\ndef Expr.usesVar (e : Expr) : Bool :=\n  e.fold (fun _ => false) true (fun a => a) (fun a b => a || b) (fun a b => a || b)\n\ndef Expr.subst (r : Expr) (e : Expr) : Expr :=\n  e.fold Expr.lit r Expr.neg Expr.add Expr.mul\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "The negation is written without brackets.",
+            "why": "The task asks for full brackets around every operation: the minus too.",
+            "hints": [
+              "Compare `Expr.render e2` with `\"(-(x + 1))\"`.",
+              "Which replacement writes `neg`?",
+              "Use `\"(-\" ++ a ++ \")\"`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The variable is looked for with \"and\"",
+      "code": "\ninductive Expr where\n  | lit (n : Int)\n  | var\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.fold {β : Type} (lit : Int -> β) (var : β) (neg : β -> β) (add : β -> β -> β) (mul : β -> β -> β) : Expr -> β\n  | .lit n => lit n\n  | .var => var\n  | .neg e => neg (e.fold lit var neg add mul)\n  | .add a b => add (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n  | .mul a b => mul (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n\ndef Expr.eval (x : Int) (e : Expr) : Int :=\n  e.fold (fun n => n) x (fun a => -a) (fun a b => a + b) (fun a b => a * b)\n\ndef Expr.render (e : Expr) : String :=\n  e.fold toString \"x\" (fun a => \"(-\" ++ a ++ \")\") (fun a b => \"(\" ++ a ++ \" + \" ++ b ++ \")\") (fun a b => \"(\" ++ a ++ \" * \" ++ b ++ \")\")\n\ndef Expr.usesVar (e : Expr) : Bool :=\n  e.fold (fun _ => false) true (fun a => a) (fun a b => a && b) (fun a b => a && b)\n\ndef Expr.subst (r : Expr) (e : Expr) : Expr :=\n  e.fold Expr.lit r Expr.neg Expr.add Expr.mul\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "This is only `true` when both sides use `x`.",
+            "why": "`x` occurs in a sum or a product if it occurs in one of the two sides, not in both. `||` means \"or\".",
+            "hints": [
+              "What does `Expr.usesVar e1` give? It should be `true`.",
+              "In `add (lit 2) (mul (lit 3) var)`, does the left side use `x`?",
+              "Use `||` in both places."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Substituting into one side only",
+      "code": "\ninductive Expr where\n  | lit (n : Int)\n  | var\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.fold {β : Type} (lit : Int -> β) (var : β) (neg : β -> β) (add : β -> β -> β) (mul : β -> β -> β) : Expr -> β\n  | .lit n => lit n\n  | .var => var\n  | .neg e => neg (e.fold lit var neg add mul)\n  | .add a b => add (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n  | .mul a b => mul (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n\ndef Expr.eval (x : Int) (e : Expr) : Int :=\n  e.fold (fun n => n) x (fun a => -a) (fun a b => a + b) (fun a b => a * b)\n\ndef Expr.render (e : Expr) : String :=\n  e.fold toString \"x\" (fun a => \"(-\" ++ a ++ \")\") (fun a b => \"(\" ++ a ++ \" + \" ++ b ++ \")\") (fun a b => \"(\" ++ a ++ \" * \" ++ b ++ \")\")\n\ndef Expr.usesVar (e : Expr) : Bool :=\n  e.fold (fun _ => false) true (fun a => a) (fun a b => a || b) (fun a b => a || b)\n\ndef Expr.subst (r : Expr) (e : Expr) : Expr :=\n  e.fold Expr.lit r Expr.neg (fun a _ => Expr.add a a) Expr.mul\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 27,
+        "i18n": {
+          "en": {
+            "what": "The right side of every sum is replaced by a copy of the left side.",
+            "why": "The replacement for `add` has to keep both results: `Expr.add a b`. Here the second one is dropped.",
+            "hints": [
+              "What does `Expr.subst (Expr.lit 7) e1` give? Compare it with the expected expression.",
+              "How many of the two results of `add` are used?",
+              "Use `Expr.add` itself as the replacement."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "\ninductive Expr where\n  | lit (n : Int)\n  | var\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.fold {β : Type} (lit : Int -> β) (var : β) (neg : β -> β) (add : β -> β -> β) (mul : β -> β -> β) : Expr -> β\n  | .lit n => lit n\n  | .var => var\n  | .neg e => neg (e.fold lit var neg add mul)\n  | .add a b => add (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n  | .mul a b => mul (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n\ndef Expr.eval (x : Int) (e : Expr) : Int :=\n  let run : Int -> Int := e.fold (fun n => fun _ => n) (fun y => y) (fun a => fun y => -(a y)) (fun a b => fun y => a y + b y) (fun a b => fun y => a y * b y)\n  run x\n\ndef Expr.render (e : Expr) : String :=\n  e.fold toString \"x\" (fun a => \"(-\" ++ a ++ \")\") (fun a b => \"(\" ++ a ++ \" + \" ++ b ++ \")\") (fun a b => \"(\" ++ a ++ \" * \" ++ b ++ \")\")\n\ndef Expr.usesVar (e : Expr) : Bool :=\n  e.fold (fun _ => false) true (fun a => a) (fun a b => a || b) (fun a b => a || b)\n\ndef Expr.subst (r : Expr) (e : Expr) : Expr :=\n  e.fold Expr.lit r Expr.neg Expr.add Expr.mul\n",
+    "inductive Expr where\n  | lit (n : Int)\n  | var\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.fold {β : Type} (lit : Int -> β) (var : β) (neg : β -> β) (add : β -> β -> β) (mul : β -> β -> β) (e : Expr) : β :=\n  match e with\n  | .lit n => lit n\n  | .var => var\n  | .neg a => neg (a.fold lit var neg add mul)\n  | .add a b => add (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n  | .mul a b => mul (a.fold lit var neg add mul) (b.fold lit var neg add mul)\n\ndef Expr.eval (x : Int) (e : Expr) : Int :=\n  e.fold id x Neg.neg (· + ·) (· * ·)\n\ndef Expr.render (e : Expr) : String :=\n  e.fold toString \"x\" (fun a => s!\"(-{a})\") (fun a b => s!\"({a} + {b})\") (fun a b => s!\"({a} * {b})\")\n\ndef Expr.usesVar (e : Expr) : Bool :=\n  e.fold (fun _ => false) true id or or\n\ndef Expr.subst (r : Expr) (e : Expr) : Expr :=\n  e.fold (fun n => .lit n) r (fun a => .neg a) (fun a b => .add a b) (fun a b => .mul a b)\n"
+  ]
+}

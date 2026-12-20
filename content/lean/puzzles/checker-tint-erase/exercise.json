@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/checker-tint-erase",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Checker tint erase"
+    }
+  },
+  "examples": [
+    {
+      "expression": "checkerErase [[true,true,true],[true,true]] false",
+      "expected": "[[false, true, false], [true, false]]"
+    },
+    {
+      "expression": "checkerErase [[true],[true,false,true,false],[]] true",
+      "expected": "[[true], [true, false, true, false], []]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Erases a tile reflected onto itself",
+      "code": "def checkerErase (board : List (List Bool)) (odd : Bool) : List (List Bool) := \n  board.zipIdx.map fun (line,r) =>\n    line.zipIdx.map fun (tile,c) =>\n      let mate := line.length-1-c\n      tile && !((r+c)%2 == odd.toNat && line[mate]? == some true)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Try a one-tile row whose color is selected.",
+            "why": "Its reflection is the same tile, not another tile.",
+            "hints": [
+              "Try a one-tile row whose color is selected.",
+              "Its reflection is the same tile, not another tile.",
+              "Reject the erasure when both indices are equal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def checkerErase (board : List (List Bool)) (odd : Bool) : List (List Bool) := \n  let rec render (rows : List (List Bool)) (flip : Bool) : List (List Bool) :=\n    match rows with\n    | [] => []\n    | line :: rest =>\n      let middle := if line.length%2 == 1 then some (line.length/2) else none\n      let reflected := (line.zip line.reverse).zipIdx.map (fun ((a,b),i) =>\n        if a && b && middle != some i && ((i%2 == 1) == flip) then false else a)\n      reflected :: render rest (!flip)\n  render board odd\n",
+    "def checkerErase (board : List (List Bool)) (odd : Bool) : List (List Bool) := Id.run do\n  board.zipIdx.map fun (line,r) => Id.run do\n    let mut cleaned := line.toArray\n    let paired := line.length/2\n    for i in List.range paired do\n      let far := line.length-1-i\n      if line[i]? == some true && line[far]? == some true then\n        if (r+i)%2 == odd.toNat then cleaned := cleaned.set! i false\n        if (r+far)%2 == odd.toNat then cleaned := cleaned.set! far false\n    return cleaned.toList\n"
+  ]
+}

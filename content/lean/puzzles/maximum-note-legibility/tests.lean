@@ -1,0 +1,7 @@
+#eval Studylus.check "gapScore \"aaaa\" \"a\" \"b\"" (gapScore "aaaa" "a" "b") (8)
+#eval Studylus.check "gapScore \"axaxba\" \"a\" \"b\"" (gapScore "axaxba" "a" "b") (6)
+#eval Studylus.check "gapScore \"ababa\" \"aba\" \"bab\"" (gapScore "ababa" "aba" "bab") (3)
+#eval Studylus.check "gapScore \"a-a-a\" \"a\" \"b\"" (gapScore "a-a-a" "a" "b") (5)
+#eval Studylus.check "gapScore \"aba\" \"a\" \"ba\"" (gapScore "aba" "a" "ba") (3)
+#eval Studylus.check "gapScore \"abc\" \"\" \"\"" (gapScore "abc" "" "") (0)
+#eval Studylus.check "gapScore \"aaaa\" \"aa\" \"a\"" (gapScore "aaaa" "aa" "a") (8)

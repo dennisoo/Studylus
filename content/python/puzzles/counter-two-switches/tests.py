@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("turn('x..', 'xx.')", lambda: mod.turn('x..', 'xx.'), 2)
+    case("turn('xx.', 'xx.')", lambda: mod.turn('xx.', 'xx.'), 1)
+    case("turn('', '')", lambda: mod.turn('', ''), 0)
+    case("turn('.', 'x')", lambda: mod.turn('.', 'x'), 1)
+    case("turn('x', 'x')", lambda: mod.turn('x', 'x'), 0)
+    case("turn('...', 'xxx')", lambda: mod.turn('...', 'xxx'), 3)
+    case("turn('xxxx', 'x.x.')", lambda: mod.turn('xxxx', 'x.x.'), 4)
+    case("turn('.x.', '...')", lambda: mod.turn('.x.', '...'), 0)
+    case("turn('x.x.', 'xxx.')", lambda: mod.turn('x.x.', 'xxx.'), 0)

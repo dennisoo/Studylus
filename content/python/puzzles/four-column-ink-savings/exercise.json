@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/four-column-ink-savings",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#range",
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Ink saving after one base drop"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_total_digits([1, 1])",
+      "expected": "2"
+    },
+    {
+      "expression": "min_total_digits([1])",
+      "expected": "-1"
+    },
+    {
+      "expression": "min_total_digits([12, 13])",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "readings",
+      "type": "list[int]",
+      "example": "[1, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts no decrease",
+      "code": "def widths(value):\n    choices = {}\n    for base in range(2, 13):\n        if value % base == 0:\n            continue\n        quotient = value\n        count = 0\n        while quotient:\n            quotient //= base\n            count += 1\n        choices[base] = count\n    return choices\n\n\ndef min_total_digits(readings):\n    if not readings:\n        return -1\n    costs = {(base, False): width for base, width in widths(readings[0]).items()}\n    for reading in readings[1:]:\n        next_costs = {}\n        options = widths(reading)\n        for (old, dropped), total in costs.items():\n            for base, width in options.items():\n                lower = base < old\n                if lower and dropped:\n                    continue\n                key = (base, dropped or lower)\n                candidate = total + width\n                next_costs[key] = min(next_costs.get(key, candidate), candidate)\n        costs = next_costs\n    return min((cost for cost in costs.values()), default=-1)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 31,
+        "i18n": {
+          "en": {
+            "what": "A sequence with no drop can incorrectly qualify.",
+            "why": "The final comparison does not require the drop to have happened.",
+            "hints": [
+              "Try an input containing only one nonzero reading.",
+              "Can one reading supply a change between bases?",
+              "Only consider completed sequences that already used their one decrease."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def widths(value):\n    choices = {}\n    for base in range(2, 13):\n        if value % base == 0:\n            continue\n        quotient = value\n        count = 0\n        while quotient:\n            quotient //= base\n            count += 1\n        choices[base] = count\n    return choices\n\n\ndef min_total_digits(readings):\n    from itertools import accumulate\n\n    infinity = float('inf')\n    clean = [infinity] * 13\n    clean[0] = 0\n    used = [infinity] * 13\n    for value in readings:\n        low_clean = list(accumulate(clean, min))\n        low_used = list(accumulate(used, min))\n        high_clean = list(accumulate(reversed(clean), min))[::-1] + [infinity]\n        new_clean = [infinity] * 13\n        new_used = [infinity] * 13\n        for base, width in widths(value).items():\n            new_clean[base] = low_clean[base] + width\n            new_used[base] = min(low_used[base], high_clean[base + 1]) + width\n        clean, used = new_clean, new_used\n    best = min(used)\n    return int(best) if len(readings) > 1 and best < infinity else -1\n",
+    "def widths(value):\n    choices = {}\n    for base in range(2, 13):\n        if value % base == 0:\n            continue\n        quotient = value\n        count = 0\n        while quotient:\n            quotient //= base\n            count += 1\n        choices[base] = count\n    return choices\n\n\ndef min_total_digits(readings):\n    if len(readings) < 2:\n        return -1\n    infinity = float('inf')\n    options = [widths(value) for value in readings]\n\n    def edge_costs(rows, reverse):\n        costs = {base: 0 for base in range(2, 13)}\n        result = []\n        for row in rows:\n            costs = {\n                base: width + min(\n                    (prior for old, prior in costs.items()\n                     if (old >= base if reverse else old <= base)),\n                    default=infinity,\n                )\n                for base, width in row.items()\n            }\n            result.append(costs)\n        return result\n\n    prefixes = edge_costs(options, False)\n    suffixes = edge_costs(reversed(options), True)[::-1]\n    result = min(\n        (past + future\n         for i in range(len(readings) - 1)\n         for first, past in prefixes[i].items()\n         for second, future in suffixes[i + 1].items()\n         if first > second),\n        default=infinity,\n    )\n    return int(result) if result < infinity else -1\n"
+  ]
+}

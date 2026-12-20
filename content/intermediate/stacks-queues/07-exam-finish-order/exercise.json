@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/stacks-queues/07-exam-finish-order",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues",
+    "https://docs.python.org/3/library/collections.html#collections.deque"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Stacks & queues",
+      "title": "Shared printer"
+    }
+  },
+  "examples": [
+    {
+      "expression": "finish_order([[\"a\", 5], [\"b\", 2], [\"c\", 3]], 2)",
+      "expected": "['b', 'c', 'a']"
+    },
+    {
+      "expression": "finish_order([[\"a\", 2], [\"b\", 1]], 2)",
+      "expected": "['a', 'b']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "jobs",
+      "type": "list[list[str | int]]",
+      "example": "[[\"a\", 5], [\"b\", 2], [\"c\", 3]]"
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Puts the unfinished job at the front",
+      "code": "from collections import deque\n\n\ndef finish_order(jobs, limit):\n    line = deque(jobs)\n    finished = []\n    while line:\n        name, pages = line.popleft()\n        if pages > limit:\n            line.appendleft([name, pages - limit])\n        else:\n            finished.append(name)\n    return finished\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The unfinished job goes back to the front, so it is printed again right away.",
+            "why": "The other jobs then wait until it is completely done. The task sends an unfinished job to the back.",
+            "hints": [
+              "Trace `[[\"a\", 5], [\"b\", 2], [\"c\", 3]]` with limit 2. Who is next after the first two pages of `a`?",
+              "At which end does an unfinished job join the line?",
+              "Use `line.append(...)` for the remaining pages."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Sorts the jobs by page count",
+      "code": "def finish_order(jobs, limit):\n    return [name for name, pages in sorted(jobs, key=lambda job: job[1])]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Sorting by pages ignores the order in which the jobs arrived.",
+            "why": "With `[[\"a\", 2], [\"b\", 1]]` and limit 2, `a` is finished in its first turn, before `b` gets one.",
+            "hints": [
+              "Try `[[\"a\", 2], [\"b\", 1]]` with limit 2. Which job is finished first?",
+              "How many turns does each job need, and who gets a turn first?",
+              "Keep the jobs in a queue and simulate the turns one by one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def finish_order(jobs, limit):\n    finished = []\n    while jobs:\n        waiting = []\n        for name, pages in jobs:\n            if pages > limit:\n                waiting.append([name, pages - limit])\n            else:\n                finished.append(name)\n        jobs = waiting\n    return finished\n",
+    "def finish_order(jobs, limit):\n    by_turns = sorted(jobs, key=lambda job: (job[1] - 1) // limit)\n    return [name for name, _ in by_turns]\n"
+  ]
+}

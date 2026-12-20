@@ -1,0 +1,91 @@
+{
+  "id": "intermediate/trees/06-exam-level-order",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarytree.html",
+    "https://docs.python.org/3/library/collections.html#collections.deque",
+    "https://docs.python.org/3/library/dataclasses.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Trees",
+      "title": "Level by level"
+    }
+  },
+  "examples": [
+    {
+      "expression": "level_order(Node(8, Node(3, Node(1), Node(6)), Node(10)))",
+      "expected": "[8, 3, 10, 1, 6]"
+    },
+    {
+      "expression": "level_order(None)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "root",
+      "type": "Node | None",
+      "example": "Node(8, Node(3, Node(1), Node(6)), Node(10))"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Takes the newest node first",
+      "code": "from collections import deque\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef level_order(root):\n    values = []\n    waiting = deque([root])\n    while waiting:\n        node = waiting.pop()\n        if node is None:\n            continue\n        values.append(node.value)\n        waiting.append(node.left)\n        waiting.append(node.right)\n    return values\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "This takes the node that was added last, so the walk goes down one branch first.",
+            "why": "Level by level means that nodes found earlier are visited earlier. That needs a queue, not a stack.",
+            "hints": [
+              "Trace the first example. Which node should come right after the root?",
+              "From which end do you take the next node, and to which end do you add children?",
+              "Use `waiting.popleft()`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Walks depth first",
+      "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef level_order(root):\n    if root is None:\n        return []\n    return [root.value, *level_order(root.left), *level_order(root.right)]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "The whole left subtree is listed before the right child is visited.",
+            "why": "Recursion goes into depth first. The values on one level have to come together, even if they are in different subtrees.",
+            "hints": [
+              "Trace the first example. When is `10` listed, and when should it be?",
+              "Which nodes do you have to remember while you go through one level?",
+              "Use a queue: take a node from the front and add its children at the back."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef level_order(root):\n    values = []\n    level = [root] if root else []\n    while level:\n        values.extend(node.value for node in level)\n        children = [child for node in level for child in (node.left, node.right)]\n        level = [child for child in children if child]\n    return values\n",
+    "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef level_order(root):\n    if root is None:\n        return []\n    nodes = [root]\n    for node in nodes:\n        if node.left is not None:\n            nodes.append(node.left)\n        if node.right is not None:\n            nodes.append(node.right)\n    return [node.value for node in nodes]\n"
+  ]
+}

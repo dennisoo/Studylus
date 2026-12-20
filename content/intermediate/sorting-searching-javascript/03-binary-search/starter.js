@@ -1,0 +1,2 @@
+function findPosition(numbers, wanted) {
+}

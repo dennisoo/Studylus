@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/two-expiration-lists",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Two expiration lists"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dueTickets [(1,0),(2,1),(3,3)] [(4,0),(5,1)] 4",
+      "expected": "[some 1, some 5, some 3, none]"
+    },
+    {
+      "expression": "dueTickets [] [(8,0)] 2",
+      "expected": "[none, none]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Expires a ticket one turn early",
+      "code": "def dueTickets (first second : List (Nat × Nat)) (turns : Nat) : List (Option Nat) := \n  let (_,_,results) := (List.range turns).foldl\n    (fun (active,other,out) t =>\n      let alive := active.dropWhile (fun (_,last) => last <= t)\n      (other,alive.drop 1,alive.head?.map Prod.fst :: out)) (first,second,[])\n  results.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Discards a ticket on its last valid turn instead of serving it.",
+            "why": "Using `last <= t` treats a ticket whose last valid turn equals the current turn as already expired.",
+            "hints": [
+              "Try a ticket whose last valid turn is its first chance to be served.",
+              "Equality still represents a valid turn.",
+              "Discard only when the last valid turn is strictly before the current turn."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def dueTickets (first second : List (Nat × Nat)) (turns : Nat) : List (Option Nat) := Id.run do\n  let mut lanes := #[first,second]\n  let mut out := #[]\n  for t in List.range turns do\n    let i := t % 2\n    let valid := (lanes[i]!).filter (fun (_,last) => last >= t)\n    out := out.push (valid.head?.map Prod.fst)\n    lanes := lanes.set! i (valid.drop 1)\n  return out.toList\n",
+    "def dueTickets (first second : List (Nat × Nat)) (turns : Nat) : List (Option Nat) := \n  let lane := fun (tickets : List (Nat × Nat)) (start : Nat) =>\n    let (_,chosen) := tickets.foldl (fun (next,out) (id,last) =>\n      if next <= last && next < turns then (next+2,(next,id)::out) else (next,out)) (start,[])\n    chosen\n  let schedule := lane first 0 ++ lane second 1\n  (List.range turns).map fun t => (schedule.find? (fun p => p.1 == t)).map Prod.snd\n"
+  ]
+}

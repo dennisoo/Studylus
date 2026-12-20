@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/kitchen-receipt-runner",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Receipts on the kitchen run"
+    }
+  },
+  "examples": [
+    {
+      "expression": "receiptDrops([2,1], [2,0,1,0,2,0,1,0])",
+      "expected": "[5, 7]"
+    },
+    {
+      "expression": "receiptDrops([1,1], [0,1,1,0,0,1,0])",
+      "expected": "[3, 6]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "orders",
+      "type": "number[]",
+      "example": "[2,1]"
+    },
+    {
+      "name": "visits",
+      "type": "number[]",
+      "example": "[2,0,1,0,2,0,1,0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returns to the desk empty-handed",
+      "code": "function receiptDrops(orders, visits) {\n  const drops = [];\n  let ticket = 0;\n  let carrying = false;\n  let stamped = false;\n  for (const [i, station] of visits.entries()) {\n    if (station === 0) {\n      if (stamped) {\n        drops.push(i);\n        ticket++;\n        stamped = false;\n        carrying = false;\n        continue;\n      }\n      carrying = ticket < orders.length;\n    } else if (carrying && orders[ticket] === station) {\n      stamped = true;\n    }\n  }\n  return drops;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "After delivering a receipt the runner leaves without the next order.",
+            "why": "A delivery and a pickup can happen at the same desk visit.",
+            "hints": [
+              "Trace two receipts whose stamps lie on two consecutive desk-to-desk trips.",
+              "Does the first delivery consume the whole desk visit?",
+              "Make the next receipt available immediately after delivering the old one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function receiptDrops(orders, visits) {\n  const drops = [];\n  let desk = visits.indexOf(0);\n  for (const station of orders) {\n    if (desk === -1) break;\n    const stamp = visits.indexOf(station, desk + 1);\n    if (stamp === -1) break;\n    desk = visits.indexOf(0, stamp + 1);\n    if (desk === -1) break;\n    drops.push(desk);\n  }\n  return drops;\n}",
+    "function receiptDrops(orders, visits) {\n  const drops = [];\n  const seen = new Set();\n  let ticket = -1;\n  for (const [i, station] of visits.entries()) {\n    if (station !== 0) {\n      seen.add(station);\n    } else {\n      if (ticket < 0) ticket = 0;\n      else if (ticket < orders.length && seen.has(orders[ticket])) {\n        drops.push(i);\n        ticket++;\n      }\n      seen.clear();\n    }\n  }\n  return drops;\n}"
+  ]
+}

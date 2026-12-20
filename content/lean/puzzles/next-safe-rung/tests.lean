@@ -1,0 +1,5 @@
+#eval Studylus.check "rungProgress [3,5] [2,4,0,2,9]" (rungProgress [3,5] [2,4,0,2,9]) ([2, 3, 3, 5, 14])
+#eval Studylus.check "rungProgress [4,8] [50,50,2]" (rungProgress [4,8] [50,50,2]) ([4, 8, 10])
+#eval Studylus.check "rungProgress [] [1,0,3]" (rungProgress [] [1,0,3]) ([1,1,4])
+#eval Studylus.check "rungProgress [1,2] [1,1,1]" (rungProgress [1,2] [1,1,1]) ([1,2,3])
+#eval Studylus.check "rungProgress [1] []" (rungProgress [1] []) ([])

@@ -1,0 +1,1 @@
+Write `riseSamples samples`. For every adjacent pair, in input order, return the second reading minus the first. Neighboring pairs share a reading. Empty and one-element lists have no pairs. Equal neighbors give zero.

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/short-safe-layover",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Short safe layover"
+    }
+  },
+  "examples": [
+    {
+      "expression": "briefLayover [(0,5,4),(0,3,7),(1,5,7),(0,2,4)] [3,8]",
+      "expected": "some 2"
+    },
+    {
+      "expression": "briefLayover [(1,0,1)] [4]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a departure before arrival",
+      "code": "def briefLayover (choices : List (Nat × Nat × Nat)) (maxWait : List Nat) : Option Nat := \n  let (_,answer) := choices.zipIdx.foldl (fun (best,answer) ((dest,arrive,depart),i) =>\n    let wait := depart-arrive\n    if (maxWait[dest]?).any (wait <= ·) && best.all (wait < ·) then\n      (some wait,some i) else (best,answer))\n    ((none : Option Nat),(none : Option Nat))\n  answer\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A choice whose departure is earlier than its arrival is accepted as a zero-length wait.",
+            "why": "Omitting the `depart >= arrive` check lets `Nat` subtraction `depart - arrive` truncate to `0`, which passes the limit check and beats valid waits.",
+            "hints": [
+              "Try an arrival later than that handoff’s departure.",
+              "Natural-number subtraction can turn an impossible wait into zero.",
+              "Reject the handoff before comparing nonnegative wait lengths."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def briefLayover (choices : List (Nat × Nat × Nat)) (maxWait : List Nat) : Option Nat := \n  let possible := choices.zipIdx.filterMap fun ((dest,a,d),i) =>\n    ((maxWait[dest]?).filter (fun limit => a <= d && d-a <= limit)).map (fun _ => (d-a,i))\n  ((possible.mergeSort (fun (a,i) (b,j) => a < b || (a == b && i <= j))).head?).map Prod.snd\n",
+    "def briefLayover (choices : List (Nat × Nat × Nat)) (maxWait : List Nat) : Option Nat := \n  let groups := maxWait.zipIdx.filterMap fun (lim,destination) =>\n    let belongs := choices.zipIdx.filterMap fun ((candidate,a,d),i) =>\n      if candidate == destination && a <= d && d-a <= lim then some (d-a,i) else none\n    let best := (belongs.map Prod.fst).min?\n    (belongs.find? (fun p => some p.1 == best))\n  let minimum := (groups.map Prod.fst).min?\n  (groups.filterMap (fun (value,i) => if some value == minimum then some i else none)).min?\n"
+  ]
+}

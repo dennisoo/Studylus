@@ -1,0 +1,93 @@
+{
+  "id": "maths/matrices/07-exam-is-symmetric",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "maths-introduction"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://numpy.org/doc/stable/reference/generated/numpy.transpose.html",
+    "https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Matrices: tables of numbers",
+      "title": "Is it symmetric?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "is_symmetric([[1, 2], [2, 1]])",
+      "expected": "True"
+    },
+    {
+      "expression": "is_symmetric([[1, 2, 3], [2, 1, 4]])",
+      "expected": "False"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "m",
+      "type": "list[list[float]]",
+      "example": "[[1, 2], [2, 1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares only the first row and column",
+      "code": "def is_symmetric(m):\n    if len(m) != len(m[0]):\n        return False\n    return m[0] == [row[0] for row in m]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Only row 0 and column 0 are compared.",
+            "why": "A symmetric matrix needs `m[i][j] == m[j][i]` for **every** pair, not just for the first row.",
+            "hints": [
+              "Try `[[1, 2, 3], [2, 1, 4], [3, 5, 1]]`. Which entries differ?",
+              "Compare every row with the column of the same number.",
+              "Compare `m` with its transpose, or check every `i` and `j`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Ignores the shape",
+      "code": "def is_symmetric(m):\n    size = min(len(m), len(m[0]))\n    return all(m[i][j] == m[j][i] for i in range(size) for j in range(size))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Only the square part in the corner is checked.",
+            "why": "A matrix that is not square can never be symmetric, because its transpose has a different shape.",
+            "hints": [
+              "Try `[[1, 2, 3], [2, 1, 4]]`.",
+              "What is the shape of the transpose?",
+              "Return `False` first if the number of rows differs from the number of columns."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def is_symmetric(m):\n    return m == [list(column) for column in zip(*m)]\n",
+    "def is_symmetric(m):\n    size = len(m)\n    for row in m:\n        if len(row) != size:\n            return False\n    for i in range(size):\n        for j in range(i):\n            if m[i][j] != m[j][i]:\n                return False\n    return True\n"
+  ]
+}

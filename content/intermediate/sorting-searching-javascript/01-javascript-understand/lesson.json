@@ -1,0 +1,40 @@
+{
+  "id": "intermediate/sorting-searching-javascript/01-javascript-understand",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare",
+    "https://xlinux.nist.gov/dads/HTML/insertionSort.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Searching and sorting in JavaScript",
+      "term": "toSorted and compare functions",
+      "termSummary": "`toSorted` returns a new array, `sort` changes the array itself. A compare function decides the order: negative puts `a` first, positive puts `b` first.",
+      "tryPrompt": "Change the array to `[1, 2, 5, 9]` and click Show steps. How many steps does it take now, compared with `[9, 5, 2, 1]`?",
+      "stepNotes": {
+        "1": "Only the first value counts as sorted at the start.",
+        "2": "Take the remaining values one after the other.",
+        "3": "Remember the value that has to be inserted.",
+        "4": "Start comparing with the neighbour on the left.",
+        "5": "Is there still a value on the left, and is it larger?",
+        "6": "Move it one place to the right.",
+        "7": "Go on one place further left.",
+        "9": "The gap is in the right place. Put the value there.",
+        "11": "All values are in order."
+      }
+    }
+  }
+}

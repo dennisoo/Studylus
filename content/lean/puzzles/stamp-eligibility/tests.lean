@@ -1,0 +1,6 @@
+#eval Studylus.check "stampFields \"a*,a*!,a**,a *\" 'a'" (stampFields "a*,a*!,a**,a *" 'a') (2)
+#eval Studylus.check "stampFields \"*a,,a*\" 'a'" (stampFields "*a,,a*" 'a') (1)
+#eval Studylus.check "stampFields \"\" 'a'" (stampFields "" 'a') (0)
+#eval Studylus.check "stampFields \"a*,*,a*,\" 'a'" (stampFields "a*,*,a*," 'a') (2)
+#eval Studylus.check "stampFields \"x* x*,x*z\" 'x'" (stampFields "x* x*,x*z" 'x') (1)
+#eval Studylus.check "stampFields \"é*,É*\" 'é'" (stampFields "é*,É*" 'é') (1)

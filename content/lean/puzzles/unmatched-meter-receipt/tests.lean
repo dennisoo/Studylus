@@ -1,0 +1,6 @@
+#eval Studylus.check "meterReceipts [(0,2),(0,3),(2,2),(1,3),(1,2)]" (meterReceipts [(0,2),(0,3),(2,2),(1,3),(1,2)]) ([(0, none), (1, some 3)])
+#eval Studylus.check "meterReceipts [(1,6),(1,6),(0,6),(2,6),(3,6),(1,6)]" (meterReceipts [(1,6),(1,6),(0,6),(2,6),(3,6),(1,6)]) ([(0, some 2), (1, none)])
+#eval Studylus.check "meterReceipts []" (meterReceipts []) ([])
+#eval Studylus.check "meterReceipts [(2,1),(0,1),(3,1),(1,1),(0,1)]" (meterReceipts [(2,1),(0,1),(3,1),(1,1),(0,1)]) ([(3,some 4)])
+#eval Studylus.check "meterReceipts [(0,1),(0,1),(2,1),(2,1)]" (meterReceipts [(0,1),(0,1),(2,1),(2,1)]) ([(0,none),(1,none)])
+#eval Studylus.check "meterReceipts [(1,4),(1,2),(0,2),(0,4),(0,4)]" (meterReceipts [(1,4),(1,2),(0,2),(0,4),(0,4)]) ([(1,some 2),(0,some 3)])

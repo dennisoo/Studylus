@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/rim-bead-changes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Rim bead changes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rimChanges [[1,2],[1,3]]",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "rimChanges [[5,5,4]]",
+      "expected": "[0, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores the wraparound change",
+      "code": "def rimChanges (board : List (List Nat)) : List Nat := \n  let h := board.length\n  let w := board.headD [] |>.length\n  let middle := (board.drop 1).take (h-2)\n  let rim := if h <= 1 then board.headD [] else if w <= 1 then board.filterMap List.head?\n    else (board.headD []) ++ middle.filterMap List.getLast? ++\n      (board.getLast?.getD []).reverse ++ middle.reverse.filterMap List.head?\n  (rim.zip (rim.take 1 ++ rim)).zipIdx.filterMap fun ((a,b),i) =>\n    if a == b then none else some i\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Position 0 is compared with itself instead of the last rim value, so a wraparound change is never reported.",
+            "why": "Prepending `rim.take 1` pairs the first element with itself rather than with `rim.getLast?`.",
+            "hints": [
+              "Try a one-row board with different ending and starting values.",
+              "Position zero still has a previous value.",
+              "Compare the first value with the final rim value."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rimChanges (board : List (List Nat)) : List Nat := \n  let h := board.length\n  let w := board.headD [] |>.length\n  let points := if h <= 1 then (List.range w).map (fun c => (0,c))\n    else if w <= 1 then (List.range h).map (fun r => (r,0))\n    else\n      (List.range w).map (fun c => (0,c)) ++\n      (List.range (h-1)).map (fun r => (r+1,w-1)) ++\n      (List.range (w-1)).map (fun c => (h-1,w-2-c)) ++\n      (List.range (h-2)).map (fun r => (h-2-r,0))\n  let rim := (points.filterMap fun (r,c) => board[r]?.bind (fun line => line[c]?)).toArray\n  (List.range rim.size).filter (fun i =>\n    rim[i]? != rim[(i+rim.size-1)%rim.size]?)\n",
+    "def rimChanges (board : List (List Nat)) : List Nat := \n  let h := board.length\n  let w := board.headD [] |>.length\n  let rim := (board.zipIdx.flatMap fun (line,r) =>\n    line.zipIdx.filterMap fun (v,c) =>\n      if r == 0 then some (c,v)\n      else if w == 1 then some (r,v)\n      else if c + 1 == w then some (w+r-1,v)\n      else if r+1 == h then some (2*w+h-3-c,v)\n      else if c == 0 then some (2*w+2*h-4-r,v)\n      else none).mergeSort (fun a b => a.1 <= b.1) |>.map Prod.snd\n  let (_,changes) := rim.zipIdx.foldl (fun (previous,indices) (value,i) =>\n    (some value, if previous == some value then indices else i :: indices))\n    (rim.getLast?, [])\n  changes.reverse\n"
+  ]
+}

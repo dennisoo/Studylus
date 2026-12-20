@@ -1,0 +1,1 @@
+`stickyReading start modulus` returns the first step whose reading has already appeared, with that repeated reading. Step zero is `start` modulo `modulus`. To advance from an even reading add two. To advance from an odd reading double it and add one. After advancing take the remainder modulo `modulus`. Return `none` when the modulus is zero. The modulus is at most 30.

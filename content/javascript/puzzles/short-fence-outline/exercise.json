@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/short-fence-outline",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Short fence outline"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fenceOutline([\"##\",\"#.\"])",
+      "expected": "[8, 1]"
+    },
+    {
+      "expression": "fenceOutline([\"###\",\"###\"])",
+      "expected": "[10, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "string[]",
+      "example": "[\"##\",\"#.\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts solid blocks as dents",
+      "code": "function fenceOutline(grid) {\n  let length = 0;\n  let corners = 0;\n  const used = (r, c) => grid[r]?.[c] === \"#\";\n  for (const [r, row] of grid.entries()) {\n    for (const [c, ch] of [...row].entries()) {\n      if (ch === \"#\") {\n        length += 4 - 2 * Number(used(r - 1, c)) - 2 * Number(used(r, c - 1));\n      }\n      const block = [used(r, c), used(r - 1, c), used(r, c - 1), used(r - 1, c - 1)];\n      if (block.filter(Boolean).length >= 3) corners++;\n    }\n  }\n  return [length, corners];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A point surrounded by four hash cells adds an inward corner.",
+            "why": "A solid interior point does not touch the boundary.",
+            "hints": [
+              "Check a two-by-two solid square.",
+              "How many of its four cells are filled?",
+              "Require exactly one empty cell around the point."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function fenceOutline(grid) {\n  const vertices = new Map();\n  const sides = new Set();\n  const toggle = key => {\n    if (!sides.delete(key)) sides.add(key);\n  };\n  for (const [r, row] of grid.entries()) {\n    for (const [c, cell] of [...row].entries()) {\n      if (cell !== \"#\") continue;\n      for (const y of [r, r + 1]) {\n        toggle(\"H:\" + y + \":\" + c);\n        for (const x of [c, c + 1]) {\n          const key = y + \":\" + x;\n          vertices.set(key, (vertices.get(key) ?? 0) + 1);\n        }\n      }\n      toggle(\"V:\" + r + \":\" + c);\n      toggle(\"V:\" + r + \":\" + (c + 1));\n    }\n  }\n  return [sides.size, [...vertices.values()].filter(n => n === 3).length];\n}\n",
+    "function fenceOutline(grid) {\n  const filled = (r, c) => grid[r]?.[c] === \"#\";\n  let edges = 0;\n  let dents = 0;\n  grid.forEach((row, r) => [...row].forEach((ch, c) => {\n    if (ch !== \"#\") return;\n    for (const [dy, dx] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {\n      if (!filled(r + dy, c + dx)) edges++;\n    }\n    for (const dy of [-1, 1]) {\n      for (const dx of [-1, 1]) {\n        if (filled(r + dy, c) && filled(r, c + dx) && !filled(r + dy, c + dx)) dents++;\n      }\n    }\n  }));\n  return [edges, dents];\n}\n"
+  ]
+}

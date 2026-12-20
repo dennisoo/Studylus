@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/only-the-last-column-counts",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Only the last column counts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lastChanges([\"abc\", \"axz\", \"axx\"], [1, 2, 1, 2])",
+      "expected": "[1, -1]"
+    },
+    {
+      "expression": "lastChanges([\"aa\", \"bb\"], [0, 0, 1, 1])",
+      "expected": "[-1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"abc\", \"axz\", \"axx\"]"
+    },
+    {
+      "name": "box",
+      "type": "[number,number,number,number]",
+      "example": "[1, 2, 1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Masks only the current row",
+      "code": "function lastChanges(board, box) {\n  const [top,left,bottom,right] = box;\n  return board.slice(1).map((line,index) => {\n    const row = index + 1;\n    const eitherRow = row >= top && row <= bottom;\n    for (let col = line.length - 1; col >= 0; col -= 1) {\n      if (eitherRow && col >= left && col <= right) continue;\n      if (line[col] !== board[index][col]) return col;\n    }\n    return -1;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A difference can be reported when its upper cell is masked.",
+            "why": "The row range check does not account for the previous row.",
+            "hints": [
+              "Try a masked cell directly above an unmasked change.",
+              "Which two rows can block the comparison?",
+              "Extend the mask test to reject comparisons whose upper row is inside the box."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function lastChanges(board, box) {\n  const [top,left,bottom,right] = box;\n  const masked = board.map((line,row) => {\n    if (row < top || row > bottom) return line;\n    return [...line].map((letter,col) => col >= left && col <= right ? \"!\" : letter).join(\"\");\n  });\n  return masked.slice(1).map((line,index) => [...line].findLastIndex(\n    (letter,col) => letter !== \"!\" && masked[index][col] !== \"!\" && letter !== masked[index][col],\n  ));\n}\n",
+    "function lastChanges(board, box) {\n  const [top,left,bottom,right] = box;\n  const changes = board.slice(1).map(() => -1);\n  for (let col = 0; col < (board[0]?.length ?? 0); col += 1) {\n    if (col < left || col > right) {\n      for (let row = 1; row < board.length; row += 1) {\n        if (board[row][col] !== board[row - 1][col]) changes[row - 1] = col;\n      }\n    } else {\n      for (let row = 1; row < top && row < board.length; row += 1) {\n        if (board[row][col] !== board[row - 1][col]) changes[row - 1] = col;\n      }\n      for (let row = Math.max(1,bottom + 2); row < board.length; row += 1) {\n        if (board[row][col] !== board[row - 1][col]) changes[row - 1] = col;\n      }\n    }\n  }\n  return changes;\n}\n"
+  ]
+}

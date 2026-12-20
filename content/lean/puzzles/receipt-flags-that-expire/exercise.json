@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/receipt-flags-that-expire",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Receipt flags that expire"
+    }
+  },
+  "examples": [
+    {
+      "expression": "receiptsReady [1, 2] [some 1, some 2, some 8, some 9]",
+      "expected": "true"
+    },
+    {
+      "expression": "receiptsReady [1, 2] [some 1, some 8, some 2]",
+      "expected": "false"
+    },
+    {
+      "expression": "receiptsReady [1] [some 1, none, some 8]",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stops at the first unwanted delivery",
+      "code": "def receiptsReady (wanted : List Nat) (events : List (Option Nat)) : Bool := Id.run do\n  let mut delivered := []\n  let mut atStop := none\n  for event in events do\n    match event with\n    | none =>\n      delivered := []\n      atStop := none\n    | some label =>\n      if wanted.contains label then delivered := label :: delivered\n      else if atStop.isNone then atStop := some delivered\n  let eligible := atStop.getD delivered\n  return wanted.all eligible.contains\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Stops at the first unwanted delivery.",
+            "why": "Guarding the update with `if atStop.isNone` keeps the snapshot from the first unwanted delivery instead of the last one.",
+            "hints": [
+              "Try two unwanted deliveries with a wanted delivery between them.",
+              "Which unwanted delivery determines the end?",
+              "Replace the saved snapshot at every unwanted delivery."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def receiptsReady (wanted : List Nat) (events : List (Option Nat)) : Bool :=\n  let backward := (events.reverse).takeWhile (· != none)\n  let wantedOnly := backward.takeWhile (fun event => wanted.any (fun label => event == some label))\n  let allowed := if wantedOnly.length == backward.length then backward\n    else backward.drop (wantedOnly.length + 1)\n  wanted.all (fun label => allowed.contains (some label))\n",
+    "def receiptsReady (wanted : List Nat) (events : List (Option Nat)) : Bool := Id.run do\n  let mut delivered := []\n  let mut atStop := none\n  for event in events do\n    match event with\n    | none =>\n      delivered := []\n      atStop := none\n    | some label =>\n      if wanted.contains label then delivered := label :: delivered\n      else atStop := some delivered\n  let eligible := atStop.getD delivered\n  return wanted.all eligible.contains\n"
+  ]
+}

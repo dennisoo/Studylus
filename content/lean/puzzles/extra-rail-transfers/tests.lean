@@ -1,0 +1,7 @@
+#eval Studylus.check "quietSections [8,2,4,8,1] 5" (quietSections [8,2,4,8,1] 5) (some 2)
+#eval Studylus.check "quietSections [8,2,8,2] 5" (quietSections [8,2,8,2] 5) (none)
+#eval Studylus.check "quietSections [] 0" (quietSections [] 0) (some 0)
+#eval Studylus.check "quietSections [9] 5" (quietSections [9] 5) (none)
+#eval Studylus.check "quietSections [3,3] 3" (quietSections [3,3] 3) (some 0)
+#eval Studylus.check "quietSections [9,0] 0" (quietSections [9,0] 0) (some 1)
+#eval Studylus.check "quietSections [1,8,1] 2" (quietSections [1,8,1] 2) (some 1)

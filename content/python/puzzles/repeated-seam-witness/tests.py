@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("longest_repeated_prefix('abxab')", lambda: mod.longest_repeated_prefix('abxab'), 'ab')
+    case("longest_repeated_prefix('aaaa')", lambda: mod.longest_repeated_prefix('aaaa'), '')
+    case("longest_repeated_prefix('abac')", lambda: mod.longest_repeated_prefix('abac'), 'a')
+    case("longest_repeated_prefix('')", lambda: mod.longest_repeated_prefix(''), '')
+    case("longest_repeated_prefix('axa')", lambda: mod.longest_repeated_prefix('axa'), 'a')
+    case("longest_repeated_prefix('abxabyabz')", lambda: mod.longest_repeated_prefix('abxabyabz'), '')
+    case("longest_repeated_prefix('ababa')", lambda: mod.longest_repeated_prefix('ababa'), '')
+    case("longest_repeated_prefix('axax')", lambda: mod.longest_repeated_prefix('axax'), 'ax')
+    case("longest_repeated_prefix('abxb')", lambda: mod.longest_repeated_prefix('abxb'), '')

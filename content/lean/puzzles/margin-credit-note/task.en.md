@@ -1,0 +1,1 @@
+`creditBreak notes tolerance` returns the first block's starting index where its total differs from the sum of all earlier blocks by more than `tolerance`. Each note is a pair of label and signed credit. A block is a maximal run of the same label. The sum before the first block is zero. Indices start at zero. Return `none` if no block qualifies.

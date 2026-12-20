@@ -1,0 +1,1 @@
+This `makePoint(x, y)` arrow function returns `undefined` instead of `{ x, y }` because the curly braces are parsed as a function block (with labels `x:` and `y:`) instead of an object literal. Fix it so it returns `{ x, y }`.

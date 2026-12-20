@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repair-rebate-windows",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/collections.html#collections.deque"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "One waived weight"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_rebate_windows([6])",
+      "expected": "1"
+    },
+    {
+      "expression": "count_rebate_windows([6, 6])",
+      "expected": "2"
+    },
+    {
+      "expression": "count_rebate_windows([2, 3, 5])",
+      "expected": "6"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "weights",
+      "type": "list[int]",
+      "example": "[6]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Excludes exact capacity",
+      "code": "def count_rebate_windows(weights):\n    from collections import deque\n\n    maxima = deque()\n    start = total = count = 0\n    for end, value in enumerate(weights):\n        total += value\n        while maxima and weights[maxima[-1]] <= value:\n            maxima.pop()\n        maxima.append(end)\n        while total - weights[maxima[0]] >= 5:\n            total -= weights[start]\n            if maxima[0] == start:\n                maxima.popleft()\n            start += 1\n        count += end - start + 1\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A slice with adjusted total exactly five is removed.",
+            "why": "The check treats capacity as an exclusive limit.",
+            "hints": [
+              "Try a slice whose adjusted total is exactly five.",
+              "When does a window have to get shorter?",
+              "Keep a window when its adjusted total equals the capacity."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_rebate_windows(weights):\n    from heapq import heappop, heappush\n\n    heap = []\n    start = total = count = 0\n    for end, value in enumerate(weights):\n        total += value\n        heappush(heap, (-value, end))\n        while total + heap[0][0] > 5:\n            total -= weights[start]\n            start += 1\n            while heap[0][1] < start:\n                heappop(heap)\n        count += end - start + 1\n    return count\n",
+    "def count_rebate_windows(weights):\n    from itertools import accumulate\n\n    prefix = list(accumulate(weights, initial=0))\n    range_maxima = [weights]\n    width = 1\n    while 2 * width <= len(weights):\n        row = range_maxima[-1]\n        range_maxima.append([max(left, right)\n                             for left, right in zip(row, row[width:])])\n        width *= 2\n\n    count = 0\n    for end in range(len(weights)):\n        low, high = 0, end\n        while low < high:\n            start = (low + high) // 2\n            level = (end - start + 1).bit_length() - 1\n            row = range_maxima[level]\n            greatest = max(row[start], row[end + 1 - (1 << level)])\n            if prefix[end + 1] - prefix[start] - greatest <= 5:\n                high = start\n            else:\n                low = start + 1\n        count += end - low + 1\n    return count\n"
+  ]
+}

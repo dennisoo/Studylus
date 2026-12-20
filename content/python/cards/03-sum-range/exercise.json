@@ -1,0 +1,59 @@
+{
+  "id": "python/cards/03-sum-range",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Sum inclusive range"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sum_between(3, 6)",
+      "expected": "18"
+    },
+    {
+      "expression": "sum_between(5, 2)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "low",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "example": "6"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Omitting + 1 leaves out high",
+      "code": "def sum_between(low, high):\n    total = 0\n    for n in range(low, high):\n        total += n\n    return total",
+      "rule": "range-stop-excluded"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sum_between(low, high):\n    return sum(range(low, high + 1))",
+    "def sum_between(low, high):\n    total = 0\n    current = low\n    while current <= high:\n        total += current\n        current += 1\n    return total"
+  ]
+}

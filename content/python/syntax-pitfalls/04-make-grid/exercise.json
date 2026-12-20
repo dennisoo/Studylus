@@ -1,0 +1,80 @@
+{
+  "id": "python/syntax-pitfalls/04-make-grid",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/faq/programming.html#how-do-i-create-a-multidimensional-list"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Common Python pitfalls",
+      "title": "Build independent grid rows"
+    }
+  },
+  "examples": [
+    {
+      "expression": "make_grid(2, 3)",
+      "expected": "[[0, 0, 0], [0, 0, 0]]"
+    },
+    {
+      "expression": "make_grid(2, 1, fill='.')",
+      "expected": "[['.'], ['.']]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "cols",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "fill",
+      "type": "int | str",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Multiplying the outer list shares one row across all rows",
+      "code": "def make_grid(rows, cols, fill=0):\n    return [[fill] * cols] * rows",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Multiplying `[[fill] * cols] * rows` creates aliases to the very same row list.",
+            "why": "Changing `grid[0][0]` then changes `grid[1][0]` as well.",
+            "hints": [
+              "What happens if you edit `grid[0][0]` after `[[fill] * cols] * rows`?",
+              "Create a fresh row list on every iteration.",
+              "Use `[[fill] * cols for _ in range(rows)]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def make_grid(rows, cols, fill=0):\n    grid = []\n    for _ in range(rows):\n        grid.append([fill for _ in range(cols)])\n    return grid",
+    "def make_grid(rows, cols, fill=0):\n    grid = []\n    for _ in range(rows):\n        grid.append([fill] * cols)\n    return grid"
+  ]
+}

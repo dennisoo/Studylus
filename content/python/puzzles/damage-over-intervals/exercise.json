@@ -1,0 +1,80 @@
+{
+  "id": "python/puzzles/damage-over-intervals",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#abs"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Divide an invoice within two fee limits"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_valid_splits(5, 2, 0)",
+      "expected": "2"
+    },
+    {
+      "expression": "count_valid_splits(5, 2, 2)",
+      "expected": "5"
+    },
+    {
+      "expression": "count_valid_splits(0, 0, 0)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "total",
+      "type": "int",
+      "example": "5"
+    },
+    {
+      "name": "fee_sum",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "max_diff",
+      "type": "int",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks the fee total only",
+      "code": "def count_valid_splits(total, fee_sum, max_diff):\n    middle = 6 * total - 15 * fee_sum\n    count = 0\n    for subtotal in range(max(0, middle - 11), min(total, middle + 11) + 1):\n        first = (subtotal + 1) // 3\n        second = (2 * (total - subtotal) + 2) // 5\n        if first + second == fee_sum:\n            count += 1\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A split can count despite the fees being too far apart.",
+            "why": "The exact sum and the allowance both have to hold.",
+            "hints": [
+              "Try the same exact total with a smaller fee allowance.",
+              "Can two fees sum to the target but still be too far apart?",
+              "Check the absolute difference along with the exact sum."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_valid_splits(total, fee_sum, max_diff):\n    count = 0\n    for offset in range(min(total + 1, 15)):\n        first = (offset + 1) // 3\n        second = (2 * (total - offset) + 2) // 5\n        periods = first + second - fee_sum\n        if periods >= 0 and offset + 15 * periods <= total:\n            revised_difference = first - second + 11 * periods\n            count += abs(revised_difference) <= max_diff\n    return count\n",
+    "def count_valid_splits(total, fee_sum, max_diff):\n    valid = set()\n    for error_one in range(-1, 2):\n        for error_two in range(-2, 3):\n            subtotal = 6 * total - 15 * fee_sum + 5 * error_one + 3 * error_two\n            if 0 <= subtotal <= total:\n                first, rem_one = divmod(subtotal + error_one, 3)\n                second, rem_two = divmod(2 * (total - subtotal) + error_two, 5)\n                if rem_one == rem_two == 0 and abs(first - second) <= max_diff:\n                    valid.add(subtotal)\n    return len(valid)\n"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/tiles-almost-at-a-wall",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Tiles almost at a wall"
+    }
+  },
+  "examples": [
+    {
+      "expression": "nearWallTiles([\".....\", \"..#..\", \".....\", \".....\", \".....\"])",
+      "expected": "1"
+    },
+    {
+      "expression": "nearWallTiles([\".....\", \".#...\", \".....\", \".....\", \".....\"])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\".....\", \"..#..\", \".....\", \".....\", \".....\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts a hash sitting on the edge",
+      "code": "function nearWallTiles(board) {\n  let count = 0;\n  const lastRow = board.length - 1;\n  const lastCol = (board[0]?.length ?? 0) - 1;\n  for (const [row,line] of board.entries()) {\n    for (const [col,cell] of [...line].entries()) {\n      if (cell !== \"#\") continue;\n      const distances = [row,lastRow - row,col,lastCol - col];\n      if (distances.filter((distance) => distance === 1).length === 1 && distances.includes(1)) count += 1;\n    }\n  }\n  return count;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A cell on one edge and one step from another can qualify.",
+            "why": "The check only counts distances exactly one, missing closer edges.",
+            "hints": [
+              "Try a tile on the top edge one column from the left.",
+              "How far must the tile be from every other edge?",
+              "Check every edge with distance at most one, not only those at exactly one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function nearWallTiles(board) {\n  const lastRow = board.length - 1;\n  const lastCol = (board[0]?.length ?? 0) - 1;\n  let total = 0;\n  if (lastRow >= 3) {\n    for (let col = 2; col <= lastCol - 2; col += 1) {\n      total += Number(board[1][col] === \"#\") + Number(board[lastRow - 1][col] === \"#\");\n    }\n  }\n  if (lastCol >= 3) {\n    for (let row = 2; row <= lastRow - 2; row += 1) {\n      total += Number(board[row][1] === \"#\") + Number(board[row][lastCol - 1] === \"#\");\n    }\n  }\n  return total;\n}\n",
+    "function nearWallTiles(board) {\n  const h = board.length;\n  const w = board[0]?.length ?? 0;\n  let result = 0;\n  for (const [row,line] of board.entries()) {\n    const marginY = Math.min(row,h - 1 - row);\n    for (const [col,mark] of [...line].entries()) {\n      if (mark !== \"#\") continue;\n      const marginX = Math.min(col,w - 1 - col);\n      const vertical = marginY === 1 && marginX > 1 && h > 3;\n      const horizontal = marginX === 1 && marginY > 1 && w > 3;\n      if (vertical || horizontal) result += 1;\n    }\n  }\n  return result;\n}\n"
+  ]
+}

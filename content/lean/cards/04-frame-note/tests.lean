@@ -1,0 +1,6 @@
+#eval Studylus.check "frameNote \"ink\"" (frameNote "ink") "<ink>"
+#eval Studylus.check "frameNote \"\"" (frameNote "") "<>"
+#eval Studylus.check "frameNote \"x\"" (frameNote "x") "<x>"
+#eval Studylus.check "frameNote \"><\"" (frameNote "><") "<><>"
+#eval Studylus.check "frameNote \" a \"" (frameNote " a ") "< a >"
+#eval Studylus.check "frameNote \"öö\"" (frameNote "öö") "<öö>"

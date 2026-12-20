@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/minimum-note-count-for-all-sides",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Minimum note count for all sides"
+    }
+  },
+  "examples": [
+    {
+      "expression": "discardEnds([\"a\", \"x\", \"a\", \"b\", \"y\"], [\"a\", \"b\"], [])",
+      "expected": "1"
+    },
+    {
+      "expression": "discardEnds([\"a\", \"!\", \"b\"], [\"a\", \"b\"], [\"!\"])",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "notes",
+      "type": "string[]",
+      "example": "[\"a\", \"x\", \"a\", \"b\", \"y\"]"
+    },
+    {
+      "name": "required",
+      "type": "string[]",
+      "example": "[\"a\", \"b\"]"
+    },
+    {
+      "name": "banned",
+      "type": "string[]",
+      "example": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Leaves a duplicate after moving the left edge",
+      "code": "function discardEnds(notes, required, banned) {\n  const essential = new Set(required);\n  const blocked = new Set(banned);\n  const counts = new Map();\n  let start = 0;\n  let length = essential.size === 0 ? 0 : -1;\n  for (const [end,note] of notes.entries()) {\n    if (blocked.has(note)) {\n      counts.clear();\n      start = end + 1;\n      continue;\n    }\n    if (essential.has(note)) {\n      if (counts.has(note)) {\n        counts.delete(notes[start]);\n        start += 1;\n      }\n      counts.set(note,1);\n    }\n    if (counts.size === essential.size) length = Math.max(length,end - start + 1);\n  }\n  return length < 0 ? -1 : notes.length - length;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "An invalid segment can be retained too long.",
+            "why": "One trim step may not move past the earlier copy.",
+            "hints": [
+              "Put the previous required label several slots from the left edge.",
+              "How far must the left edge move before the new copy is allowed?",
+              "Continue trimming until the earlier copy is no longer in the retained part."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function discardEnds(notes, required, banned) {\n  const need = new Set(required);\n  const deny = new Set(banned);\n  const latest = new Map();\n  const timeline = [];\n  let head = 0;\n  let floor = 0;\n  let best = need.size ? -1 : 0;\n  for (const [time,label] of notes.entries()) {\n    if (deny.has(label)) floor = time + 1;\n    if (need.has(label)) {\n      const before = latest.get(label);\n      if (before !== undefined && before >= floor) floor = before + 1;\n      latest.set(label,time);\n      timeline.push([label,time]);\n    }\n    while (head < timeline.length && latest.get(timeline[head][0]) !== timeline[head][1]) head += 1;\n    if (latest.size === need.size && (need.size === 0 || timeline[head][1] >= floor)) {\n      best = Math.max(best,time - floor + 1);\n    }\n  }\n  return best === -1 ? -1 : notes.length - best;\n}\n",
+    "function discardEnds(notes, required, banned) {\n  const wanted = new Set(required);\n  const forbidden = new Set(banned);\n  const events = notes.flatMap((label,index) => wanted.has(label) || forbidden.has(label) ? [[index,label]] : []);\n  const size = wanted.size;\n  if (!size) {\n    let length = 0;\n    for (let i = 0; i <= events.length; i += 1) {\n      length = Math.max(length,(events[i]?.[0] ?? notes.length) - (events[i - 1]?.[0] ?? -1) - 1);\n    }\n    return notes.length - length;\n  }\n  const tally = new Map();\n  let good = 0;\n  let length = -1;\n  function change(label,amount) {\n    const before = tally.get(label) ?? 0;\n    const after = before + amount;\n    if (wanted.has(label)) good += Number(after === 1) - Number(before === 1);\n    tally.set(label,after);\n  }\n  for (const [index,[,label]] of events.entries()) {\n    change(label,1);\n    if (index >= size) change(events[index - size][1],-1);\n    if (good === size) {\n      const left = events[index - size]?.[0] ?? -1;\n      const right = events[index + 1]?.[0] ?? notes.length;\n      length = Math.max(length,right - left - 1);\n    }\n  }\n  return length < 0 ? -1 : notes.length - length;\n}\n"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/receipts-with-amendments",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Receipts with amendments"
+    }
+  },
+  "examples": [
+    {
+      "expression": "amend('#A\\nx=1\\nx=')",
+      "expected": "'A:x='"
+    },
+    {
+      "expression": "amend('#B\\ny=2\\n#A')",
+      "expected": "'B:y=2;A:'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'#A\\nx=1\\nx='"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the first assignment instead of the latest",
+      "code": "def amend(text):\n    receipts = {}\n    fields = None\n    for line in text.split('\\n'):\n        if len(line) == 2 and line[0] == '#' and 'A' <= line[1] <= 'Z':\n            fields = receipts.setdefault(line[1], {})\n        elif fields is not None and line[:2] in {'x=', 'y='}:\n            value = line[2:]\n            if all('a' <= ch <= 'z' or '0' <= ch <= '9' for ch in value):\n                fields.setdefault(line[0], value)\n    return ';'.join(\n        name + ':' + ','.join(key + '=' + value for key, value in fields.items())\n        for name, fields in receipts.items()\n    )\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Keeps the first assignment instead of the latest.",
+            "why": "A key stays in its original field position, but its saved value should always be overwritten by later edits.",
+            "hints": [
+              "Try two assignments for the same field.",
+              "Which value should the final output have?",
+              "Update the field value in place without moving its order."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def amend(text):\n    import re\n\n    names = []\n    events = []\n    heading = ''\n    for line in text.split('\\n'):\n        if re.fullmatch(r'#[A-Z]', line):\n            heading = line[1]\n            if heading not in names:\n                names.append(heading)\n        elif heading and re.fullmatch(r'[xy]=[a-z0-9]*', line):\n            events.append((heading, line[0], line))\n    first = list(dict.fromkeys((name, key) for name, key, _ in events))\n    outcome = {}\n    for name, key, line in reversed(events):\n        outcome.setdefault((name, key), line)\n    return ';'.join(\n        name + ':' + ','.join(\n            outcome[other, key] for other, key in first if other == name\n        )\n        for name in names\n    )\n",
+    "def amend(text):\n    import re\n\n    groups = re.split(r'(?:^|\\n)#([A-Z])(?=\\n|$)', text)\n    by_name = {}\n    for name, region in zip(groups[1::2], groups[2::2], strict=True):\n        by_name.setdefault(name, []).extend(\n            re.findall(r'(?:^|\\n)([xy]=[a-z0-9]*)(?=\\n|$)', region)\n        )\n    result = []\n    for name, edits in by_name.items():\n        keys = dict.fromkeys(edit[0] for edit in edits)\n        final = [\n            next(edit for edit in reversed(edits) if edit[0] == key)\n            for key in keys\n        ]\n        result.append(name + ':' + ','.join(final))\n    return ';'.join(result)\n"
+  ]
+}

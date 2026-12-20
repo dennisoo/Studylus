@@ -1,0 +1,7 @@
+#eval Studylus.check "signalPanel []" (signalPanel []) ((false, false))
+#eval Studylus.check "signalPanel [.flipLeft]" (signalPanel [.flipLeft]) ((true, false))
+#eval Studylus.check "signalPanel [.flipRight]" (signalPanel [.flipRight]) ((false, true))
+#eval Studylus.check "signalPanel [.flipLeft, .copyLeft]" (signalPanel [.flipLeft, .copyLeft]) ((true, true))
+#eval Studylus.check "signalPanel [.flipRight, .copyLeft]" (signalPanel [.flipRight, .copyLeft]) ((false, false))
+#eval Studylus.check "signalPanel [.flipLeft, .flipLeft, .flipRight]" (signalPanel [.flipLeft, .flipLeft, .flipRight]) ((false, true))
+#eval Studylus.check "signalPanel [.flipLeft, .copyLeft, .flipLeft]" (signalPanel [.flipLeft, .copyLeft, .flipLeft]) ((false, true))

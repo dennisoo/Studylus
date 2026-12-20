@@ -1,0 +1,145 @@
+{
+  "id": "lean/fp-monads/10-write-outfit-choices",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/do--Notation-for-Monads/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "List all outfit combinations"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pairs [Piece.mk \"shirt\" \"red\"] [Piece.mk \"skirt\" \"red\"]",
+      "expected": "[]"
+    },
+    {
+      "expression": "withJacket [Top.mk \"shirt\" [\"blazer\", \"cardigan\"], Top.mk \"tee\" [\"hoodie\"]] [\"jeans\", \"skirt\"]",
+      "expected": "[(\"shirt\", \"blazer\", \"jeans\"),\n (\"shirt\", \"blazer\", \"skirt\"),\n (\"shirt\", \"cardigan\", \"jeans\"),\n (\"shirt\", \"cardigan\", \"skirt\"),\n (\"tee\", \"hoodie\", \"jeans\"),\n (\"tee\", \"hoodie\", \"skirt\")]"
+    },
+    {
+      "expression": "packings 3 [(\"a\", 1), (\"b\", 2)]",
+      "expected": "[[\"a\", \"b\"], [\"a\"], [\"b\"], []]"
+    },
+    {
+      "expression": "packings 5 [(\"tent\", 3), (\"stove\", 2), (\"map\", 1)]",
+      "expected": "[[\"tent\", \"stove\"], [\"tent\", \"map\"], [\"tent\"], [\"stove\", \"map\"], [\"stove\"], [\"map\"], []]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The colour rule is turned around",
+      "code": "structure Piece where\n  name : String\n  colour : String\n  deriving Repr, BEq\n\nstructure Top where\n  name : String\n  jackets : List String\n  deriving Repr, BEq\n\ninstance : Monad List where\n  pure x := [x]\n  bind xs f := xs.flatMap f\n\ndef pairs (tops bottoms : List Piece) : List (String × String) := do\n  let top <- tops\n  let bottom <- bottoms\n  if top.colour != bottom.colour then [] else pure (top.name, bottom.name)\n\ndef withJacket (tops : List Top) (bottoms : List String) : List (String × String × String) := do\n  let t <- tops\n  let j <- t.jackets\n  let b <- bottoms\n  pure (t.name, j, b)\n\ndef packings : Nat -> List (String × Nat) -> List (List String)\n  | _, [] => pure []\n  | limit, (name, w) :: rest => do\n    let keep <- [true, false]\n    if keep then\n      if w <= limit then\n        let others <- packings (limit - w) rest\n        pure (name :: others)\n      else []\n    else packings limit rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "Only pairs with the same colour are kept. The test in `pairs` says yes and no the wrong way round.",
+            "why": "The empty list `[]` means \"this combination is not allowed\". It has to be the result when the colours are equal.",
+            "hints": [
+              "What does `pairs [Piece.mk \"shirt\" \"red\"] [Piece.mk \"jeans\" \"blue\"]` give?",
+              "In which case do you return `[]`? Is that the case in which the outfit is not allowed?",
+              "Return `[]` when the colours are the same."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The loops are in the wrong order",
+      "code": "structure Piece where\n  name : String\n  colour : String\n  deriving Repr, BEq\n\nstructure Top where\n  name : String\n  jackets : List String\n  deriving Repr, BEq\n\ninstance : Monad List where\n  pure x := [x]\n  bind xs f := xs.flatMap f\n\ndef pairs (tops bottoms : List Piece) : List (String × String) := do\n  let bottom <- bottoms\n  let top <- tops\n  if top.colour == bottom.colour then [] else pure (top.name, bottom.name)\n\ndef withJacket (tops : List Top) (bottoms : List String) : List (String × String × String) := do\n  let t <- tops\n  let j <- t.jackets\n  let b <- bottoms\n  pure (t.name, j, b)\n\ndef packings : Nat -> List (String × Nat) -> List (List String)\n  | _, [] => pure []\n  | limit, (name, w) :: rest => do\n    let keep <- [true, false]\n    if keep then\n      if w <= limit then\n        let others <- packings (limit - w) rest\n        pure (name :: others)\n      else []\n    else packings limit rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "The bottoms are the outer choice. All combinations are there, but in another order than the task asks.",
+            "why": "The first `<-` line is the outer loop. Its element stays the same while the later lines go through all their options. So the order of the lines gives the order of the results.",
+            "hints": [
+              "Look at the order of the results of `pairs` with two tops and three bottoms.",
+              "Which line of the `do` block is the outer loop?",
+              "Choose the top first, then the bottom."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The jackets are chosen from all tops",
+      "code": "structure Piece where\n  name : String\n  colour : String\n  deriving Repr, BEq\n\nstructure Top where\n  name : String\n  jackets : List String\n  deriving Repr, BEq\n\ninstance : Monad List where\n  pure x := [x]\n  bind xs f := xs.flatMap f\n\ndef pairs (tops bottoms : List Piece) : List (String × String) := do\n  let top <- tops\n  let bottom <- bottoms\n  if top.colour == bottom.colour then [] else pure (top.name, bottom.name)\n\ndef withJacket (tops : List Top) (bottoms : List String) : List (String × String × String) := do\n  let t <- tops\n  let j <- tops.flatMap (fun x => x.jackets)\n  let b <- bottoms\n  pure (t.name, j, b)\n\ndef packings : Nat -> List (String × Nat) -> List (List String)\n  | _, [] => pure []\n  | limit, (name, w) :: rest => do\n    let keep <- [true, false]\n    if keep then\n      if w <= limit then\n        let others <- packings (limit - w) rest\n        pure (name :: others)\n      else []\n    else packings limit rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "Every top gets the jackets of all tops. A shirt can end up with the hoodie of the tee.",
+            "why": "The second choice depends on the first one. A later line of the `do` block can use the variable of an earlier line, here the chosen top `t`.",
+            "hints": [
+              "What does the example with `shirt` and `tee` give for `(\"shirt\", \"hoodie\", ...)`?",
+              "Which top do the jackets belong to?",
+              "Use the jackets of the top that was just chosen, `t.jackets`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Packings without the item come first",
+      "code": "structure Piece where\n  name : String\n  colour : String\n  deriving Repr, BEq\n\nstructure Top where\n  name : String\n  jackets : List String\n  deriving Repr, BEq\n\ninstance : Monad List where\n  pure x := [x]\n  bind xs f := xs.flatMap f\n\ndef pairs (tops bottoms : List Piece) : List (String × String) := do\n  let top <- tops\n  let bottom <- bottoms\n  if top.colour == bottom.colour then [] else pure (top.name, bottom.name)\n\ndef withJacket (tops : List Top) (bottoms : List String) : List (String × String × String) := do\n  let t <- tops\n  let j <- t.jackets\n  let b <- bottoms\n  pure (t.name, j, b)\n\ndef packings : Nat -> List (String × Nat) -> List (List String)\n  | _, [] => pure []\n  | limit, (name, w) :: rest => do\n    let keep <- [false, true]\n    if keep then\n      if w <= limit then\n        let others <- packings (limit - w) rest\n        pure (name :: others)\n      else []\n    else packings limit rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "The list of options is `[false, true]`, so the selections without the item come before those with it.",
+            "why": "The order of the results is the order of the options in the first `<-`. The task wants the selections that contain the item first.",
+            "hints": [
+              "What is the first result of `packings 3 [(\"a\", 1)]`?",
+              "In what order does the do block go through `[true, false]`?",
+              "The option `true` (take the item) has to come first."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The weight of a taken item is not subtracted",
+      "code": "structure Piece where\n  name : String\n  colour : String\n  deriving Repr, BEq\n\nstructure Top where\n  name : String\n  jackets : List String\n  deriving Repr, BEq\n\ninstance : Monad List where\n  pure x := [x]\n  bind xs f := xs.flatMap f\n\ndef pairs (tops bottoms : List Piece) : List (String × String) := do\n  let top <- tops\n  let bottom <- bottoms\n  if top.colour == bottom.colour then [] else pure (top.name, bottom.name)\n\ndef withJacket (tops : List Top) (bottoms : List String) : List (String × String × String) := do\n  let t <- tops\n  let j <- t.jackets\n  let b <- bottoms\n  pure (t.name, j, b)\n\ndef packings : Nat -> List (String × Nat) -> List (List String)\n  | _, [] => pure []\n  | limit, (name, w) :: rest => do\n    let keep <- [true, false]\n    if keep then\n      if w <= limit then\n        let others <- packings limit rest\n        pure (name :: others)\n      else []\n    else packings limit rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "Each item is only compared with the full limit, so many selections are too heavy in total.",
+            "why": "The weights add up. After an item is taken, only `limit - w` is left for the rest.",
+            "hints": [
+              "What does `packings 3 [(\"a\", 2), (\"b\", 2)]` give? Is the selection with both items allowed?",
+              "What do you pass to the recursive call after you took an item?",
+              "Call it with `limit - w`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Piece where\n  name : String\n  colour : String\n  deriving Repr, BEq\n\nstructure Top where\n  name : String\n  jackets : List String\n  deriving Repr, BEq\n\ninstance : Monad List where\n  pure x := [x]\n  bind xs f := xs.flatMap f\n\ndef pairs (tops bottoms : List Piece) : List (String × String) :=\n  tops.flatMap (fun t =>\n    (bottoms.filter (fun b => t.colour != b.colour)).map (fun b => (t.name, b.name)))\n\ndef withJacket (tops : List Top) (bottoms : List String) : List (String × String × String) :=\n  tops.flatMap (fun t => t.jackets.flatMap (fun j => bottoms.map (fun b => (t.name, j, b))))\n\ndef packings : Nat -> List (String × Nat) -> List (List String)\n  | _, [] => [[]]\n  | limit, (name, w) :: rest =>\n    let without := packings limit rest\n    if w <= limit then\n      (packings (limit - w) rest).map (fun others => name :: others) ++ without\n    else\n      without\n",
+    "structure Piece where\n  name : String\n  colour : String\n  deriving Repr, BEq\n\nstructure Top where\n  name : String\n  jackets : List String\n  deriving Repr, BEq\n\ninstance : Monad List where\n  pure x := [x]\n  bind xs f := xs.flatMap f\n\ndef pairs (tops bottoms : List Piece) : List (String × String) :=\n  tops >>= fun t =>\n  bottoms >>= fun b =>\n  if t.colour == b.colour then [] else [(t.name, b.name)]\n\ndef withJacket (tops : List Top) (bottoms : List String) : List (String × String × String) :=\n  tops >>= fun t =>\n  t.jackets >>= fun j =>\n  bottoms >>= fun b =>\n  pure (t.name, j, b)\n\ndef packings : Nat -> List (String × Nat) -> List (List String)\n  | _, [] => [[]]\n  | limit, (name, w) :: rest =>\n    let taken : List (List String) :=\n      if w <= limit then\n        packings (limit - w) rest >>= fun others => pure (name :: others)\n      else []\n    taken ++ packings limit rest\n"
+  ]
+}

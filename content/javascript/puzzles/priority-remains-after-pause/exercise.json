@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/priority-remains-after-pause",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Paused tickets in service lanes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "serveLanes(1, [[0, 0, 8, 0, 4], [0, 1, 8, 0, 0], [1, 0, 9, 0, 4], [1, 2, 8, 0, 0], [2, 2, 9, 0, 0]])",
+      "expected": "[8, 9]"
+    },
+    {
+      "expression": "serveLanes(2, [[0, 0, 4, 1, 1], [0, 0, 7, 0, 1]])",
+      "expected": "[7, 4]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "lanes",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "events",
+      "type": "[number,number,number,number,number][]",
+      "example": "[[0, 0, 8, 0, 4], [0, 1, 8, 0, 0], [1, 0, 9, 0, 4], [1, 2, 8, 0, 0], [2, 2, 9, 0, 0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Resuming loses priority",
+      "code": "function serveLanes(lanes, events) {\n  const tickets = new Map();\n  const served = [];\n  let index = 0;\n  while (index < events.length) {\n    const time = events[index][0];\n    while (index < events.length && events[index][0] === time) {\n      const [,kind,id,lane,life] = events[index];\n      if (kind === 0) tickets.set(id, { lane, expires: time + life, order: index, paused: false });\n      else if (tickets.has(id)) {\n        const ticket = tickets.get(id);\n        ticket.paused = kind === 1;\n        if (kind === 2) ticket.order = index;\n      }\n      index += 1;\n    }\n    const best = Array(lanes).fill(null);\n    for (const [id,ticket] of tickets) {\n      if (ticket.expires <= time) tickets.delete(id);\n      else if (!ticket.paused && (best[ticket.lane] === null ||\n          ticket.order < tickets.get(best[ticket.lane]).order)) best[ticket.lane] = id;\n    }\n    for (const id of best) {\n      if (id !== null) {\n        served.push(id);\n        tickets.delete(id);\n      }\n    }\n  }\n  return served;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "An older ticket can be served after a newer one.",
+            "why": "Its priority is overwritten when resumed.",
+            "hints": [
+              "Pause a ticket before a newer one arrives.",
+              "Which event is supposed to determine priority?",
+              "When changing pause status, preserve the original addition index."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function serveLanes(lanes, events) {\n  const lines = Array.from({ length: lanes }, () => []);\n  const answer = [];\n  for (const [index,[time,kind,id,lane,life]] of events.entries()) {\n    if (kind === 0) lines[lane].push({ id, until: time + life, status: true });\n    else {\n      for (const line of lines) {\n        const match = line.find((ticket) => ticket.id === id);\n        if (match) match.status = kind === 2;\n      }\n    }\n    if (events[index + 1]?.[0] === time) continue;\n    for (const line of lines) {\n      let chosen = false;\n      for (let position = 0; position < line.length;) {\n        const ticket = line[position];\n        if (ticket.until <= time || (!chosen && ticket.status)) {\n          line.splice(position,1);\n          if (ticket.until > time) {\n            answer.push(ticket.id);\n            chosen = true;\n          }\n        } else position += 1;\n      }\n    }\n  }\n  return answer;\n}\n",
+    "function serveLanes(lanes, events) {\n  const inactive = new Set();\n  const schedule = new Map();\n  const arrivals = [];\n  for (const [time,kind,id,lane,life] of events) {\n    if (!schedule.has(time)) schedule.set(time, []);\n    if (kind === 0) {\n      arrivals.push({ start: time, id, lane, expires: time + life });\n      schedule.get(time).push([id,false]);\n    } else schedule.get(time).push([id,kind === 1]);\n  }\n  const output = [];\n  const done = new Set();\n  for (const [time,changes] of schedule) {\n    for (const [id,pause] of changes) {\n      if (pause) inactive.add(id);\n      else inactive.delete(id);\n    }\n    for (let lane = 0; lane < lanes; lane += 1) {\n      const next = arrivals.find((job) => job.lane === lane && job.start <= time && time < job.expires &&\n        !done.has(job.id) && !inactive.has(job.id));\n      if (next) {\n        done.add(next.id);\n        output.push(next.id);\n      }\n    }\n  }\n  return output;\n}\n"
+  ]
+}

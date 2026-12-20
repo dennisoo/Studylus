@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/freezer-rack-intervals",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Freezer rack intervals"
+    }
+  },
+  "examples": [
+    {
+      "expression": "peak_active_labels([1, 2, 1], 2)",
+      "expected": "(2, 1)"
+    },
+    {
+      "expression": "peak_active_labels([1, 2, 1], 1)",
+      "expected": "(1, 0)"
+    },
+    {
+      "expression": "peak_active_labels([], 5)",
+      "expected": "(0, -1)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "list[int]",
+      "example": "[1, 2, 1]"
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Does not join sightings at the exact gap limit",
+      "code": "def peak_active_labels(labels, gap):\n    if not labels:\n        return 0, -1\n    change = [0] * (len(labels) + 1)\n    last = {}\n    for i, label in enumerate(labels):\n        change[i] += 1\n        change[i + 1] -= 1\n        earlier = last.get(label)\n        if earlier is not None and 1 < i - earlier < gap:\n            change[earlier + 1] += 1\n            change[i] -= 1\n        last[label] = i\n    active = best = 0\n    position = -1\n    for i, delta in enumerate(change[:-1]):\n        active += delta\n        if active > best:\n            best, position = active, i\n    return best, position\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Does not join sightings at the exact gap limit.",
+            "why": "A difference equal to the allowed gap still joins episodes.",
+            "hints": [
+              "Try two sightings exactly two indices apart with gap two.",
+              "Does the condition include an equal gap?",
+              "Join on the boundary as well as below it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def peak_active_labels(labels, gap):\n    from collections import defaultdict\n\n    sightings = defaultdict(list)\n    for i, label in enumerate(labels):\n        sightings[label].append(i)\n    events = defaultdict(int)\n    for times in sightings.values():\n        opening = times[0]\n        for old, new in zip(times, times[1:]):\n            if new - old > gap:\n                events[opening] += 1\n                events[old + 1] -= 1\n                opening = new\n        events[opening] += 1\n        events[times[-1] + 1] -= 1\n    live = best = 0\n    selected = -1\n    for tick in sorted(events):\n        live += events[tick]\n        if live > best:\n            best, selected = live, tick\n    return best, selected\n",
+    "def peak_active_labels(labels, gap):\n    following = [len(labels)] * len(labels)\n    last = {}\n    for i in range(len(labels) - 1, -1, -1):\n        following[i] = last.get(labels[i], len(labels))\n        last[labels[i]] = i\n    active = set()\n    best, selected = 0, -1\n    for i, label in enumerate(labels):\n        active.add(label)\n        if len(active) > best:\n            best, selected = len(active), i\n        if following[i] == len(labels) or following[i] - i > gap:\n            active.remove(label)\n    return best, selected\n"
+  ]
+}

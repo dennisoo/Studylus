@@ -1,0 +1,40 @@
+{
+  "id": "intermediate/strategies",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "pillar": "structures",
+  "prerequisites": [
+    "intermediate/recursion",
+    "intermediate/sorting-searching"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "i18n": {
+    "en": {
+      "title": "Algorithm strategies",
+      "summary": "Take the best next step, split a problem into parts, or try choices and take them back."
+    }
+  },
+  "understand": [
+    "00-concept",
+    "01-python-understand"
+  ],
+  "predict": [
+    "02a-predict-halves",
+    "02b-predict-choices"
+  ],
+  "write": [
+    "03-most-meetings",
+    "04-pick-sums",
+    "05-fix-best-section"
+  ],
+  "prove": [
+    "06-exam-fewest-boats",
+    "07-exam-count-queens"
+  ]
+}

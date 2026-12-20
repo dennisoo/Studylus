@@ -1,0 +1,25 @@
+{
+  "id": "intermediate/sorting-searching/02a-predict-halving",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearch.html",
+    "https://xlinux.nist.gov/dads/HTML/bigOnotation.html"
+  ],
+  "expectedOutput": "12\n23\n16\n",
+  "i18n": {
+    "en": {
+      "title": "Which values does it look at?",
+      "explanation": "The positions go from `0` to `6`, so the first middle is `3` with the value `12`. That is too small, so `low` becomes `4`. The next middle is `5` with the value `23`. That is too large, so `high` becomes `4`. Only position `4` is left, and there is `16`."
+    }
+  }
+}

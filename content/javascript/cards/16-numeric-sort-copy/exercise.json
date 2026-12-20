@@ -1,0 +1,55 @@
+{
+  "id": "javascript/cards/16-numeric-sort-copy",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Sort numbers without mutating"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sortedNumbers([10, 2, 1])",
+      "expected": "[1, 2, 10]"
+    },
+    {
+      "expression": "sortedNumbers([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[10, 2, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Calling toSorted() without numeric comparator",
+      "code": "function sortedNumbers(numbers) {\n  return [...numbers].sort();\n}",
+      "rule": "sort-lexicographic"
+    }
+  ],
+  "idioms": [
+    ".toSorted"
+  ],
+  "alternatives": [
+    "function sortedNumbers(numbers) {\n  return [...numbers].sort((a, b) => a - b);\n}",
+    "function sortedNumbers(numbers) {\n  const copy = numbers.slice();\n  copy.sort((x, y) => x - y);\n  return copy;\n}"
+  ]
+}

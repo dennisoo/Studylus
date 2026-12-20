@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/merge-unfitted-lanes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/4.27.0/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Fold the strip again"
+    }
+  },
+  "examples": [
+    {
+      "expression": "creaseStrip [1, 2, 4, 8, 16] [2, 1]",
+      "expected": "[15, 16]"
+    },
+    {
+      "expression": "creaseStrip [2, 3, 5] [8]",
+      "expected": "[5, 3, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Folds without turning the left part",
+      "code": "def creaseStrip (weights : List Int) (creases : List Nat) : List Int :=\n  let rec addRows : List Int → List Int → List Int\n    | [], ys => ys\n    | xs, [] => xs\n    | x :: xs, y :: ys => (x + y) :: addRows xs ys\n  creases.foldl (fun row c => addRows (row.take c) (row.drop c)) weights\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The wrong left cells touch the right cells.",
+            "why": "The first left cell is farthest from the fold, not nearest.",
+            "hints": [
+              "Trace four different weights separated in the middle.",
+              "Which left cell should touch the first right cell?",
+              "Read the left part in the opposite order before adding the rows."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def creaseStrip (weights : List Int) (creases : List Nat) : List Int :=\n  let foldAt := fun (row : List Int) (crease : Nat) =>\n    let c := min crease row.length\n    (List.range (max c (row.length - c))).map fun i =>\n      let left := if i < c then row[c - 1 - i]?.getD 0 else 0\n      left + row[c + i]?.getD 0\n  creases.foldl foldAt weights\n",
+    "def creaseStrip (weights : List Int) (creases : List Nat) : List Int :=\n  Id.run do\n    let mut row := weights\n    for crease in creases do\n      let c := min crease row.length\n      let mut out := Array.replicate (max c (row.length - c)) (0 : Int)\n      for (x, i) in row.zipIdx do\n        let spot := if i < c then c - 1 - i else i - c\n        out := out.modify spot (· + x)\n      row := out.toList\n    return row\n"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/window-push-counts",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Door bands"
+    }
+  },
+  "examples": [
+    {
+      "expression": "doorBands([\"##..\",\".##.\"], 2)",
+      "expected": "[2, 2, 1]"
+    },
+    {
+      "expression": "doorBands([\"#..\",\"..#\"], 1)",
+      "expected": "[1, 0, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "string[]",
+      "example": "[\"##..\",\".##.\"]"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reads past the door",
+      "code": "function doorBands(grid, width) {\n  const count = (grid[0]?.length ?? 0) - width + 1;\n  if (count <= 0) return [];\n  const answer = Array(count).fill(0);\n  for (const row of grid) {\n    let nearest = Infinity;\n    for (let col = row.length - 1; col >= 0; col--) {\n      if (row[col] === \"#\") nearest = col;\n      if (col < count && nearest <= col + width) answer[col]++;\n    }\n  }\n  return answer;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A hash just beyond the door can make a row count.",
+            "why": "The first uncovered column is not part of the window.",
+            "hints": [
+              "Try a door one column wide next to a hash.",
+              "Which column is the last one actually covered?",
+              "Exclude the column at the starting index plus the width."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function doorBands(grid, width) {\n  const result = [];\n  const columns = grid[0]?.length ?? 0;\n  for (let col = 0; col + width <= columns; col++) {\n    result.push(grid.filter(row => row.slice(col, col + width).includes(\"#\")).length);\n  }\n  return result;\n}\n",
+    "function doorBands(grid, width) {\n  const size = (grid[0]?.length ?? 0) - width + 1;\n  if (size < 1) return [];\n  const totals = Array(size).fill(0);\n  for (const row of grid) {\n    let obstacles = [...row.slice(0, width)].filter(cell => cell === \"#\").length;\n    for (let left = 0; left < size; left++) {\n      if (obstacles > 0) totals[left]++;\n      obstacles += Number(row[left + width] === \"#\") - Number(row[left] === \"#\");\n    }\n  }\n  return totals;\n}\n"
+  ]
+}

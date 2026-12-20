@@ -1,0 +1,8 @@
+#eval Studylus.check "shelfPair 3 0 1 4" (shelfPair 3 0 1 4) (true)
+#eval Studylus.check "shelfPair 3 0 0 4" (shelfPair 3 0 0 4) (false)
+#eval Studylus.check "shelfPair 0 0 2 2" (shelfPair 0 0 2 2) (true)
+#eval Studylus.check "shelfPair 4 0 0 0" (shelfPair 4 0 0 0) (true)
+#eval Studylus.check "shelfPair 5 2 5 3" (shelfPair 5 2 5 3) (true)
+#eval Studylus.check "shelfPair 5 2 4 3" (shelfPair 5 2 4 3) (false)
+#eval Studylus.check "shelfPair 8 0 5 4" (shelfPair 8 0 5 4) (false)
+#eval Studylus.check "shelfPair 200 0 17 200" (shelfPair 200 0 17 200) (true)

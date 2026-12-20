@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/first-labeled-office-path",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/collections.html#collections.deque.popleft"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Leave through the ordered signs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fewest_sign_steps('ab/cd', 'ad')",
+      "expected": "2"
+    },
+    {
+      "expression": "fewest_sign_steps('aba', 'aa')",
+      "expected": "2"
+    },
+    {
+      "expression": "fewest_sign_steps('ab', 'aba')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'ab/cd'"
+    },
+    {
+      "name": "signs",
+      "type": "str",
+      "example": "'ad'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows immediate reversal",
+      "code": "def fewest_sign_steps(grid, signs):\n    from collections import deque\n\n    if not signs:\n        return 0\n    rows = grid.split('/')\n    if not rows[0] or rows[0][0] == '#':\n        return -1\n    first = int(rows[0][0] == signs[0])\n    queue = deque([(0, 0, first, 0)])\n    seen = {(0, 0, first)}\n    while queue:\n        r, c, order, distance = queue.popleft()\n        if order == len(signs):\n            return distance\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < len(rows) and 0 <= nc < len(rows[0]) and rows[nr][nc] != '#':\n                next_order = order + (rows[nr][nc] == signs[order])\n                state = (nr, nc, next_order)\n                if state not in seen:\n                    seen.add(state)\n                    queue.append((*state, distance + 1))\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "An invalid back-and-forth walk can seem to finish sooner.",
+            "why": "The state does not record where the previous step came from.",
+            "hints": [
+              "Try a two-room grid where a sign sequence needs a return step.",
+              "Can the next move lead directly back to the just-left room?",
+              "Include the previous cell in the search state and rule out stepping there next."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fewest_sign_steps(grid, signs):\n    from heapq import heappop, heappush\n\n    if not signs:\n        return 0\n    rows = grid.split('/')\n    if not rows[0] or rows[0][0] == '#':\n        return -1\n    height, width = len(rows), len(rows[0])\n    tiles = ''.join(rows)\n    graph = {}\n    for node, value in enumerate(tiles):\n        if value == '#':\n            continue\n        r, c = divmod(node, width)\n        graph[node] = [nr * width + nc for nr, nc in\n                       ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1))\n                       if 0 <= nr < height and 0 <= nc < width and rows[nr][nc] != '#']\n    frontier = {(-1, 0): 0}\n    needed = signs[1:] if tiles[0] == signs[0] else signs\n    for sign in needed:\n        waiting = []\n        for (previous, current), cost in frontier.items():\n            for node in graph[current]:\n                if node != previous:\n                    heappush(waiting, (cost + 1, current, node))\n        frontier = {}\n        visited = set()\n        while waiting:\n            length, previous, current = heappop(waiting)\n            edge = (previous, current)\n            if edge in visited:\n                continue\n            visited.add(edge)\n            if tiles[current] == sign:\n                frontier[edge] = length\n            else:\n                for node in graph[current]:\n                    if node != previous:\n                        heappush(waiting, (length + 1, current, node))\n        if not frontier:\n            return -1\n    return min(frontier.values())\n",
+    "def fewest_sign_steps(grid, signs):\n    from collections import deque\n\n    if not signs:\n        return 0\n    rows = grid.split('/')\n    if not grid or not rows[0] or rows[0][0] == '#':\n        return -1\n    width, height = len(rows[0]), len(rows)\n    cells = ''.join(rows)\n    home_sign = int(cells[0] == signs[0])\n    if home_sign == len(signs):\n        return 0\n    adjacent = {}\n    for node, value in enumerate(cells):\n        if value == '#':\n            continue\n        r, c = divmod(node, width)\n        adjacent[node] = [nr * width + nc for nr, nc in\n                          ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1))\n                          if 0 <= nr < height and 0 <= nc < width\n                          and rows[nr][nc] != '#']\n\n    queue = deque((previous, node, len(signs), 0)\n                  for node in adjacent if cells[node] == signs[-1]\n                  for previous in adjacent[node])\n    seen = {state[:3] for state in queue}\n    while queue:\n        previous, node, picked, distance = queue.popleft()\n        for prior_progress in (picked - 1, picked):\n            if not 0 <= prior_progress < len(signs):\n                continue\n            if prior_progress + (cells[node] == signs[prior_progress]) != picked:\n                continue\n            if previous == 0 and prior_progress == home_sign:\n                return distance + 1\n            for older in adjacent[previous]:\n                if older != node:\n                    state = (older, previous, prior_progress)\n                    if state not in seen:\n                        seen.add(state)\n                        queue.append((*state, distance + 1))\n    return -1\n"
+  ]
+}

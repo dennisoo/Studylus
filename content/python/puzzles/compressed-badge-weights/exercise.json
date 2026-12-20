@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/compressed-badge-weights",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Charges for badge runs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "total_badge_charge([4, 5, 8])",
+      "expected": "6"
+    },
+    {
+      "expression": "total_badge_charge([1, 4, 2])",
+      "expected": "5"
+    },
+    {
+      "expression": "total_badge_charge([0, 2])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "badges",
+      "type": "list[int]",
+      "example": "[4, 5, 8]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Charges each band only once",
+      "code": "def total_badge_charge(badges):\n    total = 0\n    seen = set()\n    for badge in badges:\n        band, remainder = divmod(badge, 3)\n        if band not in seen:\n            total += band + remainder\n        seen.add(band)\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A band that returns after a different band is not charged.",
+            "why": "Remembering all earlier bands loses the run boundaries.",
+            "hints": [
+              "Try a band that appears, disappears, and returns.",
+              "Is the charge per distinct band or per contiguous run?",
+              "Compare with the immediately previous band instead of all earlier bands."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def total_badge_charge(badges):\n    from itertools import groupby\n\n    return sum(band + next(run) % 3\n               for band, run in groupby(badges, key=lambda badge: badge // 3))\n",
+    "def total_badge_charge(badges):\n    charges = [value - 2 * (value // 3) for value in badges]\n    charges_to_skip = sum(\n        charge\n        for charge, before, now in zip(charges[1:], badges, badges[1:])\n        if before // 3 == now // 3\n    )\n    return sum(charges) - charges_to_skip\n"
+  ]
+}

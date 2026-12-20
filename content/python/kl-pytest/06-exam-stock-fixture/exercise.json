@@ -1,0 +1,86 @@
+{
+  "id": "python/kl-pytest/06-exam-stock-fixture",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pytest"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+    "https://docs.pytest.org/en/stable/how-to/assert.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "pytest: write tests that find bugs",
+      "title": "Test a shop with a fixture"
+    }
+  },
+  "examples": [
+    {
+      "expression": "test_sell_one({'pen': 3, 'book': 1})",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "stock",
+      "type": "dict[str, int]",
+      "example": "{\"pen\": 3, \"book\": 1}"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The fixture is a plain function",
+      "code": "import pytest\n\n\ndef sell(stock, item):\n    if item not in stock:\n        raise KeyError(item)\n    stock[item] -= 1\n    if stock[item] == 0:\n        del stock[item]\n\n\ndef stock():\n    return {\"pen\": 3, \"book\": 1}\n\n\ndef test_sell_one(stock):\n    sell(stock, \"pen\")\n    assert stock == {\"pen\": 2, \"book\": 1}\n\n\ndef test_sell_last(stock):\n    sell(stock, \"book\")\n    assert stock == {\"pen\": 3}\n\n\ndef test_sell_unknown(stock):\n    with pytest.raises(KeyError):\n        sell(stock, \"cup\")\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "pytest does not know that `stock` is a fixture.",
+            "why": "A test gets its parameters from fixtures. Without the decorator this is a normal function, and pytest reports `fixture 'stock' not found`.",
+            "hints": [
+              "How does pytest find out where the parameter `stock` comes from?",
+              "Something is missing directly above `def stock():`.",
+              "Write `@pytest.fixture` above the function."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The unknown item is sold without expecting the error",
+      "code": "import pytest\n\n\ndef sell(stock, item):\n    if item not in stock:\n        raise KeyError(item)\n    stock[item] -= 1\n    if stock[item] == 0:\n        del stock[item]\n\n\n@pytest.fixture\ndef stock():\n    return {\"pen\": 3, \"book\": 1}\n\n\ndef test_sell_one(stock):\n    sell(stock, \"pen\")\n    assert stock == {\"pen\": 2, \"book\": 1}\n\n\ndef test_sell_last(stock):\n    sell(stock, \"book\")\n    assert stock == {\"pen\": 3}\n\n\ndef test_sell_unknown(stock):\n    sell(stock, \"cup\")\n    assert stock == {\"pen\": 3, \"book\": 1}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 28,
+        "i18n": {
+          "en": {
+            "what": "This call raises a `KeyError`, and the test fails although the function is right.",
+            "why": "The error is the correct answer here, so the test has to expect it.",
+            "hints": [
+              "What does `sell` do with an item that is not in stock?",
+              "Which pytest block passes only if an error is raised?",
+              "Put the call into `with pytest.raises(KeyError):`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import pytest\n\n\ndef sell(stock, item):\n    if item not in stock:\n        raise KeyError(item)\n    stock[item] -= 1\n    if stock[item] == 0:\n        del stock[item]\n\n\n@pytest.fixture\ndef stock():\n    shelf = {}\n    shelf[\"pen\"] = 3\n    shelf[\"book\"] = 1\n    return shelf\n\n\ndef test_sell_one(stock):\n    sell(stock, \"pen\")\n    assert stock[\"pen\"] == 2\n    assert stock[\"book\"] == 1\n\n\ndef test_sell_last(stock):\n    sell(stock, \"book\")\n    assert \"book\" not in stock\n    assert stock[\"pen\"] == 3\n\n\ndef test_sell_unknown(stock):\n    with pytest.raises(KeyError, match=\"cup\"):\n        sell(stock, \"cup\")\n    assert stock == {\"pen\": 3, \"book\": 1}\n",
+    "import pytest\n\n\ndef sell(stock, item):\n    if item not in stock:\n        raise KeyError(item)\n    stock[item] -= 1\n    if stock[item] == 0:\n        del stock[item]\n\n\n@pytest.fixture(name=\"stock\")\ndef stock_fixture():\n    yield dict(pen=3, book=1)\n\n\ndef test_sell_one(stock):\n    sell(stock, \"pen\")\n    assert stock == {\"pen\": 2, \"book\": 1}\n\n\ndef test_sell_last(stock):\n    sell(stock, \"book\")\n    assert stock == {\"pen\": 3}\n\n\ndef test_sell_unknown(stock):\n    with pytest.raises(KeyError):\n        sell(stock, \"cup\")\n"
+  ]
+}

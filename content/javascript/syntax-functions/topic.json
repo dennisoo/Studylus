@@ -1,0 +1,34 @@
+{
+  "id": "javascript/syntax-functions",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "i18n": {
+    "en": {
+      "title": "Functions, arrows & closures",
+      "summary": "function declarations, arrow functions, default/rest parameters, and lexical closures."
+    }
+  },
+  "understand": [
+    "01-overview"
+  ],
+  "predict": [
+    "02a-predict-default-array",
+    "02b-predict-closure"
+  ],
+  "write": [
+    "03-join-words",
+    "04-make-adder",
+    "05-fix-arrow-object"
+  ],
+  "prove": [
+    "06-exam-apply-all",
+    "07-exam-once"
+  ]
+}

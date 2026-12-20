@@ -1,0 +1,24 @@
+{
+  "id": "lean/fp-data/02-inductive-types",
+  "area": "lean",
+  "language": "lean",
+  "paths": ["functional-programming"],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Inductive types: one of several shapes",
+      "term": "Inductive type (sum type)",
+      "termSummary": "An `inductive` type lists constructors, and a value is exactly one of them, possibly with data. You take it apart with `match`, one arm per constructor, and Lean checks that no case is missing. A structure is the \"and\" (product type), an inductive type is the \"or\" (sum type).",
+      "tryPrompt": "Add a constructor `| senior` to `Ticket` in the demo and run it: Lean reports the missing case in `Ticket.price`. Then add the arm `| .senior => 4`.",
+      "stepNotes": {},
+      "simplified": "In `Option Nat`, `Option` is a type that takes a parameter; the next topics explain this. Here it is enough to know that it has the constructors `none` and `some`."
+    }
+  }
+}

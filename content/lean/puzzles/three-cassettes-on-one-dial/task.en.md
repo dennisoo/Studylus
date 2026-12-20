@@ -1,0 +1,1 @@
+`fewestCassettes needA needB needTotal mixedMax` returns the fewest cassettes that cover the required amount of A, required amount of B, and required combined amount. An A cassette holds two A units. A B cassette holds three B units. A mixed cassette holds one of each. Use at most `mixedMax` mixed cassettes. Extra units are allowed. Each argument is at most 20.

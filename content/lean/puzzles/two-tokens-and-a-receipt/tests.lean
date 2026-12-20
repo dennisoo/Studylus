@@ -1,0 +1,6 @@
+#eval Studylus.check "receiptTokens [(1,2),(0,2),(3,4),(3,2)] 4" (receiptTokens [(1,2),(0,2),(3,4),(3,2)] 4) (some (0, 3))
+#eval Studylus.check "receiptTokens [(1,2),(3,2)] 4" (receiptTokens [(1,2),(3,2)] 4) (none)
+#eval Studylus.check "receiptTokens [] 7" (receiptTokens [] 7) (none)
+#eval Studylus.check "receiptTokens [(1,3),(7,1),(6,3),(9,3)] 10" (receiptTokens [(1,3),(7,1),(6,3),(9,3)] 10) (some (0,3))
+#eval Studylus.check "receiptTokens [(9,2),(-2,1),(1,1),(5,1),(4,2),(1,2)] 10" (receiptTokens [(9,2),(-2,1),(1,1),(5,1),(4,2),(1,2)] 10) (some (0,5))
+#eval Studylus.check "receiptTokens [(1,3),(3,3),(3,5),(3,3)] 4" (receiptTokens [(1,3),(3,3),(3,5),(3,3)] 4) (some (0,3))

@@ -1,0 +1,16 @@
+{
+  "id": "advanced",
+  "language": "python",
+  "order": 4,
+  "names": {
+    "en": "Advanced"
+  },
+  "i18n": {
+    "en": {
+      "summary": "Specialized topics that build on everything before."
+    }
+  },
+  "paths": {
+    "machine-learning": ["ml-regression", "ml-classification", "ml-overfitting", "ml-prepare-data"]
+  }
+}

@@ -1,0 +1,5 @@
+#eval Studylus.check "stairs [[2,9,4],[1,3,7]] [(1,0),(0,1)] 6" (stairs [[2,9,4],[1,3,7]] [(1,0),(0,1)] 6) ([some (0, 2, 4), none])
+#eval Studylus.check "stairs [[3]] [(0,0)] 3" (stairs [[3]] [(0,0)] 3) ([some (0, 0, 3)])
+#eval Studylus.check "stairs [[],[1,3],[]] [(0,0),(1,0),(2,0)] 7" (stairs [[],[1,3],[]] [(0,0),(1,0),(2,0)] 7) ([none,some (1,1,3),none])
+#eval Studylus.check "stairs [[1,2,0]] [(0,0)] 2" (stairs [[1,2,0]] [(0,0)] 2) ([some (0,1,2)])
+#eval Studylus.check "stairs [] [] 0" (stairs [] [] 0) ([])

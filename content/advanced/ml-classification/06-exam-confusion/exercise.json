@@ -1,0 +1,103 @@
+{
+  "id": "advanced/ml-classification/06-exam-confusion",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "sklearn"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html",
+    "https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-f-measure-metrics"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Classification: predict a group",
+      "title": "Count the four cells"
+    }
+  },
+  "examples": [
+    {
+      "expression": "confusion([1, 1, 1, 0], [1, 0, 0, 1], 1)",
+      "expected": "{'tp': 1, 'fp': 1, 'fn': 2, 'tn': 0}"
+    },
+    {
+      "expression": "confusion([0, 1, 1, 0], [0, 1, 0, 0], 0)",
+      "expected": "{'tp': 2, 'fp': 1, 'fn': 0, 'tn': 1}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "actual",
+      "type": "list[int | str]",
+      "example": "[1, 1, 1, 0]"
+    },
+    {
+      "name": "predicted",
+      "type": "list[int | str]",
+      "example": "[1, 0, 0, 1]"
+    },
+    {
+      "name": "positive",
+      "type": "int | str",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "False positives and false negatives swapped",
+      "code": "def confusion(actual, predicted, positive):\n    counts = {\"tp\": 0, \"fp\": 0, \"fn\": 0, \"tn\": 0}\n    for a, p in zip(actual, predicted):\n        if p == positive:\n            counts[\"tp\" if a == positive else \"fn\"] += 1\n        else:\n            counts[\"fp\" if a == positive else \"tn\"] += 1\n    return counts\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A wrong **positive** answer is counted as `fn`.",
+            "why": "`fp` means that the model said positive but the real group is something else. `fn` means that the model missed a real positive.",
+            "hints": [
+              "Check `confusion([1, 1, 1, 0], [1, 0, 0, 1], 1)`: the model said 1 for the last case, but the real label is 0.",
+              "Look at the first letter: `fp` is false positive, so the prediction was positive.",
+              "When `p == positive` and `a != positive`, count `fp`. When `p != positive` and `a == positive`, count `fn`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only works for 1",
+      "code": "def confusion(actual, predicted, positive):\n    counts = {\"tp\": 0, \"fp\": 0, \"fn\": 0, \"tn\": 0}\n    for a, p in zip(actual, predicted):\n        if p == 1:\n            counts[\"tp\" if a == 1 else \"fp\"] += 1\n        else:\n            counts[\"fn\" if a == 1 else \"tn\"] += 1\n    return counts\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The group is fixed to 1, so `positive` is never used.",
+            "why": "The group we look for can be a string or 0.",
+            "hints": [
+              "Try `confusion(['spam', 'ham'], ['spam', 'ham'], 'spam')`.",
+              "Where does your code use the parameter `positive`?",
+              "Compare with `positive` instead of 1 in both conditions."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def confusion(actual, predicted, positive):\n    tp = fp = fn = tn = 0\n    for a, p in zip(actual, predicted):\n        if a == positive and p == positive:\n            tp += 1\n        elif a != positive and p == positive:\n            fp += 1\n        elif a == positive:\n            fn += 1\n        else:\n            tn += 1\n    return {\"tp\": tp, \"fp\": fp, \"fn\": fn, \"tn\": tn}\n",
+    "from collections import Counter\n\n\ndef confusion(actual, predicted, positive):\n    pairs = Counter((a == positive, p == positive) for a, p in zip(actual, predicted))\n    return {\n        \"tp\": pairs[(True, True)],\n        \"fp\": pairs[(False, True)],\n        \"fn\": pairs[(True, False)],\n        \"tn\": pairs[(False, False)],\n    }\n"
+  ]
+}

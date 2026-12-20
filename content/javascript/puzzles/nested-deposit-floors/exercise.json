@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/nested-deposit-floors",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/ceil"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Nested deposit floors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "minDeposit(4, [3,2], [2,3])",
+      "expected": "4"
+    },
+    {
+      "expression": "minDeposit(1, [2,3], [3,2])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "goal",
+      "type": "number",
+      "example": "4"
+    },
+    {
+      "name": "first",
+      "type": "[number, number]",
+      "example": "[3,2]"
+    },
+    {
+      "name": "second",
+      "type": "[number, number]",
+      "example": "[2,3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The middle deposit can be too small",
+      "code": "function minDeposit(goal, first, second) {\n  const [a, b] = first;\n  const [c, d] = second;\n  const middle = Math.floor(goal * d / c);\n  return Math.ceil(middle * b / a);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The middle deposit can be too small.",
+            "why": "The middle amount must reach the goal after the second rounding step.",
+            "hints": [
+              "Try a goal between two attainable values.",
+              "Think about the smallest middle amount that is enough.",
+              "Round upward when working backward through each stage."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function minDeposit(goal, first, second) {\n  const earned = (input) => {\n    const middle = Math.floor(input * first[0] / first[1]);\n    return Math.floor(middle * second[0] / second[1]);\n  };\n  let low = 0;\n  let high = goal * first[1] * second[1];\n  while (low < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (earned(mid) >= goal) high = mid;\n    else low = mid + 1;\n  }\n  return low;\n}\n",
+    "function minDeposit(goal, first, second) {\n  let input = 0;\n  const [a, b] = first;\n  const [c, d] = second;\n  while (Math.floor(Math.floor(input * a / b) * c / d) < goal) input++;\n  return input;\n}\n"
+  ]
+}

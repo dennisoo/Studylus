@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/moving-token-with-skip",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Moving token with skip"
+    }
+  },
+  "examples": [
+    {
+      "expression": "skipWalk 2 [2] [3]",
+      "expected": "5"
+    },
+    {
+      "expression": "skipWalk 0 [] [-3,1,2]",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Starting on a trap skips the first move.",
+      "code": "def skipWalk (start : Int) (traps moves : List Int) : Int :=\n  let (last, _) := moves.foldl (fun (s : Int × Bool) delta =>\n    if s.2 then (s.1, false) else\n      let arrived := s.1 + delta\n      (arrived, traps.contains arrived)) (start, traps.contains start)\n  last\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Starting on a trap skips the first move.",
+            "why": "Only the result of an applied move triggers a skip.",
+            "hints": [
+              "Start on a trap with a single nonzero move.",
+              "Was the starting position the result of a move?",
+              "Separate the initial state from a later landing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def skipWalk (start : Int) (traps moves : List Int) : Int :=\n  let rec travel : Int -> List Int -> Int\n    | p, [] => p\n    | p, [d] => p + d\n    | p, d :: e :: rest =>\n      let q := p + d\n      if traps.contains q then travel q rest else travel q (e :: rest)\n  travel start moves\n",
+    "def skipWalk (start : Int) (traps moves : List Int) : Int :=\n  let actions := moves.foldr (fun d (next : (Int -> Int) × (Int -> Int)) =>\n    let takeStep := fun p =>\n      let q := p + d\n      if traps.contains q then next.2 q else next.1 q\n    (takeStep, next.1)) (id, id)\n  actions.1 start\n"
+  ]
+}

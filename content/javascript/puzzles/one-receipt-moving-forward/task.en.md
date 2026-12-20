@@ -1,0 +1,3 @@
+`receipts(customers, offers)` returns the number of tickets served. Each customer starts with exactly two tickets, older first. For each offer, the customer at the front presents their first remaining ticket. Serve and remove it only if its number equals the offer. On refusal, a customer with two tickets can swap them once in the entire process. Do not retry the same offer. Move the customer to the back if they have any ticket left. Ignore offers if the queue is empty. At most 1,000 customers and 1,000 offers; all ticket numbers are integers from zero to 1,000.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

@@ -1,0 +1,5 @@
+#eval Studylus.check "pasteTools 0 2 [(1,0,0),(3,0,2),(1,0,0),(2,0,0),(0,0,4),(1,0,0)]" (pasteTools 0 2 [(1,0,0),(3,0,2),(1,0,0),(2,0,0),(0,0,4),(1,0,0)]) ([true, false, true, true])
+#eval Studylus.check "pasteTools 1 0 [(2,0,0),(1,0,0),(1,0,0)]" (pasteTools 1 0 [(2,0,0),(1,0,0),(1,0,0)]) ([false, true, false])
+#eval Studylus.check "pasteTools 3 2 []" (pasteTools 3 2 []) ([])
+#eval Studylus.check "pasteTools 0 0 [(1,0,0),(3,0,1),(1,0,0),(1,0,0)]" (pasteTools 0 0 [(1,0,0),(3,0,1),(1,0,0),(1,0,0)]) ([false,true,false])
+#eval Studylus.check "pasteTools 0 0 [(0,0,2),(1,0,0),(9,9,9),(1,0,0),(2,0,0)]" (pasteTools 0 0 [(0,0,2),(1,0,0),(9,9,9),(1,0,0),(2,0,0)]) ([true,false,true])

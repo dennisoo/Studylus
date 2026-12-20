@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/queue-tickets-without-gaps",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Queue tickets without gaps"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ticketLog 3 [some 4,some 2]",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "ticketLog 4 [some 2,some 2,none,some 2]",
+      "expected": "[1, 2, 0, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A rejected group consumes a ticket.",
+      "code": "def ticketLog (capacity : Nat) (events : List (Option Nat)) : List Nat :=\n  let rec takeEvent : List Nat -> Nat -> Nat -> List (Option Nat) -> List Nat\n    | _, _, _, [] => []\n    | queue, room, ticket, some n :: rest =>\n      if n <= room then ticket :: takeEvent (queue ++ [n]) (room - n) (ticket + 1) rest\n      else 0 :: takeEvent queue room (ticket + 1) rest\n    | queue, room, ticket, none :: rest =>\n      0 :: takeEvent (queue.drop 1) (room + queue.head?.getD 0) ticket rest\n  takeEvent [] capacity 1 events\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A rejected group consumes a ticket.",
+            "why": "Numbers advance only for admitted groups.",
+            "hints": [
+              "Try a rejection followed by a group of zero.",
+              "Which events actually get a ticket?",
+              "Check the next number after a rejected arrival."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def ticketLog (capacity : Nat) (events : List (Option Nat)) : List Nat :=\n  let (out, _, _) := events.foldl (fun (s : List Nat × Nat × List Nat) e =>\n    let (out, next, inside) := s\n    match e with\n    | none => (0 :: out, next, inside.drop 1)\n    | some size =>\n      if size + inside.sum <= capacity then (next :: out, next + 1, inside ++ [size])\n      else (0 :: out, next, inside)) ([], 1, [])\n  out.reverse\n",
+    "def ticketLog (capacity : Nat) (events : List (Option Nat)) : List Nat :=\n  let rec permits : List Nat -> List (Option Nat) -> List Bool\n    | _, [] => []\n    | newest, none :: rest => false :: permits newest.dropLast rest\n    | newest, some n :: rest =>\n      let ok := n + newest.sum <= capacity\n      ok :: permits (if ok then n :: newest else newest) rest\n  let allowed := permits [] events\n  allowed.zipIdx.map (fun (ok, i) =>\n    if ok then ((allowed.take (i + 1)).filter id).length else 0)\n"
+  ]
+}

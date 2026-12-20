@@ -1,0 +1,6 @@
+#eval Studylus.check "quietLengths [\"try\",\"one\",\"halt\",\"dry\"] ['o','e'] \"halt\"" (quietLengths ["try","one","halt","dry"] ['o','e'] "halt") ([3])
+#eval Studylus.check "quietLengths [\"\",\"A\",\"a\"] ['a'] \"x\"" (quietLengths ["","A","a"] ['a'] "x") ([0, 1])
+#eval Studylus.check "quietLengths [\"stop\",\"dry\"] [] \"stop\"" (quietLengths ["stop","dry"] [] "stop") ([])
+#eval Studylus.check "quietLengths [\"dry\",\"wet\",\"dry\"] ['e'] \"wet\"" (quietLengths ["dry","wet","dry"] ['e'] "wet") ([3])
+#eval Studylus.check "quietLengths [\"a\",\"b\",\"c\"] [] \"z\"" (quietLengths ["a","b","c"] [] "z") ([1, 1, 1])
+#eval Studylus.check "quietLengths [] ['a'] \"x\"" (quietLengths [] ['a'] "x") ([])

@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/scatter-signed-marks",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Faces on a row of cards"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cardFaces([2,-1,-1,-3,8,-2,-1])",
+      "expected": "[2, 7, 2, 7, 8, 2, 7]"
+    },
+    {
+      "expression": "cardFaces([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "cards",
+      "type": "number[]",
+      "example": "[2,-1,-1,-3,8,-2,-1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reads a pointer mark as a face",
+      "code": "function cardFaces(cards) {\n  const faces = [];\n  for (const [i, mark] of cards.entries()) {\n    faces.push(mark < 0 ? 9 - cards[i + mark] : mark);\n  }\n  return faces;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Some cards show numbers greater than 9.",
+            "why": "A card marked with a pointer has a visible number different from the mark itself.",
+            "hints": [
+              "Follow a pointer that points to another pointer.",
+              "Check whether the looked-up number is a mark or a face.",
+              "Use the already determined visible number of the earlier card."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function cardFaces(cards) {\n  const known = Array(cards.length);\n  function face(i) {\n    if (known[i] === undefined) {\n      const mark = cards[i];\n      known[i] = mark >= 0 ? mark : 9 - face(i + mark);\n    }\n    return known[i];\n  }\n  return [...cards.keys()].map(face);\n}",
+    "function cardFaces(cards) {\n  return [...cards.keys()].map(start => {\n    let index = start;\n    let turned = false;\n    while (cards[index] < 0) {\n      index += cards[index];\n      turned = !turned;\n    }\n    return turned ? 9 - cards[index] : cards[index];\n  });\n}"
+  ]
+}

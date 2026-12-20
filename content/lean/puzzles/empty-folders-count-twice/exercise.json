@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/empty-folders-count-twice",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "The reserve folder label"
+    }
+  },
+  "examples": [
+    {
+      "expression": "folderReserve [[1,2],[],[],[4],[]]",
+      "expected": "6"
+    },
+    {
+      "expression": "folderReserve [[1,2],[3],[]]",
+      "expected": "4"
+    },
+    {
+      "expression": "folderReserve [[],[]]",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Leaves the reserve available after spending it",
+      "code": "def folderReserve (folders : List (List Nat)) : Nat :=\n  let (_, total) := folders.foldl (fun (reserve, credit) folder =>\n    if folder.isEmpty then (reserve, credit + reserve)\n    else (folder.length, credit + folder.length)) (0, 0)\n  total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Leaves the reserve available after spending it.",
+            "why": "The reserve stays in the accumulator after an empty folder earns it.",
+            "hints": [
+              "Try two empty folders after a nonempty one.",
+              "Does the first empty folder spend the reserve?",
+              "Set the reserve back to zero after awarding it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def folderReserve (folders : List (List Nat)) : Nat :=\n  let widths := folders.map List.length\n  let extra := ((widths.zip (widths.drop 1)).map fun (a, b) => if b == 0 then a else 0).sum\n  widths.sum + extra\n",
+    "def folderReserve (folders : List (List Nat)) : Nat :=\n  let rec scatter (remaining : List (List Nat)) : Nat :=\n    match remaining with\n    | a :: b :: rest =>\n      if !a.isEmpty && b.isEmpty then 2 * a.length + scatter rest\n      else a.length + scatter (b :: rest)\n    | [a] => a.length\n    | [] => 0\n  scatter folders\n"
+  ]
+}

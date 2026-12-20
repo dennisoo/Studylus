@@ -1,0 +1,141 @@
+{
+  "id": "lean/fp-accumulators/08-exam-binary-digits",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#partial-functions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Accumulators: recursion that does not pile up",
+      "title": "Digits in any base, both ways"
+    }
+  },
+  "examples": [
+    {
+      "expression": "toDigits 2 10",
+      "expected": "[1, 0, 1, 0]"
+    },
+    {
+      "expression": "toDigits 16 255",
+      "expected": "[15, 15]"
+    },
+    {
+      "expression": "fromDigits 10 [0, 0, 7]",
+      "expected": "7"
+    },
+    {
+      "expression": "convert 2 10 [1, 0, 1, 0]",
+      "expected": "[1, 0]"
+    },
+    {
+      "expression": "isPalindromeIn 2 9",
+      "expected": "true"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lean cannot see that the recursion ends",
+      "code": "def toDigitsGo (base : Nat) (acc : List Nat) (n : Nat) : List Nat :=\n  if n < base then n :: acc\n  else toDigitsGo base (n % base :: acc) (n / base)\n\ndef toDigits (base n : Nat) : List Nat :=\n  toDigitsGo base [] n\n\ndef fromDigitsGo (base : Nat) (acc : Nat) : List Nat -> Nat\n  | [] => acc\n  | d :: ds => fromDigitsGo base (acc * base + d) ds\n\ndef fromDigits (base : Nat) (ds : List Nat) : Nat :=\n  fromDigitsGo base 0 ds\n\ndef convert (src dst : Nat) (ds : List Nat) : List Nat :=\n  toDigits dst (fromDigits src ds)\n\ndef isPalindromeIn (base n : Nat) : Bool :=\n  let ds := toDigits base n\n  ds == ds.reverse\n",
+      "rule": "termination"
+    },
+    {
+      "label": "The digits come out in the wrong order",
+      "code": "partial def toDigitsGo (base : Nat) (acc : List Nat) (n : Nat) : List Nat :=\n  if n < base then acc ++ [n]\n  else toDigitsGo base (acc ++ [n % base]) (n / base)\n\ndef toDigits (base n : Nat) : List Nat :=\n  toDigitsGo base [] n\n\ndef fromDigitsGo (base : Nat) (acc : Nat) : List Nat -> Nat\n  | [] => acc\n  | d :: ds => fromDigitsGo base (acc * base + d) ds\n\ndef fromDigits (base : Nat) (ds : List Nat) : Nat :=\n  fromDigitsGo base 0 ds\n\ndef convert (src dst : Nat) (ds : List Nat) : List Nat :=\n  toDigits dst (fromDigits src ds)\n\ndef isPalindromeIn (base n : Nat) : Bool :=\n  let ds := toDigits base n\n  ds == ds.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This puts every new digit behind the earlier ones, so the digit list starts with the last digit of the number.",
+            "why": "The first digit that the division gives is the *last* digit of the number. It has to end up at the end of the list, so every later digit goes in front of it.",
+            "hints": [
+              "What does `toDigits 10 1234` give? Compare it with `[1, 2, 3, 4]`.",
+              "Which digit does `n % base` give first, the first or the last digit of the number?",
+              "Put each digit in front of the accumulator with `::`, including the last one in the base case."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fromDigits multiplies after adding",
+      "code": "partial def toDigitsGo (base : Nat) (acc : List Nat) (n : Nat) : List Nat :=\n  if n < base then n :: acc\n  else toDigitsGo base (n % base :: acc) (n / base)\n\ndef toDigits (base n : Nat) : List Nat :=\n  toDigitsGo base [] n\n\ndef fromDigitsGo (base : Nat) (acc : Nat) : List Nat -> Nat\n  | [] => acc\n  | d :: ds => fromDigitsGo base ((acc + d) * base) ds\n\ndef fromDigits (base : Nat) (ds : List Nat) : Nat :=\n  fromDigitsGo base 0 ds\n\ndef convert (src dst : Nat) (ds : List Nat) : List Nat :=\n  toDigits dst (fromDigits src ds)\n\ndef isPalindromeIn (base n : Nat) : Bool :=\n  let ds := toDigits base n\n  ds == ds.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This adds the digit first and multiplies afterwards, so every digit, also the last one, is multiplied once more by the base.",
+            "why": "Reading a digit moves what you have so far one place to the left: multiply by the base first, then add the new digit. After the last digit nothing is multiplied any more.",
+            "hints": [
+              "`fromDigits 10 [1, 2]` should be `12`. What do you get?",
+              "Which digit should not be multiplied by the base at all?",
+              "Use `acc * base + d`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Zero has no digits",
+      "code": "partial def toDigitsGo (base : Nat) (acc : List Nat) (n : Nat) : List Nat :=\n  if n = 0 then acc\n  else toDigitsGo base (n % base :: acc) (n / base)\n\ndef toDigits (base n : Nat) : List Nat :=\n  toDigitsGo base [] n\n\ndef fromDigitsGo (base : Nat) (acc : Nat) : List Nat -> Nat\n  | [] => acc\n  | d :: ds => fromDigitsGo base (acc * base + d) ds\n\ndef fromDigits (base : Nat) (ds : List Nat) : Nat :=\n  fromDigitsGo base 0 ds\n\ndef convert (src dst : Nat) (ds : List Nat) : List Nat :=\n  toDigits dst (fromDigits src ds)\n\ndef isPalindromeIn (base n : Nat) : Bool :=\n  let ds := toDigits base n\n  ds == ds.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This stops at `0` and returns what was collected, so the number `0` itself gives the empty list instead of `[0]`.",
+            "why": "The number `0` has one digit, `0`. Stopping at `0` is fine for the numbers on the way down, but not for a start value `0`. Stop when only one digit is left, that is when `n < base`.",
+            "hints": [
+              "What does `toDigits 2 0` give? It should be `[0]`.",
+              "At which value of `n` does the recursion stop, and what is added to the list there?",
+              "Stop when `n < base` and put `n` in front of the accumulator."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The bases of convert are swapped",
+      "code": "partial def toDigitsGo (base : Nat) (acc : List Nat) (n : Nat) : List Nat :=\n  if n < base then n :: acc\n  else toDigitsGo base (n % base :: acc) (n / base)\n\ndef toDigits (base n : Nat) : List Nat :=\n  toDigitsGo base [] n\n\ndef fromDigitsGo (base : Nat) (acc : Nat) : List Nat -> Nat\n  | [] => acc\n  | d :: ds => fromDigitsGo base (acc * base + d) ds\n\ndef fromDigits (base : Nat) (ds : List Nat) : Nat :=\n  fromDigitsGo base 0 ds\n\ndef convert (src dst : Nat) (ds : List Nat) : List Nat :=\n  toDigits src (fromDigits dst ds)\n\ndef isPalindromeIn (base n : Nat) : Bool :=\n  let ds := toDigits base n\n  ds == ds.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "This reads the digits in the target base and writes them in the source base, the wrong way round.",
+            "why": "The digits `ds` are written in base `src`, so `fromDigits` has to use `src`. The result has to be written in base `dst`, so `toDigits` uses `dst`.",
+            "hints": [
+              "What does `convert 2 10 [1, 0, 1, 0]` give? It should be `[1, 0]`.",
+              "In which base are the given digits written?",
+              "Use `toDigits dst (fromDigits src ds)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fromDigits with waiting additions",
+      "code": "partial def toDigitsGo (base : Nat) (acc : List Nat) (n : Nat) : List Nat :=\n  if n < base then n :: acc\n  else toDigitsGo base (n % base :: acc) (n / base)\n\ndef toDigits (base n : Nat) : List Nat :=\n  toDigitsGo base [] n\n\ndef fromDigits (base : Nat) (ds : List Nat) : Nat :=\n  match ds with\n  | [] => 0\n  | d :: rest => d * base ^ rest.length + fromDigits base rest\n\ndef convert (src dst : Nat) (ds : List Nat) : List Nat :=\n  toDigits dst (fromDigits src ds)\n\ndef isPalindromeIn (base n : Nat) : Bool :=\n  let ds := toDigits base n\n  ds == ds.reverse\n",
+      "rule": "deep-recursion"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def toDigits (base n : Nat) : List Nat :=\n  go (n + 1) [] n\nwhere\n  go : Nat -> List Nat -> Nat -> List Nat\n    | 0, acc, _ => acc\n    | fuel + 1, acc, m => if m < base then m :: acc else go fuel (m % base :: acc) (m / base)\n\ndef fromDigits (base : Nat) (ds : List Nat) : Nat :=\n  ds.foldl (fun acc d => acc * base + d) 0\n\ndef convert (src dst : Nat) (ds : List Nat) : List Nat :=\n  toDigits dst (fromDigits src ds)\n\ndef isPalindromeIn (base n : Nat) : Bool :=\n  toDigits base n == (toDigits base n).reverse",
+    "partial def lowFirst (base n : Nat) : List Nat :=\n  if n < base then [n] else n % base :: lowFirst base (n / base)\n\ndef toDigits (base n : Nat) : List Nat :=\n  (lowFirst base n).reverse\n\ndef fromDigits (base : Nat) (ds : List Nat) : Nat :=\n  match ds with\n  | [] => 0\n  | d :: rest => go d rest\nwhere\n  go (acc : Nat) : List Nat -> Nat\n    | [] => acc\n    | e :: es => go (acc * base + e) es\n\ndef convert (src dst : Nat) (ds : List Nat) : List Nat :=\n  toDigits dst (fromDigits src ds)\n\ndef isPalindromeIn (base n : Nat) : Bool :=\n  match toDigits base n with\n  | ds => ds.reverse == ds"
+  ]
+}

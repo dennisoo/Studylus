@@ -1,0 +1,5 @@
+#eval Studylus.check "rungLamps [(true,false,true),(true,true,false),(true,false,true)] false" (rungLamps [(true,false,true),(true,true,false),(true,false,true)] false) ((1, 1))
+#eval Studylus.check "rungLamps [(true,false,true),(true,false,false)] true" (rungLamps [(true,false,true),(true,false,false)] true) ((1, 0))
+#eval Studylus.check "rungLamps [] false" (rungLamps [] false) ((0,0))
+#eval Studylus.check "rungLamps [(true,true,true),(true,true,true),(true,true,true)] true" (rungLamps [(true,true,true),(true,true,true),(true,true,true)] true) ((1,2))
+#eval Studylus.check "rungLamps [(true,true,false),(true,false,false)] true" (rungLamps [(true,true,false),(true,false,false)] true) ((0,1))

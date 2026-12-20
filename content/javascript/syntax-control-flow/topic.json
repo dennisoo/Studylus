@@ -1,0 +1,34 @@
+{
+  "id": "javascript/syntax-control-flow",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "i18n": {
+    "en": {
+      "title": "Control flow & iteration",
+      "summary": "if / else if, switch, for...of, classic for loops, entries(), and ternary expressions."
+    }
+  },
+  "understand": [
+    "01-overview"
+  ],
+  "predict": [
+    "02a-predict-entries",
+    "02b-predict-switch"
+  ],
+  "write": [
+    "03-sum-step",
+    "04-pair-sums",
+    "05-fix-off-by-one"
+  ],
+  "prove": [
+    "06-exam-first-negative",
+    "07-exam-format-numbered"
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "id": "maths/functions-lines/06-exam-crossing",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://openstax.org/books/college-algebra-2e/pages/4-1-linear-functions",
+    "https://docs.python.org/3/library/exceptions.html#ValueError"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions and straight lines",
+      "title": "Where does the line cross zero?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "crossing(2, -4)",
+      "expected": "2.0"
+    },
+    {
+      "expression": "crossing(-0.5, 3)",
+      "expected": "6.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "slope",
+      "type": "float",
+      "example": "2"
+    },
+    {
+      "name": "intercept",
+      "type": "float",
+      "example": "-4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the minus sign",
+      "code": "def crossing(slope, intercept):\n    if slope == 0:\n        raise ValueError(\"flat line\")\n    return intercept / slope\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The sign is wrong.",
+            "why": "$\\text{slope} \\cdot x + \\text{intercept} = 0$ gives $x = -\\frac{\\text{intercept}}{\\text{slope}}$. Without the minus, the point is mirrored.",
+            "hints": [
+              "Put `x = 2` into `2 * x - 4`. Is the result 0?",
+              "Move the intercept to the other side.",
+              "Return `-intercept / slope`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Divides the other way",
+      "code": "def crossing(slope, intercept):\n    if slope == 0:\n        raise ValueError(\"flat line\")\n    return -slope / intercept\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Slope and intercept are swapped.",
+            "why": "Solving for $x$ divides by the slope, because the slope is what multiplies $x$.",
+            "hints": [
+              "What is multiplied with `x` in the line?",
+              "You divide by that number.",
+              "Return `-intercept / slope`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Flat line is not an error",
+      "code": "def crossing(slope, intercept):\n    if slope == 0:\n        return 0.0\n    return -intercept / slope\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A flat line has no single crossing point, and 0.0 would be wrong.",
+            "why": "With slope 0, $y$ stays at the intercept: it never changes, so there is no one $x$ that gives zero.",
+            "hints": [
+              "What is `y` for a line with slope 0 and intercept 3?",
+              "The task names the error to raise.",
+              "`raise ValueError(...)` when `slope == 0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def crossing(slope, intercept):\n    if slope == 0:\n        raise ValueError(\"flat line\")\n    return intercept / -slope\n",
+    "def crossing(slope, intercept):\n    if not slope:\n        raise ValueError(\"flat line\")\n    return (0 - intercept) / slope\n"
+  ]
+}

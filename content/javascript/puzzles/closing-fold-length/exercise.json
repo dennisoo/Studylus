@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/closing-fold-length",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Closing fold length"
+    }
+  },
+  "examples": [
+    {
+      "expression": "foldMatches(\"ab//ca/db/ad\")",
+      "expected": "2"
+    },
+    {
+      "expression": "foldMatches(\"a///a/aa\")",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "ribbon",
+      "type": "string",
+      "example": "\"ab//ca/db/ad\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the wrong edge of the prior piece",
+      "code": "function foldMatches(ribbon) {\n  const pieces = ribbon.split(\"/\").filter(Boolean);\n  return pieces.filter((piece, index) => index > 0 && piece.at(-1) === pieces[index - 1].at(-1)).length;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A piece can count when two endings match.",
+            "why": "The check looks at the end of the earlier piece instead of its start.",
+            "hints": [
+              "Try two pieces whose ends match but whose starts differ.",
+              "Which letter of the earlier piece should matter?",
+              "Keep the ending letter of the current piece, but use the other edge of the prior piece."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function foldMatches(ribbon) {\n  let previous = \"\";\n  let first = \"\";\n  let last = \"\";\n  let count = 0;\n  for (const letter of ribbon + \"/\") {\n    if (letter === \"/\") {\n      if (first !== \"\") {\n        if (previous === last) count += 1;\n        previous = first;\n        first = \"\";\n      }\n    } else {\n      if (first === \"\") first = letter;\n      last = letter;\n    }\n  }\n  return count;\n}\n",
+    "function foldMatches(ribbon) {\n  const pieces = ribbon.match(/[a-z]+/g) ?? [];\n  const firsts = pieces.slice(0, -1).map((piece) => piece[0]);\n  const lasts = pieces.slice(1).map((piece) => piece[piece.length - 1]);\n  return firsts.reduce((count, first, index) => count + Number(first === lasts[index]), 0);\n}\n"
+  ]
+}

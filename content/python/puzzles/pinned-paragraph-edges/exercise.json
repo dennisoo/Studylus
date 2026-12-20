@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/pinned-paragraph-edges",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "First complete outer span"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_bracket_body('] [a]')",
+      "expected": "'a'"
+    },
+    {
+      "expression": "first_bracket_body('[a|[b]')",
+      "expected": "'b'"
+    },
+    {
+      "expression": "first_bracket_body('[a[b|c]d]')",
+      "expected": "'a[b|c]d'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'] [a]'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Abandons the candidate on nested bars",
+      "code": "def first_bracket_body(text):\n    start = None\n    depth = 0\n    for i, value in enumerate(text):\n        if value == '[':\n            if depth == 0:\n                start = i\n            depth += 1\n        elif value == ']' and depth:\n            depth -= 1\n            if depth == 0:\n                return text[start + 1:i]\n        elif value == '|' and depth:\n            depth = 0\n    return ''\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "A bar inside nested brackets can cancel an outer capture.",
+            "why": "Only depth one permits an abandonment.",
+            "hints": [
+              "Compare a bar just inside the outer brackets with one inside a nested pair.",
+              "At which depth should a bar abandon a candidate?",
+              "Reset the candidate only when the bar appears at depth one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_bracket_body(text):\n    import re\n\n    stack = []\n    for token in re.finditer(r'\\[|\\]|\\|', text):\n        if token[0] == '[':\n            stack.append(token.start())\n        elif token[0] == ']' and stack:\n            opening = stack.pop()\n            if not stack:\n                return text[opening + 1:token.start()]\n        elif token[0] == '|' and len(stack) == 1:\n            stack.clear()\n    return ''\n",
+    "def first_bracket_body(text):\n    cursor = 0\n    while True:\n        opening = text.find('[', cursor)\n        if opening < 0:\n            return ''\n        position = opening + 1\n        while position < len(text):\n            token = text[position]\n            if token == ']':\n                return text[opening + 1:position]\n            if token == '|':\n                break\n            if token == '[':\n                depth = 1\n                while depth and position + 1 < len(text):\n                    position += 1\n                    depth += (text[position] == '[') - (text[position] == ']')\n                if depth:\n                    return ''\n            position += 1\n        cursor = position + 1\n"
+  ]
+}

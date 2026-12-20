@@ -1,0 +1,67 @@
+{
+  "id": "javascript/puzzles/pair-opposite-ranks",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Partners at opposite ranks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rankPartners([5,2,5,1])",
+      "expected": "[1, 0, 3, 2]"
+    },
+    {
+      "expression": "rankPartners([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "number[]",
+      "example": "[5,2,5,1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Pairs an entry with itself",
+      "code": "function rankPartners(values) {\n  const order = [...values.keys()].sort((a, b) => values[a] - values[b] || a - b);\n  const answer = Array(values.length).fill(-1);\n  for (let lo = 0, hi = order.length - 1; lo <= hi; lo++, hi--) {\n    answer[order[lo]] = order[hi];\n    answer[order[hi]] = order[lo];\n  }\n  return answer;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The middle rank is reported as its own partner.",
+            "why": "When the two ends meet there is only one entry left.",
+            "hints": [
+              "Try an odd number of entries.",
+              "Can the last unpaired index be its own partner?",
+              "Stop pairing before the two ranks meet."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function rankPartners(values) {\n  const ranks = values.map((value, i) =>\n    values.filter((other, j) => other < value || (other === value && j < i)).length\n  );\n  return ranks.map(rank => {\n    const opposite = ranks.length - 1 - rank;\n    return rank === opposite ? -1 : ranks.indexOf(opposite);\n  });\n}",
+    "function rankPartners(values) {\n  const pool = new Set(values.keys());\n  const answer = Array(values.length).fill(-1);\n  while (pool.size > 1) {\n    let low = pool.values().next().value;\n    let high = low;\n    for (const i of pool) {\n      if (values[i] < values[low]) {\n        low = i;\n      }\n      if (values[i] >= values[high]) {\n        high = i;\n      }\n    }\n    answer[low] = high;\n    answer[high] = low;\n    pool.delete(low);\n    pool.delete(high);\n  }\n  return answer;\n}"
+  ]
+}

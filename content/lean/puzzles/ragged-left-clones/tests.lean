@@ -1,0 +1,6 @@
+#eval Studylus.check "padRawWords [\"abcd\", \"ab\", \"z\"]" (padRawWords ["abcd", "ab", "z"]) (["abcd", "aaab", "zz"])
+#eval Studylus.check "padRawWords [\"abc\", \"\", \"x\"]" (padRawWords ["abc", "", "x"]) (["abc", "", "x"])
+#eval Studylus.check "padRawWords []" (padRawWords []) ([])
+#eval Studylus.check "padRawWords [\"ééé\", \"x\"]" (padRawWords ["ééé", "x"]) (["ééé", "xxx"])
+#eval Studylus.check "padRawWords [\"zz\", \"yy\", \"y\"]" (padRawWords ["zz", "yy", "y"]) (["zz", "yy", "yy"])
+#eval Studylus.check "padRawWords [\"a\", \"abc\"]" (padRawWords ["a", "abc"]) (["a", "abc"])

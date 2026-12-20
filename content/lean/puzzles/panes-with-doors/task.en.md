@@ -1,0 +1,1 @@
+Use `markedPanes board` to count qualifying panes in each row. A pane lies strictly between two consecutive doors `D` in the same row. It qualifies if it contains exactly one mark `*` and no crack `!`. Other cells are neutral. Ignore any marks outside a pane. A closing door may also open the next pane. Rows may have different lengths.

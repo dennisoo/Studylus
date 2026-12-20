@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/headword-switchbacks",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Headword switchbacks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rises('abc', ['x', 'ax', 'abz'])",
+      "expected": "1"
+    },
+    {
+      "expression": "rises('abc', ['a', 'ab', 'abc'])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "base",
+      "type": "str",
+      "example": "'abc'"
+    },
+    {
+      "name": "words",
+      "type": "list[str]",
+      "example": "['x','ax','abz']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts a longer prefix even when the mismatch glyph did not change",
+      "code": "def rises(base, words):\n    answer = 0\n    previous = None\n    for word in words:\n        size = 0\n        while size < min(len(base), len(word)) and base[size] == word[size]:\n            size += 1\n        letter = word[size:size + 1]\n        if previous is not None and size > previous[0]:\n            answer += 1\n        previous = size, letter\n    return answer\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Counts a longer prefix even when the mismatch glyph did not change.",
+            "why": "A rising prefix counts only when the next character differs too.",
+            "hints": [
+              "Look for a rising prefix where the following glyph stays the same.",
+              "What additional condition is needed to count the rise?",
+              "Compare the two next characters, including the missing marker."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rises(base, words):\n    from itertools import takewhile\n\n    markers = []\n    for word in words:\n        common = list(takewhile(lambda pair: pair[0] == pair[1], zip(base, word)))\n        size = len(common)\n        markers.append((size, word[size:size + 1]))\n    return sum(a < b and x != y for (a, x), (b, y) in zip(markers, markers[1:]))\n",
+    "def rises(base, words):\n    from bisect import bisect_right\n\n    found = []\n    for word in words:\n        class Prefix:\n            def __getitem__(self, size):\n                return not word.startswith(base[:size])\n\n            def __len__(self):\n                return len(base) + 1\n\n        index = bisect_right(Prefix(), False) - 1\n        found.append((index, word[index:index + 1]))\n    return sum(\n        found[i][0] > found[i - 1][0] and found[i][1] != found[i - 1][1]\n        for i in range(1, len(found))\n    )\n"
+  ]
+}

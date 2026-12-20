@@ -1,0 +1,21 @@
+{
+  "id": "lean/fp-higher-order/04b-predict-partial-application",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "expectedOutput": "7\n0\n[9, 12]\n[]\n",
+  "i18n": {
+    "en": {
+      "title": "Partial application and order",
+      "explanation": "`add 2` is a function that waits for the second number, so `addTwo 5` is `2 + 5`. `(2 - ·)` is `fun x => 2 - x`, so it computes `2 - 10`, which stops at `0` for `Nat`. In the third line the numbers become `3, 6, 9, 12` first and then `9` and `12` pass the filter. In the fourth line nothing is greater than `6` before the multiplication, so the list is empty."
+    }
+  }
+}

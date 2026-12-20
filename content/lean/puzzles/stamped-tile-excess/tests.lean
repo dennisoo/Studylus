@@ -1,0 +1,8 @@
+#eval Studylus.check "matchingWheels 3025 4025" (matchingWheels 3025 4025) (3)
+#eval Studylus.check "matchingWheels 104 4" (matchingWheels 104 4) (1)
+#eval Studylus.check "matchingWheels 0 0" (matchingWheels 0 0) (1)
+#eval Studylus.check "matchingWheels 0 10" (matchingWheels 0 10) (1)
+#eval Studylus.check "matchingWheels 10 9" (matchingWheels 10 9) (0)
+#eval Studylus.check "matchingWheels 101010 999010" (matchingWheels 101010 999010) (3)
+#eval Studylus.check "matchingWheels 999999 999999" (matchingWheels 999999 999999) (6)
+#eval Studylus.check "matchingWheels 7 80" (matchingWheels 7 80) (0)

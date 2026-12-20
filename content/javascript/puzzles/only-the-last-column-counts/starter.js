@@ -1,0 +1,2 @@
+function lastChanges(board, box) {
+}

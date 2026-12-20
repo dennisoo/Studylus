@@ -1,0 +1,32 @@
+{
+  "id": "lean/fp-getting-started/02-types-and-functions",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Characters/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Function-Application/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Conditionals/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Types, definitions and functions",
+      "term": "Type",
+      "termSummary": "Every expression in Lean has a type, such as `Nat`, `Int`, `String` or `Bool`. The type says what kind of value it is and which operations make sense, and Lean checks it before running anything.",
+      "tryPrompt": "Change `fee 12` to `fee 3` and run. Then change the result type of `fee`, the `Nat` after the last colon, to `String` and read the error Lean gives.",
+      "stepNotes": {},
+      "simplified": "Division and remainder are described for the common cases (non-zero divisors). `Nat`, `Int` and `Float` have more operations than shown here, and the rules for how numbers get their type from the context are only sketched.",
+      "updatedNote": "New notes: a negative argument needs parentheses, and toString turns a number into text."
+    }
+  }
+}

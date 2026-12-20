@@ -1,0 +1,6 @@
+#eval Studylus.check "windowWithoutPair [(0,9),(2,5),(3,6)] [3,5] [(1,8),(2,7)]" (windowWithoutPair [(0,9),(2,5),(3,6)] [3,5] [(1,8),(2,7)]) (some 1)
+#eval Studylus.check "windowWithoutPair [(1,4),(2,4)] [2] [(2,2)]" (windowWithoutPair [(1,4),(2,4)] [2] [(2,2)]) (none)
+#eval Studylus.check "windowWithoutPair [] [] []" (windowWithoutPair [] [] []) (none)
+#eval Studylus.check "windowWithoutPair [(9,2),(2,2)] [] []" (windowWithoutPair [(9,2),(2,2)] [] []) (some 1)
+#eval Studylus.check "windowWithoutPair [(1,3),(2,4)] [2,3] [(0,2)]" (windowWithoutPair [(1,3),(2,4)] [2,3] [(0,2)]) (some 0)
+#eval Studylus.check "windowWithoutPair [(5,7),(2,3)] [3,6] []" (windowWithoutPair [(5,7),(2,3)] [3,6] []) (none)

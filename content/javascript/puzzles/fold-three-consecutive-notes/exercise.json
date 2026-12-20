@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/fold-three-consecutive-notes",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Fold three consecutive notes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "foldNotes(\"ant|sea|ape|be|by\")",
+      "expected": "\"antseaape|be|by\""
+    },
+    {
+      "expression": "foldNotes(\"|a||be||bi\")",
+      "expected": "\"|a||bebi\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"ant|sea|ape|be|by\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats empty fields as having a matching first letter",
+      "code": "function foldNotes(line) {\n  const fields = line.split(\"|\");\n  const result = [];\n  for (let index = 0; index < fields.length; index += 3) {\n    const group = fields.slice(index,index + 3);\n    if (group.length === 3 && group[0][0] === group[2][0]) result.push(group.join(\"\"));\n    else result.push(...group);\n  }\n  return result.join(\"|\");\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A group with empty outer fields can lose its bars.",
+            "why": "Two absent letters compare as if they were the same actual letter.",
+            "hints": [
+              "Try three empty fields separated by bars.",
+              "Does an empty outer field have a first letter to compare?",
+              "Require an actual first letter before testing the match."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function foldNotes(line) {\n  return line.replace(/(^|\\|)([a-z]*)\\|([a-z]*)\\|([a-z]*)(?=\\||$)/g,\n    (full,separator,first,middle,last) => first.length && first[0] === last[0]\n      ? separator + first + middle + last : full,\n  );\n}\n",
+    "function foldNotes(line) {\n  const breaks = [-1];\n  for (const [index,character] of [...line].entries()) if (character === \"|\") breaks.push(index);\n  breaks.push(line.length);\n  const remove = new Set();\n  for (let index = 3; index < breaks.length; index += 3) {\n    const first = line[breaks[index - 3] + 1];\n    const last = line[breaks[index - 1] + 1];\n    if (first && first !== \"|\" && first === last) {\n      remove.add(breaks[index - 2]);\n      remove.add(breaks[index - 1]);\n    }\n  }\n  return [...line].filter((character,index) => character && !remove.has(index)).join(\"\");\n}\n"
+  ]
+}

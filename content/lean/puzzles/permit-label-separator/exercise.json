@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/permit-label-separator",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Permit label separator"
+    }
+  },
+  "examples": [
+    {
+      "expression": "permitParts \"1.a2.b\"",
+      "expected": "some (\"1.a2\", \"b\")"
+    },
+    {
+      "expression": "permitParts \"1.2.a.4\"",
+      "expected": "some (\"1.2\", \"a.4\")"
+    },
+    {
+      "expression": "permitParts \"a.2\"",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Picks the first valid split rather than the last",
+      "code": "def permitParts (label : String) : Option (String × String) :=\n  let chars := label.toList\n  let rec scan (rest : List Char) (index : Nat) (latest : Option Nat) : Option Nat :=\n    match rest with\n    | a :: middle :: b :: tail =>\n      let next := if a.isDigit && middle == '.' && b.isAlpha then latest.or (some (index + 1)) else latest\n      scan (middle :: b :: tail) (index + 1) next\n    | _ => latest\n  (scan chars 0 none).map fun index =>\n    (String.ofList (chars.take index), String.ofList (chars.drop (index + 1)))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Picks the first valid split rather than the last.",
+            "why": "The scan retains an existing match instead of updating it with the later matching dot.",
+            "hints": [
+              "Try a label with two valid split points.",
+              "Should the earlier or the later point be kept?",
+              "Whenever another dot qualifies, replace the saved index."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def permitParts (label : String) : Option (String × String) :=\n  let chars := label.toList\n  let rec seek (rest ahead : List Char) : Option (String × String) :=\n    match rest with\n    | right :: '.' :: left :: tail =>\n      if right.isAlpha && left.isDigit then\n        some (String.ofList (left :: tail).reverse, String.ofList (right :: ahead))\n      else seek ('.' :: left :: tail) (right :: ahead)\n    | c :: tail => seek tail (c :: ahead)\n    | [] => none\n  seek chars.reverse []\n",
+    "def permitParts (label : String) : Option (String × String) :=\n  let chars := label.toList\n  let candidates := (chars.zipIdx).filterMap fun (c, i) =>\n    if c == '.' && i > 0 && (chars[i - 1]?).any Char.isDigit &&\n        (chars[i + 1]?).any Char.isAlpha then some i else none\n  candidates.getLast?.map fun i =>\n    (String.ofList (chars.take i), String.ofList (chars.drop (i + 1)))\n"
+  ]
+}

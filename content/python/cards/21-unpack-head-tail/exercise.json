@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/21-unpack-head-tail",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Starred head and tail unpacking"
+    }
+  },
+  "examples": [
+    {
+      "expression": "split_head_tail([10, 20, 30])",
+      "expected": "(10, [20, 30])"
+    },
+    {
+      "expression": "split_head_tail([9])",
+      "expected": "(9, [])"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[10, 20, 30]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning tuple as second element instead of list",
+      "code": "def split_head_tail(items):\n    return (items[0], tuple(items[1:]))",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This converts `rest` into a tuple `(20, 30)` instead of a list `[20, 30]`.",
+            "why": "Starred unpacking `head, *tail = items` always binds `tail` to a `list`.",
+            "hints": [
+              "Compare `(10, (20, 30))` with `(10, [20, 30])`.",
+              "Keep `rest` as a list rather than wrapping it in `tuple(...)`.",
+              "Use `head, *tail = items` and `return (head, tail)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def split_head_tail(items):\n    return (items[0], list(items[1:]))",
+    "def split_head_tail(items):\n    first, *rest = items\n    return first, rest"
+  ]
+}

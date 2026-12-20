@@ -1,0 +1,8 @@
+#eval Studylus.check "orderTags 2 1 2" (orderTags 2 1 2) (9)
+#eval Studylus.check "orderTags 0 2 0" (orderTags 0 2 0) (1)
+#eval Studylus.check "orderTags 1 0 4" (orderTags 1 0 4) (3)
+#eval Studylus.check "orderTags 1 2 6" (orderTags 1 2 6) (9)
+#eval Studylus.check "orderTags 3 3 4" (orderTags 3 3 4) (29)
+#eval Studylus.check "orderTags 0 0 100" (orderTags 0 0 100) (1)
+#eval Studylus.check "orderTags 4 5 1" (orderTags 4 5 1) (4)
+#eval Studylus.check "orderTags 1000000 2000000 1000000000" (orderTags 1000000 2000000 1000000000) (1000003500003500001)

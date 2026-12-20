@@ -1,0 +1,99 @@
+{
+  "id": "intermediate/hashmaps-javascript/07-exam-items-on-shelf",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/set",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/values"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Items on a shelf"
+    }
+  },
+  "examples": [
+    {
+      "expression": "itemsOnShelf([[\"pen\", \"A\"], [\"ink\", \"A\"], [\"pen\", \"B\"]], \"A\")",
+      "expected": "1"
+    },
+    {
+      "expression": "itemsOnShelf([[\"pen\", \"A\"], [\"ink\", \"A\"], [\"pen\", \"B\"]], \"B\")",
+      "expected": "1"
+    },
+    {
+      "expression": "itemsOnShelf([], \"A\")",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "moves",
+      "type": "[string, string][]",
+      "example": "[[\"pen\", \"A\"], [\"ink\", \"A\"], [\"pen\", \"B\"]]"
+    },
+    {
+      "name": "shelf",
+      "type": "string",
+      "example": "\"A\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts every move to the shelf",
+      "code": "function itemsOnShelf(moves, shelf) {\n  let count = 0;\n  for (const [item, where] of moves) {\n    if (where === shelf) {\n      count += 1;\n    }\n  }\n  return count;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This counts every move to the shelf, even for items that were moved away later.",
+            "why": "Only the last move of an item counts, and the same item can be moved to the shelf more than once.",
+            "hints": [
+              "Try `[[\"pen\", \"A\"], [\"pen\", \"B\"]]` with shelf `\"A\"`. Is the pen on shelf A at the end?",
+              "You need to remember where each item is now. Which structure maps an item to a shelf?",
+              "Store `lastShelf.set(item, where)` for every move, then count the values equal to `shelf`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Never takes an item off the shelf",
+      "code": "function itemsOnShelf(moves, shelf) {\n  const onShelf = new Set();\n  for (const [item, where] of moves) {\n    if (where === shelf) {\n      onShelf.add(item);\n    }\n  }\n  return onShelf.size;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "An item is added when it moves to the shelf, but it is never removed when it moves to another shelf.",
+            "why": "An item that was moved away is no longer on the shelf.",
+            "hints": [
+              "Try `[[\"pen\", \"A\"], [\"pen\", \"B\"]]` with shelf `\"A\"`. What does your set hold?",
+              "What should happen to an item whose move goes to a different shelf?",
+              "Add the item when it moves to `shelf`, otherwise call `onShelf.delete(item)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function itemsOnShelf(moves, shelf) {\n  const onShelf = new Set();\n  for (const [item, where] of moves) {\n    if (where === shelf) {\n      onShelf.add(item);\n    } else {\n      onShelf.delete(item);\n    }\n  }\n  return onShelf.size;\n}",
+    "function itemsOnShelf(moves, shelf) {\n  const lastShelf = new Map(moves);\n  return [...lastShelf.values()].filter((where) => where === shelf).length;\n}"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/the-last-valid-raw-slot",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "The last valid raw slot"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lastValidRawSlot [4, 0, 4] 4 4",
+      "expected": "some 2"
+    },
+    {
+      "expression": "lastValidRawSlot [7, 5, 0, 2] 5 7",
+      "expected": "some 1"
+    },
+    {
+      "expression": "lastValidRawSlot [5, 2] 5 5",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Skips a reading with no successor",
+      "code": "def lastValidRawSlot (readings : List Int) (lower upper : Int) : Option Nat :=\n  let rec scan (remaining : List Int) (index : Nat) (latest : Option Nat) : Option Nat :=\n    match remaining with\n    | [] => latest\n    | value :: rest =>\n      let nextLatest :=\n        if lower ≤ value && value ≤ upper && rest.headD 1 == 0 then some index\n        else latest\n      scan rest (index + 1) nextLatest\n  scan readings 0 none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The final reading cannot qualify.",
+            "why": "The default for a missing successor acts like a nonzero reading.",
+            "hints": [
+              "Try a one-item list with its value inside the band.",
+              "What does the fallback value represent when the tail is empty?",
+              "Make the missing-successor case pass the same test as an actual zero successor."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def lastValidRawSlot (readings : List Int) (lower upper : Int) : Option Nat :=\n  let rec scan (remaining : List Int) (size : Nat) (nextValue : Int) : Option Nat :=\n    match remaining with\n    | [] => none\n    | value :: rest =>\n      if lower ≤ value && value ≤ upper && nextValue == 0 then some (size - 1)\n      else scan rest (size - 1) value\n  scan readings.reverse readings.length 0\n",
+    "def lastValidRawSlot (readings : List Int) (lower upper : Int) : Option Nat := Id.run do\n  let values := readings.toArray\n  let mut candidates := #[]\n  for nextIndex in [1:values.size + 1] do\n    if values[nextIndex]?.getD 0 == 0 then\n      candidates := candidates.push (nextIndex - 1)\n  let mut index := candidates.size\n  while index > 0 do\n    index := index - 1\n    let candidate := candidates[index]!\n    let value := values[candidate]!\n    if lower ≤ value && value ≤ upper then return some candidate\n  return none\n"
+  ]
+}

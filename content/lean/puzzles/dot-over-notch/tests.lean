@@ -1,0 +1,5 @@
+#eval Studylus.check "notchDots [['.', 'x'], ['v', 'v', 'v']]" (notchDots [['.', 'x'], ['v', 'v', 'v']]) ([(1, 0, true), (1, 2, false)])
+#eval Studylus.check "notchDots [['v'],[],['v']]" (notchDots [['v'],[],['v']]) ([(0, 0, false), (2, 0, false)])
+#eval Studylus.check "notchDots []" (notchDots []) ([])
+#eval Studylus.check "notchDots [['x'], ['v'],['v']]" (notchDots [['x'], ['v'],['v']]) ([])
+#eval Studylus.check "notchDots [['v','v'],['.','.'],['v','x']]" (notchDots [['v','v'],['.','.'],['v','x']]) ([(0,0,false),(0,1,false),(2,0,true)])

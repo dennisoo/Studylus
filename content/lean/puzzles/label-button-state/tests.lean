@@ -1,0 +1,6 @@
+#eval Studylus.check "buttonLabel \"A\" [some \"B\", some \"\"]" (buttonLabel "A" [some "B", some ""]) ("B")
+#eval Studylus.check "buttonLabel \"\" []" (buttonLabel "" []) ("")
+#eval Studylus.check "buttonLabel \"A\" []" (buttonLabel "A" []) ("A")
+#eval Studylus.check "buttonLabel \"x\" [some \"a\", none]" (buttonLabel "x" [some "a", none]) ("x")
+#eval Studylus.check "buttonLabel \"x\" [none, some \" \", some \" \"]" (buttonLabel "x" [none, some " ", some " "]) (" ")
+#eval Studylus.check "buttonLabel \"\" [some \"a\", none, some \"z\"]" (buttonLabel "" [some "a", none, some "z"]) ("z")

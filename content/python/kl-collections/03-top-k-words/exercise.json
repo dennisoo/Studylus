@@ -1,0 +1,69 @@
+{
+  "id": "python/kl-collections/03-top-k-words",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/collections.html#collections.Counter"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections & itertools",
+      "title": "Top k frequent words"
+    }
+  },
+  "examples": [
+    {
+      "expression": "top_k_words(['py', 'go', 'py', 'rs', 'go'], 2)",
+      "expected": "['go', 'py']"
+    },
+    {
+      "expression": "top_k_words(['a', 'b'], 0)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "list[str]",
+      "example": "[\"py\", \"go\", \"py\", \"rs\", \"go\"]"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Relying on Counter.most_common without alphabetical tie-breaking",
+      "code": "from collections import Counter\n\ndef top_k_words(words, k):\n    return [word for word, _ in Counter(words).most_common(k)]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`most_common(k)` orders tied counts by first appearance instead of alphabetically.",
+            "why": "When two words occur the same number of times, the task requires alphabetical order, and `k <= 0` should return `[]`.",
+            "hints": [
+              "Check what happens when `'py'` and `'go'` both appear twice.",
+              "How can you sort `(word, count)` pairs by descending count first and word ascending second?",
+              "Use `sorted(Counter(words).items(), key=lambda pair: (-pair[1], pair[0]))[:max(0, k)]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["Counter", "collections.Counter"],
+  "alternatives": [
+    "def top_k_words(words, k):\n    if k <= 0:\n        return []\n    counts = {}\n    for word in words:\n        counts[word] = counts.get(word, 0) + 1\n    ranked = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))\n    return [word for word, _ in ranked[:k]]",
+    "from collections import defaultdict\n\ndef top_k_words(words, k):\n    if k <= 0:\n        return []\n    counts = defaultdict(int)\n    for word in words:\n        counts[word] += 1\n    return [word for word, _ in sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:k]]"
+  ]
+}

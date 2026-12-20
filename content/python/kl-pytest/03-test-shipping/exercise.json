@@ -1,0 +1,98 @@
+{
+  "id": "python/kl-pytest/03-test-shipping",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pytest"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pytest.org/en/stable/how-to/assert.html",
+    "https://docs.pytest.org/en/stable/getting-started.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "pytest: write tests that find bugs",
+      "title": "Test the shipping cost"
+    }
+  },
+  "examples": [
+    {
+      "expression": "test_shipping_cost()",
+      "expected": "None"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The test is still empty",
+      "code": "def shipping_cost(total):\n    return 0 if total >= 50 else 5\n\n\ndef test_shipping_cost():\n    pass\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This test checks nothing, so it passes no matter what `shipping_cost` does.",
+            "why": "pytest counts a test as passed if it ends without an error. Without an `assert`, nothing can go wrong.",
+            "hints": [
+              "Which answer do you expect for a total of `20`?",
+              "Compare the answer of `shipping_cost` with the expected value, using `assert`.",
+              "Start with `assert shipping_cost(49) == 5`, then check the other side of the boundary."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only values far away from the boundary",
+      "code": "def shipping_cost(total):\n    return 0 if total >= 50 else 5\n\n\ndef test_shipping_cost():\n    assert shipping_cost(20) == 5\n    assert shipping_cost(80) == 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The test tries one small and one large total, but not the place where the answer changes.",
+            "why": "If someone writes `>` instead of `>=`, only the total `50` gives a wrong answer. Your test never tries it.",
+            "hints": [
+              "From which total on is shipping free?",
+              "Try the first total that is free and the last one that is not.",
+              "Check `shipping_cost(49) == 5` and `shipping_cost(50) == 0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Comparing without assert",
+      "code": "def shipping_cost(total):\n    return 0 if total >= 50 else 5\n\n\ndef test_shipping_cost():\n    shipping_cost(49) == 5\n    shipping_cost(50) == 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This line compares two values and throws the answer away.",
+            "why": "A test only fails if something raises an error. `assert` does that when the comparison is false.",
+            "hints": [
+              "What happens here if the comparison is false?",
+              "Which keyword turns a comparison into a check?",
+              "Write `assert shipping_cost(49) == 5`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import pytest\n\n\ndef shipping_cost(total):\n    return 0 if total >= 50 else 5\n\n\n@pytest.mark.parametrize(\"total, expected\", [(0, 5), (49, 5), (50, 0), (51, 0)])\ndef test_many(total, expected):\n    assert shipping_cost(total) == expected\n\n\ndef test_shipping_cost():\n    assert shipping_cost(49) == 5\n",
+    "def shipping_cost(total):\n    return 0 if total >= 50 else 5\n\n\ndef test_shipping_cost():\n    for total in range(100):\n        expected = 5 if total < 50 else 0\n        assert shipping_cost(total) == expected\n"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "python/kl-generators-decorators/06-exam-chunks",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/reference/expressions.html#yield-expressions",
+    "https://docs.python.org/3/library/itertools.html#itertools.batched"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Generators & decorators",
+      "title": "Split a stream into chunks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "list(chunks([1, 2, 3, 4, 5], 2))",
+      "expected": "[[1, 2], [3, 4], [5]]"
+    },
+    {
+      "expression": "list(chunks(iter('abcd'), 2))",
+      "expected": "[['a', 'b'], ['c', 'd']]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "Iterable[Any]",
+      "example": "[1, 2, 3, 4, 5]"
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The last, shorter chunk is missing",
+      "code": "def chunks(items, size):\n    chunk = []\n    for item in items:\n        chunk.append(item)\n        if len(chunk) == size:\n            yield chunk\n            chunk = []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A chunk is handed over only if it is full.",
+            "why": "When the items run out, a shorter chunk may be left. Nobody yields it.",
+            "hints": [
+              "Where is the `5` in the result for `[1, 2, 3, 4, 5]`?",
+              "Look at `chunk` again after the loop.",
+              "After the loop, write `if chunk:` and then `yield chunk`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The same list is used again",
+      "code": "def chunks(items, size):\n    chunk = []\n    for item in items:\n        chunk.append(item)\n        if len(chunk) == size:\n            yield chunk\n            chunk.clear()\n    if chunk:\n        yield chunk\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`clear()` empties the list that you have just handed over.",
+            "why": "The caller has the same list, not a copy. So all the chunks they collected change afterwards.",
+            "hints": [
+              "How many different lists does your function create?",
+              "The caller may still use the old list.",
+              "Start a new list: `chunk = []`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from itertools import islice\n\n\ndef chunks(items, size):\n    iterator = iter(items)\n    while chunk := list(islice(iterator, size)):\n        yield chunk\n",
+    "from itertools import batched\n\n\ndef chunks(items, size):\n    for batch in batched(items, size):\n        yield list(batch)\n"
+  ]
+}

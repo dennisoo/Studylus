@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/punctuation-vote",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Punctuation vote"
+    }
+  },
+  "examples": [
+    {
+      "expression": "voteField [\".Ab?\", \"!Ax\"] 'A'",
+      "expected": "some 1"
+    },
+    {
+      "expression": "voteField [\"??\", \"?bA!\"] 'A'",
+      "expected": "some 1"
+    },
+    {
+      "expression": "voteField [\"ab\"] 'b'",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the opposite endpoint for each parity",
+      "code": "def voteField (fields : List String) (wanted : Char) : Option Nat :=\n  (fields.zipIdx).findSome? fun (field, i) =>\n    let letters := field.toList.filter Char.isAlpha\n    let vote := if field.toList.count '?' % 2 == 0 then letters.getLast? else letters.head?\n    if vote == some wanted then some i else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Uses the opposite endpoint for each parity.",
+            "why": "The branch checks parity correctly but selects the wrong endpoint in both cases.",
+            "hints": [
+              "Try an asymmetric field with no question marks.",
+              "Which endpoint is used when the count is even?",
+              "Even selects the first ASCII letter and odd selects the last."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def voteField (fields : List String) (wanted : Char) : Option Nat := Id.run do\n  for (field, i) in fields.zipIdx do\n    let (first, last, odd) := field.toList.foldl (fun (first, last, odd) c =>\n      if c == '?' then (first, last, !odd)\n      else if c.isAlpha then (if first.isNone then some c else first, some c, odd)\n      else (first, last, odd)) ((none, none, false) : Option Char × Option Char × Bool)\n    if (if odd then last else first) == some wanted then return some i\n  return none\n",
+    "def voteField (fields : List String) (wanted : Char) : Option Nat :=\n  let indexed := fields.zipIdx\n  let evenVoters := indexed.filterMap fun (field, i) =>\n    let chars := field.toList\n    if chars.count '?' % 2 == 0 && chars.find? Char.isAlpha == some wanted then some i\n    else none\n  let oddVoters := indexed.filterMap fun (field, i) =>\n    let chars := field.toList\n    if chars.count '?' % 2 == 1 && chars.reverse.find? Char.isAlpha == some wanted then some i\n    else none\n  (evenVoters ++ oddVoters).min?\n"
+  ]
+}

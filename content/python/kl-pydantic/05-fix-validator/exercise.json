@@ -1,0 +1,89 @@
+{
+  "id": "python/kl-pydantic/05-fix-validator",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pydantic"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pydantic.dev/latest/concepts/validators/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Pydantic: check data at the door",
+      "title": "Fix the lost product code"
+    }
+  },
+  "examples": [
+    {
+      "expression": "normalize_code(' ab-12 ')",
+      "expected": "'AB-12'"
+    },
+    {
+      "expression": "normalize_code('X1')",
+      "expected": "'X1'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\" ab-12 \""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The validator returns nothing",
+      "code": "from pydantic import BaseModel, field_validator\n\n\nclass Product(BaseModel):\n    code: str\n\n    @field_validator(\"code\")\n    @classmethod\n    def clean_code(cls, value):\n        value.strip().upper()\n\n\ndef normalize_code(text):\n    return Product(code=text).code\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The cleaned text is created here and then thrown away.",
+            "why": "Pydantic stores whatever the validator returns. A function without `return` returns `None`, so `code` becomes `None`.",
+            "hints": [
+              "What does `clean_code` return?",
+              "Strings never change. `strip()` and `upper()` create a new text.",
+              "Write `return value.strip().upper()`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The unchanged value is returned",
+      "code": "from pydantic import BaseModel, field_validator\n\n\nclass Product(BaseModel):\n    code: str\n\n    @field_validator(\"code\")\n    @classmethod\n    def clean_code(cls, value):\n        value.strip().upper()\n        return value\n\n\ndef normalize_code(text):\n    return Product(code=text).code\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This returns the original text, not the cleaned one.",
+            "why": "`value.strip().upper()` creates a new text. `value` itself stays as it was.",
+            "hints": [
+              "Did the line above change `value`?",
+              "Return the new text instead.",
+              "Write `return value.strip().upper()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from pydantic import BaseModel, field_validator\n\n\nclass Product(BaseModel):\n    code: str\n\n    @field_validator(\"code\")\n    @classmethod\n    def clean_code(cls, value):\n        cleaned = value.strip()\n        return cleaned.upper()\n\n\ndef normalize_code(text):\n    return Product(code=text).code\n",
+    "from typing import Annotated\n\nfrom pydantic import BaseModel, StringConstraints\n\n\nclass Product(BaseModel):\n    code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]\n\n\ndef normalize_code(text):\n    return Product(code=text).code\n"
+  ]
+}

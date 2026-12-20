@@ -1,0 +1,30 @@
+{
+  "id": "python/kl-dataclasses-errors/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/dataclasses.html",
+    "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Structured records with @dataclass and narrow except",
+      "term": "Dataclasses and EAFP",
+      "termSummary": "`@dataclass` generates `__init__`, `__repr__`, and `__eq__` from type-annotated fields; `field(default_factory=list)` gives each instance its own mutable default. Catching only specific exceptions such as `ValueError` lets real bugs surface instead of hiding them.",
+      "tryPrompt": "Add another valid number string like `\"25\"` to the list and watch `Bucket` update its own `items` list.",
+      "stepNotes": {
+        "1": "Import `dataclass` and `field` from `dataclasses`.",
+        "4": "`@dataclass` turns the annotated fields into a constructor and value equality.",
+        "7": "`field(default_factory=list)` ensures every `Bucket` gets a fresh list.",
+        "10": "Define `add_positive` with parameter and return type hints.",
+        "12": "Try converting the raw text to an integer.",
+        "13": "Only `ValueError` is caught here so invalid numbers skip safely without hiding other bugs.",
+        "16": "Append positive numbers to `bucket.items`.",
+        "19": "Create a `Bucket` instance and process all four raw entries."
+      }
+    }
+  }
+}

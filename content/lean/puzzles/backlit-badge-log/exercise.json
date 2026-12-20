@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/backlit-badge-log",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Backlit badge log"
+    }
+  },
+  "examples": [
+    {
+      "expression": "badgeBands 5 [(2,5),(1,6),(2,5),(2,4),(1,7)]",
+      "expected": "[(2, 1), (1, 2), (2, 0)]"
+    },
+    {
+      "expression": "badgeBands 0 [(8,0),(8,1),(8,0)]",
+      "expected": "[(8, 1), (8, 2), (8, 1)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the last reading across all badges",
+      "code": "def badgeBands (cap : Nat) (readings : List (Nat × Nat)) : List (Nat × Nat) := \n  let (_,out) := readings.foldl (fun (last,out) (id,value) =>\n    let band := if value < cap then 0 else if value == cap then 1 else 2\n    if band == last then (last,out) else (band,(id,band)::out)) (0,[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Try two different badges entering the same nonzero band.",
+            "why": "The second badge never inherited the first badge's reading.",
+            "hints": [
+              "Try two different badges entering the same nonzero band.",
+              "The second badge never inherited the first badge's reading.",
+              "Look up the previous band by badge identifier."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def badgeBands (cap : Nat) (readings : List (Nat × Nat)) : List (Nat × Nat) := \n  let band := fun value => if value < cap then 0 else if value == cap then 1 else 2\n  let badges := (readings.map Prod.fst).eraseDups\n  let changes := badges.flatMap fun id =>\n    let samples := readings.zipIdx.filterMap (fun ((key,value),i) =>\n      if key == id then some (band value,i) else none)\n    (samples.zip (0 :: samples.map Prod.fst)).filterMap\n      (fun ((value,i),previous) => if value == previous then none else some (i,id,value))\n  (changes.mergeSort (fun (i,_,_) (j,_,_) => i <= j)).map (fun (_,id,b) => (id,b))\n",
+    "def badgeBands (cap : Nat) (readings : List (Nat × Nat)) : List (Nat × Nat) := \n  let band := fun value => if value < cap then 0 else if value == cap then 1 else 2\n  readings.zipIdx.filterMap fun ((id,value),i) =>\n    let history := (readings.take i).reverse\n    let previous := (history.find? (fun p => p.1 == id)).map (fun p => band p.2) |>.getD 0\n    if previous == band value then none else some (id,band value)\n"
+  ]
+}

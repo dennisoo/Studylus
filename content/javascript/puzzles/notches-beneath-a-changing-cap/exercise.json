@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/notches-beneath-a-changing-cap",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Notches beneath a changing cap"
+    }
+  },
+  "examples": [
+    {
+      "expression": "capNotches(10, 4, 3)",
+      "expected": "16"
+    },
+    {
+      "expression": "capNotches(3, 5, 2)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "10"
+    },
+    {
+      "name": "block",
+      "type": "number",
+      "example": "4"
+    },
+    {
+      "name": "initial",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Restarts the notch position at every block",
+      "code": "function capNotches(limit, block, initial) {\n  function before(end,cap) {\n    const cycles = Math.floor(end / cap);\n    const rest = end % cap;\n    return cycles * cap * (cap - 1) / 2 + rest * (rest - 1) / 2;\n  }\n  let total = 0;\n  let cap = initial;\n  for (let start = 0; start < limit; start += block) {\n    const end = Math.min(start + block,limit);\n    total += before(end - start,cap);\n    cap += 1;\n  }\n  return total;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Some blocks use remainders for the wrong tick numbers.",
+            "why": "The block sum is measured from zero instead of the current start tick.",
+            "hints": [
+              "Compare the first tick of a later block with a fresh tick zero.",
+              "Which input must keep increasing when capacity changes?",
+              "Count the remainder sum through the block end, then remove the portion before its start."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function capNotches(limit, block, initial) {\n  let total = 0;\n  const { floor,min } = Math;\n  for (let start = 0; start < limit; start += block) {\n    const cap = initial + floor(start / block);\n    const size = min(block,limit - start);\n    const remainder = start % cap;\n    const first = min(size,cap - remainder);\n    const left = size - first;\n    const cycles = floor(left / cap);\n    const tail = left % cap;\n    total += first * (2 * remainder + first - 1) / 2\n      + cycles * cap * (cap - 1) / 2 + tail * (tail - 1) / 2;\n  }\n  return total;\n}\n",
+    "function capNotches(limit, block, initial) {\n  const { floor,min } = Math;\n  let remaining = limit;\n  let from = 0;\n  let sum = 0;\n  for (let cap = initial; remaining > 0; cap += 1) {\n    const count = min(block,remaining);\n    const upper = from + count;\n    const lowQuotient = floor(from / cap);\n    const highQuotient = floor((upper - 1) / cap);\n    const jumps = highQuotient - lowQuotient;\n    const sumOfQuotients = count * lowQuotient + jumps * upper -\n      cap * jumps * (lowQuotient + 1 + highQuotient) / 2;\n    sum += count * (from + upper - 1) / 2 - cap * sumOfQuotients;\n    remaining -= count;\n    from = upper;\n  }\n  return sum;\n}\n"
+  ]
+}

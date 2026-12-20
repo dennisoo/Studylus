@@ -1,0 +1,86 @@
+{
+  "id": "python/puzzles/shifted-divider-yields",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/math.html#math.lcm",
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Alternating shared marks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "alternating_multiple_sum(2, 3, 7, 24)",
+      "expected": "18"
+    },
+    {
+      "expression": "alternating_multiple_sum(2, 3, 1, 12)",
+      "expected": "-6"
+    },
+    {
+      "expression": "alternating_multiple_sum(2, 3, 7, 11)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "step_a",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "step_b",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "example": "7"
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "example": "24"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Anchors signs to zero",
+      "code": "def alternating_multiple_sum(step_a, step_b, low, high):\n    from math import lcm\n\n    period = lcm(step_a, step_b)\n    before, end = (low - 1) // period, high // period\n\n    def prefix(count):\n        return (count + 1) // 2 if count % 2 else -(count // 2)\n\n    return (prefix(end) - prefix(before)) * period\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The first included mark can be subtracted instead of added.",
+            "why": "The prefix sign phase has not been adjusted to the query start.",
+            "hints": [
+              "Try a range containing just the second shared mark.",
+              "The first term within the range always has a positive sign.",
+              "Reverse the signed prefix difference if there were an odd number of shared marks before the range."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def alternating_multiple_sum(step_a, step_b, low, high):\n    from math import gcd\n\n    stride = step_a // gcd(step_a, step_b) * step_b\n    begin = (low + stride - 1) // stride\n    length = max(0, high // stride - begin + 1)\n    positives, negatives = (length + 1) // 2, length // 2\n    plus = positives * (begin + positives - 1)\n    minus = negatives * (begin + negatives)\n    return (plus - minus) * stride\n",
+    "def alternating_multiple_sum(step_a, step_b, low, high):\n    from math import lcm\n\n    period = lcm(step_a, step_b)\n    before, end = (low - 1) // period, high // period\n\n    def prefix(count):\n        return (count + 1) // 2 if count % 2 else -(count // 2)\n\n    signed = prefix(end) - prefix(before)\n    return period * (-signed if before % 2 else signed)\n"
+  ]
+}

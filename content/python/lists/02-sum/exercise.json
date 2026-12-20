@@ -1,0 +1,54 @@
+{
+  "id": "python/lists/02-sum",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "paths": ["complete-beginner", "learn-syntax"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+    "https://docs.python.org/3/tutorial/datastructures.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Sum of a list"
+    }
+  },
+  "examples": [
+    { "expression": "sum_list([3, 7, -2])", "expected": "8" },
+    { "expression": "sum_list([])", "expected": "0" }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, 7, -2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Starting at numbers[0] crashes on an empty list",
+      "code": "def sum_list(numbers):\n    total = numbers[0]\n    for number in numbers[1:]:\n        total += number\n    return total\n",
+      "rule": "item-of-empty-list"
+    },
+    {
+      "label": "Printing instead of returning yields None",
+      "code": "def sum_list(numbers):\n    total = 0\n    for number in numbers:\n        total += number\n    print(total)\n",
+      "rule": "print-instead-of-return"
+    },
+    {
+      "label": "Returning inside the loop stops after the first number",
+      "rule": "early-return",
+      "code": "def sum_list(numbers):\n    total = 0\n    for number in numbers:\n        total += number\n        return total\n    return total\n"
+    }
+  ],
+  "idioms": ["sum"],
+  "alternatives": [
+    "def sum_list(numbers):\n    return sum(numbers)\n",
+    "def sum_list(numbers):\n    total = 0\n    index = 0\n    while index < len(numbers):\n        total += numbers[index]\n        index += 1\n    return total\n",
+    "def sum_list(numbers):\n    if not numbers:\n        return 0\n    return numbers[0] + sum_list(numbers[1:])\n"
+  ]
+}

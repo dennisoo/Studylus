@@ -1,0 +1,2 @@
+function bellStations(stations, events) {
+}

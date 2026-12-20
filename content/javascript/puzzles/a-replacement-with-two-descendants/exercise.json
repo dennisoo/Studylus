@@ -1,0 +1,80 @@
+{
+  "id": "javascript/puzzles/a-replacement-with-two-descendants",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/some"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A replacement with two descendants"
+    }
+  },
+  "examples": [
+    {
+      "expression": "chooseDAGLink([[2], [2], [], []], [0, 1, 2], 3)",
+      "expected": "[]"
+    },
+    {
+      "expression": "chooseDAGLink([[2], [2], [3], []], [0, 1, 2], 3)",
+      "expected": "[]"
+    },
+    {
+      "expression": "chooseDAGLink([[2], [2], [], [4], []], [0, 1, 3], 4)",
+      "expected": "[0, 2, 3]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "roads",
+      "type": "number[][]",
+      "example": "[[2], [2], [], []]"
+    },
+    {
+      "name": "origins",
+      "type": "number[]",
+      "example": "[0, 1, 2]"
+    },
+    {
+      "name": "goal",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts too many reachable origins",
+      "code": "function chooseDAGLink(roads, origins, goal) {\n  for (const [station,links] of roads.entries()) {\n    for (const old of links.slice().sort((a,b) => a - b)) {\n      for (let dest = station + 1; dest < roads.length; dest += 1) {\n        if (links.includes(dest)) continue;\n        const reach = Array(roads.length).fill(false);\n        for (let index = roads.length - 1; index >= 0; index -= 1) {\n          reach[index] = index === goal || roads[index].some((to) => reach[index === station && to === old ? dest : to]);\n        }\n        if ([...new Set(origins)].filter((origin) => reach[origin]).length >= 2) return [station,old,dest];\n      }\n    }\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A replacement can leave three or more origins connected.",
+            "why": "The condition accepts at least two rather than exactly two.",
+            "hints": [
+              "Test a replacement where everyone still reaches the goal.",
+              "How many origins must reach the goal, exactly?",
+              "Compare the reach count with two using an exact test."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function chooseDAGLink(roads, origins, goal) {\n  for (let station = 0; station < roads.length; station += 1) {\n    const reachGoal = Array(roads.length).fill(false);\n    const reachStation = Array(roads.length).fill(false);\n    for (let index = roads.length - 1; index >= 0; index -= 1) {\n      reachGoal[index] = index === goal || (index !== station && roads[index].some((to) => reachGoal[to]));\n      reachStation[index] = index === station || roads[index].some((to) => reachStation[to]);\n    }\n    let baseline = 0;\n    let viaChange = 0;\n    for (const origin of new Set(origins)) {\n      if (reachGoal[origin]) baseline += 1;\n      else if (reachStation[origin]) viaChange += 1;\n    }\n    for (const old of roads[station].slice().sort((a,b) => a - b)) {\n      const fixed = roads[station].some((to) => to !== old && reachGoal[to]);\n      for (let dest = station + 1; dest < roads.length; dest += 1) {\n        if (roads[station].includes(dest)) continue;\n        if (baseline + ((fixed || reachGoal[dest]) ? viaChange : 0) === 2) return [station,old,dest];\n      }\n    }\n  }\n  return [];\n}\n",
+    "function chooseDAGLink(roads, origins, goal) {\n  const copy = roads.map((links) => links.slice().sort((a,b) => a - b));\n  for (const [station,links] of copy.entries()) {\n    for (const [index,old] of links.entries()) {\n      for (let dest = station + 1; dest < roads.length; dest += 1) {\n        if (roads[station].includes(dest)) continue;\n        links[index] = dest;\n        let successes = 0;\n        for (const origin of new Set(origins)) {\n          const queue = [origin];\n          const seen = new Set(queue);\n          for (let cursor = 0; cursor < queue.length; cursor += 1) {\n            const here = queue[cursor];\n            if (here === goal) {\n              successes += 1;\n              break;\n            }\n            for (const there of copy[here]) {\n              if (!seen.has(there)) {\n                seen.add(there);\n                queue.push(there);\n              }\n            }\n          }\n        }\n        links[index] = old;\n        if (successes === 2) return [station,old,dest];\n      }\n    }\n  }\n  return [];\n}\n"
+  ]
+}

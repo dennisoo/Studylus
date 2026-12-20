@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/prefix-edit-invitations",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Arrays/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Counting invitations"
+    }
+  },
+  "examples": [
+    {
+      "expression": "inviteCounts [\"ab\", \"ac\", \"ab\"] [(\"a\", 2), (\"b\", 2)]",
+      "expected": "[3, 2]"
+    },
+    {
+      "expression": "inviteCounts [\"猫\", \"猫a\", \"猫A\"] [(\"猫\", 2), (\"a\", 2), (\"\", 1)]",
+      "expected": "[2, 1, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A request forgets the earlier prefix",
+      "code": "def inviteCounts (names : List String) (requests : List (String × Nat)) : List Nat :=\n  let stem := (String.join (requests.map Prod.fst)).toList\n  let empty := Array.replicate 81 (Array.replicate 81 0)\n  let table := names.foldl (fun (t : Array (Array Nat)) word =>\n    let chars := word.toList\n    let shared := ((stem.zip chars).takeWhile fun pair => pair.1 == pair.2).length\n    t.modify chars.length (fun row =>\n      (List.range (shared+1)).foldl (fun (r : Array Nat) i => r.modify i (· + 1)) row)) empty\n  let (_, counts) := requests.foldl (fun (s : Nat × List Nat) req =>\n    let width := req.1.length\n    let row := table.getD req.2 #[]\n    (width, row.getD width 0 :: s.2)) (0, [])\n  counts.reverse",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Later counts may include names that only match a shorter prefix.",
+            "why": "Every request appends text, even when the new text is empty.",
+            "hints": [
+              "Test two successive one-character edits.",
+              "How long must the prefix be after both edits?",
+              "Carry the accumulated width into the next request."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def inviteCounts (names : List String) (requests : List (String × Nat)) : List Nat :=\n  let stem := (String.join (requests.map Prod.fst)).toList\n  let rec common : List Char -> List Char -> Nat\n    | c :: cs, d :: ds => if c == d then 1 + common cs ds else 0\n    | _, _ => 0\n  let sorted := (names.map fun w => (common w.toList stem, w.length)).mergeSort\n    (fun p q => p.1 >= q.1)\n  let need := requests.foldl (fun (s : Nat × List (Nat × Nat)) req =>\n    let width := s.1 + req.1.length\n    (width, (width, req.2) :: s.2)) (0, [])\n  let rec collect (todo : List (Nat × Nat)) (counts : Array Nat) (ans : List Nat) :\n      List (Nat × Nat) -> List Nat\n    | [] => ans\n    | (width, size) :: rest =>\n      let (newNames, later) := todo.span (fun p => p.1 >= width)\n      let next := newNames.foldl (fun (h : Array Nat) p => h.modify p.2 (·+1)) counts\n      collect later next (next.getD size 0 :: ans) rest\n  collect sorted (Array.replicate 81 0) [] need.2",
+    "def inviteCounts (names : List String) (requests : List (String × Nat)) : List Nat :=\n  let before := fun (a b : Nat × String) => a.1 < b.1 || (a.1 == b.1 && a.2 <= b.2)\n  let words := ((names.map fun w => (w.length, w)).mergeSort before).toArray\n  let bound := fun (key : String) (size : Nat) (includeEq : Bool) =>\n    let rec search (lo hi : Nat) : Nat -> Nat\n      | 0 => lo\n      | f+1 =>\n        if lo >= hi then lo else\n          let mid := (lo + hi) / 2\n          let (n,w) := words[mid]!\n          let piece := (w.take key.length).toString\n          let advance := n < size || (n == size && (piece < key || (includeEq && piece == key)))\n          if advance then search (mid+1) hi f else search lo mid f\n    search 0 words.size (words.size + 1)\n  let (_, rev) := requests.foldl (fun (s : String × List Nat) req =>\n    let key := s.1 ++ req.1\n    let total := bound key req.2 true - bound key req.2 false\n    (key, total :: s.2)) (\"\", [])\n  rev.reverse"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "intermediate/strategies-javascript/02b-predict-choices",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/backtrack.html"
+  ],
+  "expectedOutput": "ab\nac\nba\nbc\nca\ncb\n",
+  "i18n": {
+    "en": {
+      "title": "Words from three letters",
+      "explanation": "The first choice is `a`. The search tries everything behind it, `ab` and `ac`, before it goes back and starts with `b`. A letter that is already in the word is skipped, so there is no `aa`. Nothing has to be undone here: `word + letter` creates a new text, and `word` stays as it was."
+    }
+  }
+}

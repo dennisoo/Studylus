@@ -1,0 +1,18 @@
+{
+  "id": "python/kl-numpy",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pillar": "libraries",
+  "packages": ["numpy"],
+  "i18n": {
+    "en": {
+      "title": "NumPy arrays & vectorization",
+      "summary": "Work with typed ndarrays, vectorized arithmetic, boolean masks, broadcasting, and views vs. copies."
+    }
+  },
+  "understand": ["01-understand"],
+  "predict": ["02a-predict-broadcasting", "02b-predict-view-vs-copy"],
+  "write": ["03-scale-temperatures", "04-clip-and-normalize", "05-fix-view-mutation"],
+  "prove": ["06-exam-column-sums", "07-exam-count-above-mean"]
+}

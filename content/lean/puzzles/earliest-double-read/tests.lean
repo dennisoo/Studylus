@@ -1,0 +1,8 @@
+#eval Studylus.check "batchEcho [8, 2, 0, 1, 2, 8]" (batchEcho [8, 2, 0, 1, 2, 8]) (some 2)
+#eval Studylus.check "batchEcho [1, 0, 0, 1]" (batchEcho [1, 0, 0, 1]) (none)
+#eval Studylus.check "batchEcho []" (batchEcho []) (none)
+#eval Studylus.check "batchEcho [0, 0]" (batchEcho [0, 0]) (none)
+#eval Studylus.check "batchEcho [4, 4, 0, 2, 2]" (batchEcho [4, 4, 0, 2, 2]) (none)
+#eval Studylus.check "batchEcho [9, 0, 1, 0, 9]" (batchEcho [9, 0, 1, 0, 9]) (none)
+#eval Studylus.check "batchEcho [6, 0, 2, 2, 0, 4, 2]" (batchEcho [6, 0, 2, 2, 0, 4, 2]) (some 2)
+#eval Studylus.check "batchEcho [0, 3, 0, 3]" (batchEcho [0, 3, 0, 3]) (some 3)

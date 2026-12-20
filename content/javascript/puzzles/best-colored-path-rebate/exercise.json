@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/best-colored-path-rebate",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Choose the ticket claims"
+    }
+  },
+  "examples": [
+    {
+      "expression": "claimFare(5, [[0,1,0,1],[1,2,1,8],[2,3,0,2],[3,4,1,9]])",
+      "expected": "12"
+    },
+    {
+      "expression": "claimFare(1, [])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "number",
+      "example": "5"
+    },
+    {
+      "name": "routes",
+      "type": "[number, number, number, number][]",
+      "example": "[[0,1,0,1],[1,2,1,8],[2,3,0,2],[3,4,1,9]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Waives the more expensive ticket",
+      "code": "function claimFare(size, routes) {\n  const exits = Array.from({length: size}, () => []);\n  for (const [a, b, color, fare] of routes) exits[a].push([b, color, fare]);\n  const best = Array(size).fill(Infinity);\n  best[size - 1] = 0;\n  for (let stop = size - 2; stop >= 0; stop--) {\n    for (const [v, outer, first] of exits[stop]) {\n      best[stop] = Math.min(best[stop], first + best[v]);\n      for (const [w, inner, middle] of exits[v]) {\n        if (inner === outer) continue;\n        for (const [end, color, last] of exits[w]) {\n          if (color !== outer) continue;\n          const cost = Math.min(first, last) + middle + best[end];\n          best[stop] = Math.min(best[stop], cost);\n        }\n      }\n    }\n  }\n  return best[0] === Infinity ? -1 : best[0];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "An unequal pair of outer fares can make a trip look too cheap.",
+            "why": "The paid part of the pair must still contain the higher fare.",
+            "hints": [
+              "Look for a claim with two different outer fares.",
+              "Which ticket is free and which is still paid?",
+              "Keep the more expensive outer fare when adding up a claimed group."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function claimFare(size, routes) {\n  const next = Array.from({length: size}, () => []);\n  for (const [a, b, c, f] of routes) next[a].push([b, c, f]);\n  const memo = new Map();\n  function pay(stop, older, recent) {\n    if (stop === size - 1) return 0;\n    const key = [stop, older, recent].join(\":\");\n    if (memo.has(key)) return memo.get(key);\n    let cost = Infinity;\n    for (const [to, color, fare] of next[stop]) {\n      const ticket = color * 10 + fare;\n      cost = Math.min(cost, fare + pay(to, recent, ticket));\n      if (older >= 0 && Math.floor(older / 10) === color &&\n          Math.floor(recent / 10) !== color) {\n        cost = Math.min(cost, fare - Math.min(older % 10, fare) + pay(to, -1, -1));\n      }\n    }\n    memo.set(key, cost);\n    return cost;\n  }\n  const price = pay(0, -1, -1);\n  return price === Infinity ? -1 : price;\n}\n",
+    "function claimFare(size, routes) {\n  const exits = Array.from({length: size}, () => []);\n  for (const [a, b, c, f] of routes) exits[a].push([b, c, f]);\n  const ready = Array(size).fill(Infinity);\n  const opened = Array.from({length: size}, () => new Map());\n  const waiting = Array.from({length: size}, () => new Map());\n  function improve(map, key, cost) {\n    if (cost < (map.get(key) ?? Infinity)) map.set(key, cost);\n  }\n  ready[0] = 0;\n  for (let stop = 0; stop < size; stop++) {\n    for (const [to, color, fare] of exits[stop]) {\n      ready[to] = Math.min(ready[to], ready[stop] + fare);\n      improve(opened[to], color * 10 + fare, ready[stop] + fare);\n      for (const [first, paid] of opened[stop]) {\n        if (Math.floor(first / 10) !== color) improve(waiting[to], first, paid + fare);\n      }\n      for (const [first, paid] of waiting[stop]) {\n        if (Math.floor(first / 10) === color) {\n          ready[to] = Math.min(ready[to], paid + fare - Math.min(first % 10, fare));\n        }\n      }\n    }\n  }\n  return ready[size - 1] === Infinity ? -1 : ready[size - 1];\n}\n"
+  ]
+}

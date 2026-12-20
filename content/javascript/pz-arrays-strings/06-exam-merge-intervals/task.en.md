@@ -1,0 +1,1 @@
+Write `mergeIntervals(intervals)` where each interval is `[start, end]`. Return a new array of non-overlapping `[start, end]` intervals sorted by `start`, merging any touching or overlapping intervals (`nextStart <= prevEnd`). Do not mutate input arrays.

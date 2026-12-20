@@ -1,0 +1,38 @@
+{
+  "id": "python/kl-pydantic/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pydantic"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pydantic.dev/latest/concepts/models/",
+    "https://docs.pydantic.dev/latest/concepts/fields/",
+    "https://docs.pydantic.dev/latest/concepts/validators/",
+    "https://docs.pydantic.dev/latest/concepts/conversion_table/",
+    "https://docs.pydantic.dev/latest/concepts/serialization/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Models that check their data",
+      "term": "Data model",
+      "termSummary": "A Pydantic **model** is a class that inherits from `BaseModel`. Its type hints are rules: when you create an object, Pydantic checks every field, converts values where that is safe, and raises one `ValidationError` that lists all problems.",
+      "tryPrompt": "Change `\"two\"` to `\"2\"` and run the program. Then try `2.0` and `2.5`. Which of them does Pydantic accept for an `int`?",
+      "simplified": "Real programs get such data from files, forms or other servers. Here it is written directly into the code.",
+      "stepNotes": {
+        "4": "Inheriting from `BaseModel` turns the type hints into rules.",
+        "9": "The text `\"3\"` is a valid whole number, so Pydantic stores the int `3`.",
+        "10": "`amount` really is a number: you can calculate with it.",
+        "12": "The text `\"two\"` is not a number. No object is created, an error is raised instead.",
+        "14": "The error knows every problem. Here there is only one.",
+        "15": "`loc` says where the problem is, and `msg` says what is wrong."
+      }
+    }
+  }
+}

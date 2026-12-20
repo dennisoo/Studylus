@@ -1,0 +1,77 @@
+{
+  "id": "lean/fp-recursion/08-exam-my-reverse",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Recursion: recursive data and recursive functions",
+      "title": "Reverse a list without the library"
+    }
+  },
+  "examples": [
+    {
+      "expression": "myReverse [1, 2, 3]",
+      "expected": "[3, 2, 1]"
+    },
+    {
+      "expression": "myReverse []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the order and only copies the list",
+      "code": "def myReverse (xs : List Nat) : List Nat :=\n  match xs with\n  | [] => []\n  | x :: rest => x :: myReverse rest",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This puts `x` in front of the rest again, so the order does not change.",
+            "why": "Reversing means the first item has to end up at the end of the answer for the rest.",
+            "hints": [
+              "Where does `x` stand in your result, and where should it stand?",
+              "The first item belongs behind the reversed rest.",
+              "Use `myReverse rest ++ [x]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Uses the library function",
+      "code": "def myReverse (xs : List Nat) : List Nat :=\n  xs.reverse",
+      "rule": "forbidden-shortcut"
+    },
+    {
+      "label": "Forgets the empty list",
+      "code": "def myReverse (xs : List Nat) : List Nat :=\n  match xs with\n  | x :: rest => myReverse rest ++ [x]",
+      "rule": "missing-cases"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def myReverse : List Nat -> List Nat\n  | [] => []\n  | x :: rest => myReverse rest ++ [x]",
+    "def reverseHelper : List Nat -> List Nat -> List Nat\n  | [], acc => acc\n  | x :: rest, acc => reverseHelper rest (x :: acc)\n\ndef myReverse (xs : List Nat) : List Nat :=\n  reverseHelper xs []"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.reverse",
+      "List.reverseAux"
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "lean",
+  "language": "lean",
+  "order": 3,
+  "names": {
+    "en": "Lean"
+  },
+  "i18n": {
+    "en": {
+      "summary": "Functional programming with Lean 4: pure functions, data types, recursion, higher-order functions, the lambda calculus, interpreters, accumulators, specifications with property-based testing, modularity with type classes, monads and their combinations, and concurrency as a bonus. With coding puzzles and flashcards. Lean runs on your computer; Studylus helps you install it."
+    }
+  },
+  "paths": {
+    "functional-programming": [
+      "fp-getting-started",
+      "fp-data",
+      "fp-recursion",
+      "fp-higher-order",
+      "fp-lambda-calculus",
+      "fp-interpreter",
+      "fp-accumulators",
+      "fp-specification",
+      "fp-modularity",
+      "fp-monads",
+      "fp-monad-transformers",
+      "fp-concurrency"
+    ]
+  },
+  "mockExamSkip": ["fp-concurrency"],
+  "cardDecks": [
+    {
+      "id": "basics",
+      "i18n": {
+        "en": {
+          "title": "Basics",
+          "summary": "Expressions, if, let, natural numbers, integers and strings."
+        }
+      }
+    },
+    {
+      "id": "data",
+      "i18n": {
+        "en": {
+          "title": "Data & matching",
+          "summary": "Structures, inductive types, match and Option."
+        }
+      }
+    },
+    {
+      "id": "recursion",
+      "i18n": {
+        "en": {
+          "title": "Recursion",
+          "summary": "Lists, numbers, trees, and two lists at once."
+        }
+      }
+    },
+    {
+      "id": "higher-order",
+      "i18n": {
+        "en": {
+          "title": "Higher-order functions",
+          "summary": "Map, filter, folds, and functions that return functions."
+        }
+      }
+    },
+    {
+      "id": "accumulators",
+      "i18n": {
+        "en": {
+          "title": "Accumulators",
+          "summary": "Tail-recursive loops that carry the result along."
+        }
+      }
+    },
+    {
+      "id": "classes-monads",
+      "i18n": {
+        "en": {
+          "title": "Classes & monads",
+          "summary": "Instances, do with Option and Except, and state steps by hand."
+        }
+      }
+    }
+  ]
+}

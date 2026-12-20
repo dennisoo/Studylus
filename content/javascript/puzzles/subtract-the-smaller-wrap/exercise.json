@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/subtract-the-smaller-wrap",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Subtract the smaller wrap"
+    }
+  },
+  "examples": [
+    {
+      "expression": "markFare(10, 8, 2)",
+      "expected": "[3, true]"
+    },
+    {
+      "expression": "markFare(8, 1, 5)",
+      "expected": "[4, true]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "number",
+      "example": "10"
+    },
+    {
+      "name": "from",
+      "type": "number",
+      "example": "8"
+    },
+    {
+      "name": "to",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Charges for crossing the seam",
+      "code": "function markFare(size, from, to) {\n  if (from === to) return [0,true];\n  const forward = to > from ? to - from : size - from + to;\n  const backward = from > to ? from - to : from + size - to;\n  return [Math.min(forward,backward),forward <= backward];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A forward wrap can be one token too expensive.",
+            "why": "The last-to-zero transition is included in the cost.",
+            "hints": [
+              "Move forward one tick from the last position.",
+              "Which forward step never costs a token?",
+              "Subtract one only when the forward route crosses the seam."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function markFare(size, from, to) {\n  function route(step) {\n    let ticks = 0;\n    for (let at = from; at !== to;) {\n      const next = (at + step + size) % size;\n      if (step < 0 || next !== 0) ticks += 1;\n      at = next;\n    }\n    return ticks;\n  }\n  const scores = [[route(1),true],[route(-1),false]];\n  return scores[0][0] <= scores[1][0] ? scores[0] : scores[1];\n}\n",
+    "function markFare(size, from, to) {\n  const delta = to - from;\n  const gap = Math.abs(delta);\n  if (!gap) return [0,true];\n  if (delta > 0) {\n    return 2 * gap <= size ? [gap,true] : [size - gap,false];\n  }\n  return 2 * gap >= size - 1 ? [size - gap - 1,true] : [gap,false];\n}\n"
+  ]
+}

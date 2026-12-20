@@ -1,0 +1,2 @@
+function weekSwaps(first, second) {
+}

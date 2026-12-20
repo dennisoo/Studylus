@@ -1,0 +1,142 @@
+{
+  "id": "lean/fp-lambda-calculus/09-exam-alpha-equivalence",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://plato.stanford.edu/entries/lambda-calculus/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Lambda calculus: functions are enough",
+      "title": "Alpha-equivalent terms"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Term.alphaEq (lam \"x\" (v \"x\")) (lam \"y\" (v \"y\"))",
+      "expected": "true"
+    },
+    {
+      "expression": "Term.alphaEq (lam \"x\" (lam \"y\" (v \"x\"))) (lam \"x\" (lam \"y\" (v \"y\")))",
+      "expected": "false"
+    },
+    {
+      "expression": "Term.alphaEq (lam \"x\" (v \"y\")) (lam \"y\" (v \"y\"))",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The terms are compared with ==",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef matchVar : List (Prod String String) -> String -> String -> Bool\n  | [], x, y => x == y\n  | (p, q) :: rest, x, y => if x == p || y == q then x == p && y == q else matchVar rest x y\n\ndef Term.alphaEqIn (env : List (Prod String String)) : Term -> Term -> Bool\n  | .var x, .var y => matchVar env x y\n  | .lam x b, .lam y c => b.alphaEqIn ((x, y) :: env) c\n  | .app f a, .app g b => f.alphaEqIn env g && a.alphaEqIn env b\n  | _, _ => false\n\ndef Term.alphaEq (a b : Term) : Bool :=\n  a == b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "This compares the names letter by letter, so `λx. x` and `λy. y` are different.",
+            "why": "`==` on terms sees the names of bound variables. Alpha equivalence has to ignore them and only look at which binder each variable belongs to.",
+            "hints": [
+              "What does `Term.alphaEq (lam \"x\" (v \"x\")) (lam \"y\" (v \"y\"))` give? It should be `true`.",
+              "Does `==` know that bound names can be renamed?",
+              "Walk through both terms at the same time and remember which binders belong together."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Any two variables are alike",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef matchVar : List (Prod String String) -> String -> String -> Bool\n  | [], x, y => x == y\n  | (p, q) :: rest, x, y => if x == p || y == q then x == p && y == q else matchVar rest x y\n\ndef Term.alphaEqIn (env : List (Prod String String)) : Term -> Term -> Bool\n  | .var _, .var _ => true\n  | .lam x b, .lam y c => b.alphaEqIn ((x, y) :: env) c\n  | .app f a, .app g b => f.alphaEqIn env g && a.alphaEqIn env b\n  | _, _ => false\n\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.alphaEqIn [] b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "This says that every variable is equal to every other one.",
+            "why": "Two variables are equal only if they point to the same place: both bound by binders that belong together, or both free with the same name.",
+            "hints": [
+              "What does `Term.alphaEq (v \"x\") (v \"y\")` give? It should be `false`.",
+              "What does the variable arm look at?",
+              "Keep the pairs of binders you have passed, and look up the variables in them."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the left variable is looked up",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef matchVar : List (Prod String String) -> String -> String -> Bool\n  | [], x, y => x == y\n  | (p, q) :: rest, x, y => if x == p then y == q else matchVar rest x y\n\ndef Term.alphaEqIn (env : List (Prod String String)) : Term -> Term -> Bool\n  | .var x, .var y => matchVar env x y\n  | .lam x b, .lam y c => b.alphaEqIn ((x, y) :: env) c\n  | .app f a, .app g b => f.alphaEqIn env g && a.alphaEqIn env b\n  | _, _ => false\n\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.alphaEqIn [] b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "This only asks whether the left variable is bound by this binder, and does not ask about the right one.",
+            "why": "The left name can be free while the right name is bound. If only the left side is checked, a bound variable on the right is compared by its name, as if it were free too.",
+            "hints": [
+              "What does `Term.alphaEq (lam \"y\" (v \"x\")) (lam \"x\" (v \"x\"))` give? It should be `false`: on the right `x` is bound, on the left it is free.",
+              "Which side is looked up in the first pair that is checked?",
+              "If the left name or the right name is found in the pair, both have to be found."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The arguments of applications are not compared",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef matchVar : List (Prod String String) -> String -> String -> Bool\n  | [], x, y => x == y\n  | (p, q) :: rest, x, y => if x == p || y == q then x == p && y == q else matchVar rest x y\n\ndef Term.alphaEqIn (env : List (Prod String String)) : Term -> Term -> Bool\n  | .var x, .var y => matchVar env x y\n  | .lam x b, .lam y c => b.alphaEqIn ((x, y) :: env) c\n  | .app f _, .app g _ => f.alphaEqIn env g\n  | _, _ => false\n\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.alphaEqIn [] b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "This compares only the function parts of two applications.",
+            "why": "Two applications are equal if the function parts **and** the arguments are equal.",
+            "hints": [
+              "What does `Term.alphaEq (ap (v \"x\") (v \"y\")) (ap (v \"x\") (v \"z\"))` give? It should be `false`.",
+              "What happens to the two arguments in this arm?",
+              "Add the comparison of the arguments with `&&`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The binders are forgotten",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef matchVar : List (Prod String String) -> String -> String -> Bool\n  | [], x, y => x == y\n  | (p, q) :: rest, x, y => if x == p || y == q then x == p && y == q else matchVar rest x y\n\ndef Term.alphaEqIn (env : List (Prod String String)) : Term -> Term -> Bool\n  | .var x, .var y => matchVar env x y\n  | .lam _ b, .lam _ c => b.alphaEqIn env c\n  | .app f a, .app g b => f.alphaEqIn env g && a.alphaEqIn env b\n  | _, _ => false\n\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.alphaEqIn [] b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This compares the bodies without remembering that `x` and `y` belong together.",
+            "why": "Without the pair `(x, y)`, a bound variable can only be found by its name, so renamed binders are not recognised.",
+            "hints": [
+              "What does `Term.alphaEq (lam \"x\" (v \"x\")) (lam \"y\" (v \"y\"))` give? It should be `true`.",
+              "What changes between the environment before and after a binder?",
+              "Put the pair `(x, y)` in front of `env` for the bodies."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ninductive Nameless where\n  | free (name : String)\n  | bound (idx : Nat)\n  | lam (body : Nameless)\n  | app (fn arg : Nameless)\n  deriving BEq\n\ndef Term.toNameless (ctx : List String) : Term -> Nameless\n  | .var x =>\n    match ctx.findIdx? (fun y => y == x) with\n    | some i => .bound i\n    | none => .free x\n  | .lam x b => .lam (b.toNameless (x :: ctx))\n  | .app f a => .app (f.toNameless ctx) (a.toNameless ctx)\n\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.toNameless [] == b.toNameless []\n",
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef Term.alphaEqIn (xs ys : List String) : Term -> Term -> Bool\n  | .var x, .var y =>\n    xs.findIdx? (fun u => u == x) == ys.findIdx? (fun u => u == y) && (xs.contains x || x == y)\n  | .lam x b, .lam y c => b.alphaEqIn (x :: xs) (y :: ys) c\n  | .app f a, .app g b => f.alphaEqIn xs ys g && a.alphaEqIn xs ys b\n  | _, _ => false\n\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.alphaEqIn [] [] b\n"
+  ]
+}

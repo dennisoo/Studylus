@@ -1,0 +1,101 @@
+{
+  "id": "intermediate/graphs-javascript/07-exam-shortest-path",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/breadthfirst.html",
+    "https://xlinux.nist.gov/dads/HTML/shortestpath.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Graphs",
+      "title": "Shortest path"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shortestPath(new Map([[\"a\", [\"c\", \"b\"]], [\"b\", [\"a\", \"d\"]], [\"c\", [\"a\", \"e\"]], [\"d\", [\"b\", \"e\"]], [\"e\", [\"c\", \"d\"]]]), \"a\", \"e\")",
+      "expected": "[\"a\", \"c\", \"e\"]"
+    },
+    {
+      "expression": "shortestPath(new Map([[\"a\", [\"b\"]], [\"b\", [\"a\"]], [\"c\", [\"d\"]], [\"d\", [\"c\"]]]), \"a\", \"d\")",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "graph",
+      "type": "Map<string, string[]>",
+      "example": "new Map([[\"a\", [\"c\", \"b\"]], [\"b\", [\"a\", \"d\"]], [\"c\", [\"a\", \"e\"]], [\"d\", [\"b\", \"e\"]], [\"e\", [\"c\", \"d\"]]])"
+    },
+    {
+      "name": "start",
+      "type": "string",
+      "example": "\"a\""
+    },
+    {
+      "name": "goal",
+      "type": "string",
+      "example": "\"e\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Searches depth first",
+      "code": "function shortestPath(graph, start, goal) {\n  const cameFrom = new Map([[start, null]]);\n  const queue = [start];\n  while (queue.length > 0) {\n    const node = queue.pop();\n    if (node === goal) {\n      break;\n    }\n    for (const neighbor of graph.get(node)) {\n      if (!cameFrom.has(neighbor)) {\n        cameFrom.set(neighbor, node);\n        queue.push(neighbor);\n      }\n    }\n  }\n  if (!cameFrom.has(goal)) {\n    return null;\n  }\n  const path = [goal];\n  while (path.at(-1) !== start) {\n    path.push(cameFrom.get(path.at(-1)));\n  }\n  return path.reverse();\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This always continues with the newest node, so it is a depth-first search.",
+            "why": "Depth-first search finds a path, but it can be a detour. Visiting the nodes by distance guarantees the fewest steps.",
+            "hints": [
+              "How long is your path in the first example, and how long is the expected one?",
+              "Which waiting node is closest to the start: the oldest or the newest?",
+              "Take the node that has been waiting longest."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Returns the path backwards",
+      "code": "function shortestPath(graph, start, goal) {\n  const cameFrom = new Map([[start, null]]);\n  const queue = [start];\n  while (queue.length > 0) {\n    const node = queue.shift();\n    if (node === goal) {\n      break;\n    }\n    for (const neighbor of graph.get(node)) {\n      if (!cameFrom.has(neighbor)) {\n        cameFrom.set(neighbor, node);\n        queue.push(neighbor);\n      }\n    }\n  }\n  if (!cameFrom.has(goal)) {\n    return null;\n  }\n  const path = [goal];\n  while (path.at(-1) !== start) {\n    path.push(cameFrom.get(path.at(-1)));\n  }\n  return path;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 23,
+        "i18n": {
+          "en": {
+            "what": "This returns the path from the goal to the start.",
+            "why": "You follow the steps back from the goal, so the nodes are collected in the wrong order.",
+            "hints": [
+              "With which node does your result begin?",
+              "In which direction do you follow the remembered steps?",
+              "Reverse the path before you return it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function shortestPath(graph, start, goal) {\n  const seen = new Set([start]);\n  const paths = [[start]];\n  while (paths.length > 0) {\n    const path = paths.shift();\n    const node = path.at(-1);\n    if (node === goal) {\n      return path;\n    }\n    for (const neighbor of graph.get(node)) {\n      if (!seen.has(neighbor)) {\n        seen.add(neighbor);\n        paths.push([...path, neighbor]);\n      }\n    }\n  }\n  return null;\n}\n",
+    "function shortestPath(graph, start, goal) {\n  const cameFrom = new Map([[start, null]]);\n  for (const node of cameFrom.keys()) {\n    for (const neighbor of graph.get(node)) {\n      if (!cameFrom.has(neighbor)) {\n        cameFrom.set(neighbor, node);\n      }\n    }\n  }\n  if (!cameFrom.has(goal)) {\n    return null;\n  }\n  const path = [];\n  for (let node = goal; node !== null; node = cameFrom.get(node)) {\n    path.unshift(node);\n  }\n  return path;\n}\n"
+  ]
+}

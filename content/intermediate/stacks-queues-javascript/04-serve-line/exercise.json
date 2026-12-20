@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/stacks-queues-javascript/04-serve-line",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Stacks & queues",
+      "title": "Serve the line"
+    }
+  },
+  "examples": [
+    {
+      "expression": "serveLine([\"ana\", \"ben\", \"next\", \"cy\", \"next\"])",
+      "expected": "[\"ana\", \"ben\"]"
+    },
+    {
+      "expression": "serveLine([\"next\", \"ana\", \"next\"])",
+      "expected": "[\"ana\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "string[]",
+      "example": "[\"ana\", \"ben\", \"next\", \"cy\", \"next\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Serves the newest person",
+      "code": "function serveLine(events) {\n  const line = [];\n  const served = [];\n  for (const event of events) {\n    if (event !== \"next\") {\n      line.push(event);\n    } else if (line.length > 0) {\n      served.push(line.pop());\n    }\n  }\n  return served;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "`line.pop()` serves the person who joined last.",
+            "why": "A line is a queue: whoever came first is served first. `pop()` takes from the back.",
+            "hints": [
+              "Trace `[\"ana\", \"ben\", \"next\"]`. Who should be served?",
+              "At which end of the array is the person who has waited longest?",
+              "Use `line.shift()`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Serves undefined when nobody is waiting",
+      "code": "function serveLine(events) {\n  const line = [];\n  const served = [];\n  for (const event of events) {\n    if (event === \"next\") {\n      served.push(line.shift());\n    } else {\n      line.push(event);\n    }\n  }\n  return served;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "On an empty line, `shift()` returns `undefined`, and this line adds it to `served`.",
+            "why": "JavaScript does not raise an error here, so the empty line has to be checked first.",
+            "hints": [
+              "What does `serveLine([\"next\"])` return?",
+              "What should happen when nobody is waiting?",
+              "Only serve someone if `line.length > 0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function serveLine(events) {\n  const line = [];\n  let front = 0;\n  for (const event of events) {\n    if (event !== \"next\") {\n      line.push(event);\n    } else if (front < line.length) {\n      front += 1;\n    }\n  }\n  return line.slice(0, front);\n}",
+    "function serveLine(events) {\n  const line = [];\n  const served = [];\n  for (const event of events) {\n    if (event !== \"next\") {\n      line.push(event);\n      continue;\n    }\n    const name = line.shift();\n    if (name !== undefined) {\n      served.push(name);\n    }\n  }\n  return served;\n}"
+  ]
+}

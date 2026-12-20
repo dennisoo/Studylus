@@ -1,0 +1,1 @@
+`witnessInitials text` returns initials from comma-separated fields, in their original order. A field must contain exactly one colon. Count the ASCII letters on each side, ignoring other characters. Both sides must contain letters and their counts must differ. Take the first ASCII letter on the side with more letters. Copy that letter exactly.

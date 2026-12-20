@@ -1,0 +1,1 @@
+`restoreSeats seats cutoff` returns seats with blanks filled from the closest earlier occupied seat. Only seats at or after the zero-based `cutoff` may change or supply a value. Keep occupied seats as they are. Leave blanks unchanged if no earlier occupied seat in the allowed range exists. Seats before the cutoff remain unchanged.

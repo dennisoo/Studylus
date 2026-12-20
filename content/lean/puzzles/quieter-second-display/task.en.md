@@ -1,0 +1,1 @@
+Use `weakDisplay first second updates` to record changes in the smaller of two displayed values. A false update replaces the first value, and a true update replaces the second. After each update report the new smaller value only if it differs from the smaller value just before the update. Do not report the initial smaller value. The two values may be equal.

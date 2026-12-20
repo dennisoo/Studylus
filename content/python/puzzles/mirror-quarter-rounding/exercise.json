@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/mirror-quarter-rounding",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-arithmetic-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Readings behind a quarter label"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rounding_band(4)",
+      "expected": "[2, 5]"
+    },
+    {
+      "expression": "rounding_band(-4)",
+      "expected": "[-5, -2]"
+    },
+    {
+      "expression": "rounding_band(0)",
+      "expected": "[-1, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "label",
+      "type": "int",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Assumes every tie goes upward",
+      "code": "def rounding_band(label):\n    return [label - 2, label + 1] if label % 4 == 0 else []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The negative and zero endpoints can be wrong.",
+            "why": "The sign of the label affects where ties go.",
+            "hints": [
+              "Try rounding the two nearest ties around a negative label.",
+              "At both ties, the result must move away from zero.",
+              "Find a different inclusive endpoint for positive and negative labels."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rounding_band(label):\n    readings = []\n    for value in range(label - 2, label + 3):\n        nearest = (abs(value) + 2) // 4 * 4\n        if label == (-nearest if value < 0 else nearest):\n            readings.append(value)\n    return [readings[0], readings[-1]] if readings else []\n",
+    "def rounding_band(label):\n    def boundary(target):\n        low, high = label - 6, label + 7\n        while low < high:\n            middle = (low + high) // 2\n            rounded = ((abs(middle) + 2) // 4) * 4\n            if middle < 0:\n                rounded = -rounded\n            if rounded < target:\n                low = middle + 1\n            else:\n                high = middle\n        return low\n\n    start, stop = boundary(label), boundary(label + 1)\n    return [start, stop - 1] if start < stop else []\n"
+  ]
+}

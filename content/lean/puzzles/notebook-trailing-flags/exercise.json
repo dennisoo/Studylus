@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/notebook-trailing-flags",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Notebook trailing flags"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tailFlags [\"x 7 \", \"7 x\", \"x ? 7\", \"8\"]",
+      "expected": "[true, true, false, false]"
+    },
+    {
+      "expression": "tailFlags [\"7 8\", \"a Z\", \"\", \" a 1 \"]",
+      "expected": "[false, false, false, true]"
+    },
+    {
+      "expression": "tailFlags []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts only the letter-then-digit order",
+      "code": "def tailFlags (rows : List String) : List Bool :=\n  rows.map fun row =>\n    match ((row.toList.filter (· != ' ')).reverse).take 2 with\n    | [b, a] => (a.isAlpha && b.isDigit)\n    | _ => false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Accepts only the letter-then-digit order.",
+            "why": "The predicate checks letter-then-digit only, ignoring the equally valid reverse order.",
+            "hints": [
+              "Try a final digit followed by a letter.",
+              "Both orders are allowed.",
+              "Check digit–letter as well as letter–digit."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tailFlags (rows : List String) : List Bool :=\n  rows.map fun row =>\n    let (before, last) := row.toList.foldl (fun (before, last) c =>\n      if c == ' ' then (before, last)\n      else (last, if c.isDigit then 1 else if c.isAlpha then 2 else 3)) ((0, 0) : Nat × Nat)\n    before + last == 3 && before > 0 && last > 0\n",
+    "def tailFlags (rows : List String) : List Bool :=\n  rows.map fun row =>\n    let chars := row.toList\n    let indices := (chars.zipIdx).filterMap fun (c, i) => if c != ' ' then some i else none\n    match indices.getLast?, indices.dropLast.getLast? with\n    | some x, some y =>\n      let a := chars[x]!\n      let b := chars[y]!\n      [a, b].countP Char.isDigit == 1 && [a, b].countP Char.isAlpha == 1\n    | _, _ => false\n"
+  ]
+}

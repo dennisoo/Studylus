@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/panel-residue-share",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-arithmetic-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Last digit must change"
+    }
+  },
+  "examples": [
+    {
+      "expression": "largest_differing_multiple(26, 6)",
+      "expected": "24"
+    },
+    {
+      "expression": "largest_differing_multiple(25, 5)",
+      "expected": "20"
+    },
+    {
+      "expression": "largest_differing_multiple(20, 10)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "budget",
+      "type": "int",
+      "example": "26"
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "example": "6"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always tries the previous multiple",
+      "code": "def largest_differing_multiple(budget, step):\n    candidate = budget - budget % step\n    return candidate if candidate % 10 != budget % 10 else candidate - step\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The proposed multiple can be negative or still have the forbidden digit.",
+            "why": "Moving back one step does not guarantee a legal multiple.",
+            "hints": [
+              "Try a step whose last digit is zero.",
+              "Could the previous multiple have the same last digit too?",
+              "Check that a nonnegative multiple with an allowed digit exists before returning it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def largest_differing_multiple(budget, step):\n    from math import gcd\n\n    cycle = 10 // gcd(10, step)\n    greatest_index = budget // step\n    for index in range(greatest_index, max(-1, greatest_index - cycle), -1):\n        value = index * step\n        if (budget - value) % 10:\n            return value\n    return -1\n",
+    "def largest_differing_multiple(budget, step):\n    last_index = budget // step\n    best = -1\n    for residue in range(10):\n        if (residue * step) % 10 == budget % 10:\n            continue\n        index = last_index - (last_index - residue) % 10\n        if index >= 0:\n            best = max(best, index * step)\n    return best\n"
+  ]
+}

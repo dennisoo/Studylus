@@ -1,0 +1,70 @@
+{
+  "id": "python/syntax-functions/04-split-total",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arguments & scope",
+      "title": "Return count and sum as a tuple"
+    }
+  },
+  "examples": [
+    {
+      "expression": "split_total([4, 6, 5])",
+      "expected": "(3, 15)"
+    },
+    {
+      "expression": "split_total([])",
+      "expected": "(0, 0)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[4, 6, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning a list instead of a tuple",
+      "code": "def split_total(numbers):\n    return [len(numbers), sum(numbers)]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This returns a `list` `[count, total]` instead of a `tuple` `(count, total)`.",
+            "why": "Python uses parentheses `(a, b)` or a comma `a, b` for tuples, whereas `[...]` creates a list.",
+            "hints": [
+              "Compare `[3, 15]` in Your result with `(3, 15)` in Expected.",
+              "Change the square brackets to parentheses or drop them.",
+              "Write `return len(numbers), sum(numbers)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def split_total(numbers):\n    total = 0\n    for n in numbers:\n        total += n\n    return (len(numbers), total)",
+    "def split_total(numbers):\n    count = 0\n    total = 0\n    for n in numbers:\n        count += 1\n        total += n\n    return count, total"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": "lean/fp-data/06-exam-shape-area",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Modelling data: structures and inductive types",
+      "title": "Area of a shape",
+      "updatedNote": "An extra test case (square with side 5) and a common mistake: using the perimeter for the square."
+    }
+  },
+  "examples": [
+    {
+      "expression": "Shape.area (Shape.rect 3 5)",
+      "expected": "15"
+    },
+    {
+      "expression": "Shape.area (Shape.triangle 5 3)",
+      "expected": "7"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the triangle",
+      "code": "inductive Shape where\n  | square (side : Nat)\n  | rect (width height : Nat)\n  | triangle (base height : Nat)\n  deriving Repr, BEq\n\ndef Shape.area (s : Shape) : Nat :=\n  match s with\n  | .square side => side * side\n  | .rect width height => width * height",
+      "rule": "missing-cases"
+    },
+    {
+      "label": "Triangle area without dividing by 2",
+      "code": "inductive Shape where\n  | square (side : Nat)\n  | rect (width height : Nat)\n  | triangle (base height : Nat)\n  deriving Repr, BEq\n\ndef Shape.area (s : Shape) : Nat :=\n  match s with\n  | .square side => side * side\n  | .rect width height => width * height\n  | .triangle base height => base * height",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "The triangle gets the area of the rectangle around it.",
+            "why": "A triangle fills half of the rectangle with the same base and height.",
+            "hints": [
+              "Compare a triangle with base 6 and height 3 to a rectangle 6 by 3.",
+              "How much of the rectangle does the triangle fill?",
+              "Divide by 2: `base * height / 2`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Perimeter instead of area for the square",
+      "code": "inductive Shape where\n  | square (side : Nat)\n  | rect (width height : Nat)\n  | triangle (base height : Nat)\n  deriving Repr, BEq\n\ndef Shape.area (s : Shape) : Nat :=\n  match s with\n  | .square side => 4 * side\n  | .rect width height => width * height\n  | .triangle base height => base * height / 2",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The square gets its perimeter, `4 * side`, not its area.",
+            "why": "The area counts the unit squares inside the shape: side times side. The perimeter is only the length of the edge. They agree for side 4, which makes this easy to miss.",
+            "hints": [
+              "Try a square with side 5. What do you get, and how many unit squares fit inside?",
+              "Area is the width times the height of the square.",
+              "Write `side * side`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Shape where\n  | square (side : Nat)\n  | rect (width height : Nat)\n  | triangle (base height : Nat)\n  deriving Repr, BEq\n\ndef Shape.area : Shape -> Nat\n  | .square side => side * side\n  | .rect width height => width * height\n  | .triangle base height => base * height / 2",
+    "inductive Shape where\n  | square (side : Nat)\n  | rect (width height : Nat)\n  | triangle (base height : Nat)\n  deriving Repr, BEq\n\ndef Shape.area (s : Shape) : Nat :=\n  match s with\n  | .rect width height => width * height\n  | .triangle base height => base * height / 2\n  | .square side => side * side"
+  ]
+}

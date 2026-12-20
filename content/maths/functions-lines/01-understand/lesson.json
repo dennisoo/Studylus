@@ -1,0 +1,36 @@
+{
+  "id": "maths/functions-lines/01-understand",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://openstax.org/books/college-algebra-2e/pages/3-1-functions-and-function-notation",
+    "https://openstax.org/books/college-algebra-2e/pages/4-1-linear-functions"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Functions and straight lines",
+      "term": "Function, slope and intercept",
+      "termSummary": "A function turns each input into one output. Its graph is the set of points $(x, f(x))$. A straight line has the form $y = \\text{slope} \\cdot x + \\text{intercept}$: the slope is $\\frac{\\text{rise}}{\\text{run}}$ between any two points, the intercept is the value at $x = 0$.",
+      "tryPrompt": "Change `2 * x + 1` to `-3 * x + 1` and click Show steps. What do rise, run and the printed slope become? Does `line(0)` change?",
+      "simplified": "Only functions with one input and one output are shown, and lines that are not vertical.",
+      "stepNotes": {
+        "1": "A rule: for each x it returns the y of the line.",
+        "5": "Some inputs to try.",
+        "6": "Each input paired with its output: these are the points of the graph.",
+        "7": "Show the points.",
+        "8": "The rise: how far up from x = 1 to x = 3.",
+        "9": "The run: how far across.",
+        "10": "Rise divided by run is the slope.",
+        "11": "The value at x = 0 is the intercept."
+      }
+    }
+  }
+}

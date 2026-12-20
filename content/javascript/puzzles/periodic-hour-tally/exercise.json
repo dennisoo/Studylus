@@ -1,0 +1,86 @@
+{
+  "id": "javascript/puzzles/periodic-hour-tally",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Periodic hour tally"
+    }
+  },
+  "examples": [
+    {
+      "expression": "openHours(0, 30, [true,false,false,false,false,false,false], 22, 2)",
+      "expected": "4"
+    },
+    {
+      "expression": "openHours(22, 26, [true,false,false,false,false,false,false], 22, 2)",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "start",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "end",
+      "type": "number",
+      "example": "30"
+    },
+    {
+      "name": "days",
+      "type": "boolean[]",
+      "example": "[true,false,false,false,false,false,false]"
+    },
+    {
+      "name": "begin",
+      "type": "number",
+      "example": "22"
+    },
+    {
+      "name": "stop",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The closing hour is counted",
+      "code": "function openHours(start, end, days, begin, stop) {\n  if (start >= end) return 0;\n  const open = (hour) => days[Math.floor(hour / 24) % 7]\n    && (begin <= stop ? hour % 24 >= begin && hour % 24 <= stop\n      : hour % 24 >= begin || hour % 24 < stop);\n  const whole = Math.floor((end - start) / 168);\n  const hours = (stop - begin + 24) % 24;\n  let result = whole * days.filter(Boolean).length * hours;\n  for (let hour = start + whole * 168; hour < end; hour++) {\n    if (open(hour)) result++;\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The closing hour is counted.",
+            "why": "A nonwrapping window excludes its closing hour.",
+            "hints": [
+              "Check a one-hour window.",
+              "Which of its two endpoints is open?",
+              "Do not include the first hour after closing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function openHours(start, end, days, begin, stop) {\n  if (end <= start) return 0;\n  let answer = 0;\n  for (let index = 0; index < 168; index++) {\n    const clock = index % 24;\n    const sinceBegin = (clock - begin + 24) % 24;\n    if (!days[Math.floor(index / 24)] || sinceBegin >= (stop - begin + 24) % 24) continue;\n    answer += Math.floor((end - 1 - index) / 168) - Math.floor((start - 1 - index) / 168);\n  }\n  return answer;\n}\n",
+    "function openHours(start, end, days, begin, stop) {\n  if (end <= start) return 0;\n  const before = (limit) => {\n    const count = (a, b) => {\n      const full = Math.floor(limit / 168) * (b - a);\n      return full + Math.min(Math.max(limit % 168 - a, 0), b - a);\n    };\n    return days.reduce((sum, enabled, day) => {\n      if (!enabled) return sum;\n      const at = day * 24;\n      if (begin <= stop) return sum + count(at + begin, at + stop);\n      return sum + count(at, at + stop) + count(at + begin, at + 24);\n    }, 0);\n  };\n  return before(end) - before(start);\n}\n"
+  ]
+}

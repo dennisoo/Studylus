@@ -1,0 +1,274 @@
+{
+  "syntax-error": {
+    "what": "JavaScript stopped reading the code here: {detail}.",
+    "why": "The parser checks the whole script before running it. With a syntax error, not a single line executes.",
+    "hints": [
+      "The problem can also be a missing bracket or quote on the line above.",
+      "Look for matching braces `{ }`, parentheses `( )`, and quotes.",
+      "Compare the line with a valid block such as `if (x > 0) { ... }`."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors"
+  },
+  "function-missing": {
+    "what": "There is no function named `{detail}`.",
+    "why": "The tests call your function by this exact name. JavaScript names are case-sensitive.",
+    "hints": [
+      "Compare the spelling in your code with the name asked for in the task.",
+      "Declare the function at the top level, not nested inside another block or function.",
+      "Start with `function {detail}(...) { ... }`."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions"
+  },
+  "empty-function": {
+    "what": "This function does not do anything yet.",
+    "why": "A function body with nothing inside returns `undefined` instead of a computed result.",
+    "hints": [
+      "Work out the first example by hand. What steps lead from input to output?",
+      "Decide which variable keeps track of the partial result as you iterate.",
+      "Compute the value inside the function and send it back with `return`."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/return"
+  },
+  "log-instead-of-return": {
+    "what": "This function logs a value with `console.log()` instead of returning it.",
+    "why": "`console.log()` only prints text to the output. The caller receives `undefined` unless the function uses `return`.",
+    "hints": [
+      "Who needs the answer: the output panel or the code calling your function?",
+      "Look at this `console.log(...)` call. Should the value go back to the caller?",
+      "Replace or follow the calculation with `return result;` at the end of the function."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/return"
+  },
+  "missing-return": {
+    "what": "This function never returns a value.",
+    "why": "Without a `return` statement, a JavaScript function evaluates to `undefined` no matter what it computed.",
+    "hints": [
+      "Your answer stays inside the function. How should it reach the caller?",
+      "Which variable holds the final result after the work finishes?",
+      "Add `return result;` at the end of the function, outside any loop."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/return"
+  },
+  "no-output": {
+    "what": "Your program does not print anything.",
+    "why": "A standalone program only writes to the output when you call `console.log(...)`.",
+    "hints": [
+      "Check the expected output in the failed test case.",
+      "Which computed value or line needs to appear on screen?",
+      "Add `console.log(...)` after computing the result."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/API/console/log_static"
+  },
+  "runtime-error": {
+    "what": "Execution stopped here with `{detail}`.",
+    "why": "JavaScript threw an uncaught runtime error on this line, so the function could not finish.",
+    "hints": [
+      "Read the error type and message carefully — it names what went wrong.",
+      "Check whether any value on this line could be `undefined` or `null`.",
+      "Inspect the values leading up to this line using the Steps tab."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error"
+  },
+  "missing-base-case": {
+    "what": "`{detail}` kept calling itself until the call stack overflowed.",
+    "why": "Every recursive function needs a base case that returns immediately and recursive calls that move toward it.",
+    "hints": [
+      "Trace a tiny input such as `0` or `1` by hand. Where should `{detail}` stop recursing?",
+      "Check whether the base-case condition can actually be reached.",
+      "Add or fix an `if` check at the top of `{detail}` that returns directly before the recursive call."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion"
+  },
+  "wrong-start": {
+    "what": "This initial value produces the wrong result.",
+    "why": "Later steps build on the starting value, and for empty input it becomes the final answer.",
+    "hints": [
+      "What should the function return when the input is empty?",
+      "Step through the first iteration using this starting value.",
+      "Pick the neutral element: `0` when adding or counting, `1` when multiplying, `0` for a starting index."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration"
+  },
+  "wrong-boundary": {
+    "what": "This comparison handles the boundary value the wrong way.",
+    "why": "`>` and `<` exclude the boundary value itself, while `>=` and `<=` include it.",
+    "hints": [
+      "Which value sits right on the edge between cases?",
+      "Re-read the prompt: should that exact boundary value be included?",
+      "Switch between `<`/`>` and `<=`/`>=`."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators"
+  },
+  "strict-equality": {
+    "what": "Loose equality (`==` / `!=`) converts types here and breaks the comparison.",
+    "why": "In JavaScript, `==` performs implicit type coercion (e.g. `0 == \"\"` and `0 == false` are both `true`), whereas `===` checks both type and value.",
+    "hints": [
+      "Check what happens when values have different types, such as `0` vs `\"0\"` or `false`.",
+      "Replace loose comparison with strict comparison.",
+      "Use `===` instead of `==`, or `!==` instead of `!=`."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality"
+  },
+  "sort-lexicographic": {
+    "what": "`.sort()` without a comparator sorts numbers alphabetically as strings.",
+    "why": "By default, `Array.prototype.sort()` converts elements to UTF-16 strings, placing `10` before `2`.",
+    "hints": [
+      "What does `[10, 2, 1].sort()` return in JavaScript?",
+      "Numbers need a numeric comparator function `(a, b) => a - b`.",
+      "Pass `(a, b) => a - b` to `.sort(...)` (or `.toSorted(...)`)."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  },
+  "off-by-one-loop": {
+    "what": "This `for` loop condition stops one step too early or goes one step past the end.",
+    "why": "Array indices run from `0` to `array.length - 1`, so `i < array.length` visits every element without reading `undefined` at index `array.length`.",
+    "hints": [
+      "Check the first and last value of the loop variable for a 3-item array.",
+      "What happens at index `array.length` or at the target end value?",
+      "Use `< array.length` for 0-based indices, or check `<` vs `<=` on numeric bounds."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for"
+  },
+  "early-return": {
+    "what": "This `return` exits the function inside the loop.",
+    "why": "`return` immediately leaves the entire function, preventing the loop from inspecting remaining elements.",
+    "hints": [
+      "How many loop iterations run before this `return` executes?",
+      "When do you actually know the final answer?",
+      "Move `return` below the closing brace of the loop."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/return"
+  },
+  "reset-in-loop": {
+    "what": "This line resets the accumulator inside every iteration of the loop.",
+    "why": "Statements inside the loop body run on every pass, erasing work from earlier elements.",
+    "hints": [
+      "Trace two iterations of the loop. What happens to the variable at the start of the second pass?",
+      "Should this starting value be assigned once or every round?",
+      "Move the initialization line before the loop."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration"
+  },
+  "endless-loop": {
+    "what": "This loop was still running when the time limit expired.",
+    "why": "A loop only finishes when its condition becomes `false` or a `break` / `return` exits it.",
+    "hints": [
+      "Which variable controls whether this loop keeps running?",
+      "Does every pass through the loop move that variable closer to the stopping condition?",
+      "Make sure the counter or state changes on every iteration and avoid mutating an array while looping past its growing end."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/while"
+  },
+  "index-loop": {
+    "what": "This works, but tracking an index variable is not needed here.",
+    "why": "`for (const item of items)` reads each element directly without manual indexing, avoiding off-by-one mistakes.",
+    "hints": [
+      "What is the index `i` used for inside the loop body?",
+      "You only read `items[i]` and never need the numeric position.",
+      "Write `for (const item of items) { ... }` and use `item` directly."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
+  },
+  "too-many-steps": {
+    "what": "This works, but the step count grows much faster on longer inputs.",
+    "why": "Repeatedly scanning or nesting loops makes larger inputs take far more steps than the sample solution.",
+    "hints": [
+      "Is work being repeated inside the loop for every item?",
+      "Can you track a running value, `Set`, or `Map` instead of rescanning?",
+      "Aim to pass through each element only once."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  },
+  "direct-loop": {
+    "what": "Clean: `for...of` iterates directly over the elements.",
+    "why": "There is no index counter to maintain, so off-by-one index bugs cannot happen.",
+    "hints": [],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
+  },
+  "uses-library": {
+    "what": "Well chosen: `{detail}` expresses this directly.",
+    "why": "Using standard built-in methods keeps the intent clear in one place.",
+    "hints": [],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  },
+  "forbidden-shortcut": {
+    "what": "This line uses `{detail}`, which this task asks you not to use.",
+    "why": "This exercise practises implementing the underlying logic step by step rather than calling a built-in shortcut.",
+    "hints": [
+      "Re-read the restriction in the task prompt.",
+      "Think how a simple loop would build the same result without `{detail}`.",
+      "Replace `{detail}` with an explicit loop or accumulator."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration"
+  },
+  "recursion-required": {
+    "what": "`{detail}` solves this without calling itself.",
+    "why": "This task practises recursion, where `{detail}` combines a base case with a call to itself on a smaller input.",
+    "hints": [
+      "Find the simplest base case whose result you know right away.",
+      "Express the result for a larger input using `{detail}` on a smaller input.",
+      "Replace the loop with a base-case check followed by a recursive call to `{detail}`."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion"
+  },
+  "js-var": {
+    "what": "`{detail}` is function-scoped and hoisted; prefer `const` or `let`.",
+    "why": "`var` leaks out of blocks such as `if` and `for`, which often causes subtle bugs. `const` and `let` stay scoped to their block.",
+    "hints": [
+      "Does this variable ever get reassigned?",
+      "If it is never reassigned, `const` prevents accidental changes.",
+      "Replace `var` with `const` (or `let` if you reassign it)."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let"
+  },
+  "js-loose-eq": {
+    "what": "This uses loose equality (`{detail}`) instead of strict equality.",
+    "why": "`==` and `!=` convert operands of different types before comparing, whereas `===` and `!==` check value and type without surprises.",
+    "hints": [
+      "Check whether both sides are guaranteed to have the same type.",
+      "Strict equality avoids accidental coercion such as `\"\" == 0`.",
+      "Use `===` instead of `==` (or `!==` instead of `!=`)."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality"
+  },
+  "js-undef": {
+    "what": "This name is not defined in scope: {detail}.",
+    "why": "Using an undeclared identifier throws a `ReferenceError` in strict mode.",
+    "hints": [
+      "Check the spelling and capitalization of {detail}.",
+      "If this should be text, wrap it in quotes.",
+      "Declare {detail} with `const` or `let`, or fix the variable name."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Not_defined"
+  },
+  "js-unused-var": {
+    "what": "This local variable is declared but never read: {detail}.",
+    "why": "An unused variable can indicate an incomplete calculation or a typo where another name was meant.",
+    "hints": [
+      "Did you intend to use {detail} in a calculation or `return` statement?",
+      "Check nearby lines for a misspelled variable name.",
+      "Use {detail} where needed, or remove the declaration if it is leftover."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const"
+  },
+  "js-nan-compare": {
+    "what": "Comparing directly to `NaN` is always `false`.",
+    "why": "In IEEE-754 floating-point and JavaScript, `NaN === NaN` is `false`.",
+    "hints": [
+      "Remember that `NaN` is the one value not equal to itself.",
+      "JavaScript provides a dedicated check for `NaN` values.",
+      "Use `Number.isNaN(value)` instead of `=== NaN`."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN"
+  },
+  "js-const-reassign": {
+    "what": "Cannot reassign `const` variable {detail}.",
+    "why": "A binding created with `const` cannot be reassigned; attempting to assign to it throws a `TypeError` at runtime.",
+    "hints": [
+      "Should {detail} change as the code runs?",
+      "Only bindings that never change reference should use `const`.",
+      "Change `const` to `let` on the declaration of {detail}."
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Invalid_const_assignment"
+  }
+}

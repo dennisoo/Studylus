@@ -1,0 +1,89 @@
+{
+  "id": "lean/fp-higher-order/09-exam-tree-count-if",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions: map, filter and fold",
+      "title": "Count the values of a tree that pass a test",
+      "updatedNote": "The examples now use values written out in full, so they can be tried as shown."
+    }
+  },
+  "examples": [
+    {
+      "expression": "countIf (fun x => x > 2) (Tree.node (Tree.node Tree.leaf 1 Tree.leaf) 3 (Tree.node Tree.leaf 5 Tree.leaf))",
+      "expected": "2"
+    },
+    {
+      "expression": "countIf (fun _ => true) (Tree.node Tree.leaf 7 Tree.leaf)",
+      "expected": "1"
+    },
+    {
+      "expression": "countIf (fun x => x < 2) Tree.leaf",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adding the values instead of counting",
+      "code": "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef countIf (p : Nat -> Bool) (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => (if p v then v else 0) + l + r)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This adds up the values that pass the test instead of counting them.",
+            "why": "A value that passes the test counts as `1`, whatever its size. `if p v then v else 0` adds the value itself.",
+            "hints": [
+              "Compare the result for `fun _ => true` on a tree of five nodes with `5`.",
+              "What should a single node that passes the test contribute to the count?",
+              "Use `if p v then 1 else 0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgetting the right subtree",
+      "code": "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef countIf (p : Nat -> Bool) (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v _ => (if p v then 1 else 0) + l)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "The result for the right subtree is thrown away, so only the root and the left part are counted.",
+            "why": "In the function you give to `Tree.fold`, the third parameter is the result for the right subtree. It has to be added, or its nodes are not counted.",
+            "hints": [
+              "Which parts of the tree are never looked at?",
+              "How many parameters does the function for the node use, and how many does it have?",
+              "Add the third parameter to the sum, too."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef countIf (p : Nat -> Bool) (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => l + r + cond (p v) 1 0)\n",
+    "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef countIf (p : Nat -> Bool) (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => if p v then l + r + 1 else l + r)\n"
+  ],
+  "constraints": {
+    "foldOnly": [
+      "countIf"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+Write `rowExtremes seed readings`. The seed is itself a reading. Return the smallest and the largest of the seed and all the readings, in that order. If the list is empty, both answers are the seed. Readings can be zero, negative or repeated. Try keeping a pair in a left fold.

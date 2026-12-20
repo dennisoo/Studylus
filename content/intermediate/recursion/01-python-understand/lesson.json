@@ -1,0 +1,33 @@
+{
+  "id": "intermediate/recursion/01-python-understand",
+  "area": "intermediate",
+  "language": "python",
+  "paths": ["intermediate"],
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://docs.python.org/3/library/sys.html#sys.getrecursionlimit"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Recursion in Python",
+      "term": "Local frames and recursion limit",
+      "termSummary": "In Python, each recursive call creates a new local scope and returns `None` if a branch forgets `return`. Python stops runaway recursion with `RecursionError` (default stack limit 1000).",
+      "tryPrompt": "Add a line `print(sum_digits(904))` at the bottom and click Show steps to trace how Python splits each digit.",
+      "stepNotes": {
+        "1": "Define `sum_digits` in the module scope.",
+        "2": "Base case: a single-digit number (`n < 10`) is already its own digit sum.",
+        "3": "Return `n` immediately without making another call.",
+        "4": "Read the last digit (`n % 10`) into `last`.",
+        "5": "Call `sum_digits(n // 10)` to compute the sum of the remaining digits.",
+        "6": "Add `rest` and `last` and return the sum to the waiting caller.",
+        "9": "Call `sum_digits(472)` and print the combined digit sum."
+      }
+    }
+  }
+}

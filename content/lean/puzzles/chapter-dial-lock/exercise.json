@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/chapter-dial-lock",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Chapter dial lock"
+    }
+  },
+  "examples": [
+    {
+      "expression": "chapterDial 2 [.inl 8,.inr false,.inr false]",
+      "expected": "(8, 1)"
+    },
+    {
+      "expression": "chapterDial 3 [.inl 3,.inr false,.inr false]",
+      "expected": "(3, 1)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The current chapter is used as the no-draft marker.",
+      "code": "def chapterDial (start : Nat) (events : List (Sum Nat Bool)) : Nat × Nat :=\n  let (chapter, failures, _) := events.foldl (fun (s : Nat × Nat × Option Nat) cmd =>\n    let (page, bad, dial) := s\n    match cmd with\n    | .inr true => (page, bad, if dial.isSome then none else some page)\n    | .inl n =>\n      if dial.isNone then (page, bad + 1, none) else (page, bad, some n)\n    | .inr false =>\n      match dial with\n      | none => (page, bad + 1, none)\n      | some n =>\n        if n == page then (page, bad + 1, some page)\n        else (n, bad, some n)) (start, 0, some start)\n  (chapter, failures)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "Unlocked with no draft and unlocked with a draft equal to the current chapter are stored identically.",
+            "why": "A commit must fail in the first situation and succeed in the second.",
+            "hints": [
+              "Compare an immediate commit with drafting the current chapter before committing.",
+              "Inspect whether those histories leave different dial states.",
+              "Represent locked, unlocked with no draft, and unlocked with a draft as distinct states."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def chapterDial (start : Nat) (events : List (Sum Nat Bool)) : Nat × Nat :=\n  let rec play : List (Sum Nat Bool) -> Nat -> Option (Option Nat) -> Nat × Nat\n    | [], p, _ => (p, 0)\n    | .inr true :: xs, p, mode => play xs p (if mode.isNone then some none else none)\n    | .inl n :: xs, p, some _ => play xs p (some (some n))\n    | .inr false :: xs, _, some (some n) => play xs n (some none)\n    | _ :: xs, p, mode =>\n      let result := play xs p mode\n      (result.1, result.2 + 1)\n  play events start (some none)\n",
+    "def chapterDial (start : Nat) (events : List (Sum Nat Bool)) : Nat × Nat :=\n  let segments := events.foldl (fun (ss : List (List (Sum Nat Bool))) cmd =>\n    if cmd == Sum.inr true then [] :: ss\n    else (cmd :: ss.head?.getD []) :: ss.drop 1) [[]]\n  segments.reverse.zipIdx.foldl (fun (s : Nat × Nat) (commands, index) =>\n    if index % 2 == 1 then (s.1, s.2 + commands.length) else\n      let (page, bad, _) := commands.reverse.foldl (fun (v : Nat × Nat × Option Nat) cmd =>\n        match cmd with\n        | .inl n => (v.1, v.2.1, some n)\n        | .inr _ => (v.2.2.getD v.1, v.2.1 + (if v.2.2.isNone then 1 else 0), none))\n        (s.1, s.2, none)\n      (page, bad)) (start, 0)\n"
+  ]
+}

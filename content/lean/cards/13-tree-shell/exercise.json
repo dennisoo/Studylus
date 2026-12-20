@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/13-tree-shell",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "recursion",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Set every leaf to zero"
+    }
+  },
+  "examples": [
+    {
+      "expression": "treeShell (.leaf 8)",
+      "expected": "ShellTree.leaf 0"
+    },
+    {
+      "expression": "treeShell (.join (.leaf 3) (.leaf 2))",
+      "expected": "ShellTree.join (ShellTree.leaf 0) (ShellTree.leaf 0)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Leaves the right child unchanged",
+      "code": "inductive ShellTree where\n  | leaf (mark : Nat)\n  | join (left right : ShellTree)\n  deriving Repr, BEq\n\ndef treeShell : ShellTree -> ShellTree\n  | .leaf _ => .leaf 0\n  | .join left right => .join (treeShell left) right\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Rebuilds the join with the original right child.",
+            "why": "Marks must be erased everywhere, not just down the left side.",
+            "hints": [
+              "Put a nonzero mark in the right leaf of a join.",
+              "Which child has already been processed?",
+              "Apply treeShell to the right child as well."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive ShellTree where\n  | leaf (mark : Nat)\n  | join (left right : ShellTree)\n  deriving Repr, BEq\n\ndef foldShell {α : Type} (onLeaf : Nat -> α) (onJoin : α -> α -> α) : ShellTree -> α\n  | .leaf n => onLeaf n\n  | .join left right => onJoin (foldShell onLeaf onJoin left) (foldShell onLeaf onJoin right)\n\ndef treeShell (tree : ShellTree) : ShellTree :=\n  foldShell (fun _ => ShellTree.leaf 0) ShellTree.join tree",
+    "inductive ShellTree where\n  | leaf (mark : Nat)\n  | join (left right : ShellTree)\n  deriving Repr, BEq\n\ndef mapMarks (f : Nat -> Nat) : ShellTree -> ShellTree\n  | .leaf mark => .leaf (f mark)\n  | .join left right => .join (mapMarks f left) (mapMarks f right)\n\ndef treeShell (tree : ShellTree) : ShellTree :=\n  mapMarks (fun _ => 0) tree"
+  ]
+}

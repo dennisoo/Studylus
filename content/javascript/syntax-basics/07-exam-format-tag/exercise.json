@@ -1,0 +1,57 @@
+{
+  "id": "javascript/syntax-basics/07-exam-format-tag",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "program",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Read name & score program"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Ada, 42",
+      "expected": "Ada: 42\n"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "name",
+      "type": "string",
+      "example": "\"Ada\""
+    },
+    {
+      "name": "score",
+      "type": "string",
+      "example": "\"42\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Missing console.log prints nothing",
+      "code": "const name = readline();\nconst score = Number(readline());\nconst text = `${name}: ${score}`;",
+      "rule": "no-output"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "const name = readline();\nconst score = Number(readline());\nconsole.log(name + \": \" + score);",
+    "const label = readline();\nconst points = readline();\nconsole.log(`${label}: ${Number(points)}`);"
+  ]
+}

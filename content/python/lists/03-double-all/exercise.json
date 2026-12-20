@@ -1,0 +1,63 @@
+{
+  "id": "python/lists/03-double-all",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Double every number"
+    }
+  },
+  "examples": [
+    { "expression": "double_all([2, 5, -1])", "expected": "[4, 10, -2]" },
+    { "expression": "double_all([])", "expected": "[]" }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[2, 5, -1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning inside the loop stops after the first item",
+      "code": "def double_all(numbers):\n    result = []\n    for number in numbers:\n        result.append(number * 2)\n        return result\n    return result\n",
+      "rule": "early-return"
+    },
+    {
+      "label": "Modifying the original list in place instead of creating a new one",
+      "code": "def double_all(numbers):\n    for i in range(len(numbers)):\n        numbers[i] *= 2\n    return numbers\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This line changes the passed-in list `numbers` itself instead of building a new list.",
+            "why": "Lists are mutable objects: changing `numbers[i]` modifies the caller's list too.",
+            "hints": [
+              "Look at the failed test `Input list stays unchanged`.",
+              "You need a separate list so the original `numbers` stays untouched.",
+              "Start with `result = []` and call `result.append(number * 2)` in the loop."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def double_all(numbers):\n    return [number * 2 for number in numbers]\n",
+    "def double_all(numbers):\n    doubled = []\n    index = 0\n    while index < len(numbers):\n        doubled.append(numbers[index] * 2)\n        index += 1\n    return doubled\n"
+  ]
+}

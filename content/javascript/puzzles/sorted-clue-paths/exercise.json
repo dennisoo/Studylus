@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/sorted-clue-paths",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "One shuttle exchange"
+    }
+  },
+  "examples": [
+    {
+      "expression": "exchangeWord([0,2,1], [1,2,0], 4)",
+      "expected": "\"1011\""
+    },
+    {
+      "expression": "exchangeWord([1,0], [1,0], 3)",
+      "expected": "\"-\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "zero",
+      "type": "number[]",
+      "example": "[0,2,1]"
+    },
+    {
+      "name": "one",
+      "type": "number[]",
+      "example": "[1,2,0]"
+    },
+    {
+      "name": "steps",
+      "type": "number",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Shares two travel histories",
+      "code": "function exchangeWord(zero, one, steps) {\n  const memo = new Map();\n  function suffix(a, b, left, used) {\n    if (a === b || used > 1) return \"-\";\n    if (left === 0) return a === 1 && b === 0 && used === 1 ? \"\" : \"-\";\n    const key = [a, b, left].join(\":\");\n    if (memo.has(key)) return memo.get(key);\n    let result = \"-\";\n    for (const [digit, map] of [[\"0\", zero], [\"1\", one]]) {\n      const x = map[a];\n      const y = map[b];\n      const tail = suffix(x, y, left - 1, used + Number(x === b && y === a));\n      if (tail !== \"-\") {\n        result = digit + tail;\n        break;\n      }\n    }\n    memo.set(key, result);\n    return result;\n  }\n  return suffix(0, 1, steps, 0);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Some valid endings disappear, or an ending uses the wrong exchange count.",
+            "why": "Shuttles can reach the same stations at the same time with different numbers of exchanges.",
+            "hints": [
+              "Track the exchange count even if the stations repeat.",
+              "Can two trips have the same remaining length but different legal endings?",
+              "Store each result under all the facts that decide which endings are allowed."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function exchangeWord(zero, one, steps) {\n  let frontier = [{a: 0, b: 1, used: 0, word: \"\"}];\n  for (let time = 0; time < steps; time++) {\n    const next = new Map();\n    for (const {a, b, used, word} of frontier) {\n      for (const [digit, map] of [[\"0\", zero], [\"1\", one]]) {\n        const x = map[a];\n        const y = map[b];\n        const count = used + Number(a === y && b === x);\n        const key = [x, y, count].join(\":\");\n        if (x !== y && count <= 1 && !next.has(key)) {\n          next.set(key, {a: x, b: y, used: count, word: word + digit});\n        }\n      }\n    }\n    frontier = [...next.values()];\n  }\n  return frontier.find(item => item.a === 1 && item.b === 0 && item.used === 1)?.word ?? \"-\";\n}\n",
+    "function exchangeWord(zero, one, steps) {\n  const size = zero.length;\n  const index = (a, b, used) => 2 * (a * size + b) + used;\n  const moves = Array.from({length: 2 * size * size}, () => [-1, -1]);\n  for (let a = 0; a < size; a++) {\n    for (let b = 0; b < size; b++) {\n      if (a === b) continue;\n      for (let used = 0; used <= 1; used++) {\n        moves[index(a, b, used)] = [zero, one].map(map => {\n          const x = map[a];\n          const y = map[b];\n          const count = used + Number(a === y && b === x);\n          return x === y || count > 1 ? -1 : index(x, y, count);\n        });\n      }\n    }\n  }\n  const ends = [new Set([index(1, 0, 1)])];\n  for (let length = 1; length <= steps; length++) {\n    const valid = new Set();\n    moves.forEach((targets, state) => {\n      if (targets.some(target => ends[length - 1].has(target))) valid.add(state);\n    });\n    ends.push(valid);\n  }\n  let current = index(0, 1, 0);\n  if (!ends[steps].has(current)) return \"-\";\n  let word = \"\";\n  for (let left = steps; left > 0; left--) {\n    const digit = moves[current].findIndex(target => ends[left - 1].has(target));\n    word += String(digit);\n    current = moves[current][digit];\n  }\n  return word;\n}\n"
+  ]
+}

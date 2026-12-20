@@ -1,0 +1,5 @@
+#eval Studylus.check "bestReading [-4,0,-1] (-2) (-1)" (bestReading [-4,0,-1] (-2) (-1)) (some (-4))
+#eval Studylus.check "bestReading [3,3] 5 3" (bestReading [3,3] 5 3) (none)
+#eval Studylus.check "bestReading [] 1 2" (bestReading [] 1 2) (none)
+#eval Studylus.check "bestReading [3,0,-1] 0 8" (bestReading [3,0,-1] 0 8) (some 0)
+#eval Studylus.check "bestReading [6,4,0] 5 6" (bestReading [6,4,0] 5 6) (some 4)

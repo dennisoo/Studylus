@@ -1,0 +1,1 @@
+Use `rungLamps rows startRight` to return the number of lit lamps seen on the left and on the right while walking down `rows`. Each row gives the state of its left lamp, right lamp, and painted rung, in that order. Start on the right if `startRight` is true. Count the lamp on your current side before crossing a painted rung. A row without a painted rung leaves the side unchanged.

@@ -1,0 +1,61 @@
+{
+  "id": "python/syntax-control-flow/04-pair-sums",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Control flow & iteration",
+      "title": "Add matching pairs with zip"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pair_sums([1, 2, 3], [10, 20])",
+      "expected": "[11, 22]"
+    },
+    {
+      "expression": "pair_sums([], [1])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "list[int]",
+      "example": "[1, 2, 3]"
+    },
+    {
+      "name": "right",
+      "type": "list[int]",
+      "example": "[10, 20]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Indexing right by len(left) fails when lengths differ",
+      "code": "def pair_sums(left, right):\n    result = []\n    for i in range(len(left)):\n        result.append(left[i] + right[i])\n    return result",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pair_sums(left, right):\n    return [a + b for a, b in zip(left, right)]",
+    "def pair_sums(left, right):\n    limit = min(len(left), len(right))\n    return [left[i] + right[i] for i in range(limit)]"
+  ]
+}

@@ -1,0 +1,1 @@
+`rounding_band(label)` takes an integer label. A reading rounds to the nearest multiple of four; a tie rounds to the multiple farther from zero. Return [lowest, highest] for the integer readings that round to `label`. If none do, return an empty list.

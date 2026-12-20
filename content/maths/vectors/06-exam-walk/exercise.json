@@ -1,0 +1,98 @@
+{
+  "id": "maths/vectors/06-exam-walk",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "forbiddenImports": [
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip",
+    "https://openstax.org/books/calculus-volume-3/pages/2-1-vectors-in-the-plane"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Vectors: arrows and lists of numbers",
+      "title": "Walk along many arrows"
+    }
+  },
+  "examples": [
+    {
+      "expression": "walk([[1, 0], [0, 2], [-3, 1]], [0, 0])",
+      "expected": "[-2, 3]"
+    },
+    {
+      "expression": "walk([], [4, 5])",
+      "expected": "[4, 5]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "steps",
+      "type": "list[list[float]]",
+      "example": "[[1, 0], [0, 2], [-3, 1]]"
+    },
+    {
+      "name": "start",
+      "type": "list[float]",
+      "example": "[0, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores the start",
+      "code": "def walk(steps, start):\n    position = [0] * len(start)\n    for step in steps:\n        position = [p + s for p, s in zip(position, step)]\n    return position\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The walk always begins at the origin.",
+            "why": "`walk([[1, 0]], [10, 10])` should end at `[11, 10]`, not at `[1, 0]`.",
+            "hints": [
+              "Where does the walk start in `walk([], [4, 5])`?",
+              "The position before the first step is `start`.",
+              "Begin with `position = list(start)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Changes the start list",
+      "code": "def walk(steps, start):\n    for step in steps:\n        for i in range(len(start)):\n            start[i] += step[i]\n    return start\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This adds the steps into the list that was passed in.",
+            "why": "The caller's `start` list changes too, which is a surprise. The result is right, but the input is damaged.",
+            "hints": [
+              "Print `start` after calling `walk` on it.",
+              "Work on a copy of the list.",
+              "Start with `position = list(start)` and change `position`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def walk(steps, start):\n    position = list(start)\n    for step in steps:\n        for i in range(len(position)):\n            position[i] += step[i]\n    return position\n",
+    "def walk(steps, start):\n    return [s + sum(step[i] for step in steps) for i, s in enumerate(start)]\n"
+  ]
+}

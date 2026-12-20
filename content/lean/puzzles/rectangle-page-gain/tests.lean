@@ -1,0 +1,8 @@
+#eval Studylus.check "pageMarks [[1, 2, 3], [8, 2, 4], [8, 0, 9], [7, 2, 9]] 2" (pageMarks [[1, 2, 3], [8, 2, 4], [8, 0, 9], [7, 2, 9]] 2) ([2, 1, 0])
+#eval Studylus.check "pageMarks [[1, 2, 3], [1, 2, 3], [9, 2, 0]] 7" (pageMarks [[1, 2, 3], [1, 2, 3], [9, 2, 0]] 7) ([3, 2])
+#eval Studylus.check "pageMarks [] 0" (pageMarks [] 0) ([])
+#eval Studylus.check "pageMarks [[], [], []] 8" (pageMarks [[], [], []] 8) ([0, 0])
+#eval Studylus.check "pageMarks [[1]] 5" (pageMarks [[1]] 5) ([])
+#eval Studylus.check "pageMarks [[0, 0, 0], [1, 0, 0], [1, 0, 0], [2, 2, 0]] 0" (pageMarks [[0, 0, 0], [1, 0, 0], [1, 0, 0], [2, 2, 0]] 0) ([0, 3, 1])
+#eval Studylus.check "pageMarks [[1], [0], [0], [1]] 10" (pageMarks [[1], [0], [0], [1]] 10) ([0, 1, 0])
+#eval Studylus.check "pageMarks [[1, 2, 3], [7, 2, 3], [7, 4, 0], [1, 8, 0]] 2" (pageMarks [[1, 2, 3], [7, 2, 3], [7, 4, 0], [1, 8, 0]] 2) ([0, 1, 0])

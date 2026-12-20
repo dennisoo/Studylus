@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/look-for-spare-ink",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.count"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "One matching mark inside the ends"
+    }
+  },
+  "examples": [
+    {
+      "expression": "find_spare_ink('abba', 'a')",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "find_spare_ink('abaa', 'bc')",
+      "expected": "[1, 1]"
+    },
+    {
+      "expression": "find_spare_ink('abc', 'a')",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "word",
+      "type": "str",
+      "example": "'abba'"
+    },
+    {
+      "name": "letters",
+      "type": "str",
+      "example": "'a'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts an unchanged character",
+      "code": "def find_spare_ink(word, letters):\n    if len(word) < 3 or word[0] != word[-1]:\n        return []\n    for i, letter in enumerate(letters):\n        for j in range(1, len(word) - 1):\n            changed = word[1:j] + letter + word[j + 1:-1]\n            if changed.count(word[0]) == 1:\n                return [i, j]\n    return []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "An output can point to a replacement that changes nothing.",
+            "why": "The new and original glyphs at the chosen position must differ.",
+            "hints": [
+              "Try selecting a replacement equal to the old character.",
+              "Has any character actually changed?",
+              "Reject candidates that leave the selected character untouched."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def find_spare_ink(word, letters):\n    if len(word) < 3 or word[0] != word[-1]:\n        return []\n    original = word[1:-1].count(word[0])\n    for i, letter in enumerate(letters):\n        for j, old in enumerate(word[1:-1], 1):\n            if old != letter and original + (letter == word[0]) - (old == word[0]) == 1:\n                return [i, j]\n    return []\n",
+    "def find_spare_ink(word, letters):\n    if len(word) < 3 or word[0] != word[-1]:\n        return []\n    middle = word[1:-1]\n    end = word[0]\n    count = middle.count(end)\n    if count == 0:\n        return [letters.index(end), 1] if end in letters else []\n    if count == 2:\n        return next(([i, middle.index(end) + 1]\n                     for i, ch in enumerate(letters) if ch != end), [])\n    if count == 1:\n        for i, ch in enumerate(letters):\n            if ch != end:\n                pos = next((j for j, old in enumerate(middle, 1)\n                            if old != end and old != ch), None)\n                if pos is not None:\n                    return [i, pos]\n    return []\n"
+  ]
+}

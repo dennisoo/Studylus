@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/halve-only-nearby-credit",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Halve only nearby credit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "neighborCredit [4,8,5] [0,2]",
+      "expected": "13"
+    },
+    {
+      "expression": "neighborCredit [9,7,5] [1]",
+      "expected": "13"
+    },
+    {
+      "expression": "neighborCredit [7] [0,1]",
+      "expected": "7"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Halves twice when both neighbors are marked",
+      "code": "def neighborCredit (credits marked : List Nat) : Nat :=\n  let n := credits.length\n  ((credits.zipIdx).map fun (credit, i) =>\n    let left := i > 0 && marked.contains (i - 1)\n    let right := i + 1 < n && marked.contains (i + 1)\n    if left && right then credit / 4 else if left || right then credit / 2 else credit).sum\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Halves twice when both neighbors are marked.",
+            "why": "It applies both discounts when the left and right neighbors are marked.",
+            "hints": [
+              "Try a credit with a mark on both sides.",
+              "Should the discount be applied for each marker or to the credit once?",
+              "Use a single halving operation when at least one valid neighbor is marked."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def neighborCredit (credits marked : List Nat) : Nat :=\n  let n := credits.length\n  let targets := (marked.filter (· < n)).flatMap fun i =>\n    (if i > 0 then [i - 1] else []) ++ (if i + 1 < n then [i + 1] else [])\n  let lost := targets.eraseDups.foldl (fun saved i =>\n    let value := credits[i]!\n    saved + value - value / 2) 0\n  credits.sum - lost\n",
+    "def neighborCredit (credits marked : List Nat) : Nat :=\n  let marks := (List.range credits.length).map marked.contains\n  let prev := false :: marks\n  let next := marks.drop 1 ++ [false]\n  ((credits.zip (prev.zip next)).map fun (amount, left, right) =>\n    let factor := if left || right then 2 else 1\n    amount / factor).sum\n"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/unlock-the-visible-bays",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Unlock the visible bays"
+    }
+  },
+  "examples": [
+    {
+      "expression": "baySelections [(1,2,-1),(2,1,1),(1,3,0)] 1 1 1",
+      "expected": "4"
+    },
+    {
+      "expression": "baySelections [(4,4,-1),(4,4,1)] 4 0 0",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Clamps a negative intermediate count to zero",
+      "code": "def baySelections (ops : List (Nat × Nat × Int)) (exposed visible target : Nat) : Nat := \n  let rec search (todo : List (Nat × Nat × Int)) (kind count : Nat) : Nat :=\n    match todo with\n    | [] => if count == target then 1 else 0\n    | (need,next,change) :: rest =>\n      let skip := search rest kind count\n      let total := Int.ofNat count+change\n      if kind == need then skip+search rest next total.toNat else skip\n  search ops exposed visible\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Allows operations that drive the visible bay count below zero, silently clamping it to zero via `Int.toNat`.",
+            "why": "The condition checks `kind == need` without verifying `total >= 0`, so negative intermediate counts become valid paths with count zero.",
+            "hints": [
+              "Try an operation that removes a bay when none are visible.",
+              "Such an operation is not allowed, even if a later one would add a bay.",
+              "Check the signed intermediate count before converting it to a natural number."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def baySelections (ops : List (Nat × Nat × Int)) (exposed visible target : Nat) : Nat := \n  let rec verify (todo : List (Nat × Nat × Int)) (bits kind : Nat) (count : Int) : Bool :=\n    match todo with\n    | [] => count == Int.ofNat target\n    | (need,next,delta)::rest =>\n      if bits%2 == 0 then verify rest (bits/2) kind count\n      else if kind == need && count+delta >= 0 then verify rest (bits/2) next (count+delta)\n      else false\n  (List.range (2^ops.length)).countP (fun mask => verify ops mask exposed (Int.ofNat visible))\n",
+    "def baySelections (ops : List (Nat × Nat × Int)) (exposed visible target : Nat) : Nat := \n  let states := ops.foldl (fun (states : List (Nat × Nat × Nat)) (need,leave,change) =>\n    let moved := states.filterMap fun (kind,count,ways) =>\n      let next := Int.ofNat count+change\n      if kind == need && next >= 0 then some (leave,next.toNat,ways) else none\n    moved.foldl (fun (merged : List (Nat × Nat × Nat)) (kind,count,ways) =>\n      let same := fun (a,b,_c) => a == kind && b == count\n      let before := (merged.find? same).map (fun (_,_,n) => n) |>.getD 0\n      (kind,count,ways+before)::merged.eraseP same) states) [(exposed,visible,1)]\n  states.foldl (fun n (_,count,ways) => if count == target then n+ways else n) 0\n"
+  ]
+}

@@ -1,0 +1,5 @@
+#eval Studylus.check "applyPanelPatches [[some 1,some 2,some 1]] [(2,0,2,9),(1,0,1,1)]" (applyPanelPatches [[some 1,some 2,some 1]] [(2,0,2,9),(1,0,1,1)]) ([[some 1, some 1, some 1]])
+#eval Studylus.check "applyPanelPatches [[some 3,some 5]] [(0,0,1,5),(0,0,1,7)]" (applyPanelPatches [[some 3,some 5]] [(0,0,1,5),(0,0,1,7)]) ([[some 3, some 7]])
+#eval Studylus.check "applyPanelPatches [] [(0,0,0,2)]" (applyPanelPatches [] [(0,0,0,2)]) ([])
+#eval Studylus.check "applyPanelPatches [[some 0,none],[some 8,some 2]] [(0,0,1,6),(0,1,0,1),(0,1,1,4)]" (applyPanelPatches [[some 0,none],[some 8,some 2]] [(0,0,1,6),(0,1,0,1),(0,1,1,4)]) ([[some 0,none],[some 8,some 4]])
+#eval Studylus.check "applyPanelPatches [[some 1,some 2,some 3]] [(0,0,1,3),(0,0,2,9)]" (applyPanelPatches [[some 1,some 2,some 3]] [(0,0,1,3),(0,0,2,9)]) ([[some 1,some 3,some 3]])

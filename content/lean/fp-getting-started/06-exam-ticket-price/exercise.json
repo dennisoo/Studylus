@@ -1,0 +1,104 @@
+{
+  "id": "lean/fp-getting-started/06-exam-ticket-price",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Conditionals/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Getting started: values, types and functions",
+      "title": "Ticket price",
+      "updatedNote": "Three more test cases: age 0, age 17 without a student card, and a student who is also a senior."
+    }
+  },
+  "examples": [
+    {
+      "expression": "ticketPrice 3 false",
+      "expected": "0"
+    },
+    {
+      "expression": "ticketPrice 18 true",
+      "expected": "10"
+    },
+    {
+      "expression": "ticketPrice 64 false",
+      "expected": "15"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Age 6 is still free",
+      "code": "def ticketPrice (age : Nat) (isStudent : Bool) : Nat :=\n  if age <= 6 then 0\n  else if age < 18 then 8\n  else if age >= 65 || isStudent then 10\n  else 15",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`age <= 6` includes age 6, so six-year-olds pay nothing.",
+            "why": "Children *under* 6 are free. Age 6 itself belongs to the next group, which pays `8`.",
+            "hints": [
+              "What does `ticketPrice 6 false` give, and what should it give?",
+              "Is `6 <= 6` true?",
+              "Use `<` instead of `<=`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Students get the reduced price at any age",
+      "code": "def ticketPrice (age : Nat) (isStudent : Bool) : Nat :=\n  if age < 6 then 0\n  else if isStudent then 10\n  else if age < 18 then 8\n  else if age >= 65 then 10\n  else 15",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The check for students comes before the check for the age group, so a 17-year-old student pays `10` instead of `8`.",
+            "why": "The branches are tried in order and the first true one wins. The reduced price for students only applies from 18 on.",
+            "hints": [
+              "What does `ticketPrice 17 true` give?",
+              "Which check should come first: the student flag or the age group?",
+              "Move the student check to the branch for 18 and older."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Seniors are forgotten",
+      "code": "def ticketPrice (age : Nat) (isStudent : Bool) : Nat :=\n  if age < 6 then 0\n  else if age < 18 then 8\n  else if isStudent then 10\n  else 15",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Only the student flag is looked at, so a non-student aged 65 or more pays `15`.",
+            "why": "Two groups pay `10`: students and seniors. The condition must be true for either of them.",
+            "hints": [
+              "What does `ticketPrice 70 false` give?",
+              "Who else pays `10` besides students?",
+              "Join the two conditions with `||`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def ticketPrice (age : Nat) (isStudent : Bool) : Nat :=\n  if age < 6 then 0\n  else if age < 18 then 8\n  else\n    let reduced := age >= 65 || isStudent\n    if reduced then 10 else 15",
+    "def ticketPrice (age : Nat) (isStudent : Bool) : Nat :=\n  if age >= 18 && (age >= 65 || isStudent) then 10\n  else if age >= 18 then 15\n  else if age >= 6 then 8\n  else 0"
+  ]
+}

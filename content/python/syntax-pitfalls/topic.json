@@ -1,0 +1,34 @@
+{
+  "id": "python/syntax-pitfalls",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "i18n": {
+    "en": {
+      "title": "Common Python pitfalls",
+      "summary": "In-place methods returning None, nested list multiplication, exceptions, and with-blocks."
+    }
+  },
+  "understand": [
+    "01-overview"
+  ],
+  "predict": [
+    "02a-predict-sort-return",
+    "02b-predict-grid-rows"
+  ],
+  "write": [
+    "03-parse-int",
+    "04-make-grid",
+    "05-fix-sort-none"
+  ],
+  "prove": [
+    "06-exam-count-lines",
+    "07-exam-safe-divide"
+  ]
+}

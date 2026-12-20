@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/header-agreement-receipts",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Header agreement receipts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "headerMismatch [\"a7\",\"b12\",\"c1\"] [\"a7\",\"b34\",\"c2\"]",
+      "expected": "some 1"
+    },
+    {
+      "expression": "headerMismatch [\"a1\",\"b10\"] [\"A2\",\"b2\"]",
+      "expected": "none"
+    },
+    {
+      "expression": "headerMismatch [\"a1\"] [\"a2\",\"c3\"]",
+      "expected": "some 0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returns a pair that never differed",
+      "code": "def headerMismatch (left right : List String) : Option Nat :=\n  let clean := fun (field : String) => field.toList.map (fun c => if c.isDigit then '0' else c)\n  ((left.zip right).zipIdx).findSome? fun ((a, b), index) =>\n    if clean a == clean b then some index else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Returns a pair that never differed.",
+            "why": "Normalized equality is checked without requiring a difference in the original fields.",
+            "hints": [
+              "Try two identical fields before a later pair that differs.",
+              "Should equal original text be reported as a mismatch?",
+              "Require both a difference before normalization and equality afterward."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def headerMismatch (left right : List String) : Option Nat :=\n  let compatible := fun (a b : List Char) =>\n    a.length == b.length && (a.zip b).all (fun (x, y) => x == y || (x.isDigit && y.isDigit))\n  Id.run do\n    for ((a, b), index) in (left.zip right).zipIdx do\n      if a != b && compatible a.toList b.toList then return some index\n    return none\n",
+    "def headerMismatch (left right : List String) : Option Nat :=\n  let signature := fun (field : String) =>\n    let chars := field.toList\n    let digits := chars.zipIdx.filterMap (fun (c, i) => if c.isDigit then some i else none)\n    let other := chars.filter (fun c => !c.isDigit)\n    (digits, other)\n  let raw := ((left.zip right).zipIdx).filter (fun ((a, b), _) => a != b)\n  let agreed := raw.filter (fun ((a, b), _) => signature a == signature b)\n  (agreed.map Prod.snd).min?\n"
+  ]
+}

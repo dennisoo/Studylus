@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/widest-useful-marker",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/abs"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Which side of the marker?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "markerSide([5,0,2,4,0], 2, [1,2,7])",
+      "expected": "-2"
+    },
+    {
+      "expression": "markerSide([1,2,3], 1, [1,1])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "levels",
+      "type": "number[]",
+      "example": "[5,0,2,4,0]"
+    },
+    {
+      "name": "pivot",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "spans",
+      "type": "number[]",
+      "example": "[1,2,7]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts a level tie",
+      "code": "function markerSide(levels, pivot, spans) {\n  let best = 0;\n  for (const span of spans) {\n    if (span <= Math.abs(best) || pivot < span || pivot + span >= levels.length) continue;\n    const left = levels[pivot - span] - levels[pivot];\n    const right = levels[pivot + span] - levels[pivot];\n    if (left * right <= 0) best = left > 0 ? -span : span;\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A span can qualify even though one side equals the marker.",
+            "why": "Zero difference does not put a level on either side of the marker level.",
+            "hints": [
+              "Use a level that repeats the center.",
+              "What does zero mean for the two differences?",
+              "Require two nonzero differences with opposite signs."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function markerSide(levels, pivot, spans) {\n  const allowed = new Set(spans);\n  let span = Math.min(pivot, levels.length - pivot - 1);\n  const center = levels[pivot];\n  while (span > 0) {\n    if (allowed.has(span)) {\n      const low = levels[pivot - span];\n      const high = levels[pivot + span];\n      if (low < center && center < high) return span;\n      if (low > center && center > high) return -span;\n    }\n    span--;\n  }\n  return 0;\n}\n",
+    "function markerSide(levels, pivot, spans) {\n  const ordered = [...spans].sort((a, b) => b - a);\n  const center = levels[pivot];\n  const found = ordered.find(span => {\n    const pair = [levels[pivot - span], levels[pivot + span]];\n    return Math.min(...pair) < center && center < Math.max(...pair);\n  });\n  if (found === undefined) return 0;\n  return levels[pivot - found] > center ? -found : found;\n}\n"
+  ]
+}

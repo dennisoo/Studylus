@@ -1,0 +1,154 @@
+{
+  "id": "lean/fp-recursion/07b-write-search-tree",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#inductive-types"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Recursion: recursive data and recursive functions",
+      "title": "Build a search tree: insert, contains, toList, fromList"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fromList []",
+      "expected": "Tree.leaf"
+    },
+    {
+      "expression": "sortedUnique [5, 3, 8, 3, 1, 9, 5]",
+      "expected": "[1, 3, 5, 8, 9]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always inserts on the left",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.insert : Tree -> Nat -> Tree\n  | .leaf, x => .node .leaf x .leaf\n  | .node l v r, x =>\n    if x == v then .node l v r\n    else .node (l.insert x) v r\n\ndef Tree.contains : Tree -> Nat -> Bool\n  | .leaf, _ => false\n  | .node l v r, x =>\n    if x < v then l.contains x\n    else if v < x then r.contains x\n    else true\n\ndef Tree.toList : Tree -> List Nat\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\ndef Tree.insertAll (t : Tree) : List Nat -> Tree\n  | [] => t\n  | x :: xs => (t.insert x).insertAll xs\n\ndef Tree.fromList (xs : List Nat) : Tree :=\n  Tree.leaf.insertAll xs\n\ndef sortedUnique (xs : List Nat) : List Nat :=\n  (Tree.fromList xs).toList",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Every new value goes into the left subtree, whether it is smaller than the node or not.",
+            "why": "The search tree rule needs bigger values on the right. Without it, `contains` cannot decide which side to look at.",
+            "hints": [
+              "Insert 9 into a node with the value 4. Where does it end up?",
+              "A second comparison is needed: is `x` smaller or bigger than `v`?",
+              "Use `if x < v then ... else if v < x then ... else ...`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Stores a value again when it is already there",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.insert : Tree -> Nat -> Tree\n  | .leaf, x => .node .leaf x .leaf\n  | .node l v r, x =>\n    if x <= v then .node (l.insert x) v r\n    else .node l v (r.insert x)\n\ndef Tree.contains : Tree -> Nat -> Bool\n  | .leaf, _ => false\n  | .node l v r, x =>\n    if x < v then l.contains x\n    else if v < x then r.contains x\n    else true\n\ndef Tree.toList : Tree -> List Nat\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\ndef Tree.insertAll (t : Tree) : List Nat -> Tree\n  | [] => t\n  | x :: xs => (t.insert x).insertAll xs\n\ndef Tree.fromList (xs : List Nat) : Tree :=\n  Tree.leaf.insertAll xs\n\ndef sortedUnique (xs : List Nat) : List Nat :=\n  (Tree.fromList xs).toList",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A value equal to the node goes into the left subtree again, so it is stored twice.",
+            "why": "The task says no value appears twice: an existing value leaves the tree as it is.",
+            "hints": [
+              "What does `insert` do with the value 4 in a tree that has a node 4?",
+              "The case `x == v` needs its own arm.",
+              "Use `x < v`, then `v < x`, and return the node unchanged otherwise."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Looks only at the top of the tree",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.insert : Tree -> Nat -> Tree\n  | .leaf, x => .node .leaf x .leaf\n  | .node l v r, x =>\n    if x < v then .node (l.insert x) v r\n    else if v < x then .node l v (r.insert x)\n    else .node l v r\n\ndef Tree.contains : Tree -> Nat -> Bool\n  | .leaf, _ => false\n  | .node _ v _, x => v == x\n\ndef Tree.toList : Tree -> List Nat\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\ndef Tree.insertAll (t : Tree) : List Nat -> Tree\n  | [] => t\n  | x :: xs => (t.insert x).insertAll xs\n\ndef Tree.fromList (xs : List Nat) : Tree :=\n  Tree.leaf.insertAll xs\n\ndef sortedUnique (xs : List Nat) : List Nat :=\n  (Tree.fromList xs).toList",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "`contains` compares with the value at the top and never looks into the subtrees.",
+            "why": "Values stored lower in the tree are not found.",
+            "hints": [
+              "Does a value in the left subtree get found?",
+              "If `x` is not equal to `v`, the search has to continue in one subtree.",
+              "Smaller than `v`: ask `l.contains x`. Bigger: ask `r.contains x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Lists the node before its subtrees",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.insert : Tree -> Nat -> Tree\n  | .leaf, x => .node .leaf x .leaf\n  | .node l v r, x =>\n    if x < v then .node (l.insert x) v r\n    else if v < x then .node l v (r.insert x)\n    else .node l v r\n\ndef Tree.contains : Tree -> Nat -> Bool\n  | .leaf, _ => false\n  | .node l v r, x =>\n    if x < v then l.contains x\n    else if v < x then r.contains x\n    else true\n\ndef Tree.toList : Tree -> List Nat\n  | .leaf => []\n  | .node l v r => v :: (l.toList ++ r.toList)\n\ndef Tree.insertAll (t : Tree) : List Nat -> Tree\n  | [] => t\n  | x :: xs => (t.insert x).insertAll xs\n\ndef Tree.fromList (xs : List Nat) : Tree :=\n  Tree.leaf.insertAll xs\n\ndef sortedUnique (xs : List Nat) : List Nat :=\n  (Tree.fromList xs).toList",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "The value of the node comes first, so the list is not sorted.",
+            "why": "Sorted order means: everything smaller (left), then the node, then everything bigger (right).",
+            "hints": [
+              "Where is the left subtree in your answer?",
+              "The order is left, value, right.",
+              "Use `l.toList ++ [v] ++ r.toList`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Inserts the numbers from the back",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.insert : Tree -> Nat -> Tree\n  | .leaf, x => .node .leaf x .leaf\n  | .node l v r, x =>\n    if x < v then .node (l.insert x) v r\n    else if v < x then .node l v (r.insert x)\n    else .node l v r\n\ndef Tree.contains : Tree -> Nat -> Bool\n  | .leaf, _ => false\n  | .node l v r, x =>\n    if x < v then l.contains x\n    else if v < x then r.contains x\n    else true\n\ndef Tree.toList : Tree -> List Nat\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\ndef Tree.insertAll (t : Tree) : List Nat -> Tree\n  | [] => t\n  | x :: xs => (t.insertAll xs).insert x\n\ndef Tree.fromList (xs : List Nat) : Tree :=\n  Tree.leaf.insertAll xs\n\ndef sortedUnique (xs : List Nat) : List Nat :=\n  (Tree.fromList xs).toList",
+      "rule": "known-mistake",
+      "note": {
+        "line": 26,
+        "i18n": {
+          "en": {
+            "what": "The rest of the list is inserted first and `x` last, so the first number is inserted last.",
+            "why": "The task asks for the first number first. The order of insertion decides the shape of the tree.",
+            "hints": [
+              "In which order are `2`, `1`, `3` inserted? Which one is at the top?",
+              "`x` must go in before the numbers of `xs`.",
+              "Insert `x` into `t`, then continue with the result: `(t.insert x).insertAll xs`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the empty tree in contains",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.insert : Tree -> Nat -> Tree\n  | .leaf, x => .node .leaf x .leaf\n  | .node l v r, x =>\n    if x < v then .node (l.insert x) v r\n    else if v < x then .node l v (r.insert x)\n    else .node l v r\n\ndef Tree.contains : Tree -> Nat -> Bool\n  | .node l v r, x =>\n    if x < v then l.contains x\n    else if v < x then r.contains x\n    else true\n\ndef Tree.toList : Tree -> List Nat\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\ndef Tree.insertAll (t : Tree) : List Nat -> Tree\n  | [] => t\n  | x :: xs => (t.insert x).insertAll xs\n\ndef Tree.fromList (xs : List Nat) : Tree :=\n  Tree.leaf.insertAll xs\n\ndef sortedUnique (xs : List Nat) : List Nat :=\n  (Tree.fromList xs).toList",
+      "rule": "missing-cases"
+    },
+    {
+      "label": "Uses a library function to sort",
+      "code": "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.insert : Tree -> Nat -> Tree\n  | .leaf, x => .node .leaf x .leaf\n  | .node l v r, x =>\n    if x < v then .node (l.insert x) v r\n    else if v < x then .node l v (r.insert x)\n    else .node l v r\n\ndef Tree.contains : Tree -> Nat -> Bool\n  | .leaf, _ => false\n  | .node l v r, x =>\n    if x < v then l.contains x\n    else if v < x then r.contains x\n    else true\n\ndef Tree.toList : Tree -> List Nat\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\ndef Tree.insertAll (t : Tree) : List Nat -> Tree\n  | [] => t\n  | x :: xs => (t.insert x).insertAll xs\n\ndef Tree.fromList (xs : List Nat) : Tree :=\n  Tree.leaf.insertAll xs\n\ndef sortedUnique (xs : List Nat) : List Nat :=\n  (Tree.fromList xs.mergeSort).toList",
+      "rule": "forbidden-shortcut"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.insert (t : Tree) (x : Nat) : Tree :=\n  match t with\n  | .leaf => .node .leaf x .leaf\n  | .node l v r =>\n    match compare x v with\n    | .lt => .node (l.insert x) v r\n    | .gt => .node l v (r.insert x)\n    | .eq => t\n\ndef Tree.contains (t : Tree) (x : Nat) : Bool :=\n  match t with\n  | .leaf => false\n  | .node l v r =>\n    match compare x v with\n    | .lt => l.contains x\n    | .gt => r.contains x\n    | .eq => true\n\ndef Tree.toList (t : Tree) : List Nat :=\n  match t with\n  | .leaf => []\n  | .node l v r => l.toList ++ v :: r.toList\n\ndef Tree.insertAll (t : Tree) (xs : List Nat) : Tree :=\n  match xs with\n  | [] => t\n  | x :: rest => Tree.insertAll (t.insert x) rest\n\ndef Tree.fromList (xs : List Nat) : Tree :=\n  Tree.insertAll .leaf xs\n\ndef sortedUnique (xs : List Nat) : List Nat :=\n  Tree.toList (Tree.fromList xs)",
+    "inductive Tree where\n  | leaf : Tree\n  | node (left : Tree) (value : Nat) (right : Tree) : Tree\n  deriving Repr, BEq\n\ndef Tree.insert : Tree -> Nat -> Tree\n  | .leaf, x => .node .leaf x .leaf\n  | .node l v r, x =>\n    if x == v then .node l v r\n    else if x < v then .node (l.insert x) v r\n    else .node l v (r.insert x)\n\ndef Tree.contains : Tree -> Nat -> Bool\n  | .leaf, _ => false\n  | .node l v r, x => x == v || (if x < v then l.contains x else r.contains x)\n\ndef Tree.toList : Tree -> List Nat\n  | .leaf => []\n  | .node l v r => l.toList ++ [v] ++ r.toList\n\ndef Tree.insertAll : Tree -> List Nat -> Tree\n  | t, [] => t\n  | t, x :: xs => Tree.insertAll (Tree.insert t x) xs\n\ndef Tree.fromList : List Nat -> Tree\n  | [] => .leaf\n  | x :: xs => Tree.insertAll (Tree.insert .leaf x) xs\n\ndef sortedUnique (xs : List Nat) : List Nat :=\n  let tree := Tree.fromList xs\n  tree.toList"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.mergeSort",
+      "List.eraseDups"
+    ]
+  }
+}

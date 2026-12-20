@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/stretch-vowel-notes",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str",
+    "https://docs.python.org/3.14/library/itertools.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Stretch vowel notes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stretch('aAa')",
+      "expected": "'aAa'"
+    },
+    {
+      "expression": "stretch('aEaEe')",
+      "expected": "'aEaaEEe'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'aAa'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps counts through a case change",
+      "code": "def stretch(text):\n    seen = {}\n    out = []\n    for char in text:\n        if char in \"aeiouAEIOU\":\n            seen[char] = seen.get(char, 0) + 1\n            out.append(char * seen[char])\n        else:\n            out.append(char)\n    return \"\".join(out)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A vowel can grow immediately after changing case.",
+            "why": "The older count from before the change is no longer active.",
+            "hints": [
+              "Try a vowel, then its uppercase form, then the original form again.",
+              "Which previous letter of that kind determines whether growth continues?",
+              "Track the latest form and its current count for each vowel."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stretch(text):\n    out = []\n    for index, char in enumerate(text):\n        copies = 1\n        if char in \"aeiouAEIOU\":\n            boundary = text.rfind(char.swapcase(), 0, index)\n            copies += text.count(char, boundary + 1, index)\n        out.append(char * copies)\n    return \"\".join(out)\n",
+    "from itertools import groupby\n\n\ndef stretch(text):\n    out = list(text)\n    for vowel in \"aeiou\":\n        positions = [i for i, char in enumerate(text) if char in vowel + vowel.upper()]\n        for char, group in groupby(positions, key=text.__getitem__):\n            for count, index in enumerate(group, 1):\n                out[index] = char * count\n    return \"\".join(out)\n"
+  ]
+}

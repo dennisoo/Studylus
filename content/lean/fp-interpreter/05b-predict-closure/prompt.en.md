@@ -1,0 +1,1 @@
+Write what each `#eval` shows, one line per `#eval`. The comment above each line is the program in plain text. A function takes the environment of the place where it is written. The last line prints a function value: look at what it contains.

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/stamp-eligibility",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Stamp eligibility"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stampFields \"a*,a*!,a**,a *\" 'a'",
+      "expected": "2"
+    },
+    {
+      "expression": "stampFields \"*a,,a*\" 'a'",
+      "expected": "1"
+    },
+    {
+      "expression": "stampFields \"\" 'a'",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows later asterisks in the same field",
+      "code": "def stampFields (text : String) (code : Char) : Nat :=\n  let fields := text.toList.foldr (fun c chunks =>\n    if c == ',' then [] :: chunks\n    else match chunks with\n      | [] => [[c]]\n      | head :: tail => (c :: head) :: tail) [[]]\n  fields.countP fun field =>\n    field.count '*' ≥ 1 &&\n      (field.zip (field.drop 1)).any (fun (a, b) => a == code && b == '*')\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Allows later asterisks in the same field.",
+            "why": "The count check only requires one or more asterisks, so later asterisks do not invalidate the field.",
+            "hints": [
+              "Try a field with one qualifying asterisk and another asterisk later.",
+              "Does finding a qualifying pair establish the field is valid?",
+              "Require the count of all asterisks to be exactly one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stampFields (text : String) (code : Char) : Nat :=\n  let (_, _, _, count) := (text.toList ++ [',']).foldl\n    (fun (previous, stars, witness, total) c =>\n      if c == ',' then\n        (none, 0, false, if stars == 1 && witness then total + 1 else total)\n      else if c == '*' then (some c, stars + 1, previous == some code, total)\n      else (some c, stars, witness, total)) ((none, 0, false, 0) : Option Char × Nat × Bool × Nat)\n  count\n",
+    "def stampFields (text : String) (code : Char) : Nat := Id.run do\n  let chars := (text.toList ++ [',']).toArray\n  let mut spans := #[]\n  let mut cursor := 0\n  for i in [:chars.size] do\n    if chars[i]! == ',' then\n      spans := spans.push (cursor, i)\n      cursor := i + 1\n  let mut result := 0\n  for (start, stop) in spans do\n    let marks := (List.range' start (stop - start)).filter (fun i => chars[i]! == '*')\n    if let [position] := marks then\n      if position > start && chars[position - 1]! == code then result := result + 1\n  return result\n"
+  ]
+}

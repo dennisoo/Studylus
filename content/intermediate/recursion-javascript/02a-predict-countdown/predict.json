@@ -1,0 +1,24 @@
+{
+  "id": "intermediate/recursion-javascript/02a-predict-countdown",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion"
+  ],
+  "expectedOutput": "3\n2\n1\nGo!\n",
+  "i18n": {
+    "en": {
+      "title": "Countdown before recursing",
+      "explanation": "Each call prints `n` before calling `countdown(n - 1)`. When `n` is `0`, the call prints `Go!` and returns, and then all waiting calls finish."
+    }
+  }
+}

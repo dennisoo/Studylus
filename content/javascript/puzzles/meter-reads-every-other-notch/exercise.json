@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/meter-reads-every-other-notch",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Meter reads every other notch"
+    }
+  },
+  "examples": [
+    {
+      "expression": "eligibleNotch(8, 12, 4)",
+      "expected": "9"
+    },
+    {
+      "expression": "eligibleNotch(5, 5, 4)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "low",
+      "type": "number",
+      "example": "8"
+    },
+    {
+      "name": "high",
+      "type": "number",
+      "example": "12"
+    },
+    {
+      "name": "period",
+      "type": "number",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Looks for matching parity",
+      "code": "function eligibleNotch(low, high, period) {\n  for (let reading = low; reading <= high; reading += 1) {\n    const quotient = Math.floor(reading / period);\n    if (quotient % 2 === reading % period % 2) {\n      return reading;\n    }\n  }\n  return -1;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The function returns readings whose quotient and remainder have the same parity.",
+            "why": "The parity check uses equality instead of inequality.",
+            "hints": [
+              "Try a quotient of zero and a remainder of one.",
+              "One component must be even and the other odd.",
+              "Accept when their parity values are unequal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function eligibleNotch(low, high, period) {\n  const first = Math.floor(low / period);\n  for (let block = first; block <= first + 1; block += 1) {\n    const start = block * period;\n    const offset = Math.max(0, low - start);\n    const wanted = 1 - block % 2;\n    const position = offset + (offset % 2 === wanted ? 0 : 1);\n    if (position < period && start + position <= high) {\n      return start + position;\n    }\n  }\n  return -1;\n}\n",
+    "function eligibleNotch(low, high, period) {\n  let best = Infinity;\n  for (const parity of [0, 1]) {\n    const offset = 1 - parity;\n    if (offset >= period) {\n      continue;\n    }\n    const group = 2 * period;\n    const start = parity * period + offset;\n    const chapter = Math.max(0, Math.floor((low - start) / group));\n    const base = start + chapter * group;\n    const next = base + 2 * Math.max(0, Math.ceil((low - base) / 2));\n    const last = base + period - 1 - offset;\n    const candidate = next <= last ? next : base + group;\n    best = Math.min(best, candidate);\n  }\n  return best <= high ? best : -1;\n}\n"
+  ]
+}

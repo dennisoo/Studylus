@@ -1,0 +1,20 @@
+{
+  "id": "javascript/kl-objects-maps-sets/02b-predict-object-hasown",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn"
+  ],
+  "expectedOutput": "true\nfalse\ntrue\n",
+  "i18n": {
+    "en": {
+      "title": "Object.hasOwn vs. the in operator",
+      "explanation": "`in` searches the entire prototype chain (finding `Object.prototype.toString`), whereas `Object.hasOwn` checks only properties directly on `obj`."
+    }
+  }
+}

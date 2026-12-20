@@ -1,0 +1,7 @@
+#eval Studylus.check "echoStarts \"ab!xab\" 2 '!'" (echoStarts "ab!xab" 2 '!') ([0])
+#eval Studylus.check "echoStarts \"abxab\" 2 '!'" (echoStarts "abxab" 2 '!') ([])
+#eval Studylus.check "echoStarts \"aaaa\" 1 'a'" (echoStarts "aaaa" 1 'a') ([0, 1])
+#eval Studylus.check "echoStarts \"!ab!ab\" 2 '!'" (echoStarts "!ab!ab" 2 '!') ([])
+#eval Studylus.check "echoStarts \"xπx\" 1 'π'" (echoStarts "xπx" 1 'π') ([0])
+#eval Studylus.check "echoStarts \"aaaa\" 0 'a'" (echoStarts "aaaa" 0 'a') ([])
+#eval Studylus.check "echoStarts \"aba\" 2 'b'" (echoStarts "aba" 2 'b') ([])

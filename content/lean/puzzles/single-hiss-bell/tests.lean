@@ -1,0 +1,7 @@
+#eval Studylus.check "quietHisses \"as ass asA eas\"" (quietHisses "as ass asA eas") (2)
+#eval Studylus.check "quietHisses \"is isis s\"" (quietHisses "is isis s") (3)
+#eval Studylus.check "quietHisses \"\"" (quietHisses "") (0)
+#eval Studylus.check "quietHisses \"us asX is\"" (quietHisses "us asX is") (2)
+#eval Studylus.check "quietHisses \"us\\tAs\"" (quietHisses "us\tAs") (0)
+#eval Studylus.check "quietHisses \"AS Us uss\"" (quietHisses "AS Us uss") (0)
+#eval Studylus.check "quietHisses \"as s\"" (quietHisses "as s") (1)

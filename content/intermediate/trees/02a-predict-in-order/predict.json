@@ -1,0 +1,25 @@
+{
+  "id": "intermediate/trees/02a-predict-in-order",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "https://docs.python.org/3/library/dataclasses.html"
+  ],
+  "expectedOutput": "2\n5\n7\n9\n",
+  "i18n": {
+    "en": {
+      "title": "Left, node, right",
+      "explanation": "The walk goes left as far as possible before it prints, so `2` comes first. Then the root `5` is printed. In the right subtree, `7` is to the left of `9`, so it is printed before `9`. A search tree gives its values in sorted order this way."
+    }
+  }
+}

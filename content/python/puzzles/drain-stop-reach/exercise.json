@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/drain-stop-reach",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#dict.get"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Entrances sharing an end depth"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_shared_stop_pairs('ii/xx')",
+      "expected": "1"
+    },
+    {
+      "expression": "count_shared_stop_pairs('ii/x#')",
+      "expected": "0"
+    },
+    {
+      "expression": "count_shared_stop_pairs('i/i/.')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'ii/xx'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Groups walls and drains together",
+      "code": "def count_shared_stop_pairs(grid):\n    rows = grid.split('/')\n    destinations = [len(rows)] * len(rows[0])\n    counts = {}\n    total = 0\n    for r in range(len(rows) - 1, -1, -1):\n        for c, tile in enumerate(rows[r]):\n            if tile in '#x':\n                destinations[c] = r\n            elif tile == 'i':\n                key = destinations[c]\n                total += counts.get(key, 0)\n                counts[key] = counts.get(key, 0) + 1\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Two entrances can be paired even when one ends at a wall and one at a drain.",
+            "why": "The key contains depth but omits the stopping reason.",
+            "hints": [
+              "Try two entrances at the same height with a wall below one and a drain below the other.",
+              "Is end depth alone enough to group those entrances?",
+              "Include the stopping reason in the destination key."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_shared_stop_pairs(grid):\n    from collections import Counter\n\n    rows = grid.split('/')\n    counts = Counter()\n    for col in zip(*rows):\n        pending = 0\n        for r, tile in enumerate(col):\n            if tile == 'i':\n                pending += 1\n            elif tile in '#x':\n                counts[(r, tile)] += pending\n                pending = 0\n        counts[(len(rows), 'edge')] += pending\n    return sum(value * (value - 1) // 2 for value in counts.values())\n",
+    "def count_shared_stop_pairs(grid):\n    from bisect import bisect_right\n    from collections import Counter\n\n    rows = grid.split('/')\n    counts = Counter()\n    for col in zip(*rows):\n        stops = [r for r, tile in enumerate(col) if tile in '#x']\n        for r, tile in enumerate(col):\n            if tile == 'i':\n                index = bisect_right(stops, r)\n                if index == len(stops):\n                    counts[len(rows), 'edge'] += 1\n                else:\n                    stop = stops[index]\n                    counts[stop, col[stop]] += 1\n    return sum(value * (value - 1) // 2 for value in counts.values())\n"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "lean/fp-monads",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Monads: chaining steps with a context",
+      "summary": "Steps that can fail, give many results, read settings or change a state all follow one pattern. Find it, write it once with pure and bind, read and write do blocks, build your own monads, and learn the laws they have to keep."
+    }
+  },
+  "understand": [
+    "01-the-repeated-match",
+    "02-the-monad-class",
+    "03-do-notation",
+    "04-many-results",
+    "05-reader",
+    "06-state",
+    "07-generic-functions-and-laws"
+  ],
+  "predict": [
+    "08a-predict-early-exit",
+    "08b-predict-state-order",
+    "08c-predict-list-choices"
+  ],
+  "write": [
+    "09-write-seat-booking",
+    "09a-write-costed-monad",
+    "09b-fix-state-instance",
+    "10-write-outfit-choices",
+    "10a-write-number-tree",
+    "10b-write-generic-steps",
+    "10c-write-price-rules"
+  ],
+  "prove": [
+    "11-exam-course-plan",
+    "12-exam-stack-program",
+    "13-exam-parser"
+  ]
+}

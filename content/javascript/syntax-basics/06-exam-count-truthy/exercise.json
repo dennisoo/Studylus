@@ -1,0 +1,72 @@
+{
+  "id": "javascript/syntax-basics/06-exam-count-truthy",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Glossary/Truthy"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Count truthy items"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countTruthy([0, 'a', '', 1, null, true])",
+      "expected": "3"
+    },
+    {
+      "expression": "countTruthy([])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "any[]",
+      "example": "[0, \"a\", \"\", 1, null, true]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checking !== null counts 0 and \"\" as truthy",
+      "code": "function countTruthy(values) {\n  let count = 0;\n  for (const value of values) {\n    if (value !== null) {\n      count += 1;\n    }\n  }\n  return count;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Checking `value !== null` still counts `0`, `\"\"`, `false`, `undefined`, and `NaN`.",
+            "why": "All falsy values should be excluded, not only `null`.",
+            "hints": [
+              "Remember JavaScript has eight falsy values: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined`, and `NaN`.",
+              "How can an `if (...)` condition test truthiness directly?",
+              "Use `if (value)` or `values.filter(Boolean).length`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    ".filter"
+  ],
+  "alternatives": [
+    "function countTruthy(values) {\n  return values.filter(Boolean).length;\n}",
+    "function countTruthy(values) {\n  let total = 0;\n  for (const item of values) {\n    if (Boolean(item)) total++;\n  }\n  return total;\n}"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/most-recent-prior-lead",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Most recent prior lead"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lastRecords([\"a\", \"b\", \"b\", \"a\", \"c\", \"a\"])",
+      "expected": "[[\"a\", 5], [\"b\", 2], [\"c\", -1]]"
+    },
+    {
+      "expression": "lastRecords([\"k\", \"m\", \"k\", \"m\", \"m\"])",
+      "expected": "[[\"k\", 2], [\"m\", 4]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "string[]",
+      "example": "[\"a\", \"b\", \"b\", \"a\", \"c\", \"a\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts a tie as a new record",
+      "code": "function lastRecords(labels) {\n  const counts = new Map();\n  const answer = new Map();\n  let best = 0;\n  for (const [index,label] of labels.entries()) {\n    if (!answer.has(label)) answer.set(label,-1);\n    const count = (counts.get(label) ?? 0) + 1;\n    counts.set(label,count);\n    if (count >= best) {\n      best = count;\n      answer.set(label,index);\n    }\n  }\n  return [...answer];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A label may get a last-record entry without setting a new maximum.",
+            "why": "The threshold allows equality with the previous best.",
+            "hints": [
+              "Have a second label catch the previous record but not break it.",
+              "Does equaling the record count?",
+              "Record an index only when its new total is strictly larger than the earlier highest total."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function lastRecords(labels) {\n  const votes = new Map();\n  for (const [index,label] of labels.entries()) {\n    if (!votes.has(label)) votes.set(label,[]);\n    votes.get(label).push(index);\n  }\n  const earliest = [];\n  for (const positions of votes.values()) {\n    for (const [rank,index] of positions.entries()) {\n      if (earliest[rank] === undefined || index < earliest[rank]) earliest[rank] = index;\n    }\n  }\n  return [...votes].map(([label,positions]) =>\n    [label,positions.findLast((index,rank) => earliest[rank] === index) ?? -1]);\n\n}\n",
+    "function lastRecords(labels) {\n  const tally = new Map();\n  const events = labels.map((label,index) => {\n    tally.set(label,(tally.get(label) ?? 0) + 1);\n    return [tally.get(label),index,label];\n  });\n  events.sort((a,b) => a[0] - b[0] || a[1] - b[1]);\n  const firstAtLevel = new Set();\n  const records = new Map([...tally.keys()].map((label) => [label,-1]));\n  for (const [level,index,label] of events) {\n    if (firstAtLevel.has(level)) continue;\n    firstAtLevel.add(level);\n    records.set(label,index);\n  }\n  return [...records];\n}\n"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "lean/fp-specification/04-preconditions-and-generators",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://github.com/leanprover-community/plausible",
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Gen.lean",
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Sampleable.lean",
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Arbitrary.lean",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations"
+  ],
+  "i18n": {
+    "en": {
+      "title": "When most random inputs are not allowed",
+      "term": "Generator",
+      "termSummary": "A generator is a recipe that makes random values of a type. When a precondition rejects most random inputs, the check gives up or tests almost nothing, so you build valid inputs by construction instead, for example a sorted list from running sums of random gaps. A shrinker must also return only valid, smaller values.",
+      "tryPrompt": "Change `Window` so that the window is at least `2` wide (`stop >= start + 2`). Change the generator, then write a check that tests the rule on the generated values. What happens if you forget to change `between a 20` to start two higher?",
+      "stepNotes": {},
+      "simplified": "Instances, `do`, `<-` and `return` are shown as a recipe line by line; how they work (type classes and monads) is left to later topics. `by omega` proves the small fact `0 <= hi - lo` that `Gen.choose` asks for; how such proofs work is not explained. The retry count of ten and the 100 tests are the defaults of this version of Plausible."
+    }
+  }
+}

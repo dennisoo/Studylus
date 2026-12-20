@@ -1,0 +1,64 @@
+{
+  "id": "python/cards/13-safe-lookup",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#dict.get"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Safe nested dict lookup"
+    }
+  },
+  "examples": [
+    {
+      "expression": "safe_lookup({'port': 8080}, 'port')",
+      "expected": "8080"
+    },
+    {
+      "expression": "safe_lookup({'port': 8080}, 'host')",
+      "expected": "'missing'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "mapping",
+      "type": "dict[str, int]",
+      "example": "{'port': 8080}"
+    },
+    {
+      "name": "key",
+      "type": "str",
+      "example": "\"port\""
+    },
+    {
+      "name": "fallback",
+      "type": "int | str",
+      "example": "\"missing\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Indexing mapping[key] directly raises KeyError",
+      "code": "def safe_lookup(mapping, key, fallback=\"missing\"):\n    return mapping[key]",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def safe_lookup(mapping, key, fallback=\"missing\"):\n    if key in mapping:\n        return mapping[key]\n    return fallback",
+    "def safe_lookup(mapping, key, fallback=\"missing\"):\n    try:\n        return mapping[key]\n    except KeyError:\n        return fallback"
+  ]
+}

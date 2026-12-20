@@ -1,0 +1,70 @@
+{
+  "id": "python/syntax-control-flow/05-fix-enumerate-start",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Control flow & iteration",
+      "title": "Fix the 0-based index"
+    }
+  },
+  "examples": [
+    {
+      "expression": "indexed_labels(['a', 'b'])",
+      "expected": "['0: a', '1: b']"
+    },
+    {
+      "expression": "indexed_labels([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[str]",
+      "example": "[\"a\", \"b\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Passing start=1 shifts indices up by 1",
+      "code": "def indexed_labels(items):\n    result = []\n    for index, item in enumerate(items, 1):\n        result.append(f\"{index}: {item}\")\n    return result",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "`enumerate(items, 1)` starts counting at `1` instead of `0`.",
+            "why": "Without a second argument, `enumerate` naturally starts at `0`, matching list indices.",
+            "hints": [
+              "Look at the second argument passed to `enumerate`.",
+              "What index should the first item get?",
+              "Remove `, 1` so it reads `enumerate(items)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def indexed_labels(items):\n    return [f\"{index}: {item}\" for index, item in enumerate(items)]",
+    "def indexed_labels(items):\n    return [f\"{index}: {item}\" for index, item in enumerate(items, start=0)]"
+  ]
+}

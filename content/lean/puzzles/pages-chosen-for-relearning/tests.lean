@@ -1,0 +1,7 @@
+#eval Studylus.check "pagePlan [1,3] [(1,[1]),(2,[1,3]),(1,[3])]" (pagePlan [1,3] [(1,[1]),(2,[1,3]),(1,[3])]) (some (2, 1))
+#eval Studylus.check "pagePlan [1,2] [(1,[1,9]),(1,[2]),(0,[9,2])]" (pagePlan [1,2] [(1,[1,9]),(1,[2]),(0,[9,2])]) (some (1, 1))
+#eval Studylus.check "pagePlan [] []" (pagePlan [] []) (some (0,1))
+#eval Studylus.check "pagePlan [1] [(1,[1]),(1,[1])]" (pagePlan [1] [(1,[1]),(1,[1])]) (some (1,2))
+#eval Studylus.check "pagePlan [1,2,3] [(1,[1,7,9]),(1,[2,7]),(1,[3,9])]" (pagePlan [1,2,3] [(1,[1,7,9]),(1,[2,7]),(1,[3,9])]) (none)
+#eval Studylus.check "pagePlan [1] [(0,[1]),(0,[1])]" (pagePlan [1] [(0,[1]),(0,[1])]) (some (0,3))
+#eval Studylus.check "pagePlan [3,4] [(1,[3]),(2,[4])]" (pagePlan [3,4] [(1,[3]),(2,[4])]) (none)

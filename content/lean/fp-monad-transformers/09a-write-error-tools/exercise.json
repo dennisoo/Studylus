@@ -1,0 +1,126 @@
+{
+  "id": "lean/fp-monad-transformers/09a-write-error-tools",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/",
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/Ordering-Monad-Transformers/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Combining monads",
+      "title": "Error tools for every stack"
+    }
+  },
+  "examples": [
+    {
+      "expression": "undo (attempt (addThenFail 5)) 10",
+      "expected": "Except.ok (none, 10)"
+    },
+    {
+      "expression": "keep (firstOf [addThenFail 1, add 5, add 100]) 10",
+      "expected": "(Except.ok 16, 16)"
+    },
+    {
+      "expression": "undo (countFailures [drop 4, drop 50, drop 4]) 10",
+      "expected": "Except.ok (1, 2)"
+    },
+    {
+      "expression": "keep (restoring (addThenFail 5)) 10",
+      "expected": "(Except.error \"failed at 15\", 10)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "restoring only throws again",
+      "code": "def attempt {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type}\n    (step : m α) : m (Option α) := do\n  try\n    let x <- step\n    pure (some x)\n  catch _ =>\n    pure none\n\ndef firstOf {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type} :\n    List (m α) -> m α\n  | [] => throw \"nothing worked\"\n  | step :: rest => do\n    try\n      step\n    catch _ =>\n      firstOf rest\n\ndef countFailures {m : Type -> Type} [Monad m] [MonadExceptOf String m] :\n    List (m Unit) -> m Nat\n  | [] => pure 0\n  | step :: rest => do\n    let failed <- try (do step; pure 0) catch _ => pure 1\n    let others <- countFailures rest\n    pure (failed + others)\n\ndef restoring {m : Type -> Type} [Monad m] [MonadStateOf Nat m] [MonadExceptOf String m]\n    {α : Type} (step : m α) : m α := do\n  let before <- get\n  try\n    step\n  catch e =>\n    modify (fun s => if s == before then before else s)\n    throw e\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "The state after the error is still the changed one.",
+            "why": "In `ExceptT String (StateM Nat)` the state survives an error. To go back, you have to write the old value into the state.",
+            "hints": [
+              "What is `keep (restoring (addThenFail 5)) 10`?",
+              "Which value should the state have in the `catch` block, and do you still know it there?",
+              "Use `set before` and then `throw e`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "restoring throws a new error",
+      "code": "def attempt {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type}\n    (step : m α) : m (Option α) := do\n  try\n    let x <- step\n    pure (some x)\n  catch _ =>\n    pure none\n\ndef firstOf {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type} :\n    List (m α) -> m α\n  | [] => throw \"nothing worked\"\n  | step :: rest => do\n    try\n      step\n    catch _ =>\n      firstOf rest\n\ndef countFailures {m : Type -> Type} [Monad m] [MonadExceptOf String m] :\n    List (m Unit) -> m Nat\n  | [] => pure 0\n  | step :: rest => do\n    let failed <- try (do step; pure 0) catch _ => pure 1\n    let others <- countFailures rest\n    pure (failed + others)\n\ndef restoring {m : Type -> Type} [Monad m] [MonadStateOf Nat m] [MonadExceptOf String m]\n    {α : Type} (step : m α) : m α := do\n  let before <- get\n  try\n    step\n  catch e =>\n    set before\n    throw (e ++ \", state restored\")\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 33,
+        "i18n": {
+          "en": {
+            "what": "The caller gets a different error than the one that the step has thrown.",
+            "why": "The tool should only repair the state. Whoever catches the error later needs the original text.",
+            "hints": [
+              "What is the error of `keep (restoring (addThenFail 5)) 10`?",
+              "What is the name after `catch`?",
+              "Throw `e` again, unchanged."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "firstOf starts at the end",
+      "code": "def attempt {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type}\n    (step : m α) : m (Option α) := do\n  try\n    let x <- step\n    pure (some x)\n  catch _ =>\n    pure none\n\ndef firstOf {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type} :\n    List (m α) -> m α\n  | [] => throw \"nothing worked\"\n  | step :: rest => do\n    try\n      firstOf rest\n    catch _ =>\n      step\n\ndef countFailures {m : Type -> Type} [Monad m] [MonadExceptOf String m] :\n    List (m Unit) -> m Nat\n  | [] => pure 0\n  | step :: rest => do\n    let failed <- try (do step; pure 0) catch _ => pure 1\n    let others <- countFailures rest\n    pure (failed + others)\n\ndef restoring {m : Type -> Type} [Monad m] [MonadStateOf Nat m] [MonadExceptOf String m]\n    {α : Type} (step : m α) : m α := do\n  let before <- get\n  try\n    step\n  catch e =>\n    set before\n    throw e\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "The rest of the list is tried before the first step.",
+            "why": "The steps are ordered by preference. The first one has to be run first, and the others only if it fails.",
+            "hints": [
+              "What is `undo (firstOf [addThenFail 1, add 5, add 100]) 10`?",
+              "Which step does your function run first?",
+              "Put `step` into the `try` block and `firstOf rest` into the `catch` block."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "countFailures stops at the first failure",
+      "code": "def attempt {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type}\n    (step : m α) : m (Option α) := do\n  try\n    let x <- step\n    pure (some x)\n  catch _ =>\n    pure none\n\ndef firstOf {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type} :\n    List (m α) -> m α\n  | [] => throw \"nothing worked\"\n  | step :: rest => do\n    try\n      step\n    catch _ =>\n      firstOf rest\n\ndef countFailures {m : Type -> Type} [Monad m] [MonadExceptOf String m] :\n    List (m Unit) -> m Nat\n  | [] => pure 0\n  | step :: rest => do\n    try\n      step\n      countFailures rest\n    catch _ =>\n      pure 1\n\ndef restoring {m : Type -> Type} [Monad m] [MonadStateOf Nat m] [MonadExceptOf String m]\n    {α : Type} (step : m α) : m α := do\n  let before <- get\n  try\n    step\n  catch e =>\n    set before\n    throw e\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "After a failure, the steps behind it are not run any more.",
+            "why": "The recursive call is inside the `try` block. If `step` throws, the block ends there, and the `catch` block gives only `1`.",
+            "hints": [
+              "What is `undo (countFailures [drop 4, drop 50, drop 4]) 10`? Is the last step run?",
+              "What does the `try` block contain? What should it contain?",
+              "Put only `step` into the `try`, name its outcome (`0` or `1`), and call `countFailures rest` after it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def attempt {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type}\n    (step : m α) : m (Option α) := do\n  tryCatch (some <$> step) (fun _ => pure none)\n\ndef firstOf {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type} :\n    List (m α) -> m α\n  | [] => throw \"nothing worked\"\n  | step :: rest => do\n    try\n      step\n    catch _ =>\n      firstOf rest\n\ndef countFailures {m : Type -> Type} [Monad m] [MonadExceptOf String m] :\n    List (m Unit) -> m Nat\n  | [] => pure 0\n  | step :: rest => do\n    let outcome <- attempt step\n    let others <- countFailures rest\n    pure (if outcome.isSome then others else others + 1)\n\ndef restoring {m : Type -> Type} [Monad m] [MonadStateOf Nat m] [MonadExceptOf String m]\n    {α : Type} (step : m α) : m α := do\n  let before <- get\n  try\n    step\n  catch e =>\n    set before\n    throw e\n",
+    "def attempt {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type}\n    (step : m α) : m (Option α) := do\n  try\n    let x <- step\n    pure (some x)\n  catch _ =>\n    pure none\n\ndef firstOf {m : Type -> Type} [Monad m] [MonadExceptOf String m] {α : Type} :\n    List (m α) -> m α\n  | [] => throw \"nothing worked\"\n  | step :: rest => do\n    match (<- attempt step) with\n    | some x => pure x\n    | none => firstOf rest\n\ndef countFailures {m : Type -> Type} [Monad m] [MonadExceptOf String m] :\n    List (m Unit) -> m Nat\n  | [] => pure 0\n  | step :: rest => do\n    let failed <- try (do step; pure 0) catch _ => pure 1\n    let others <- countFailures rest\n    pure (failed + others)\n\ndef restoring {m : Type -> Type} [Monad m] [MonadStateOf Nat m] [MonadExceptOf String m]\n    {α : Type} (step : m α) : m α := do\n  let before <- get\n  tryCatch step (fun e => set before >>= fun _ => throw e)\n"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "python/kl-pandas/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "packages": ["pandas"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://pandas.pydata.org/docs/user_guide/10min.html",
+    "https://pandas.pydata.org/docs/user_guide/indexing.html",
+    "https://pandas.pydata.org/docs/user_guide/groupby.html",
+    "https://pandas.pydata.org/docs/user_guide/copy_on_write.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "DataFrames, boolean filtering, groupby, and .loc",
+      "term": "Tabular operations and Copy-on-Write",
+      "termSummary": "A pandas `DataFrame` stores labeled columns (`Series`). Filter rows with boolean masks (`df[df['score'] >= 80]`), aggregate with `df.groupby(col)[target].sum()`, and always modify cells via `df.loc[mask, col] = value` rather than chained indexing.",
+      "tryPrompt": "Lower the filter threshold from `80` to `70` and watch `passed` grow in the step diagram.",
+      "stepNotes": {
+        "1": "Import `pandas` under its standard alias `pd`.",
+        "3": "Build a `DataFrame` with three labeled columns.",
+        "8": "Boolean indexing creates a filtered `DataFrame` of rows where `score >= 80`.",
+        "9": "`groupby('dept')['score'].sum()` totals scores per department into a `Series`.",
+        "10": "Convert the column to a Python list and cast the scalar before printing."
+      }
+    }
+  }
+}

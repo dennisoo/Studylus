@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/counterbalanced-labels-by-deletions",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Counterbalanced labels by deletions"
+    }
+  },
+  "examples": [
+    {
+      "expression": "balancedTrim([1, 1, 1])",
+      "expected": "3"
+    },
+    {
+      "expression": "balancedTrim([1, 0, 0, 1, 0])",
+      "expected": "5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "number[]",
+      "example": "[1, 1, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Deletes a segment's first label",
+      "code": "function balancedTrim(labels) {\n  const ones = [0];\n  const duplicates = [[0],[0]];\n  for (const [index,label] of labels.entries()) {\n    ones.push(ones[index] + label);\n    for (const bit of [0,1]) {\n      duplicates[bit].push(duplicates[bit][index] + Number(label === bit && labels[index - 1] === bit));\n    }\n  }\n  function canRemove(first, last, difference) {\n    return (difference === 0 || difference === 1) &&\n      duplicates[difference][last + 1] > duplicates[difference][first];\n  }\n  for (let width = labels.length - (labels.length + 1) % 2; width >= 3; width -= 2) {\n    const half = (width - 1) / 2;\n    for (let start = 0; start + width <= labels.length; start += 1) {\n      const mid = start + half;\n      const end = start + width;\n      const left = ones[mid] - ones[start];\n      const right = ones[end] - ones[mid + 1];\n      if (canRemove(start,mid,left + labels[mid] - right) ||\n          canRemove(mid,end - 2,right + labels[mid] - left)) return width;\n    }\n  }\n  return 0;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "A segment can count even though no permitted interior deletion works.",
+            "why": "The permitted range includes its left endpoint.",
+            "hints": [
+              "Choose a segment after a repeated label began in the previous cell.",
+              "May a duplicate at the edge count as an interior removal?",
+              "Start the eligible deletion indices one past the left endpoint."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function balancedTrim(labels) {\n  let best = 0;\n  for (let center = 1; center + 1 < labels.length; center += 1) {\n    let balance = 0;\n    let leftFlags = 0;\n    let rightFlags = 0;\n    const centerFlag = labels[center] === labels[center - 1] ? 1 << labels[center] : 0;\n    for (let radius = 1; center - radius >= 0 && center + radius < labels.length; radius += 1) {\n      const left = center - radius;\n      const right = center + radius;\n      balance += labels[left] - labels[right];\n      if (radius > 1 && labels[left] === labels[left + 1]) leftFlags |= 1 << labels[left + 1];\n      if (radius > 1 && labels[right - 2] === labels[right - 1]) rightFlags |= 1 << labels[right - 1];\n      const leftNeed = labels[center] + balance;\n      const rightNeed = labels[center] - balance;\n      if (((leftNeed === 0 || leftNeed === 1) && ((leftFlags | centerFlag) & (1 << leftNeed))) ||\n          ((rightNeed === 0 || rightNeed === 1) && ((rightFlags | centerFlag) & (1 << rightNeed)))) {\n        best = Math.max(best,2 * radius + 1);\n      }\n    }\n  }\n  return best;\n}\n",
+    "function balancedTrim(labels) {\n  function bump(counts,index,step) {\n    const bit = labels[index];\n    if (bit === labels[index - 1]) counts[bit] += step;\n  }\n  let best = 0;\n  for (let half = 1; half * 2 < labels.length; half += 1) {\n    let a = 0;\n    let b = 0;\n    const left = [0,0];\n    const right = [0,0];\n    for (let i = 0; i < half; i += 1) {\n      a += labels[i];\n      b += labels[half + 1 + i];\n      bump(left,i + 1,1);\n      bump(right,half + i,1);\n    }\n    for (let start = 0; start + 2 * half < labels.length; start += 1) {\n      const mid = start + half;\n      const end = mid + half;\n      if (left[a - b + labels[mid]] > 0 || right[b - a + labels[mid]] > 0) best = 2 * half + 1;\n      if (end + 1 === labels.length) break;\n      a += labels[mid] - labels[start];\n      b += labels[end + 1] - labels[mid + 1];\n      bump(left,start + 1,-1);\n      bump(left,mid + 1,1);\n      bump(right,mid,-1);\n      bump(right,end,1);\n    }\n  }\n  return best;\n}\n"
+  ]
+}

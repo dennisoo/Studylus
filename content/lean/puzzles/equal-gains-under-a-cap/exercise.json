@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/equal-gains-under-a-cap",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Equal gains under a cap"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bandMoves 12 [(0, 2, 5, 15), (10, -1, 5, 8)]",
+      "expected": "some (3, 5)"
+    },
+    {
+      "expression": "bandMoves 4 [(2, 0, 3, 4)]",
+      "expected": "none"
+    },
+    {
+      "expression": "bandMoves 4 []",
+      "expected": "some (0, 4)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the wrong sign for the lower constraint",
+      "code": "def bandMoves (cap : Nat) (tracks : List (Int × Int × Int × Int)) : Option (Nat × Nat) :=\n  let halfSpace (low high : Nat) (slope bound : Int) : Option (Nat × Nat) :=\n    if slope == 0 then\n      if bound ≥ 0 then some (low, high) else none\n    else if slope > 0 then\n      if bound < 0 then none else\n        let limit := min high (bound / slope).toNat\n        if limit < low then none else some (low, limit)\n    else\n      let nextLow := max low (-(bound / (-slope))).toNat\n      if nextLow > high then none else some (nextLow, high)\n  tracks.foldl (fun possible (initial, change, minimum, maximum) => do\n    let (low, high) ← possible\n    let (l, h) ← halfSpace low high change (maximum - initial)\n    halfSpace l h (-change) (minimum - initial)) (some (0, cap))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "Uses the wrong sign for the lower constraint.",
+            "why": "The lower constraint is converted to an upper constraint with an incorrectly signed threshold.",
+            "hints": [
+              "Try a track with a positive starting level and a negative rate.",
+              "Check the direction after turning a lower bound into an upper bound.",
+              "Negate both sides consistently when reversing the inequality."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bandMoves (cap : Nat) (tracks : List (Int × Int × Int × Int)) : Option (Nat × Nat) :=\n  let counts := (List.range (cap + 1)).filter fun count =>\n    tracks.all fun (initial, change, low, high) =>\n      let current := initial + change * Int.ofNat count\n      low ≤ current && current ≤ high\n  match counts.head?, counts.getLast? with\n  | some low, some high => some (low, high)\n  | _, _ => none\n",
+    "def bandMoves (cap : Nat) (tracks : List (Int × Int × Int × Int)) : Option (Nat × Nat) :=\n  let rec first (test : Nat → Bool) (fuel low high : Nat) : Nat :=\n    match fuel with\n    | 0 => low\n    | fuel + 1 =>\n      if low ≥ high then low\n      else\n        let mid := (low + high) / 2\n        if test mid then first test fuel low mid else first test fuel (mid + 1) high\n  tracks.foldl (fun valid (initial, slope, low, high) => do\n    let (a, b) ← valid\n    let level := fun n => initial + slope * Int.ofNat n\n    let enters := fun n => if slope ≥ 0 then level n ≥ low else level n ≤ high\n    let exits := fun n => if slope ≥ 0 then level n > high else level n < low\n    let left := first enters 12 a (b + 1)\n    let right := first exits 12 a (b + 1)\n    if left < right then some (left, right - 1) else none) (some (0, cap))\n"
+  ]
+}

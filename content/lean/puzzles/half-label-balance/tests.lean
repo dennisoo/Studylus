@@ -1,0 +1,7 @@
+#eval Studylus.check "prefixInk 4 [none, none, some 1, some (-1)]" (prefixInk 4 [none, none, some 1, some (-1)]) ([(1, 4), (2, 2), (4, 2)])
+#eval Studylus.check "prefixInk 2 [some 2, none, some (-2)]" (prefixInk 2 [some 2, none, some (-2)]) ([(1, 0), (2, 0), (3, 2)])
+#eval Studylus.check "prefixInk 0 []" (prefixInk 0 []) ([])
+#eval Studylus.check "prefixInk (-3) [some (-3), none, some 2]" (prefixInk (-3) [some (-3), none, some 2]) ([(1, 0), (2, 0)])
+#eval Studylus.check "prefixInk 1 [some 3, none]" (prefixInk 1 [some 3, none]) ([])
+#eval Studylus.check "prefixInk 3 [some 1, some 2, none, none]" (prefixInk 3 [some 1, some 2, none, none]) ([(2, 0), (3, 0), (4, 0)])
+#eval Studylus.check "prefixInk 0 [none, none]" (prefixInk 0 [none, none]) ([(1, 0), (2, 0)])

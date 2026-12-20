@@ -1,0 +1,66 @@
+{
+  "id": "lean/fp-data/04-shipping-fee",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Modelling data: structures and inductive types",
+      "title": "Fee for a shipping method"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Shipping.fee (Shipping.courier 10)",
+      "expected": "25"
+    },
+    {
+      "expression": "Shipping.fee (Shipping.post 4)",
+      "expected": "12"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the post case",
+      "code": "inductive Shipping where\n  | pickup\n  | courier (km : Nat)\n  | post (kg : Nat)\n  deriving Repr, BEq\n\ndef Shipping.fee (s : Shipping) : Nat :=\n  match s with\n  | .pickup => 0\n  | .courier km => 5 + 2 * km",
+      "rule": "missing-cases"
+    },
+    {
+      "label": "Courier without the base fee",
+      "code": "inductive Shipping where\n  | pickup\n  | courier (km : Nat)\n  | post (kg : Nat)\n  deriving Repr, BEq\n\ndef Shipping.fee (s : Shipping) : Nat :=\n  match s with\n  | .pickup => 0\n  | .courier km => 2 * km\n  | .post kg => 3 * kg",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A courier ride costs only 2 per kilometre here.",
+            "why": "Every courier delivery has a base fee of 5, even for 0 km.",
+            "hints": [
+              "Test `courier 0`: what should it cost?",
+              "The fee is made of two parts.",
+              "Write `5 + 2 * km`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Shipping where\n  | pickup\n  | courier (km : Nat)\n  | post (kg : Nat)\n  deriving Repr, BEq\n\ndef Shipping.fee (s : Shipping) : Nat :=\n  match s with\n  | .courier km => 5 + 2 * km\n  | .post kg => 3 * kg\n  | _ => 0",
+    "inductive Shipping where\n  | pickup\n  | courier (km : Nat)\n  | post (kg : Nat)\n  deriving Repr, BEq\n\ndef Shipping.fee : Shipping -> Nat\n  | .pickup => 0\n  | .courier km => 5 + 2 * km\n  | .post kg => 3 * kg"
+  ]
+}

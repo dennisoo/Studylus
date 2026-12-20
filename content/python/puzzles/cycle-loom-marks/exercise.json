@@ -1,0 +1,72 @@
+{
+  "id": "python/puzzles/cycle-loom-marks",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#divmod",
+    "https://docs.python.org/3.14/library/stdtypes.html#dict"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Marks on both faces"
+    }
+  },
+  "examples": [
+    {
+      "expression": "weave([1,1],6)",
+      "expected": "6"
+    },
+    {
+      "expression": "weave([-1,0,1],5)",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "jumps",
+      "type": "list[int]",
+      "example": "[1, 1]"
+    },
+    {
+      "name": "turns",
+      "type": "int",
+      "example": "6"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ends a cycle on the wrong face",
+      "code": "def weave(jumps, turns):\n    size = len(jumps)\n    first = {}\n    totals = [0]\n    position = 0\n    while position not in first and len(totals) - 1 < turns:\n        first[position] = len(totals) - 1\n        peg = position % size\n        mark = peg + 1 if position < size else 0\n        totals.append(totals[-1] + mark)\n        position = (position + jumps[peg]) % size\n    done = len(totals) - 1\n    if done == turns:\n        return totals[-1]\n    start = first[position]\n    copies, rest = divmod(turns - start, done - start)\n    return copies * (totals[-1] - totals[start]) + totals[start + rest]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A return to a peg can end the search even if the printing face has changed.",
+            "why": "Two visits to the same peg need not have the same future marks.",
+            "hints": [
+              "Trace the shortest possible loom with a jump of one.",
+              "When is the head back in its entire original state?",
+              "Include the face in the repeat check and in the saved state."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def weave(jumps, turns):\n    n = len(jumps)\n    dest = [(p + jumps[p % n]) % (2 * n) for p in range(2 * n)]\n    score = list(range(1, n + 1)) + [0] * n\n    total = state = 0\n    while turns:\n        if turns % 2:\n            total += score[state]\n            state = dest[state]\n        score = [value + score[q] for value, q in zip(score, dest)]\n        dest = [dest[q] for q in dest]\n        turns //= 2\n    return total\n",
+    "def weave(jumps, turns):\n    n = len(jumps)\n\n    def leap(s):\n        return (s + jumps[s % n]) % (2 * n)\n\n    def mark(s):\n        return s + 1 if s < n else 0\n\n    slow, fast = leap(0), leap(leap(0))\n    while slow != fast:\n        slow, fast = leap(slow), leap(leap(fast))\n    state = total = 0\n    while turns and state != slow:\n        total += mark(state)\n        state, slow = leap(state), leap(slow)\n        turns -= 1\n    if not turns:\n        return total\n    size, cycle, runner = 1, mark(state), leap(state)\n    while runner != state:\n        size += 1\n        cycle += mark(runner)\n        runner = leap(runner)\n    repeats, rest = divmod(turns, size)\n    total += repeats * cycle\n    for _ in range(rest):\n        total += mark(state)\n        state = leap(state)\n    return total\n"
+  ]
+}

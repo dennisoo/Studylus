@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/sack-ids-after-separators",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Sack IDs after separators"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sackIDs([5, -1, 5, 7, -2, 5, 7, -3, 8])",
+      "expected": "[5, 7, 8]"
+    },
+    {
+      "expression": "sackIDs([-1, 7, -2, 7, -3])",
+      "expected": "[7]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "tags",
+      "type": "number[]",
+      "example": "[5, -1, 5, 7, -2, 5, 7, -3, 8]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts the leading group",
+      "code": "function sackIDs(tags) {\n  const emitted = new Set();\n  let seeking = true;\n  for (const id of tags) {\n    if (id < 0) seeking = true;\n    else if (seeking && !emitted.has(id)) {\n      emitted.add(id);\n      seeking = false;\n    }\n  }\n  return [...emitted];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A value before the first separator can appear.",
+            "why": "The initial state is already eligible to emit.",
+            "hints": [
+              "Try a list with no negative separator.",
+              "What event starts the first eligible group?",
+              "Begin ineligible and enable a search only after seeing a separator."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sackIDs(tags) {\n  const separators = tags.flatMap((tag,index) => tag < 0 ? [index] : []);\n  const used = new Set();\n  for (const [index,start] of separators.entries()) {\n    const group = tags.slice(start + 1,separators[index + 1]);\n    const selected = group.find((tag) => !used.has(tag));\n    if (selected !== undefined) used.add(selected);\n  }\n  return [...used];\n}\n",
+    "function sackIDs(tags) {\n  const groups = new Map();\n  let group = -1;\n  for (const [index,id] of tags.entries()) {\n    if (id < 0) group += 1;\n    else if (group >= 0) {\n      if (!groups.has(id)) groups.set(id,new Map());\n      const memberships = groups.get(id);\n      if (!memberships.has(group)) memberships.set(group,index);\n    }\n  }\n  const picked = [];\n  for (let number = 0; number <= group; number += 1) {\n    let best = Infinity;\n    let chosen = null;\n    for (const [id,memberships] of groups) {\n      const first = memberships.get(number) ?? Infinity;\n      if (first < best) {\n        best = first;\n        chosen = id;\n      }\n    }\n    if (chosen !== null) {\n      picked.push(chosen);\n      groups.delete(chosen);\n    }\n  }\n  return picked;\n}\n"
+  ]
+}

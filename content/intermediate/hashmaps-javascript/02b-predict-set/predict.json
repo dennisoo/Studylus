@@ -1,0 +1,24 @@
+{
+  "id": "intermediate/hashmaps-javascript/02b-predict-set",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/add"
+  ],
+  "expectedOutput": "2\ntrue false\n",
+  "i18n": {
+    "en": {
+      "title": "Duplicates in a Set",
+      "explanation": "A `Set` ignores a value it already holds, so the second `add(\"red\")` changes nothing. The set holds `red` and `blue`, and `has` is `false` for `green`."
+    }
+  }
+}

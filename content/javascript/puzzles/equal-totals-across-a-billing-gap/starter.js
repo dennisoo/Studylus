@@ -1,0 +1,2 @@
+function equalBills(first, second) {
+}

@@ -1,0 +1,1 @@
+Use `lastUnder records` to return the index of the last unmasked record whose amount is strictly below its own limit. Each entry gives amount, limit, and whether it is masked. Ignore masked entries without changing the original zero-based indices. Return `none` if no record qualifies.

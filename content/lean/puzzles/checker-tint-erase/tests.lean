@@ -1,0 +1,6 @@
+#eval Studylus.check "checkerErase [[true,true,true],[true,true]] false" (checkerErase [[true,true,true],[true,true]] false) ([[false, true, false], [true, false]])
+#eval Studylus.check "checkerErase [[true],[true,false,true,false],[]] true" (checkerErase [[true],[true,false,true,false],[]] true) ([[true], [true, false, true, false], []])
+#eval Studylus.check "checkerErase [] false" (checkerErase [] false) ([])
+#eval Studylus.check "checkerErase [[true]] false" (checkerErase [[true]] false) ([[true]])
+#eval Studylus.check "checkerErase [[true,true,true,true]] false" (checkerErase [[true,true,true,true]] false) ([[false,true,false,true]])
+#eval Studylus.check "checkerErase [[false,true,true,false],[true,true,true]] true" (checkerErase [[false,true,true,false],[true,true,true]] true) ([[false,false,true,false],[false,true,false]])

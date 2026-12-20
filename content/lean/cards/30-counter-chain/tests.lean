@@ -1,0 +1,5 @@
+#eval Studylus.check "counterChain (fun n => (n, n)) (fun n => (n, n)) 0" (counterChain (fun n => (n, n)) (fun n => (n, n)) 0) (((0, 0), 0))
+#eval Studylus.check "counterChain (fun n => (n, n + 2)) (fun n => (n, n + 1)) 3" (counterChain (fun n => (n, n + 2)) (fun n => (n, n + 1)) 3) (((3, 5), 6))
+#eval Studylus.check "counterChain (fun n => (40, n + 1)) (fun n => (9, n + 3)) 2" (counterChain (fun n => (40, n + 1)) (fun n => (9, n + 3)) 2) (((40, 9), 6))
+#eval Studylus.check "counterChain (fun n => (8, n * 2)) (fun n => (n + 1, 0)) 5" (counterChain (fun n => (8, n * 2)) (fun n => (n + 1, 0)) 5) (((8, 11), 0))
+#eval Studylus.check "counterChain (fun n => (n + 1, 0)) (fun n => (n, n + 7)) 4" (counterChain (fun n => (n + 1, 0)) (fun n => (n, n + 7)) 4) (((5, 0), 7))

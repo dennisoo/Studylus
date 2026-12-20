@@ -1,0 +1,1 @@
+`first_echo_index(text)` takes a string. Return the first zero-based index whose character equals the character three positions earlier, with two different characters between them. The character at the reported index must not have appeared at either intervening position. Return `-1` if no index qualifies.

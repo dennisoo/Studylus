@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/two-piles-of-unread-flags",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Two piles of unread flags"
+    }
+  },
+  "examples": [
+    {
+      "expression": "flagPiles([1, 2], [9], [[0, 0, 2], [2, 1, 2]])",
+      "expected": "[[9, 1], [], [2]]"
+    },
+    {
+      "expression": "flagPiles([1, 2], [9], [[1, 2, 1]])",
+      "expected": "[[], [9], [1, 2]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "number[]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "right",
+      "type": "number[]",
+      "example": "[9]"
+    },
+    {
+      "name": "actions",
+      "type": "[number,number,number][]",
+      "example": "[[0, 0, 2], [2, 1, 2]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Clamps both exchanges to the shorter side",
+      "code": "function flagPiles(left, right, actions) {\n  const piles = [left.slice(),right.slice()];\n  const emitted = [];\n  for (const [kind,a,b] of actions) {\n    if (kind === 1) {\n      const first = piles[0].splice(0,a);\n      const second = piles[1].splice(0,Math.min(b,first.length));\n      piles[0] = second.concat(piles[0]);\n      piles[1] = first.concat(piles[1]);\n    } else {\n      const group = piles[a].splice(0,b);\n      if (kind === 0) piles[1 - a] = piles[1 - a].concat(group);\n      else for (const flag of group) emitted.push(flag);\n    }\n  }\n  return [emitted,...piles];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A right pile can keep some flags that should move.",
+            "why": "The second count is limited by the actual prefix removed from the first pile.",
+            "hints": [
+              "Try an exchange with different available counts on each side, then emit from the changed piles.",
+              "Should removing fewer flags from the left change the requested right prefix?",
+              "Clamp each prefix using only its own requested count and availability."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function flagPiles(left, right, actions) {\n  function queue() { return { first:null,last:null }; }\n  function append(destination, group) {\n    if (!group.first) return;\n    if (destination.last) destination.last.next = group.first;\n    else destination.first = group.first;\n    destination.last = group.last;\n  }\n  function chain(flags) {\n    const group = queue();\n    for (const flag of flags) {\n      const node = { flag,next:null };\n      append(group,{ first:node,last:node });\n    }\n    return group;\n  }\n  function take(source, count) {\n    if (count === 0 || !source.first) return queue();\n    let last = source.first;\n    for (let index = 1; index < count && last.next; index += 1) last = last.next;\n    const group = { first:source.first,last };\n    source.first = last.next;\n    if (!source.first) source.last = null;\n    last.next = null;\n    return group;\n  }\n  function flatten(group) {\n    const result = [];\n    for (let node = group.first; node; node = node.next) result.push(node.flag);\n    return result;\n  }\n  const lines = [chain(left),chain(right)];\n  const output = queue();\n  for (const [kind,a,b] of actions) {\n    if (kind === 1) {\n      const x = take(lines[0],a);\n      const y = take(lines[1],b);\n      append(y,lines[0]);\n      append(x,lines[1]);\n      lines[0] = y;\n      lines[1] = x;\n    } else append(kind === 0 ? lines[1 - a] : output,take(lines[a],b));\n  }\n  return [flatten(output),...lines.map(flatten)];\n}\n",
+    "function flagPiles(left, right, actions) {\n  const sizes = [left.length,right.length];\n  const journal = [];\n  let outputs = 0;\n  for (const [kind,a,b] of actions) {\n    if (kind === 1) {\n      const x = Math.min(a,sizes[0]);\n      const y = Math.min(b,sizes[1]);\n      journal.push([kind,x,y]);\n      sizes[0] += y - x;\n      sizes[1] += x - y;\n    } else {\n      const size = Math.min(b,sizes[a]);\n      journal.push([kind,a,size]);\n      sizes[a] -= size;\n      if (kind === 0) sizes[1 - a] += size;\n      else outputs += size;\n    }\n  }\n  const slots = sizes.map((size,pile) => [...Array(size).keys()].map((index) => [pile + 1,index]));\n  let tail = outputs;\n  for (let index = journal.length - 1; index >= 0; index -= 1) {\n    const [kind,a,b] = journal[index];\n    if (kind === 0) {\n      const from = slots[1 - a];\n      const moved = from.splice(from.length - b,b);\n      slots[a] = moved.concat(slots[a]);\n    } else if (kind === 1) {\n      const x = slots[0].splice(0,b);\n      const y = slots[1].splice(0,a);\n      slots[0] = y.concat(slots[0]);\n      slots[1] = x.concat(slots[1]);\n    } else {\n      tail -= b;\n      const emitted = [...Array(b).keys()].map((c) => [0,tail + c]);\n      slots[a] = emitted.concat(slots[a]);\n    }\n  }\n  const result = [[],[],[]];\n  for (const [line,flags] of [left,right].entries()) {\n    for (const [i,[pile,index]] of slots[line].entries()) result[pile][index] = flags[i];\n  }\n  return result;\n}\n"
+  ]
+}

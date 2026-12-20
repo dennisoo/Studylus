@@ -1,0 +1,30 @@
+{
+  "id": "javascript/kl-objects-maps-sets/01-understand",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Map, Set, and safe object keys",
+      "term": "Map vs. plain object",
+      "termSummary": "`Map` accepts any key type without colliding with `Object.prototype` properties like `toString` or `constructor`, while `Set` guarantees O(1) membership checks.",
+      "tryPrompt": "Add `\"constructor\"` to `words` on line 1 and step through to see `Map` store it safely.",
+      "stepNotes": {
+        "1": "Input list with repeated words.",
+        "2": "Create an empty `Map` for exact word counts.",
+        "3": "Iterate directly over each word.",
+        "4": "Read current count with `counts.get(w) ?? 0` and increment with `counts.set(...)`.",
+        "5": "Build a `Set` of unique words in insertion order.",
+        "6": "Print both collections."
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/voice-changes-on-commas",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toUpperCase"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Voice changes on commas"
+    }
+  },
+  "examples": [
+    {
+      "expression": "commaVoices(\"aBc,,dEf,GH\")",
+      "expected": "[\"ABC\", \"\", \"DEF\", \"gh\"]"
+    },
+    {
+      "expression": "commaVoices(\", A1 ,\")",
+      "expected": "[\"\", \" a1 \", \"\"]"
+    },
+    {
+      "expression": "commaVoices(\"\")",
+      "expected": "[\"\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"aBc,,dEf,GH\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops empty fields",
+      "code": "function commaVoices(line) {\n  return line.split(\",\").filter(Boolean).map((field, index) =>\n    index % 2 === 0 ? field.toUpperCase() : field.toLowerCase(),\n  );\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Empty fields disappear and can change the case of later fields.",
+            "why": "Filtering removes positions before the case is chosen.",
+            "hints": [
+              "Count the fields when two commas touch.",
+              "Which step changes the number of fields before you choose a case?",
+              "Keep every position produced by the commas, even when its text is empty."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function commaVoices(line) {\n  const fields = [\"\"];\n  let uppercase = true;\n  for (const character of line) {\n    if (character === \",\") {\n      fields.push(\"\");\n      uppercase = !uppercase;\n    } else {\n      fields[fields.length - 1] += uppercase\n        ? character.toUpperCase()\n        : character.toLowerCase();\n    }\n  }\n  return fields;\n}\n",
+    "function commaVoices(line) {\n  const changed = line.replace(\n    /([^,]*)(?:,([^,]*))?(,|$)/g,\n    (match, first, second, separator) => {\n      if (match === \"\") return match;\n      const pair = first.toUpperCase();\n      return second === undefined\n        ? pair + separator\n        : pair + \",\" + second.toLowerCase() + separator;\n    },\n  );\n  return changed.split(\",\");\n}\n"
+  ]
+}

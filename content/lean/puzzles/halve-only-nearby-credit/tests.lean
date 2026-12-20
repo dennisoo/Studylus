@@ -1,0 +1,6 @@
+#eval Studylus.check "neighborCredit [4,8,5] [0,2]" (neighborCredit [4,8,5] [0,2]) (13)
+#eval Studylus.check "neighborCredit [9,7,5] [1]" (neighborCredit [9,7,5] [1]) (13)
+#eval Studylus.check "neighborCredit [7] [0,1]" (neighborCredit [7] [0,1]) (7)
+#eval Studylus.check "neighborCredit [7,9] [2,0]" (neighborCredit [7,9] [2,0]) (11)
+#eval Studylus.check "neighborCredit [1,9,1] [0,0,2]" (neighborCredit [1,9,1] [0,0,2]) (6)
+#eval Studylus.check "neighborCredit [] [0]" (neighborCredit [] [0]) (0)

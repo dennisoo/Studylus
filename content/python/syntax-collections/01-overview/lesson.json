@@ -1,0 +1,34 @@
+{
+  "id": "python/syntax-collections/01-overview",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html",
+    "https://docs.python.org/3/tutorial/introduction.html#lists"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Containers, slices, and comprehensions",
+      "term": "Slicing, comprehensions, and shallow copy",
+      "termSummary": "Slices `items[start:stop:step]` create new shallow copies. List and dictionary comprehensions transform sequences concisely; `b = a` aliases the same container while `a.copy()` makes a shallow copy.",
+      "tryPrompt": "Change `copy_nums = nums.copy()` to `copy_nums = nums` and watch both arrows point to the same list.",
+      "stepNotes": {
+        "1": "Create `nums = [10, 20, 30, 40]`.",
+        "2": "`middle = nums[1:-1]` slices out a brand-new list `[20, 30]`.",
+        "3": "`copy_nums = nums.copy()` creates a separate list box.",
+        "4": "Appending `50` mutates only `copy_nums`.",
+        "5": "Build a dictionary comprehension mapping each number to its square.",
+        "6": "Print the slice, original, and dictionary."
+      }
+    }
+  }
+}

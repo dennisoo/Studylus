@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("band('a/?/b')", lambda: mod.band('a/?/b'), 2)
+    case("band('a?/a?')", lambda: mod.band('a?/a?'), 2)
+    case("band('')", lambda: mod.band(''), 0)
+    case("band('a')", lambda: mod.band('a'), 1)
+    case("band('b/b/b')", lambda: mod.band('b/b/b'), 1)
+    case("band('aa/bb/aa')", lambda: mod.band('aa/bb/aa'), 3)
+    case("band('??/??/??')", lambda: mod.band('??/??/??'), 3)
+    case("band('a/b/b/a/b')", lambda: mod.band('a/b/b/a/b'), 3)
+    case("band('a?/??/b?/?a')", lambda: mod.band('a?/??/b?/?a'), 3)

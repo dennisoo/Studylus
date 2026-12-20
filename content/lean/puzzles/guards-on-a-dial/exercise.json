@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/guards-on-a-dial",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Charge for the dial move"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cheapDial 11 5 9 1",
+      "expected": "15"
+    },
+    {
+      "expression": "cheapDial 12 5 3 2",
+      "expected": "10"
+    },
+    {
+      "expression": "cheapDial 1 5 1 9",
+      "expected": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows the zero mark",
+      "code": "def cheapDial (reading step down up : Nat) : Nat :=\n  let lower := (reading / step) * step\n  let upper := ((reading + step - 1) / step) * step\n  if lower == 0 then lower\n  else if (reading - lower) * down ≤ (upper - reading) * up then lower else upper\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Allows the zero mark.",
+            "why": "It returns zero when there is no permitted lower candidate.",
+            "hints": [
+              "Try a reading below the first positive mark.",
+              "Is there a legal move down to zero?",
+              "When no legal lower candidate exists, choose the upper mark."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def cheapDial (reading step down up : Nat) : Nat :=\n  let last := max 1 (reading / step + 1)\n  let marks := (List.range' 1 last).map (· * step)\n  let low := ((marks.takeWhile (· ≤ reading)).getLast?)\n  let high := (marks.find? (· ≥ reading)).getD step\n  match low with\n  | none => high\n  | some mark =>\n    if down * (reading - mark) ≤ up * (high - reading) then mark else high\n",
+    "def cheapDial (reading step down up : Nat) : Nat :=\n  let nearestUp := (List.range (step + 1)).find? (fun distance =>\n    reading + distance > 0 && (reading + distance) % step == 0)\n  let rise := nearestUp.getD step\n  let nearestDown := (List.range (step + 1)).find? (fun distance =>\n    distance < reading && (reading - distance) % step == 0)\n  match nearestDown with\n  | none => reading + rise\n  | some fall =>\n    if fall * down ≤ rise * up then reading - fall else reading + rise\n"
+  ]
+}

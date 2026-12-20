@@ -1,0 +1,5 @@
+#eval Studylus.check "sampleLog [(0,4,8),(1,4,7),(1,4,8),(2,4,0),(2,4,0)]" (sampleLog [(0,4,8),(1,4,7),(1,4,8),(2,4,0),(2,4,0)]) ([none, some 8])
+#eval Studylus.check "sampleLog [(1,2,9),(2,2,0),(0,2,9),(2,2,0)]" (sampleLog [(1,2,9),(2,2,0),(0,2,9),(2,2,0)]) ([none, none])
+#eval Studylus.check "sampleLog []" (sampleLog []) ([])
+#eval Studylus.check "sampleLog [(0,1,7),(1,2,7),(1,1,7),(0,1,8),(0,1,7),(2,1,0),(2,2,0)]" (sampleLog [(0,1,7),(1,2,7),(1,1,7),(0,1,8),(0,1,7),(2,1,0),(2,2,0)]) ([some 7,none])
+#eval Studylus.check "sampleLog [(0,9,0),(1,9,0),(2,8,1),(2,9,1)]" (sampleLog [(0,9,0),(1,9,0),(2,8,1),(2,9,1)]) ([none,some 0])

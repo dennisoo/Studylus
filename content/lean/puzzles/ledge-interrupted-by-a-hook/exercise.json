@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/ledge-interrupted-by-a-hook",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Ledge interrupted by a hook"
+    }
+  },
+  "examples": [
+    {
+      "expression": "hookedLedge [[4,4,1,4,4],[0,0,4]]",
+      "expected": "some (0, 0, 5)"
+    },
+    {
+      "expression": "hookedLedge [[3,1,3],[0,2,0]]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a supporting tile of any height",
+      "code": "def hookedLedge (board : List (List Nat)) : Option (Nat × Nat × Nat) := Id.run do\n  let mut best : Option (Nat × Nat × Nat) := none\n  for (line,r) in board.zipIdx do\n    let below := board[r+1]?.getD []\n    for (height,start) in line.zipIdx do\n      for size in (List.range (line.length-start-2)).map (·+3) do\n        let cells := ((line.drop start).take size).zipIdx\n        let unlike := cells.filter (fun (v,_) => v != height)\n        if let [(low,i)] := unlike then\n          if i > 0 && i < size-1 && low < height && (below[start+i]?).isSome then\n            if (best.map (fun (_,_,n) => n)).all (fun n => size > n) then\n              best := some (r,start,size)\n  return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Checks only that a tile exists below the dip, not that its height matches the ledge.",
+            "why": "(below[start+i]?).isSome succeeds for any tile height instead of requiring some height.",
+            "hints": [
+              "Try replacing the tile below the dip with a shorter one.",
+              "The support has to match the ledge height.",
+              "Compare the lower row's tile directly with the end tiles' height."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def hookedLedge (board : List (List Nat)) : Option (Nat × Nat × Nat) := Id.run do\n  let mut best : Option (Nat × Nat × Nat) := none\n  for (line,r) in board.zipIdx do\n    let below := board[r+1]?.getD []\n    for (height,start) in line.zipIdx do\n      for size in (List.range (line.length-start-2)).map (·+3) do\n        let cells := ((line.drop start).take size).zipIdx\n        let unlike := cells.filter (fun (v,_) => v != height)\n        if let [(low,i)] := unlike then\n          if i > 0 && i < size-1 && low < height && below[start+i]? == some height then\n            if (best.map (fun (_,_,n) => n)).all (fun n => size > n) then\n              best := some (r,start,size)\n  return best\n",
+    "def hookedLedge (board : List (List Nat)) : Option (Nat × Nat × Nat) := \n  let runs := fun (line : List Nat) =>\n    let (_,groups) := line.zipIdx.foldl (fun (previous,groups) (h,i) =>\n      match groups with\n      | (paint,first,count)::tail =>\n        if previous == some h then (some h,(paint,first,count+1)::tail)\n        else (some h,(h,i,1)::groups)\n      | [] => (some h,[(h,i,1)])) ((none : Option Nat),([] : List (Nat × Nat × Nat)))\n    groups.reverse\n  let options := board.zipIdx.flatMap fun (line,r) =>\n    let pieces := runs line\n    let below := board[r+1]?.getD []\n    (pieces.zip ((pieces.drop 1).zip (pieces.drop 2))).filterMap\n      (fun ((height,start,a),(low,p,len),(endHeight,_,b)) =>\n        if height == endHeight && low < height && len == 1 && below[p]? == some height\n        then some (r,start,a+b+1) else none)\n  (options.mergeSort (fun (r,c,n) (a,b,m) =>\n    n > m || (n == m && (r < a || (r == a && c <= b))))).head?\n"
+  ]
+}

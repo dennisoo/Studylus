@@ -1,0 +1,65 @@
+{
+  "id": "python/kl-pandas/06-exam-fill-missing-avg",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "packages": ["pandas"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://pandas.pydata.org/docs/reference/api/pandas.Series.fillna.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "pandas DataFrames & grouping",
+      "title": "Average score after filling missing values"
+    }
+  },
+  "examples": [
+    {
+      "expression": "average_filled_score([{'name': 'Ada', 'score': 8}, {'name': 'Ben', 'score': None}])",
+      "expected": "4.0"
+    },
+    {
+      "expression": "average_filled_score([])",
+      "expected": "0.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[dict[str, str | float | None]]",
+      "example": "[{\"name\": \"Ada\", \"score\": 8}, {\"name\": \"Ben\", \"score\": None}]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Taking mean() without filling None/NaN as 0 first",
+      "code": "import pandas as pd\n\ndef average_filled_score(rows):\n    if not rows:\n        return 0.0\n    df = pd.DataFrame(rows)\n    return round(float(df[\"score\"].mean()), 2)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`.mean()` skips `NaN`/`None` entries by default instead of treating them as `0.0`.",
+            "why": "Skipping `Ben` yields `8.0` instead of `(8 + 0) / 2 = 4.0`.",
+            "hints": [
+              "What does `df['score'].mean()` ignore when one row has `None`?",
+              "Fill missing entries with `0.0` before calling `.mean()`.",
+              "Use `df[\"score\"].fillna(0.0).mean()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import pandas as pd\n\ndef average_filled_score(rows):\n    if not rows:\n        return 0.0\n    df = pd.DataFrame(rows)\n    scores = df[\"score\"].fillna(0.0)\n    return round(float(scores.sum() / len(scores)), 2)",
+    "def average_filled_score(rows):\n    if not rows:\n        return 0.0\n    total = sum(0.0 if row[\"score\"] is None else float(row[\"score\"]) for row in rows)\n    return round(total / len(rows), 2)"
+  ]
+}

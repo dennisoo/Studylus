@@ -1,0 +1,6 @@
+#eval Studylus.check "cheapDial 11 5 9 1" (cheapDial 11 5 9 1) (15)
+#eval Studylus.check "cheapDial 12 5 3 2" (cheapDial 12 5 3 2) (10)
+#eval Studylus.check "cheapDial 1 5 1 9" (cheapDial 1 5 1 9) (5)
+#eval Studylus.check "cheapDial 0 4 1 0" (cheapDial 0 4 1 0) (4)
+#eval Studylus.check "cheapDial 6 3 4 5" (cheapDial 6 3 4 5) (6)
+#eval Studylus.check "cheapDial 12 5 1 9" (cheapDial 12 5 1 9) (10)

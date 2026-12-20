@@ -1,0 +1,1 @@
+Two tasks work with one reference. Here they are played by hand, so the order is fixed. A step `.read` copies the value of the reference into the task's own memory. A step `.write k` writes the task's own memory plus `k` into the reference. Write the final value for each order, one line per `#eval`.

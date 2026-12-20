@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/tube-spacer-budgets",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Tube spacer budgets"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_left_removals([1, -3, 1, 2])",
+      "expected": "2"
+    },
+    {
+      "expression": "min_left_removals([-1, 1, -2, 2])",
+      "expected": "1"
+    },
+    {
+      "expression": "min_left_removals([1, -1])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[1, -3, 1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects an exactly covered spacer",
+      "code": "def min_left_removals(items):\n    cut = 0\n    for i, item in enumerate(items):\n        if item >= 0:\n            continue\n        if (\n            i == 0 or i + 1 == len(items)\n            or min(items[i - 1], items[i + 1]) < 0\n            or items[i - 1] + items[i + 1] <= -item\n        ):\n            cut = i + 1\n    while cut < len(items) and items[cut] < 0:\n        cut += 1\n    return cut\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Rejects an exactly covered spacer.",
+            "why": "An exact match between adjacent credit and demand is enough.",
+            "hints": [
+              "Try a spacer needing exactly the two neighbors' combined credit.",
+              "Does enough include an exact total?",
+              "Only reject when the total falls strictly short."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def min_left_removals(items):\n    safe = len(items)\n    for i in range(len(items) - 1, -1, -1):\n        if items[i] >= 0:\n            safe = i\n        elif i == 0 or i + 1 == len(items):\n            return safe\n        elif (\n            items[i - 1] < 0 or items[i + 1] < 0\n            or items[i - 1] + items[i] + items[i + 1] < 0\n        ):\n            return safe\n    return safe\n",
+    "def min_left_removals(items):\n    def sound(start):\n        if start == len(items):\n            return True\n        if min(items[start], items[-1]) < 0:\n            return False\n        return all(\n            b >= 0 or (a >= 0 and c >= 0 and a + b + c >= 0)\n            for a, b, c in zip(items[start:], items[start + 1:], items[start + 2:])\n        )\n\n    return next(i for i in range(len(items) + 1) if sound(i))\n"
+  ]
+}

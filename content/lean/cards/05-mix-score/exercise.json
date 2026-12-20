@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/05-mix-score",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "basics",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Mix a score"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mixScore 1 2 3",
+      "expected": "14"
+    },
+    {
+      "expression": "mixScore 0 (-2) 1",
+      "expected": "-1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Gives both parts the same weight",
+      "code": "def mixScore (base pulse echo : Int) : Int :=\n  let pulsePart := 2 * pulse\n  let echoPart := 2 * echo\n  base + pulsePart + echoPart\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Multiplies the echo by two.",
+            "why": "The pulse has weight two, but each unit of echo contributes three.",
+            "hints": [
+              "What should a single echo add to an otherwise zero score?",
+              "Check the two local weights separately.",
+              "Use weight three for the echo part."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def mixScore (base pulse echo : Int) : Int :=\n  let pair := pulse + echo\n  base + 2 * pair + echo",
+    "def mixScore (base pulse echo : Int) : Int :=\n  [base, 2 * pulse, 3 * echo].sum"
+  ]
+}

@@ -1,0 +1,2 @@
+function washed(jars, moves) {
+}

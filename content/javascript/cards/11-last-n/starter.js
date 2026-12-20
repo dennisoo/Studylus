@@ -1,0 +1,2 @@
+function lastN(items, n) {
+}

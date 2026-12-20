@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-monads/09-write-seat-booking",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/Additional-Conveniences/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/do--Notation-for-Monads/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "Check a seat booking step by step"
+    }
+  },
+  "examples": [
+    {
+      "expression": "book [] \"circle\" \"4\"",
+      "expected": "Except.ok { row := \"circle\", seat := 4, price := 45 }"
+    },
+    {
+      "expression": "book [] \"balcony\" \"x\"",
+      "expected": "Except.error \"unknown row: balcony\""
+    },
+    {
+      "expression": "book [] \"box\" \"0\"",
+      "expected": "Except.error \"no seat 0 in row box\""
+    },
+    {
+      "expression": "book [(\"circle\", 4)] \"circle\" \"4\"",
+      "expected": "Except.error \"seat 4 in row circle is taken\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Seat 0 is accepted",
+      "code": "structure Row where\n  name : String\n  seats : Nat\n  price : Nat\n  deriving Repr, BEq\n\nstructure Booking where\n  row : String\n  seat : Nat\n  price : Nat\n  deriving Repr, BEq\n\ndef theatre : List Row :=\n  [Row.mk \"stalls\" 10 30, Row.mk \"circle\" 6 45, Row.mk \"box\" 2 80]\n\ndef findRow (name : String) : Except String Row :=\n  match theatre.find? (fun r => r.name == name) with\n  | some r => pure r\n  | none => throw (\"unknown row: \" ++ name)\n\ndef readSeat (text : String) : Except String Nat :=\n  match text.toNat? with\n  | some n => pure n\n  | none => throw (\"not a seat number: \" ++ text)\n\ndef book (taken : List (String × Nat)) (rowName seatText : String) : Except String Booking := do\n  let row <- findRow rowName\n  let n <- readSeat seatText\n  if n > row.seats then\n    throw (\"no seat \" ++ toString n ++ \" in row \" ++ row.name)\n  if taken.contains (row.name, n) then\n    throw (\"seat \" ++ toString n ++ \" in row \" ++ row.name ++ \" is taken\")\n  pure (Booking.mk row.name n row.price)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "The range check lets seat `0` through, so `book [] \"box\" \"0\"` gives a booking.",
+            "why": "Seats start at `1`. The check has two borders, and the lower one is missing.",
+            "hints": [
+              "What does `book [] \"box\" \"0\"` give?",
+              "Which numbers are allowed? Is there a border on each side?",
+              "Reject `n < 1` as well as `n > row.seats`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The last seat of a row is refused",
+      "code": "structure Row where\n  name : String\n  seats : Nat\n  price : Nat\n  deriving Repr, BEq\n\nstructure Booking where\n  row : String\n  seat : Nat\n  price : Nat\n  deriving Repr, BEq\n\ndef theatre : List Row :=\n  [Row.mk \"stalls\" 10 30, Row.mk \"circle\" 6 45, Row.mk \"box\" 2 80]\n\ndef findRow (name : String) : Except String Row :=\n  match theatre.find? (fun r => r.name == name) with\n  | some r => pure r\n  | none => throw (\"unknown row: \" ++ name)\n\ndef readSeat (text : String) : Except String Nat :=\n  match text.toNat? with\n  | some n => pure n\n  | none => throw (\"not a seat number: \" ++ text)\n\ndef book (taken : List (String × Nat)) (rowName seatText : String) : Except String Booking := do\n  let row <- findRow rowName\n  let n <- readSeat seatText\n  if n < 1 || n >= row.seats then\n    throw (\"no seat \" ++ toString n ++ \" in row \" ++ row.name)\n  if taken.contains (row.name, n) then\n    throw (\"seat \" ++ toString n ++ \" in row \" ++ row.name ++ \" is taken\")\n  pure (Booking.mk row.name n row.price)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "The range check uses `>=` for the upper border, so the last seat of each row cannot be booked.",
+            "why": "A row with 10 seats has the seats 1 to 10. Seat 10 is still inside, only 11 is outside.",
+            "hints": [
+              "Try `book [] \"stalls\" \"10\"`.",
+              "Is seat number 10 of 10 allowed?",
+              "Reject only numbers that are bigger than the number of seats."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The seat text is read before the row is looked up",
+      "code": "structure Row where\n  name : String\n  seats : Nat\n  price : Nat\n  deriving Repr, BEq\n\nstructure Booking where\n  row : String\n  seat : Nat\n  price : Nat\n  deriving Repr, BEq\n\ndef theatre : List Row :=\n  [Row.mk \"stalls\" 10 30, Row.mk \"circle\" 6 45, Row.mk \"box\" 2 80]\n\ndef findRow (name : String) : Except String Row :=\n  match theatre.find? (fun r => r.name == name) with\n  | some r => pure r\n  | none => throw (\"unknown row: \" ++ name)\n\ndef readSeat (text : String) : Except String Nat :=\n  match text.toNat? with\n  | some n => pure n\n  | none => throw (\"not a seat number: \" ++ text)\n\ndef book (taken : List (String × Nat)) (rowName seatText : String) : Except String Booking := do\n  let n <- readSeat seatText\n  let row <- findRow rowName\n  if n < 1 || n > row.seats then\n    throw (\"no seat \" ++ toString n ++ \" in row \" ++ row.name)\n  if taken.contains (row.name, n) then\n    throw (\"seat \" ++ toString n ++ \" in row \" ++ row.name ++ \" is taken\")\n  pure (Booking.mk row.name n row.price)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 27,
+        "i18n": {
+          "en": {
+            "what": "The two first steps are swapped. For an unknown row with a bad seat text, the error is about the seat text.",
+            "why": "In a `do` block the steps run top to bottom, and the first failure ends everything. So the order of the lines is the order of the checks.",
+            "hints": [
+              "What does `book [] \"balcony\" \"x\"` give? Which error should come first?",
+              "Look at the order of the two `<-` lines in `book`.",
+              "Look up the row first, then read the seat text."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A taken seat blocks the same number in every row",
+      "code": "structure Row where\n  name : String\n  seats : Nat\n  price : Nat\n  deriving Repr, BEq\n\nstructure Booking where\n  row : String\n  seat : Nat\n  price : Nat\n  deriving Repr, BEq\n\ndef theatre : List Row :=\n  [Row.mk \"stalls\" 10 30, Row.mk \"circle\" 6 45, Row.mk \"box\" 2 80]\n\ndef findRow (name : String) : Except String Row :=\n  match theatre.find? (fun r => r.name == name) with\n  | some r => pure r\n  | none => throw (\"unknown row: \" ++ name)\n\ndef readSeat (text : String) : Except String Nat :=\n  match text.toNat? with\n  | some n => pure n\n  | none => throw (\"not a seat number: \" ++ text)\n\ndef book (taken : List (String × Nat)) (rowName seatText : String) : Except String Booking := do\n  let row <- findRow rowName\n  let n <- readSeat seatText\n  if n < 1 || n > row.seats then\n    throw (\"no seat \" ++ toString n ++ \" in row \" ++ row.name)\n  if taken.any (fun p => p.2 == n) then\n    throw (\"seat \" ++ toString n ++ \" in row \" ++ row.name ++ \" is taken\")\n  pure (Booking.mk row.name n row.price)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 31,
+        "i18n": {
+          "en": {
+            "what": "The check only compares the seat number, so seat 4 sold in `stalls` also blocks seat 4 in `circle`.",
+            "why": "A seat is the pair of row name and number. Comparing only the number mixes up different rows.",
+            "hints": [
+              "Take `taken = [(\"stalls\", 4)]` and book `circle` seat `4`. What should happen?",
+              "What identifies one seat?",
+              "Compare the whole pair, row name and number."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The taken check comes before the range check",
+      "code": "structure Row where\n  name : String\n  seats : Nat\n  price : Nat\n  deriving Repr, BEq\n\nstructure Booking where\n  row : String\n  seat : Nat\n  price : Nat\n  deriving Repr, BEq\n\ndef theatre : List Row :=\n  [Row.mk \"stalls\" 10 30, Row.mk \"circle\" 6 45, Row.mk \"box\" 2 80]\n\ndef findRow (name : String) : Except String Row :=\n  match theatre.find? (fun r => r.name == name) with\n  | some r => pure r\n  | none => throw (\"unknown row: \" ++ name)\n\ndef readSeat (text : String) : Except String Nat :=\n  match text.toNat? with\n  | some n => pure n\n  | none => throw (\"not a seat number: \" ++ text)\n\ndef book (taken : List (String × Nat)) (rowName seatText : String) : Except String Booking := do\n  let row <- findRow rowName\n  let n <- readSeat seatText\n  if taken.contains (row.name, n) then\n    throw (\"seat \" ++ toString n ++ \" in row \" ++ row.name ++ \" is taken\")\n  if n < 1 || n > row.seats then\n    throw (\"no seat \" ++ toString n ++ \" in row \" ++ row.name)\n  pure (Booking.mk row.name n row.price)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "The two last checks are swapped. A seat that does not exist, but appears in `taken`, gives the wrong error.",
+            "why": "The task fixes the order. When two checks would both fail, only the first one in the list is reported.",
+            "hints": [
+              "What does `book [(\"box\", 5)] \"box\" \"5\"` give, and what does the task say it should give?",
+              "Compare the order of your checks with the numbered list in the task.",
+              "Check that the seat exists before you look at `taken`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Row where\n  name : String\n  seats : Nat\n  price : Nat\n  deriving Repr, BEq\n\nstructure Booking where\n  row : String\n  seat : Nat\n  price : Nat\n  deriving Repr, BEq\n\ndef theatre : List Row :=\n  [Row.mk \"stalls\" 10 30, Row.mk \"circle\" 6 45, Row.mk \"box\" 2 80]\n\ndef findRow (name : String) : Except String Row :=\n  match theatre.find? (fun r => r.name == name) with\n  | some r => Except.ok r\n  | none => Except.error (\"unknown row: \" ++ name)\n\ndef readSeat (text : String) : Except String Nat :=\n  match text.toNat? with\n  | some n => Except.ok n\n  | none => Except.error (\"not a seat number: \" ++ text)\n\ndef book (taken : List (String × Nat)) (rowName seatText : String) : Except String Booking :=\n  match findRow rowName with\n  | Except.error e => Except.error e\n  | Except.ok row =>\n    match readSeat seatText with\n    | Except.error e => Except.error e\n    | Except.ok n =>\n      if n < 1 || n > row.seats then\n        Except.error (\"no seat \" ++ toString n ++ \" in row \" ++ row.name)\n      else if taken.contains (row.name, n) then\n        Except.error (\"seat \" ++ toString n ++ \" in row \" ++ row.name ++ \" is taken\")\n      else\n        Except.ok (Booking.mk row.name n row.price)\n",
+    "structure Row where\n  name : String\n  seats : Nat\n  price : Nat\n  deriving Repr, BEq\n\nstructure Booking where\n  row : String\n  seat : Nat\n  price : Nat\n  deriving Repr, BEq\n\ndef theatre : List Row :=\n  [Row.mk \"stalls\" 10 30, Row.mk \"circle\" 6 45, Row.mk \"box\" 2 80]\n\ndef findRow (name : String) : Except String Row :=\n  match theatre.find? (fun r => r.name == name) with\n  | some r => pure r\n  | none => throw (\"unknown row: \" ++ name)\n\ndef readSeat (text : String) : Except String Nat :=\n  match text.toNat? with\n  | some n => pure n\n  | none => throw (\"not a seat number: \" ++ text)\n\ndef checkRange (row : Row) (n : Nat) : Except String Unit :=\n  if 1 <= n && n <= row.seats then pure ()\n  else throw (\"no seat \" ++ toString n ++ \" in row \" ++ row.name)\n\ndef checkFree (taken : List (String × Nat)) (row : Row) (n : Nat) : Except String Unit :=\n  if taken.any (fun p => p.1 == row.name && p.2 == n) then\n    throw (\"seat \" ++ toString n ++ \" in row \" ++ row.name ++ \" is taken\")\n  else pure ()\n\ndef book (taken : List (String × Nat)) (rowName seatText : String) : Except String Booking :=\n  findRow rowName >>= fun row =>\n  readSeat seatText >>= fun n =>\n  checkRange row n >>= fun _ =>\n  checkFree taken row n >>= fun _ =>\n  pure (Booking.mk row.name n row.price)\n"
+  ]
+}

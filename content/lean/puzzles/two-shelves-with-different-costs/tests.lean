@@ -1,0 +1,6 @@
+#eval Studylus.check "pairedShelves [[(7,3,0),(9,2,1)],[(5,2,1),(3,2,2)]] 4" (pairedShelves [[(7,3,0),(9,2,1)],[(5,2,1),(3,2,2)]] 4) (some 27)
+#eval Studylus.check "pairedShelves [[(8,1,1)],[(6,1,1)]] 2" (pairedShelves [[(8,1,1)],[(6,1,1)]] 2) (none)
+#eval Studylus.check "pairedShelves [] 9" (pairedShelves [] 9) (none)
+#eval Studylus.check "pairedShelves [[(8,1,1),(7,1,2)]] 2" (pairedShelves [[(8,1,1),(7,1,2)]] 2) (none)
+#eval Studylus.check "pairedShelves [[(0,0,1)],[(9,0,2)]] 0" (pairedShelves [[(0,0,1)],[(9,0,2)]] 0) (some 0)
+#eval Studylus.check "pairedShelves [[(6,3,0)],[(9,4,1)],[(8,2,2)]] 5" (pairedShelves [[(6,3,0)],[(9,4,1)],[(8,2,2)]] 5) (some 48)

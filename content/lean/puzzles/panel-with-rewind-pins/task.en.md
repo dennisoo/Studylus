@@ -1,0 +1,3 @@
+Use `zoneRewind zones cells events` to return the final panel. It begins with `zones` rows of `cells` zeroes. Each event gives code, zone, argument, value. Code 0 writes the value at the zero-based column given by the argument. Code 1 saves the zone’s entire row under the argument as a pin name. Code 2 restores that named pin in that zone; the pin remains saved. Reusing a name replaces it in that zone only. Other codes, invalid zones, invalid write columns, and unknown pins do nothing. For saves and restores ignore value. There are at most 12 zones and 12 cells per zone.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

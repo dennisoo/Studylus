@@ -1,0 +1,5 @@
+#eval Studylus.check "markedPanes [['D','*','D','*','D'],['*','D','*','!','D']]" (markedPanes [['D','*','D','*','D'],['*','D','*','!','D']]) ([2, 0])
+#eval Studylus.check "markedPanes [[],['*','D','*'],['D','D']]" (markedPanes [[],['*','D','*'],['D','D']]) ([0, 0, 0])
+#eval Studylus.check "markedPanes []" (markedPanes []) ([])
+#eval Studylus.check "markedPanes [['D','*','*','D','*','D']]" (markedPanes [['D','*','*','D','*','D']]) ([1])
+#eval Studylus.check "markedPanes [['!','D','*','x','D','!'],['D','*','!','D']]" (markedPanes [['!','D','*','x','D','!'],['D','*','!','D']]) ([1,0])

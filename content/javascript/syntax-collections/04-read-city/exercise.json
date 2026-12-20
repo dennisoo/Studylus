@@ -1,0 +1,60 @@
+{
+  "id": "javascript/syntax-collections/04-read-city",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Arrays, objects & destructuring",
+      "title": "Safe nested lookup"
+    }
+  },
+  "examples": [
+    {
+      "expression": "userCity({ address: { city: 'Hamburg' } })",
+      "expected": "\"Hamburg\""
+    },
+    {
+      "expression": "userCity({ address: null })",
+      "expected": "\"Unknown\""
+    },
+    {
+      "expression": "userCity(null)",
+      "expected": "\"Unknown\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "user",
+      "type": "{ address: { city: string } | null } | null",
+      "example": "{ address: { city: 'Hamburg' } }"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Direct property access crashes on null user",
+      "code": "function userCity(user) {\n  return user.address.city || \"Unknown\";\n}",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function userCity(user) {\n  const city = user?.address?.city;\n  return city && city.length > 0 ? city : \"Unknown\";\n}",
+    "function userCity(user) {\n  if (!user || !user.address || !user.address.city) {\n    return \"Unknown\";\n  }\n  return user.address.city;\n}"
+  ]
+}

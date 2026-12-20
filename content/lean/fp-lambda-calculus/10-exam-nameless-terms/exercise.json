@@ -1,0 +1,123 @@
+{
+  "id": "lean/fp-lambda-calculus/10-exam-nameless-terms",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://plato.stanford.edu/entries/lambda-calculus/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Lambda calculus: functions are enough",
+      "title": "Nameless terms: de Bruijn indices"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Term.toNameless [] (lam \"x\" (lam \"y\" (v \"x\")))",
+      "expected": "Nameless.lam (Nameless.lam (Nameless.bound 1))"
+    },
+    {
+      "expression": "Term.toNameless [] (lam \"x\" (lam \"x\" (v \"x\")))",
+      "expected": "Nameless.lam (Nameless.lam (Nameless.bound 0))"
+    },
+    {
+      "expression": "Term.canonical (lam \"a\" (v \"b\"))",
+      "expected": "Term.lam \"x0\" (Term.var \"b\")"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The new binder is put at the end of the list",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ninductive Nameless where\n  | free (name : String)\n  | bound (idx : Nat)\n  | lam (body : Nameless)\n  | app (fn arg : Nameless)\n  deriving Repr, BEq\n\n-- Given helper\ndef findIndex (names : List String) (x : String) : Option Nat :=\n  match names with\n  | [] => none\n  | y :: rest =>\n    if y == x then some 0\n    else (findIndex rest x).map (fun i => i + 1)\n\n-- Step 1\ndef Term.toNameless (ctx : List String) (t : Term) : Nameless :=\n  match t with\n  | .var x =>\n    match findIndex ctx x with\n    | some i => .bound i\n    | none => .free x\n  | .lam x b => .lam (b.toNameless (ctx ++ [x]))\n  | .app f a => .app (f.toNameless ctx) (a.toNameless ctx)\n\n-- Given helper\ndef Nameless.closedAt (depth : Nat) (n : Nameless) : Bool :=\n  match n with\n  | .free _ => false\n  | .bound i => i < depth\n  | .lam b => b.closedAt (depth + 1)\n  | .app f a => f.closedAt depth && a.closedAt depth\n\ndef Nameless.isClosed (n : Nameless) : Bool :=\n  n.closedAt 0\n\n-- Step 2\ndef Nameless.toTerm (depth : Nat) (n : Nameless) : Term :=\n  match n with\n  | .free x => .var x\n  | .bound i => .var (\"x\" ++ toString (depth - 1 - i))\n  | .lam b => .lam (\"x\" ++ toString depth) (b.toTerm (depth + 1))\n  | .app f a => .app (f.toTerm depth) (a.toTerm depth)\n\n-- Step 3\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.toNameless [] == b.toNameless []\n\ndef Term.canonical (t : Term) : Term :=\n  (t.toNameless []).toTerm 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "This puts the new binder at the far end of `ctx`, so the nearest binder is not found first.",
+            "why": "The list `ctx` has the nearest binder first. A binder that is passed later must go in front, otherwise shadowing and the numbers are wrong.",
+            "hints": [
+              "What does `Term.toNameless [] (lam \"x\" (lam \"y\" (v \"x\")))` give? The `x` is one binder away.",
+              "Where is the new name `x` in the list for the body?",
+              "Put it in front: `x :: ctx`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The numbers start at 1",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ninductive Nameless where\n  | free (name : String)\n  | bound (idx : Nat)\n  | lam (body : Nameless)\n  | app (fn arg : Nameless)\n  deriving Repr, BEq\n\n-- Given helper\ndef findIndex (names : List String) (x : String) : Option Nat :=\n  match names with\n  | [] => none\n  | y :: rest =>\n    if y == x then some 0\n    else (findIndex rest x).map (fun i => i + 1)\n\n-- Step 1\ndef Term.toNameless (ctx : List String) (t : Term) : Nameless :=\n  match t with\n  | .var x =>\n    match findIndex ctx x with\n    | some i => .bound (i + 1)\n    | none => .free x\n  | .lam x b => .lam (b.toNameless (x :: ctx))\n  | .app f a => .app (f.toNameless ctx) (a.toNameless ctx)\n\n-- Given helper\ndef Nameless.closedAt (depth : Nat) (n : Nameless) : Bool :=\n  match n with\n  | .free _ => false\n  | .bound i => i < depth\n  | .lam b => b.closedAt (depth + 1)\n  | .app f a => f.closedAt depth && a.closedAt depth\n\ndef Nameless.isClosed (n : Nameless) : Bool :=\n  n.closedAt 0\n\n-- Step 2\ndef Nameless.toTerm (depth : Nat) (n : Nameless) : Term :=\n  match n with\n  | .free x => .var x\n  | .bound i => .var (\"x\" ++ toString (depth - 1 - i))\n  | .lam b => .lam (\"x\" ++ toString depth) (b.toTerm (depth + 1))\n  | .app f a => .app (f.toTerm depth) (a.toTerm depth)\n\n-- Step 3\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.toNameless [] == b.toNameless []\n\ndef Term.canonical (t : Term) : Term :=\n  (t.toNameless []).toTerm 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 27,
+        "i18n": {
+          "en": {
+            "what": "This adds one to the position, so the nearest binder is `1` and not `0`.",
+            "why": "The number is the count of binders **in between**. For the nearest binder there is none, so the number is `0`, the position in the list.",
+            "hints": [
+              "What does `Term.toNameless [] (lam \"x\" (v \"x\"))` give? It should be `lam (bound 0)`.",
+              "Which number does the nearest binder get?",
+              "Use the position `i` itself."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The variable is named by its number",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ninductive Nameless where\n  | free (name : String)\n  | bound (idx : Nat)\n  | lam (body : Nameless)\n  | app (fn arg : Nameless)\n  deriving Repr, BEq\n\n-- Given helper\ndef findIndex (names : List String) (x : String) : Option Nat :=\n  match names with\n  | [] => none\n  | y :: rest =>\n    if y == x then some 0\n    else (findIndex rest x).map (fun i => i + 1)\n\n-- Step 1\ndef Term.toNameless (ctx : List String) (t : Term) : Nameless :=\n  match t with\n  | .var x =>\n    match findIndex ctx x with\n    | some i => .bound i\n    | none => .free x\n  | .lam x b => .lam (b.toNameless (x :: ctx))\n  | .app f a => .app (f.toNameless ctx) (a.toNameless ctx)\n\n-- Given helper\ndef Nameless.closedAt (depth : Nat) (n : Nameless) : Bool :=\n  match n with\n  | .free _ => false\n  | .bound i => i < depth\n  | .lam b => b.closedAt (depth + 1)\n  | .app f a => f.closedAt depth && a.closedAt depth\n\ndef Nameless.isClosed (n : Nameless) : Bool :=\n  n.closedAt 0\n\n-- Step 2\ndef Nameless.toTerm (depth : Nat) (n : Nameless) : Term :=\n  match n with\n  | .free x => .var x\n  | .bound i => .var (\"x\" ++ toString i)\n  | .lam b => .lam (\"x\" ++ toString depth) (b.toTerm (depth + 1))\n  | .app f a => .app (f.toTerm depth) (a.toTerm depth)\n\n-- Step 3\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.toNameless [] == b.toNameless []\n\ndef Term.canonical (t : Term) : Term :=\n  (t.toNameless []).toTerm 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 47,
+        "i18n": {
+          "en": {
+            "what": "This names the variable after the number `i`, but the name has to be the name of its binder.",
+            "why": "The number says how many binders to go outwards. The name belongs to the binder it reaches, which is `depth - 1 - i`.",
+            "hints": [
+              "What does `Nameless.toTerm 0 (Nameless.lam (Nameless.lam (Nameless.bound 1)))` give? The variable belongs to the outer binder `x0`.",
+              "Which binder does `bound 1` at depth 2 point to?",
+              "Use `\"x\" ++ toString (depth - 1 - i)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The depth is not increased below a function",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ninductive Nameless where\n  | free (name : String)\n  | bound (idx : Nat)\n  | lam (body : Nameless)\n  | app (fn arg : Nameless)\n  deriving Repr, BEq\n\n-- Given helper\ndef findIndex (names : List String) (x : String) : Option Nat :=\n  match names with\n  | [] => none\n  | y :: rest =>\n    if y == x then some 0\n    else (findIndex rest x).map (fun i => i + 1)\n\n-- Step 1\ndef Term.toNameless (ctx : List String) (t : Term) : Nameless :=\n  match t with\n  | .var x =>\n    match findIndex ctx x with\n    | some i => .bound i\n    | none => .free x\n  | .lam x b => .lam (b.toNameless (x :: ctx))\n  | .app f a => .app (f.toNameless ctx) (a.toNameless ctx)\n\n-- Given helper\ndef Nameless.closedAt (depth : Nat) (n : Nameless) : Bool :=\n  match n with\n  | .free _ => false\n  | .bound i => i < depth\n  | .lam b => b.closedAt (depth + 1)\n  | .app f a => f.closedAt depth && a.closedAt depth\n\ndef Nameless.isClosed (n : Nameless) : Bool :=\n  n.closedAt 0\n\n-- Step 2\ndef Nameless.toTerm (depth : Nat) (n : Nameless) : Term :=\n  match n with\n  | .free x => .var x\n  | .bound i => .var (\"x\" ++ toString (depth - 1 - i))\n  | .lam b => .lam (\"x\" ++ toString depth) (b.toTerm depth)\n  | .app f a => .app (f.toTerm depth) (a.toTerm depth)\n\n-- Step 3\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.toNameless [] == b.toNameless []\n\ndef Term.canonical (t : Term) : Term :=\n  (t.toNameless []).toTerm 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 48,
+        "i18n": {
+          "en": {
+            "what": "This gives the body the same depth, so inner binders get the same name as outer ones.",
+            "why": "Going under a binder makes one more binder around the body, so the depth has to grow by one.",
+            "hints": [
+              "What does `Nameless.toTerm 0 (Nameless.lam (Nameless.lam (Nameless.bound 0)))` give? The inner binder should be `x1`.",
+              "Which depth does the body of a function get?",
+              "Pass `depth + 1`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ninductive Nameless where\n  | free (name : String)\n  | bound (idx : Nat)\n  | lam (body : Nameless)\n  | app (fn arg : Nameless)\n  deriving Repr, BEq\n\n-- Given helper\ndef findIndex (names : List String) (x : String) : Option Nat :=\n  names.findIdx? (fun y => y == x)\n\n-- Step 1\ndef Term.toNamelessWith (env : String -> Option Nat) (t : Term) : Nameless :=\n  match t with\n  | .var x =>\n    match env x with\n    | some i => .bound i\n    | none => .free x\n  | .lam x b =>\n    .lam (b.toNamelessWith (fun y => if y == x then some 0 else (env y).map (fun i => i + 1)))\n  | .app f a => .app (f.toNamelessWith env) (a.toNamelessWith env)\n\ndef Term.toNameless (ctx : List String) (t : Term) : Nameless :=\n  t.toNamelessWith (fun y => findIndex ctx y)\n\n-- Given helper\ndef Nameless.closedAt (depth : Nat) (n : Nameless) : Bool :=\n  match n with\n  | .free _ => false\n  | .bound i => i < depth\n  | .lam b => b.closedAt (depth + 1)\n  | .app f a => f.closedAt depth && a.closedAt depth\n\ndef Nameless.isClosed (n : Nameless) : Bool :=\n  n.closedAt 0\n\n-- Step 2\ndef Nameless.toTerm (depth : Nat) (n : Nameless) : Term :=\n  match n with\n  | .free x => .var x\n  | .bound i => .var (\"x\" ++ toString (depth - 1 - i))\n  | .lam b => .lam (\"x\" ++ toString depth) (b.toTerm (depth + 1))\n  | .app f a => .app (f.toTerm depth) (a.toTerm depth)\n\n-- Step 3\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.toNameless [] == b.toNameless []\n\ndef Term.canonical (t : Term) : Term :=\n  (t.toNameless []).toTerm 0\n",
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ninductive Nameless where\n  | free (name : String)\n  | bound (idx : Nat)\n  | lam (body : Nameless)\n  | app (fn arg : Nameless)\n  deriving Repr, BEq\n\n-- Given helper\ndef findIndex (names : List String) (x : String) : Option Nat :=\n  match names with\n  | [] => none\n  | y :: rest =>\n    if y == x then some 0\n    else (findIndex rest x).map (fun i => i + 1)\n\n-- Step 1\ndef Term.toNameless (ctx : List String) (t : Term) : Nameless :=\n  match t with\n  | .var x =>\n    match findIndex ctx x with\n    | some i => .bound i\n    | none => .free x\n  | .lam x b => .lam (b.toNameless (x :: ctx))\n  | .app f a => .app (f.toNameless ctx) (a.toNameless ctx)\n\n-- Given helper\ndef Nameless.closedAt (depth : Nat) (n : Nameless) : Bool :=\n  match n with\n  | .free _ => false\n  | .bound i => i < depth\n  | .lam b => b.closedAt (depth + 1)\n  | .app f a => f.closedAt depth && a.closedAt depth\n\ndef Nameless.isClosed (n : Nameless) : Bool :=\n  n.closedAt 0\n\n-- Step 2\ndef Nameless.toTermWith (names : List String) (n : Nameless) : Term :=\n  match n with\n  | .free x => .var x\n  | .bound i => .var (names.getD i \"?\")\n  | .lam b =>\n    let x := \"x\" ++ toString names.length\n    .lam x (b.toTermWith (x :: names))\n  | .app f a => .app (f.toTermWith names) (a.toTermWith names)\n\ndef Nameless.toTerm (depth : Nat) (n : Nameless) : Term :=\n  n.toTermWith ((List.range depth).map (fun k => \"x\" ++ toString (depth - 1 - k)))\n\n-- Step 3\ndef Term.alphaEq (a b : Term) : Bool :=\n  a.toNameless [] == b.toNameless []\n\ndef Term.canonical (t : Term) : Term :=\n  (t.toNameless []).toTerm 0\n"
+  ]
+}

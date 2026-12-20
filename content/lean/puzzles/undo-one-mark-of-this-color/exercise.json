@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/undo-one-mark-of-this-color",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Undo one mark of this color"
+    }
+  },
+  "examples": [
+    {
+      "expression": "keptMarks [Sum.inl 1, Sum.inl 2, Sum.inl 1, Sum.inr 1]",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "keptMarks [Sum.inr 2, Sum.inl 2]",
+      "expected": "[1]"
+    },
+    {
+      "expression": "keptMarks []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Removes the oldest matching mark",
+      "code": "def keptMarks (events : List (Sum Nat Nat)) : List Nat :=\n  let rec remove (color : Nat) : List (Nat × Nat) → List (Nat × Nat)\n    | [] => []\n    | pair :: rest => if pair.1 == color then rest else pair :: remove color rest\n  let live := events.zipIdx.foldl (fun live (event, index) =>\n    match event with\n    | .inl color => (color, index) :: live\n    | .inr color => (remove color live.reverse).reverse) []\n  live.reverse.map Prod.snd\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Removes the oldest matching mark.",
+            "why": "Reversing `live` before calling `remove` deletes the earliest matching mark instead of the most recently added one.",
+            "hints": [
+              "Try adding the same color twice and removing it once.",
+              "Which matching live mark is newest?",
+              "Remove the first match when live marks are ordered newest first."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def keptMarks (events : List (Sum Nat Nat)) : List Nat :=\n  let rec countBack (color : Nat) (backlog : Nat) (rest : List (Sum Nat Nat × Nat))\n      (answer : List Nat) : List Nat :=\n    match rest with\n    | [] => answer\n    | (.inr tag, _) :: tail =>\n      countBack color (if tag == color then backlog + 1 else backlog) tail answer\n    | (.inl tag, i) :: tail =>\n      if tag != color then countBack color backlog tail answer\n      else if backlog > 0 then countBack color (backlog - 1) tail answer\n      else countBack color 0 tail (i :: answer)\n  let colors := (events.filterMap fun event => match event with\n    | .inl color => some color\n    | .inr _ => none).eraseDups\n  (colors.flatMap fun color => countBack color 0 events.zipIdx.reverse []).mergeSort\n",
+    "def keptMarks (events : List (Sum Nat Nat)) : List Nat := Id.run do\n  let indexed := events.toArray\n  let mut live := Array.replicate indexed.size false\n  for i in [:indexed.size] do\n    match indexed[i]?.getD (.inr 0) with\n    | .inl _ => live := live.set! i true\n    | .inr color =>\n      for j in (List.range i).reverse do\n        if live[j]! && indexed[j]? == some (.inl color) then\n          live := live.set! j false\n          break\n  return (List.range indexed.size).filter (fun i => live[i]!)\n"
+  ]
+}

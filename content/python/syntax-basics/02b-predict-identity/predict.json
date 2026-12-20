@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-basics/02b-predict-identity",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#truth-value-testing"
+  ],
+  "expectedOutput": "same value\ndifferent object\nempty\n",
+  "i18n": {
+    "en": {
+      "title": "Equality, identity, and truthiness",
+      "explanation": "Two separate lists with equal elements satisfy `==`, not `is`. An empty list `[]` is falsy in `if not items:`."
+    }
+  }
+}

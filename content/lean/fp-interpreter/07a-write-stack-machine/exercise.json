@@ -1,0 +1,127 @@
+{
+  "id": "lean/fp-interpreter/07a-write-stack-machine",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Interpreters: programs as data",
+      "title": "Compile to a stack machine"
+    }
+  },
+  "examples": [
+    {
+      "expression": "compile x1",
+      "expected": "[Instr.push 2, Instr.push 3, Instr.push 4, Instr.mul, Instr.add]"
+    },
+    {
+      "expression": "step Instr.sub [3, 10, 9]",
+      "expected": "some [7, 9]"
+    },
+    {
+      "expression": "run [Instr.push 5, Instr.add] []",
+      "expected": "none"
+    },
+    {
+      "expression": "run (compile x2) []",
+      "expected": "some [7]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The operands are compiled in the wrong order",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ninductive Instr where\n  | push (n : Int)\n  | add\n  | sub\n  | mul\n  deriving Repr, BEq\n\ndef Expr.eval (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .add a b => a.eval + b.eval\n  | .sub a b => a.eval - b.eval\n  | .mul a b => a.eval * b.eval\n\ndef compile (e : Expr) : List Instr :=\n  match e with\n  | .num n => [Instr.push n]\n  | .add a b => compile a ++ compile b ++ [Instr.add]\n  | .sub a b => compile b ++ compile a ++ [Instr.sub]\n  | .mul a b => compile a ++ compile b ++ [Instr.mul]\n\ndef step (i : Instr) (stack : List Int) : Option (List Int) :=\n  match i, stack with\n  | .push n, _ => some (n :: stack)\n  | .add, y :: x :: rest => some ((x + y) :: rest)\n  | .sub, y :: x :: rest => some ((x - y) :: rest)\n  | .mul, y :: x :: rest => some ((x * y) :: rest)\n  | _, _ => none\n\ndef run (code : List Instr) (stack : List Int) : Option (List Int) :=\n  match code with\n  | [] => some stack\n  | i :: rest =>\n    match step i stack with\n    | none => none\n    | some stack2 => run rest stack2\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 26,
+        "i18n": {
+          "en": {
+            "what": "The right operand is compiled before the left one.",
+            "why": "The machine takes the top of the stack as the second operand. Pushing `b` first and `a` second turns `a - b` into `b - a`.",
+            "hints": [
+              "What does `compile (Expr.sub (Expr.num 5) (Expr.num 3))` give? Which number is pushed first?",
+              "Which operand has to be on top of the stack when `Instr.sub` runs?",
+              "Write `compile a ++ compile b ++ [Instr.sub]`, as for the other operations."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The subtraction is the wrong way round",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ninductive Instr where\n  | push (n : Int)\n  | add\n  | sub\n  | mul\n  deriving Repr, BEq\n\ndef Expr.eval (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .add a b => a.eval + b.eval\n  | .sub a b => a.eval - b.eval\n  | .mul a b => a.eval * b.eval\n\ndef compile (e : Expr) : List Instr :=\n  match e with\n  | .num n => [Instr.push n]\n  | .add a b => compile a ++ compile b ++ [Instr.add]\n  | .sub a b => compile a ++ compile b ++ [Instr.sub]\n  | .mul a b => compile a ++ compile b ++ [Instr.mul]\n\ndef step (i : Instr) (stack : List Int) : Option (List Int) :=\n  match i, stack with\n  | .push n, _ => some (n :: stack)\n  | .add, y :: x :: rest => some ((x + y) :: rest)\n  | .sub, y :: x :: rest => some ((y - x) :: rest)\n  | .mul, y :: x :: rest => some ((x * y) :: rest)\n  | _, _ => none\n\ndef run (code : List Instr) (stack : List Int) : Option (List Int) :=\n  match code with\n  | [] => some stack\n  | i :: rest =>\n    match step i stack with\n    | none => none\n    | some stack2 => run rest stack2\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 33,
+        "i18n": {
+          "en": {
+            "what": "`step` calculates `top - second` instead of `second - top`.",
+            "why": "The top of the stack is the number that was pushed last, which is the right operand. The left operand is below it, so the result is `x - y`.",
+            "hints": [
+              "What does `step Instr.sub [3, 10, 9]` give? It should be `some [7, 9]`.",
+              "In the pattern `y :: x :: rest`, which of the two is the left operand?",
+              "Use `x - y`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A missing operand is ignored",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ninductive Instr where\n  | push (n : Int)\n  | add\n  | sub\n  | mul\n  deriving Repr, BEq\n\ndef Expr.eval (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .add a b => a.eval + b.eval\n  | .sub a b => a.eval - b.eval\n  | .mul a b => a.eval * b.eval\n\ndef compile (e : Expr) : List Instr :=\n  match e with\n  | .num n => [Instr.push n]\n  | .add a b => compile a ++ compile b ++ [Instr.add]\n  | .sub a b => compile a ++ compile b ++ [Instr.sub]\n  | .mul a b => compile a ++ compile b ++ [Instr.mul]\n\ndef step (i : Instr) (stack : List Int) : Option (List Int) :=\n  match i, stack with\n  | .push n, _ => some (n :: stack)\n  | .add, y :: x :: rest => some ((x + y) :: rest)\n  | .sub, y :: x :: rest => some ((x - y) :: rest)\n  | .mul, y :: x :: rest => some ((x * y) :: rest)\n  | _, _ => some stack\n\ndef run (code : List Instr) (stack : List Int) : Option (List Int) :=\n  match code with\n  | [] => some stack\n  | i :: rest =>\n    match step i stack with\n    | none => none\n    | some stack2 => run rest stack2\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 35,
+        "i18n": {
+          "en": {
+            "what": "If the stack is too short, `step` returns the stack unchanged instead of `none`.",
+            "why": "A program that takes more numbers than there are is broken. `none` says so; `some stack` hides it and the run goes on.",
+            "hints": [
+              "What does `step Instr.add []` give? It should be `none`.",
+              "What does the last arm return?",
+              "Return `none` in the last arm."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "push puts the number at the wrong end",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ninductive Instr where\n  | push (n : Int)\n  | add\n  | sub\n  | mul\n  deriving Repr, BEq\n\ndef Expr.eval (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .add a b => a.eval + b.eval\n  | .sub a b => a.eval - b.eval\n  | .mul a b => a.eval * b.eval\n\ndef compile (e : Expr) : List Instr :=\n  match e with\n  | .num n => [Instr.push n]\n  | .add a b => compile a ++ compile b ++ [Instr.add]\n  | .sub a b => compile a ++ compile b ++ [Instr.sub]\n  | .mul a b => compile a ++ compile b ++ [Instr.mul]\n\ndef step (i : Instr) (stack : List Int) : Option (List Int) :=\n  match i, stack with\n  | .push n, _ => some (stack ++ [n])\n  | .add, y :: x :: rest => some ((x + y) :: rest)\n  | .sub, y :: x :: rest => some ((x - y) :: rest)\n  | .mul, y :: x :: rest => some ((x * y) :: rest)\n  | _, _ => none\n\ndef run (code : List Instr) (stack : List Int) : Option (List Int) :=\n  match code with\n  | [] => some stack\n  | i :: rest =>\n    match step i stack with\n    | none => none\n    | some stack2 => run rest stack2\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 31,
+        "i18n": {
+          "en": {
+            "what": "The pushed number goes to the end of the list, but the top of the stack is the front.",
+            "why": "All other instructions look at the first elements of the list. A number at the end is never the top.",
+            "hints": [
+              "What does `step (Instr.push 5) [1, 2]` give? It should be `some [5, 1, 2]`.",
+              "Which end of the list is the top of the stack?",
+              "Use `n :: stack`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Expr where\n  | num (n : Int)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ninductive Instr where\n  | push (n : Int)\n  | add\n  | sub\n  | mul\n  deriving Repr, BEq\n\ndef Expr.eval (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .add a b => a.eval + b.eval\n  | .sub a b => a.eval - b.eval\n  | .mul a b => a.eval * b.eval\n\ndef compile (e : Expr) : List Instr :=\n  match e with\n  | .num n => [Instr.push n]\n  | .add a b => compile a ++ (compile b ++ [Instr.add])\n  | .sub a b => compile a ++ (compile b ++ [Instr.sub])\n  | .mul a b => compile a ++ (compile b ++ [Instr.mul])\n\ndef step (i : Instr) (stack : List Int) : Option (List Int) :=\n  match i, stack with\n  | .push n, _ => some (n :: stack)\n  | .add, y :: x :: rest => some ((x + y) :: rest)\n  | .sub, y :: x :: rest => some ((x - y) :: rest)\n  | .mul, y :: x :: rest => some ((x * y) :: rest)\n  | _, _ => none\n\ndef run (code : List Instr) (stack : List Int) : Option (List Int) :=\n  code.foldl (fun acc i =>\n    match acc with\n    | none => none\n    | some st => step i st) (some stack)\n",
+    "inductive Expr where\n  | num (n : Int)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ninductive Instr where\n  | push (n : Int)\n  | add\n  | sub\n  | mul\n  deriving Repr, BEq\n\ndef Expr.eval : Expr -> Int\n  | .num n => n\n  | .add a b => a.eval + b.eval\n  | .sub a b => a.eval - b.eval\n  | .mul a b => a.eval * b.eval\n\ndef compile (e : Expr) : List Instr :=\n  match e with\n  | .num n => [Instr.push n]\n  | .add a b => compile a ++ compile b ++ [Instr.add]\n  | .sub a b => compile a ++ compile b ++ [Instr.sub]\n  | .mul a b => compile a ++ compile b ++ [Instr.mul]\n\ndef step (i : Instr) (stack : List Int) : Option (List Int) :=\n  match i, stack with\n  | .push n, _ => some (n :: stack)\n  | .add, y :: x :: rest => some ((x + y) :: rest)\n  | .sub, y :: x :: rest => some ((x - y) :: rest)\n  | .mul, y :: x :: rest => some ((x * y) :: rest)\n  | .add, _ => none\n  | .sub, _ => none\n  | .mul, _ => none\n\ndef run (code : List Instr) (stack : List Int) : Option (List Int) :=\n  match code with\n  | [] => some stack\n  | i :: rest =>\n    match step i stack with\n    | none => none\n    | some stack2 => run rest stack2\n"
+  ]
+}

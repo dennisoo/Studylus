@@ -1,0 +1,6 @@
+#eval Studylus.check "HasCaption.caption (Pane.mk \"\" none)" (HasCaption.caption (Pane.mk "" none)) ""
+#eval Studylus.check "HasCaption.caption (Pane.mk \"Map\" none)" (HasCaption.caption (Pane.mk "Map" none)) "Map"
+#eval Studylus.check "HasCaption.caption (Pane.mk \"Map\" (some \"Roads\"))" (HasCaption.caption (Pane.mk "Map" (some "Roads"))) "Roads"
+#eval Studylus.check "HasCaption.caption (Pane.mk \"Map\" (some \"\"))" (HasCaption.caption (Pane.mk "Map" (some ""))) ""
+#eval Studylus.check "HasCaption.caption (Pane.mk \"x\" (some \"x\"))" (HasCaption.caption (Pane.mk "x" (some "x"))) "x"
+#eval Studylus.check "HasCaption.caption (Pane.mk \"Map\" (some \" \"))" (HasCaption.caption (Pane.mk "Map" (some " "))) " "

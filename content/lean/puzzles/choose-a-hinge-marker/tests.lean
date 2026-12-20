@@ -1,0 +1,7 @@
+#eval Studylus.check "hinge 1 0 [] []" (hinge 1 0 [] []) (none)
+#eval Studylus.check "hinge 1 0 [] [3,0]" (hinge 1 0 [] [3,0]) (some 3)
+#eval Studylus.check "hinge 0 0 [4] [4,1]" (hinge 0 0 [4] [4,1]) (some 1)
+#eval Studylus.check "hinge 2 1 [0] [1,2,3]" (hinge 2 1 [0] [1,2,3]) (some 3)
+#eval Studylus.check "hinge 0 2 [5,5] [3,3,6]" (hinge 0 2 [5,5] [3,3,6]) (some 6)
+#eval Studylus.check "hinge 1 1 [2,3] [2,3]" (hinge 1 1 [2,3] [2,3]) (none)
+#eval Studylus.check "hinge 0 0 [1] [0,0]" (hinge 0 0 [1] [0,0]) (some 0)

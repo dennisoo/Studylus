@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/a-quota-on-the-rare-receipt",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "A quota on the rare receipt"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rareReceipts(0, 25, 2)",
+      "expected": "2"
+    },
+    {
+      "expression": "rareReceipts(100, 145, 5)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "low",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "high",
+      "type": "number",
+      "example": "25"
+    },
+    {
+      "name": "quota",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts receipt numbers below the digit-sum requirement",
+      "code": "function rareReceipts(low, high, quota) {\n  function until(bound) {\n    if (bound < 0) {\n      return 0;\n    }\n    const digits = String(bound).split(\"\").map(Number);\n    const memo = new Map();\n    function visit(i, sum, first, last, tight) {\n      if (sum > quota) {\n        return 0;\n      }\n      if (i === digits.length) {\n        return sum <= quota && first === last ? 1 : 0;\n      }\n      const key = [i, sum, first, last, tight].join(\",\");\n      if (memo.has(key)) {\n        return memo.get(key);\n      }\n      let total = 0;\n      const limit = tight ? digits[i] : 9;\n      for (let digit = 0; digit <= limit; digit += 1) {\n        const leading = first < 0 && digit === 0;\n        const fixed = first < 0 && !leading ? digit : first;\n        total += visit(i + 1, sum + digit, fixed, leading ? -1 : digit,\n          tight && digit === limit);\n      }\n      memo.set(key, total);\n      return total;\n    }\n    return visit(0, 0, -1, -1, true);\n  }\n  return until(high) - until(low - 1);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "Use a small quota and check the number zero.",
+            "why": "The sum is an exact requirement, not a maximum.",
+            "hints": [
+              "Use a small quota and check the number zero.",
+              "The sum is an exact requirement, not a maximum.",
+              "Require equality once every digit has been accounted for."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function rareReceipts(low, high, quota) {\n  const combos = [[1]];\n  for (let size = 1; size <= 11; size += 1) {\n    const tally = Array(9 * size + 1).fill(0);\n    combos[size - 1].forEach((amount, sum) => {\n      for (let d = 0; d <= 9; d += 1) {\n        tally[sum + d] += amount;\n      }\n    });\n    combos.push(tally);\n  }\n  function rank(maximum, width, wanted) {\n    if (maximum < 0 || wanted < 0) {\n      return 0;\n    }\n    if (width === 0) {\n      return wanted === 0 ? 1 : 0;\n    }\n    const digits = String(Math.min(maximum, 10 ** width - 1)).padStart(width, \"0\").split(\"\").map(Number);\n    let count = 0;\n    let left = wanted;\n    digits.forEach((value, i) => {\n      for (let d = 0; d < value; d += 1) {\n        count += combos[width - i - 1][left - d] ?? 0;\n      }\n      left -= value;\n    });\n    return count + Number(left === 0);\n  }\n  function countThrough(bound) {\n    let count = Number(quota < 10 && quota <= bound);\n    for (let width = 0; width + 2 <= String(bound).length && bound >= 0; width += 1) {\n      for (let end = 1; end <= 9; end += 1) {\n        const middleLimit = Math.floor((bound - end * 10 ** (width + 1) - end) / 10);\n        count += rank(middleLimit, width, quota - end * 2);\n      }\n    }\n    return count;\n  }\n  return countThrough(high) - countThrough(low - 1);\n}\n",
+    "function rareReceipts(low, high, quota) {\n  function choose(n, k) {\n    if (n < k || k < 0) {\n      return 0n;\n    }\n    let ways = 1n;\n    for (let i = 1; i <= k; i += 1) {\n      ways = ways * BigInt(n - k + i) / BigInt(i);\n    }\n    return ways;\n  }\n  function freeDigits(size, total) {\n    if (total < 0 || total > 9 * size) {\n      return 0n;\n    }\n    if (size === 0) {\n      return total === 0 ? 1n : 0n;\n    }\n    let count = 0n;\n    for (let blocks = 0; blocks * 10 <= total; blocks += 1) {\n      const contribution = choose(size, blocks) *\n        choose(total - blocks * 10 + size - 1, size - 1);\n      count += blocks % 2 === 0 ? contribution : -contribution;\n    }\n    return count;\n  }\n  function below(bound) {\n    if (bound < 0) {\n      return 0n;\n    }\n    const cap = String(bound).split(\"\").map(Number);\n    let count = quota <= 9 && quota <= bound ? 1n : 0n;\n    for (let length = 2; length <= cap.length; length += 1) {\n      const edge = length === cap.length ? cap[0] : 10;\n      for (let end = 1; end < edge; end += 1) {\n        count += freeDigits(length - 2, quota - end * 2);\n      }\n      if (length === cap.length) {\n        let missing = quota - edge * 2;\n        for (let i = 1; i < length - 1; i += 1) {\n          for (let d = 0; d < cap[i]; d += 1) {\n            count += freeDigits(length - i - 2, missing - d);\n          }\n          missing -= cap[i];\n        }\n        if (missing === 0 && edge <= cap[length - 1]) {\n          count += 1n;\n        }\n      }\n    }\n    return count;\n  }\n  return Number(below(high) - below(low - 1));\n}\n"
+  ]
+}

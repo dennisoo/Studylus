@@ -1,0 +1,127 @@
+{
+  "id": "lean/fp-monad-transformers/09-write-eval-stack",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Lifting-Monads/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Combining monads",
+      "title": "An evaluator with settings, a budget and errors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "runTerm 10 (.add (.num 1) (.num 2))",
+      "expected": "Except.ok (3, 3)"
+    },
+    {
+      "expression": "runTerm 2 (.add (.num 1) (.num 2))",
+      "expected": "Except.error \"out of steps\""
+    },
+    {
+      "expression": "runTerm 10 (.var \"z\")",
+      "expected": "Except.error \"unknown variable z\""
+    },
+    {
+      "expression": "runTerm 10 (.letIn \"x\" (.num 5) (.add (.var \"x\") (.var \"x\")))",
+      "expected": "Except.ok (10, 5)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "New names go to the end of the environment",
+      "code": "inductive Term where\n  | num (n : Int)\n  | var (x : String)\n  | add (a b : Term)\n  | letIn (x : String) (value body : Term)\n\nabbrev Env := List (String × Int)\n\nabbrev Eval := ReaderT Env (StateT Nat (Except String))\n\ndef spend : Eval Unit := do\n  let left <- get\n  if left == 0 then throw \"out of steps\"\n  set (left - 1)\n\ndef eval : Term -> Eval Int\n  | .num n => do\n    spend\n    return n\n  | .var x => do\n    spend\n    let some v := (<- read).lookup x | throw s!\"unknown variable {x}\"\n    return v\n  | .add a b => do\n    spend\n    let x <- eval a\n    let y <- eval b\n    return x + y\n  | .letIn x value body => do\n    spend\n    let v <- eval value\n    withReader (fun env => env ++ [(x, v)]) (eval body)\n\ndef runTerm (budget : Nat) (term : Term) : Except String (Int × Nat) := do\n  let (v, left) <- ((eval term).run []).run budget\n  return (v, budget - left)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "The new pair is put at the end, so an older variable with the same name is found first.",
+            "why": "`lookup` searches from the front. An inner `letIn` has to hide the outer one, so its pair must come first.",
+            "hints": [
+              "What is `runTerm 20 (.letIn \"x\" (.num 1) (.letIn \"x\" (.num 2) (.var \"x\")))`?",
+              "Which of the two `x` does `lookup` find?",
+              "Use `(x, v) :: env`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "runTerm gives the steps that are left",
+      "code": "inductive Term where\n  | num (n : Int)\n  | var (x : String)\n  | add (a b : Term)\n  | letIn (x : String) (value body : Term)\n\nabbrev Env := List (String × Int)\n\nabbrev Eval := ReaderT Env (StateT Nat (Except String))\n\ndef spend : Eval Unit := do\n  let left <- get\n  if left == 0 then throw \"out of steps\"\n  set (left - 1)\n\ndef eval : Term -> Eval Int\n  | .num n => do\n    spend\n    return n\n  | .var x => do\n    spend\n    let some v := (<- read).lookup x | throw s!\"unknown variable {x}\"\n    return v\n  | .add a b => do\n    spend\n    let x <- eval a\n    let y <- eval b\n    return x + y\n  | .letIn x value body => do\n    spend\n    let v <- eval value\n    withReader (fun env => (x, v) :: env) (eval body)\n\ndef runTerm (budget : Nat) (term : Term) : Except String (Int × Nat) := do\n  let (v, left) <- ((eval term).run []).run budget\n  return (v, left)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 36,
+        "i18n": {
+          "en": {
+            "what": "The second number is the rest of the budget, not the steps that were used.",
+            "why": "The final state of the stack is what is left. The task asks for the used steps.",
+            "hints": [
+              "What is `runTerm 10 (.num 4)`? How many steps does one number need?",
+              "How do you get the used steps from the budget and the rest?",
+              "Return `budget - left`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Adding does not cost a step",
+      "code": "inductive Term where\n  | num (n : Int)\n  | var (x : String)\n  | add (a b : Term)\n  | letIn (x : String) (value body : Term)\n\nabbrev Env := List (String × Int)\n\nabbrev Eval := ReaderT Env (StateT Nat (Except String))\n\ndef spend : Eval Unit := do\n  let left <- get\n  if left == 0 then throw \"out of steps\"\n  set (left - 1)\n\ndef eval : Term -> Eval Int\n  | .num n => do\n    spend\n    return n\n  | .var x => do\n    spend\n    let some v := (<- read).lookup x | throw s!\"unknown variable {x}\"\n    return v\n  | .add a b => do\n    let x <- eval a\n    let y <- eval b\n    return x + y\n  | .letIn x value body => do\n    spend\n    let v <- eval value\n    withReader (fun env => (x, v) :: env) (eval body)\n\ndef runTerm (budget : Nat) (term : Term) : Except String (Int × Nat) := do\n  let (v, left) <- ((eval term).run []).run budget\n  return (v, budget - left)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "An `add` is free here, only its parts cost a step.",
+            "why": "The task says that **every** term starts with `spend`. Otherwise a large sum uses less than it should.",
+            "hints": [
+              "What is the second number of `runTerm 10 (.add (.num 1) (.num 2))`?",
+              "Which arms of `eval` start with `spend`?",
+              "Add `spend` to the arm for `add`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Without budget, the variable error comes first",
+      "code": "inductive Term where\n  | num (n : Int)\n  | var (x : String)\n  | add (a b : Term)\n  | letIn (x : String) (value body : Term)\n\nabbrev Env := List (String × Int)\n\nabbrev Eval := ReaderT Env (StateT Nat (Except String))\n\ndef spend : Eval Unit := do\n  let left <- get\n  if left == 0 then throw \"out of steps\"\n  set (left - 1)\n\ndef eval : Term -> Eval Int\n  | .num n => do\n    spend\n    return n\n  | .var x => do\n    let some v := (<- read).lookup x | throw s!\"unknown variable {x}\"\n    spend\n    return v\n  | .add a b => do\n    spend\n    let x <- eval a\n    let y <- eval b\n    return x + y\n  | .letIn x value body => do\n    spend\n    let v <- eval value\n    withReader (fun env => (x, v) :: env) (eval body)\n\ndef runTerm (budget : Nat) (term : Term) : Except String (Int × Nat) := do\n  let (v, left) <- ((eval term).run []).run budget\n  return (v, budget - left)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "The variable is looked up before the step is paid.",
+            "why": "The order of the steps decides which error wins. With an empty budget, nothing may be evaluated any more.",
+            "hints": [
+              "What is `runTerm 0 (.var \"z\")`?",
+              "Which step of the arm for `var` can fail first?",
+              "Put `spend` at the beginning of the arm."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Term where\n  | num (n : Int)\n  | var (x : String)\n  | add (a b : Term)\n  | letIn (x : String) (value body : Term)\n\nabbrev Env := List (String × Int)\n\nabbrev Eval := ReaderT Env (StateT Nat (Except String))\n\ndef spend : Eval Unit := do\n  let left <- get\n  if left == 0 then throw \"out of steps\"\n  set (left - 1)\n\ndef eval : Term -> Eval Int\n  | .num n => spend >>= fun _ => pure n\n  | .var x =>\n    spend >>= fun _ => read >>= fun env =>\n    match env.lookup x with\n    | some v => pure v\n    | none => throw (\"unknown variable \" ++ x)\n  | .add a b => do\n    spend\n    return (<- eval a) + (<- eval b)\n  | .letIn x value body => do\n    spend\n    let v <- eval value\n    withReader (List.cons (x, v)) (eval body)\n\ndef runTerm (budget : Nat) (term : Term) : Except String (Int × Nat) := do\n  let (v, left) <- ((eval term).run []).run budget\n  return (v, budget - left)\n",
+    "inductive Term where\n  | num (n : Int)\n  | var (x : String)\n  | add (a b : Term)\n  | letIn (x : String) (value body : Term)\n\nabbrev Env := List (String × Int)\n\nabbrev Eval := ReaderT Env (StateT Nat (Except String))\n\ndef spend : Eval Unit := do\n  match (<- get) with\n  | 0 => throw \"out of steps\"\n  | left + 1 => set left\n\ndef eval : Term -> Eval Int\n  | .num n => do\n    spend\n    return n\n  | .var x => do\n    spend\n    let some v := (<- read).lookup x | throw s!\"unknown variable {x}\"\n    return v\n  | .add a b => do\n    spend\n    let x <- eval a\n    let y <- eval b\n    return x + y\n  | .letIn x value body => do\n    spend\n    let v <- eval value\n    withReader (fun env => (x, v) :: env) (eval body)\n\ndef runTerm (budget : Nat) (term : Term) : Except String (Int × Nat) := do\n  match ((eval term).run []).run budget with\n  | .ok (v, left) => .ok (v, budget - left)\n  | .error e => .error e\n",
+    "inductive Term where\n  | num (n : Int)\n  | var (x : String)\n  | add (a b : Term)\n  | letIn (x : String) (value body : Term)\n\nabbrev Env := List (String × Int)\n\nabbrev Eval := ReaderT Env (StateT Nat (Except String))\n\ndef spend : Eval Unit := do\n  let left <- get\n  if left == 0 then throw \"out of steps\"\n  set (left - 1)\n\ndef eval (term : Term) : Eval Int := do\n  spend\n  match term with\n  | .num n =>\n    return n\n  | .var x =>\n    let some v := (<- read).lookup x | throw s!\"unknown variable {x}\"\n    return v\n  | .add a b =>\n    let x <- eval a\n    let y <- eval b\n    return x + y\n  | .letIn x value body =>\n    let v <- eval value\n    withReader (fun env => (x, v) :: env) (eval body)\n\ndef runTerm (budget : Nat) (term : Term) : Except String (Int × Nat) := do\n  let (v, left) <- ((eval term).run []).run budget\n  return (v, budget - left)\n"
+  ]
+}

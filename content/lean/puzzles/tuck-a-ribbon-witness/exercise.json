@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/tuck-a-ribbon-witness",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Tuck a ribbon witness"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tuck [some 1,none,some 2,some 1,none,some 2] [4,1] 1 2",
+      "expected": "some 4"
+    },
+    {
+      "expression": "tuck [none,some 2] [0] 1 2",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the smallest index rather than the first supplied candidate",
+      "code": "def tuck (row : List (Option Nat)) (holes : List Nat) (left right : Nat) : Option Nat := \n  let valid := holes.filter fun i =>\n    i > 0 && row[i]? == some none &&\n      row[i-1]? == some (some left) && row[i+1]? == some (some right)\n  valid.min?\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Returns the smallest valid row index instead of the first valid candidate in `holes`.",
+            "why": "Using `valid.min?` picks the minimum index even when a later index appeared earlier in `holes`.",
+            "hints": [
+              "Try two valid slots in decreasing index order.",
+              "The provided candidate order decides the result.",
+              "Keep the first qualifying candidate rather than sorting them."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tuck (row : List (Option Nat)) (holes : List Nat) (left right : Nat) : Option Nat := \n  let triplets := row.zip ((row.drop 1).zip (row.drop 2))\n  let allowed := triplets.zipIdx.filterMap fun ((a,b,c),i) =>\n    if (a,b,c) == (some left,none,some right) then some (i+1) else none\n  holes.find? allowed.contains\n",
+    "def tuck (row : List (Option Nat)) (holes : List Nat) (left right : Nat) : Option Nat := Id.run do\n  let positions := row.zipIdx\n  let preceding := positions.filterMap fun (v,i) =>\n    if v == some left then some (i+1) else none\n  let following := positions.filterMap fun (v,i) =>\n    if i > 0 && v == some right then some (i-1) else none\n  let empties := positions.filterMap fun (v,i) => if v.isNone then some i else none\n  let mut best : Option (Nat × Nat) := none\n  for (i,p) in holes.zipIdx do\n    if preceding.contains i && following.contains i && empties.contains i then\n      if (best.map Prod.fst).all (fun prior => p < prior) then\n        best := some (p,i)\n  return best.map Prod.snd\n"
+  ]
+}

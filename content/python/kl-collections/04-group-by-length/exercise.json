@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-collections/04-group-by-length",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/collections.html#collections.defaultdict"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections & itertools",
+      "title": "Group words by length"
+    }
+  },
+  "examples": [
+    {
+      "expression": "group_by_length(['hi', 'sun', 'go'])",
+      "expected": "{2: ['hi', 'go'], 3: ['sun']}"
+    },
+    {
+      "expression": "group_by_length([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "list[str]",
+      "example": "[\"hi\", \"sun\", \"go\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Overwriting the group list instead of appending",
+      "code": "def group_by_length(words):\n    groups = {}\n    for word in words:\n        groups[len(word)] = [word]\n    return groups",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Assigning `[word]` overwrites any earlier words of the same length.",
+            "why": "Each new word with the same length replaces the previous list instead of joining it.",
+            "hints": [
+              "Trace what happens on the second 2-letter word `'go'`.",
+              "You want to append to the list stored for `len(word)`.",
+              "Use `defaultdict(list)` and `groups[len(word)].append(word)`, then return `dict(groups)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["defaultdict", "collections.defaultdict"],
+  "alternatives": [
+    "def group_by_length(words):\n    groups = {}\n    for word in words:\n        groups.setdefault(len(word), []).append(word)\n    return groups",
+    "def group_by_length(words):\n    groups = {}\n    for word in words:\n        size = len(word)\n        if size not in groups:\n            groups[size] = []\n        groups[size].append(word)\n    return groups"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "maths/vectors/03-add-vectors",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "forbiddenImports": [
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip",
+    "https://openstax.org/books/calculus-volume-3/pages/2-1-vectors-in-the-plane"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Vectors: arrows and lists of numbers",
+      "title": "Add two vectors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "add([3, 1], [1, 2])",
+      "expected": "[4, 3]"
+    },
+    {
+      "expression": "add([1, 2, 3], [-1, -2, -3])",
+      "expected": "[0, 0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "u",
+      "type": "list[float]",
+      "example": "[3, 1]"
+    },
+    {
+      "name": "v",
+      "type": "list[float]",
+      "example": "[1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Glues the lists",
+      "code": "def add(u, v):\n    return u + v\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`+` on two lists glues them together.",
+            "why": "`[3, 1] + [1, 2]` is `[3, 1, 1, 2]`, a list with four numbers and not a vector sum.",
+            "hints": [
+              "Run `add([3, 1], [1, 2])` and count the numbers in the result.",
+              "You need one new number per position.",
+              "Add the numbers pair by pair, for example with `zip(u, v)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only two components",
+      "code": "def add(u, v):\n    return [u[0] + v[0], u[1] + v[1]]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This works for exactly two components.",
+            "why": "Vectors can have any length. Here a longer vector loses its other components, and a one-number vector raises an `IndexError`.",
+            "hints": [
+              "Try `add([1, 2, 3], [1, 1, 1])` in your head.",
+              "The number of components is `len(u)`.",
+              "Loop over all positions, or use `zip`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def add(u, v):\n    result = []\n    for i in range(len(u)):\n        result.append(u[i] + v[i])\n    return result\n",
+    "def add(u, v):\n    return list(map(lambda a, b: a + b, u, v))\n"
+  ]
+}

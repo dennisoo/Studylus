@@ -1,0 +1,41 @@
+{
+  "id": "advanced/ml-classification/02-boundary",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "matplotlib",
+    "scikit-learn"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/linear_model.html#perceptron",
+    "https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.inspection.DecisionBoundaryDisplay.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "How a boundary moves during training",
+      "term": "Linear classifier",
+      "termSummary": "A linear classifier draws a straight boundary between two groups. The perceptron starts with some line and moves it whenever a point is on the wrong side, until every point is right. This only works when a straight line can separate the groups.",
+      "tryPrompt": "Change the start to `w1, w2, b = 0, 0, 0` and click Show steps. How many points move the line now, and is the final line the same?",
+      "simplified": "Four points are enough to see the line move. Real data has many more points and often needs many rounds.",
+      "stepNotes": {
+        "3": "The start line. Its score is `w1 * x1 + w2 * x2 + b`. The line itself is where the score is 0.",
+        "4": "One round goes through all points once. Three rounds at most.",
+        "6": "Take the points one after the other, in this order.",
+        "7": "The score says on which side of the line the point lies. A positive score means group 1, otherwise group -1.",
+        "8": "`label * score` is positive when the point is on the right side. At 0 or less the point is wrong or exactly on the line.",
+        "9": "The correction: add the point to the weights, with its label as the sign. The score of this point gets better by at least 1.",
+        "11": "Show the weights after each correction.",
+        "12": "Report how many corrections this round needed.",
+        "13": "A round without any correction means that every point is right.",
+        "14": "Then we can stop."
+      }
+    }
+  }
+}

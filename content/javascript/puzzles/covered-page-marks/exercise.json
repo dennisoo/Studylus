@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/covered-page-marks",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Two marks, two spans"
+    }
+  },
+  "examples": [
+    {
+      "expression": "splitMarks([[2,4,1],[2,2,3],[3,1,4]], [[2,1],[2,2],[2,3],[3,2],[2,4]])",
+      "expected": "[true, true, true, false, false]"
+    },
+    {
+      "expression": "splitMarks([[1,1,1]], [])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "spans",
+      "type": "[number, number, number][]",
+      "example": "[[2,4,1],[2,2,3],[3,1,4]]"
+    },
+    {
+      "name": "points",
+      "type": "[number, number][]",
+      "example": "[[2,1],[2,2],[2,3],[3,2],[2,4]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reuses a span",
+      "code": "function splitMarks(spans, points) {\n  const rows = new Map();\n  for (const [index, [row, a, b]] of spans.entries()) {\n    if (!rows.has(row)) rows.set(row, Array.from({length: 101}, () => []));\n    const line = rows.get(row);\n    for (let col = Math.min(a, b); col <= Math.max(a, b); col++) {\n      const choices = line[col + 50];\n      if (choices.length < 2) choices.push(index);\n    }\n  }\n  return points.map(([row, col]) => {\n    const line = rows.get(row);\n    if (!line) return false;\n    const left = line[col + 50];\n    const right = line[col + 51];\n    if (!left.length || !right.length) return false;\n    return true;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "Two marks covered by only one span are accepted.",
+            "why": "Each mark must be assigned a separate entry in the span list.",
+            "hints": [
+              "Try two marks with just one span stretching over both.",
+              "When would both marks have only the same choice?",
+              "Check the stored span numbers and whether either mark has a second choice."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function splitMarks(spans, points) {\n  const bands = new Map();\n  for (const [row, a, b] of spans) {\n    if (!bands.has(row)) bands.set(row, []);\n    bands.get(row).push([Math.min(a, b), Math.max(a, b)]);\n  }\n  const covers = ([a, b], col) => a <= col && col <= b;\n  return points.map(([row, col]) => {\n    const line = bands.get(row) ?? [];\n    const left = line.findIndex(span => covers(span, col));\n    if (left < 0) return false;\n    if (line.some((span, i) => i !== left && covers(span, col + 1))) return true;\n    return covers(line[left], col + 1) &&\n      line.some((span, i) => i !== left && covers(span, col));\n  });\n}\n",
+    "function splitMarks(spans, points) {\n  const rows = new Map();\n  for (const [row, a, b] of spans) {\n    if (!rows.has(row)) rows.set(row, [Array(102).fill(0), Array(102).fill(0)]);\n    const [covers, touches] = rows.get(row);\n    const first = Math.min(a, b) + 50;\n    const last = Math.max(a, b) + 50;\n    covers[first]++;\n    covers[last + 1]--;\n    touches[Math.max(0, first - 1)]++;\n    touches[last + 1]--;\n  }\n  for (const lines of rows.values()) {\n    for (const counts of lines) {\n      for (let i = 1; i < counts.length; i++) counts[i] += counts[i - 1];\n    }\n  }\n  return points.map(([row, col]) => {\n    if (!rows.has(row)) return false;\n    const [covers, touches] = rows.get(row);\n    const left = col + 50;\n    return covers[left] > 0 && covers[left + 1] > 0 && touches[left] > 1;\n  });\n}\n"
+  ]
+}

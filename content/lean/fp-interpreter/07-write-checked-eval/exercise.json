@@ -1,0 +1,147 @@
+{
+  "id": "lean/fp-interpreter/07-write-checked-eval",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/One-API___-Many-Applications/#example-except-monad",
+    "https://lean-lang.org/doc/reference/4.27.0/Functors___-Monads-and--do--Notation/Varieties-of-Monads/#exception-monads",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Interpreters: programs as data",
+      "title": "An evaluator that reports errors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "eval [] (Expr.add (Expr.num 1) (Expr.num 2))",
+      "expected": "Except.ok (Value.num 3)"
+    },
+    {
+      "expression": "eval [] (Expr.add (Expr.bool true) (Expr.var \"q\"))",
+      "expected": "Except.error \"unknown variable q\""
+    },
+    {
+      "expression": "eval [] (Expr.ifElse (Expr.bool true) (Expr.num 1) (Expr.var \"nope\"))",
+      "expected": "Except.ok (Value.num 1)"
+    },
+    {
+      "expression": "eval [] (Expr.ifElse (Expr.num 1) (Expr.num 1) (Expr.num 2))",
+      "expected": "Except.error \"expected a boolean\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Both branches are evaluated",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Except String Value :=\n  match e with\n  | .num n => .ok (.num n)\n  | .bool b => .ok (.bool b)\n  | .var x =>\n    match lookup env x with\n    | some v => .ok v\n    | none => .error (\"unknown variable \" ++ x)\n  | .add a b =>\n    match eval env a with\n    | .error m => .error m\n    | .ok va =>\n      match eval env b with\n      | .error m => .error m\n      | .ok vb =>\n        match va, vb with\n        | .num x, .num y => .ok (.num (x + y))\n        | _, _ => .error \"expected a number\"\n  | .less a b =>\n    match eval env a with\n    | .error m => .error m\n    | .ok va =>\n      match eval env b with\n      | .error m => .error m\n      | .ok vb =>\n        match va, vb with\n        | .num x, .num y => .ok (.bool (x < y))\n        | _, _ => .error \"expected a number\"\n  | .ifElse c t f =>\n    match eval env c with\n    | .error m => .error m\n    | .ok (.bool true) =>\n      match eval env f with\n      | .error m => .error m\n      | .ok _ => eval env t\n    | .ok (.bool false) =>\n      match eval env t with\n      | .error m => .error m\n      | .ok _ => eval env f\n    | .ok _ => .error \"expected a boolean\"\n  | .letIn x v b =>\n    match eval env v with\n    | .error m => .error m\n    | .ok r => eval ((x, r) :: env) b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 54,
+        "i18n": {
+          "en": {
+            "what": "The branch that is not chosen is evaluated too, and its error is reported.",
+            "why": "An `ifElse` only runs one branch. Evaluating both makes `ifElse true 1 nope` fail, although the second branch is never used.",
+            "hints": [
+              "What does `eval [] (Expr.ifElse (Expr.bool true) (Expr.num 1) (Expr.var \"nope\"))` give? It should be `Except.ok (Value.num 1)`.",
+              "Which calls of `eval` happen after the condition is known?",
+              "Call `eval` only for the branch that the condition chooses, and return its result as it is."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The kind is checked before the second operand is evaluated",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Except String Value :=\n  match e with\n  | .num n => .ok (.num n)\n  | .bool b => .ok (.bool b)\n  | .var x =>\n    match lookup env x with\n    | some v => .ok v\n    | none => .error (\"unknown variable \" ++ x)\n  | .add a b =>\n    match eval env a with\n    | .error m => .error m\n    | .ok (.num x) =>\n      match eval env b with\n      | .error m => .error m\n      | .ok (.num y) => .ok (.num (x + y))\n      | .ok _ => .error \"expected a number\"\n    | .ok _ => .error \"expected a number\"\n  | .less a b =>\n    match eval env a with\n    | .error m => .error m\n    | .ok va =>\n      match eval env b with\n      | .error m => .error m\n      | .ok vb =>\n        match va, vb with\n        | .num x, .num y => .ok (.bool (x < y))\n        | _, _ => .error \"expected a number\"\n  | .ifElse c t f =>\n    match eval env c with\n    | .error m => .error m\n    | .ok (.bool true) => eval env t\n    | .ok (.bool false) => eval env f\n    | .ok _ => .error \"expected a boolean\"\n  | .letIn x v b =>\n    match eval env v with\n    | .error m => .error m\n    | .ok r => eval ((x, r) :: env) b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 34,
+        "i18n": {
+          "en": {
+            "what": "When the left value is not a number, the error is reported before `b` is evaluated.",
+            "why": "The rule says that both operands are evaluated first. If `b` also fails, its error (`unknown variable q`) is the one to report, not the kind error of the left side.",
+            "hints": [
+              "What does `eval [] (Expr.add (Expr.bool true) (Expr.var \"q\"))` give? Compare it with the task text.",
+              "In which order do the evaluation of `b` and the check of the left value happen?",
+              "First evaluate both, and only then match on the two values together."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A number counts as a condition",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Except String Value :=\n  match e with\n  | .num n => .ok (.num n)\n  | .bool b => .ok (.bool b)\n  | .var x =>\n    match lookup env x with\n    | some v => .ok v\n    | none => .error (\"unknown variable \" ++ x)\n  | .add a b =>\n    match eval env a with\n    | .error m => .error m\n    | .ok va =>\n      match eval env b with\n      | .error m => .error m\n      | .ok vb =>\n        match va, vb with\n        | .num x, .num y => .ok (.num (x + y))\n        | _, _ => .error \"expected a number\"\n  | .less a b =>\n    match eval env a with\n    | .error m => .error m\n    | .ok va =>\n      match eval env b with\n      | .error m => .error m\n      | .ok vb =>\n        match va, vb with\n        | .num x, .num y => .ok (.bool (x < y))\n        | _, _ => .error \"expected a number\"\n  | .ifElse c t f =>\n    match eval env c with\n    | .error m => .error m\n    | .ok (.bool true) => eval env t\n    | .ok (.bool false) => eval env f\n    | .ok (.num n) => if n != 0 then eval env t else eval env f\n  | .letIn x v b =>\n    match eval env v with\n    | .error m => .error m\n    | .ok r => eval ((x, r) :: env) b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 56,
+        "i18n": {
+          "en": {
+            "what": "A number is accepted as a condition: everything except `0` counts as true.",
+            "why": "This language has two kinds of values and keeps them apart. A condition that is not a truth value is a mistake of the program, and the interpreter has to report it.",
+            "hints": [
+              "What does `eval [] (Expr.ifElse (Expr.num 1) (Expr.num 1) (Expr.num 2))` give? It should be an error.",
+              "Which values of the type `Value` are still left after the arms for `true` and `false`?",
+              "The last arm gives `.error \"expected a boolean\"` for every other value."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The right operand is evaluated first",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Except String Value :=\n  match e with\n  | .num n => .ok (.num n)\n  | .bool b => .ok (.bool b)\n  | .var x =>\n    match lookup env x with\n    | some v => .ok v\n    | none => .error (\"unknown variable \" ++ x)\n  | .add a b =>\n    match eval env b, eval env a with\n    | .ok vb, .ok va =>\n      match va, vb with\n      | .num x, .num y => .ok (.num (x + y))\n      | _, _ => .error \"expected a number\"\n    | .error m, _ => .error m\n    | _, .error m => .error m\n  | .less a b =>\n    match eval env a with\n    | .error m => .error m\n    | .ok va =>\n      match eval env b with\n      | .error m => .error m\n      | .ok vb =>\n        match va, vb with\n        | .num x, .num y => .ok (.bool (x < y))\n        | _, _ => .error \"expected a number\"\n  | .ifElse c t f =>\n    match eval env c with\n    | .error m => .error m\n    | .ok (.bool true) => eval env t\n    | .ok (.bool false) => eval env f\n    | .ok _ => .error \"expected a boolean\"\n  | .letIn x v b =>\n    match eval env v with\n    | .error m => .error m\n    | .ok r => eval ((x, r) :: env) b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "The first error that is reported is the one of the right operand.",
+            "why": "The rule is: first `a`, then `b`. If both have an error, the error of `a` is reported. Here the result of `b` is looked at first.",
+            "hints": [
+              "What does `eval [] (Expr.add (Expr.var \"p\") (Expr.var \"q\"))` give? It should name `p`.",
+              "In your `match`, which error comes first when both operands fail?",
+              "Report the error of `a` before the error of `b`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "less gives a number",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Except String Value :=\n  match e with\n  | .num n => .ok (.num n)\n  | .bool b => .ok (.bool b)\n  | .var x =>\n    match lookup env x with\n    | some v => .ok v\n    | none => .error (\"unknown variable \" ++ x)\n  | .add a b =>\n    match eval env a with\n    | .error m => .error m\n    | .ok va =>\n      match eval env b with\n      | .error m => .error m\n      | .ok vb =>\n        match va, vb with\n        | .num x, .num y => .ok (.num (x + y))\n        | _, _ => .error \"expected a number\"\n  | .less a b =>\n    match eval env a with\n    | .error m => .error m\n    | .ok va =>\n      match eval env b with\n      | .error m => .error m\n      | .ok vb =>\n        match va, vb with\n        | .num x, .num y => .ok (.num (if x < y then 1 else 0))\n        | _, _ => .error \"expected a number\"\n  | .ifElse c t f =>\n    match eval env c with\n    | .error m => .error m\n    | .ok (.bool true) => eval env t\n    | .ok (.bool false) => eval env f\n    | .ok _ => .error \"expected a boolean\"\n  | .letIn x v b =>\n    match eval env v with\n    | .error m => .error m\n    | .ok r => eval ((x, r) :: env) b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 49,
+        "i18n": {
+          "en": {
+            "what": "`less` gives the number `1` or `0` instead of a truth value.",
+            "why": "A comparison has a result of kind boolean, otherwise it cannot be used as the condition of an `ifElse`.",
+            "hints": [
+              "What does `eval [] (Expr.less (Expr.num 1) (Expr.num 2))` give? It should be `Except.ok (Value.bool true)`.",
+              "Which constructor of `Value` is used for the result?",
+              "Use `.ok (.bool (x < y))`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Except String Value :=\n  match e with\n  | .num n => .ok (.num n)\n  | .bool b => .ok (.bool b)\n  | .var x =>\n    match lookup env x with\n    | some v => .ok v\n    | none => .error (\"unknown variable \" ++ x)\n  | .add a b =>\n    match eval env a, eval env b with\n    | .error m, _ => .error m\n    | _, .error m => .error m\n    | .ok (.num x), .ok (.num y) => .ok (.num (x + y))\n    | _, _ => .error \"expected a number\"\n  | .less a b =>\n    match eval env a, eval env b with\n    | .error m, _ => .error m\n    | _, .error m => .error m\n    | .ok (.num x), .ok (.num y) => .ok (.bool (x < y))\n    | _, _ => .error \"expected a number\"\n  | .ifElse c t f =>\n    match eval env c with\n    | .error m => .error m\n    | .ok (.bool true) => eval env t\n    | .ok (.bool false) => eval env f\n    | .ok _ => .error \"expected a boolean\"\n  | .letIn x v b =>\n    match eval env v with\n    | .error m => .error m\n    | .ok r => eval ((x, r) :: env) b\n",
+    "inductive Expr where\n  | num (n : Int)\n  | bool (b : Bool)\n  | var (name : String)\n  | add (a b : Expr)\n  | less (a b : Expr)\n  | ifElse (cond yes no : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\ninductive Value where\n  | num (n : Int)\n  | bool (b : Bool)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Value)\n\ndef lookup (env : Env) (x : String) : Option Value :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef arith (f : Int -> Int -> Value) (ra rb : Except String Value) : Except String Value :=\n  match ra with\n  | .error m => .error m\n  | .ok va =>\n    match rb with\n    | .error m => .error m\n    | .ok vb =>\n      match va, vb with\n      | .num x, .num y => .ok (f x y)\n      | _, _ => .error \"expected a number\"\n\ndef eval (env : Env) (e : Expr) : Except String Value :=\n  match e with\n  | .num n => .ok (.num n)\n  | .bool b => .ok (.bool b)\n  | .var x =>\n    match lookup env x with\n    | some v => .ok v\n    | none => .error (\"unknown variable \" ++ x)\n  | .add a b => arith (fun x y => .num (x + y)) (eval env a) (eval env b)\n  | .less a b => arith (fun x y => .bool (x < y)) (eval env a) (eval env b)\n  | .ifElse c t f =>\n    match eval env c with\n    | .error m => .error m\n    | .ok (.bool true) => eval env t\n    | .ok (.bool false) => eval env f\n    | .ok _ => .error \"expected a boolean\"\n  | .letIn x v b =>\n    match eval env v with\n    | .error m => .error m\n    | .ok r => eval ((x, r) :: env) b\n"
+  ]
+}

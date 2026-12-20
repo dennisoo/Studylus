@@ -1,0 +1,56 @@
+{
+  "id": "python/syntax-functions/07-exam-bounds-span",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arguments & scope",
+      "title": "Min, max, and span tuple"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bounds_span([3, 9, 2])",
+      "expected": "(2, 9, 7)"
+    },
+    {
+      "expression": "bounds_span([])",
+      "expected": "(0, 0, 0)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, 9, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Calling min() without checking empty list",
+      "code": "def bounds_span(numbers):\n    low = min(numbers)\n    high = max(numbers)\n    return (low, high, high - low)",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bounds_span(numbers):\n    if len(numbers) == 0:\n        return 0, 0, 0\n    low = numbers[0]\n    high = numbers[0]\n    for n in numbers[1:]:\n        if n < low:\n            low = n\n        if n > high:\n            high = n\n    return low, high, high - low",
+    "def bounds_span(numbers):\n    if not numbers:\n        return (0, 0, 0)\n    ordered = sorted(numbers)\n    return (ordered[0], ordered[-1], ordered[-1] - ordered[0])"
+  ]
+}

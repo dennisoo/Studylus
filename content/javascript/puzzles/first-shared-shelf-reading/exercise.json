@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/first-shared-shelf-reading",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "First shared shelf reading"
+    }
+  },
+  "examples": [
+    {
+      "expression": "firstShelfPair([3, 3, 0, 2, 0, 9, 7, 7])",
+      "expected": "1"
+    },
+    {
+      "expression": "firstShelfPair([4, 4, 0])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "shelves",
+      "type": "number[]",
+      "example": "[3, 3, 0, 2, 0, 9, 7, 7]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Includes the second zero in the search",
+      "code": "function firstShelfPair(shelves) {\n  const first = shelves.indexOf(0);\n  const second = first < 0 ? -1 : shelves.indexOf(0,first + 1);\n  const start = Math.max(0,second);\n  for (let index = start; index + 1 < shelves.length; index += 1) {\n    if (shelves[index] === shelves[index + 1]) return index - start;\n  }\n  return -1;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A pair touching the starting boundary can count.",
+            "why": "The search starts at the boundary rather than after it.",
+            "hints": [
+              "Try three consecutive zeros.",
+              "Which zero should be the first checked cell, if any?",
+              "Start one position after the second zero when it exists."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function firstShelfPair(shelves) {\n  let zeros = 0;\n  let origin = 0;\n  let hit = -1;\n  for (const [index,value] of shelves.entries()) {\n    if (value === 0) {\n      zeros += 1;\n      if (zeros === 2) {\n        origin = index + 1;\n        hit = -1;\n      }\n    }\n    if (hit === -1 && index > origin && shelves[index - 1] === value) hit = index - 1 - origin;\n  }\n  return hit;\n}\n",
+    "function firstShelfPair(shelves) {\n  const checkpoints = shelves.flatMap((value,index) => value === 0 ? [index] : []);\n  const kept = shelves.slice((checkpoints[1] ?? -1) + 1);\n  const isMatch = kept.slice(1).map((value,index) => kept[index] === value);\n  return isMatch.indexOf(true);\n}\n"
+  ]
+}

@@ -1,0 +1,1 @@
+Write `finalPosition(commands)` given an array of strings `"U"`, `"D"`, `"L"`, `"R"` starting at `[0, 0]`, returning `[x, y]` (`"U"` increases `y` by 1, `"D"` decreases `y`, `"R"` increases `x`, `"L"` decreases `x`). Ignore unknown strings.

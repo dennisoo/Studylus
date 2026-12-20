@@ -1,0 +1,59 @@
+{
+  "id": "javascript/syntax-pitfalls/06-exam-safe-max",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/conditions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isFinite"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Common JS pitfalls",
+      "title": "Maximum of valid numbers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "maxValid([NaN, -10, '99', -3])",
+      "expected": "-3"
+    },
+    {
+      "expression": "maxValid([NaN, null])",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "(number | string | null)[]",
+      "example": "[NaN, -10, '99', -3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Resetting best inside loop",
+      "code": "function maxValid(values) {\n  let best = null;\n  for (const val of values) {\n    best = null;\n    if (typeof val === \"number\" && Number.isFinite(val)) {\n      if (best === null || val > best) {\n        best = val;\n      }\n    }\n  }\n  return best;\n}",
+      "rule": "reset-in-loop"
+    }
+  ],
+  "idioms": [
+    "Math.max",
+    ".filter"
+  ],
+  "alternatives": [
+    "function maxValid(values) {\n  const valid = values.filter((v) => typeof v === \"number\" && Number.isFinite(v));\n  return valid.length === 0 ? null : Math.max(...valid);\n}",
+    "function maxValid(values) {\n  let max = -Infinity;\n  let found = false;\n  for (const v of values) {\n    if (Number.isFinite(v) && v >= max) {\n      max = v;\n      found = true;\n    }\n  }\n  return found ? max : null;\n}"
+  ]
+}

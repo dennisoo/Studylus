@@ -1,0 +1,6 @@
+#eval Studylus.check "jarAllowance 4 [8, 9, 10]" (jarAllowance 4 [8, 9, 10]) ((4, 2))
+#eval Studylus.check "jarAllowance 3 [1, 4, 7]" (jarAllowance 3 [1, 4, 7]) ((0, 3))
+#eval Studylus.check "jarAllowance 0 [1]" (jarAllowance 0 [1]) ((0, 0))
+#eval Studylus.check "jarAllowance 3 [0, 2, 3, 5]" (jarAllowance 3 [0, 2, 3, 5]) ((2, 0))
+#eval Studylus.check "jarAllowance 1 [3, 4]" (jarAllowance 1 [3, 4]) ((7, 0))
+#eval Studylus.check "jarAllowance 7 []" (jarAllowance 7 []) ((0, 0))

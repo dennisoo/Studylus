@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/carry-nearest-sample",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Carry nearest sample"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fill([2, None, 1])",
+      "expected": "[2, 2, 1]"
+    },
+    {
+      "expression": "fill([0, None, -2])",
+      "expected": "[0, 0, -2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[int | None]",
+      "example": "[2, None, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts a replacement as a reading",
+      "code": "def fill(values):\n    result = list(values)\n    following = None\n    right = [None] * len(values)\n    for i in range(len(values) - 1, -1, -1):\n        if values[i] is not None:\n            following = i\n        right[i] = following\n    previous = None\n    for i, reading in enumerate(values):\n        if reading is None:\n            after = right[i]\n            if previous is not None and (after is None or i - previous <= after - i):\n                result[i] = result[previous]\n            elif after is not None:\n                result[i] = values[after]\n        if result[i] is not None:\n            previous = i\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "A value already added to the output can shift the boundary between two readings.",
+            "why": "The scan remembers the latest filled position, not the latest original reading.",
+            "hints": [
+              "Try a gap of two missing positions between different readings.",
+              "Trace what is remembered after the first missing position is filled.",
+              "Advance the previous reading index only for a position that was not missing in the input."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fill(values):\n    result = list(values)\n    previous = None\n    for i, reading in enumerate(values):\n        if reading is None:\n            continue\n        if previous is None:\n            result[:i] = [reading] * i\n        else:\n            split = (previous + i) // 2 + 1\n            result[previous + 1:split] = [values[previous]] * (split - previous - 1)\n            result[split:i] = [reading] * (i - split)\n        previous = i\n    if previous is not None:\n        result[previous + 1:] = [values[previous]] * (len(values) - previous - 1)\n    return result\n",
+    "from bisect import bisect_left\n\n\ndef fill(values):\n    samples = [i for i, value in enumerate(values) if value is not None]\n    if not samples:\n        return list(values)\n    result = []\n    for i in range(len(values)):\n        k = bisect_left(samples, i)\n        candidates = samples[max(0, k - 1):k + 1]\n        result.append(values[min(candidates, key=lambda j: abs(j - i))])\n    return result\n"
+  ]
+}

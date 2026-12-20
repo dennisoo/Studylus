@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/proof-strip-initials",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Proof strip initials"
+    }
+  },
+  "examples": [
+    {
+      "expression": "proof('A bat! A ape?')",
+      "expected": "[1]"
+    },
+    {
+      "expression": "proof('...7! Ax! Q z')",
+      "expected": "[2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'A bat! A ape?'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares the last letter rather than the last word's first letter",
+      "code": "def proof(text):\n    import re\n\n    offending = []\n    number = 0\n    for sentence in re.split(r'[.!?]', text):\n        words = re.findall(r'[A-Za-z]+', sentence)\n        if words:\n            number += 1\n            if words[0][0].lower() != words[-1][-1].lower():\n                offending.append(number)\n    return offending\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Compares the last letter rather than the last word's first letter.",
+            "why": "The mismatch is defined by the last word's initial, not its final character.",
+            "hints": [
+              "Try a last word whose first and final letters differ.",
+              "Which letter of the last word matters?",
+              "Use its first character when comparing initials."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def proof(text):\n    results = []\n    number = 0\n    first = last = ''\n    inside = False\n    for char in text + '.':\n        if char in '.!?':\n            if first:\n                number += 1\n                if first != last:\n                    results.append(number)\n            first = last = ''\n            inside = False\n        elif char.isascii() and char.isalpha():\n            if not inside:\n                last = char.lower()\n                first = first or last\n            inside = True\n        else:\n            inside = False\n    return results\n",
+    "def proof(text):\n    from itertools import groupby\n\n    groups = []\n    for is_separator, block in groupby(text, lambda c: c in '.!?'):\n        if is_separator:\n            continue\n        heads = []\n        for is_letter, letters in groupby(\n            block, lambda c: c.isascii() and c.isalpha()\n        ):\n            if is_letter:\n                heads.append(next(letters).lower())\n        if heads:\n            groups.append(heads)\n    return [i for i, row in enumerate(groups, 1) if row[0] != row[-1]]\n"
+  ]
+}

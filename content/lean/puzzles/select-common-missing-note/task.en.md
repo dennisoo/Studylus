@@ -1,0 +1,1 @@
+Use `commonNote first second offered` to fill exactly one missing entry in each strip with the same offered number. In a filled strip, count adjacent positions where the right number is strictly larger than the left. Return the first offered number that gives equal counts in the two strips. Return `none` if either strip does not have exactly one gap or if no offered number works.

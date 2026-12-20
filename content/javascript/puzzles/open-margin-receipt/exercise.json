@@ -1,0 +1,70 @@
+{
+  "id": "javascript/puzzles/open-margin-receipt",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Open margin receipt"
+    }
+  },
+  "examples": [
+    {
+      "expression": "openMargin(\". a  .\")",
+      "expected": "[1, 0]"
+    },
+    {
+      "expression": "openMargin(\": a  .\")",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "openMargin(\". a .\")",
+      "expected": "[1, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\". a  .\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the longer left margin",
+      "code": "function openMargin(line) {\n  if (!/[a-z]/.test(line)) return [0,0];\n  let left = 0;\n  let right = 0;\n  while (line[left + 1] === \" \") left += 1;\n  while (line[line.length - right - 2] === \" \") right += 1;\n  const a = line.startsWith(\".\");\n  const b = line.endsWith(\".\");\n  return [a && (!b || left >= right) ? left : 0,b && (!a || right <= left) ? right : 0];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The left side can count when the right eligible side is shorter.",
+            "why": "The comparison points the wrong way for the left side.",
+            "hints": [
+              "Try periods around margins of unequal lengths.",
+              "If both are eligible, which length should survive?",
+              "Keep the left count only when it is no larger than the right eligible count."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function openMargin(line) {\n  const match = /^([.:])( *)([a-z](?:[a-z ]*[a-z])?)( *)([.:])$/.exec(line);\n  if (!match) return [0,0];\n  const a = match[1] === \".\" ? match[2].length : Infinity;\n  const b = match[5] === \".\" ? match[4].length : Infinity;\n  const smallest = Math.min(a,b);\n  return [a === smallest && a !== Infinity ? a : 0,b === smallest && b !== Infinity ? b : 0];\n}\n",
+    "function openMargin(line) {\n  const positions = [...line].flatMap((character,index) => /[a-z]/.test(character) ? [index] : []);\n  if (!positions.length) return [0,0];\n  const candidates = [[line[0],positions[0] - 1],[line.at(-1),line.length - positions.at(-1) - 2]];\n  let lowest = Infinity;\n  for (const [mark,count] of candidates) if (mark === \".\" && count < lowest) lowest = count;\n  return candidates.map(([mark,count]) => mark === \".\" && count === lowest ? count : 0);\n}\n"
+  ]
+}

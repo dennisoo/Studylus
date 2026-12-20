@@ -1,0 +1,1 @@
+`hollowPairs(line)` gets a string of lowercase English letters. Count every pair of equal adjacent consonants, except a pair with a vowel directly before or after it. Vowels are a, e, i, o, u. A missing neighbor at either end is not a vowel. Two pairs may share a letter.

@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/trees/04-search-tree",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "https://docs.python.org/3/library/dataclasses.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Trees",
+      "title": "Find a value in a search tree"
+    }
+  },
+  "examples": [
+    {
+      "expression": "contains(Node(8, Node(3, Node(1), Node(6)), Node(10)), 6)",
+      "expected": "True"
+    },
+    {
+      "expression": "contains(Node(8, Node(3, Node(1), Node(6)), Node(10)), 7)",
+      "expected": "False"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "root",
+      "type": "Node | None",
+      "example": "Node(8, Node(3, Node(1), Node(6)), Node(10))"
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "example": "6"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Goes to the wrong side",
+      "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef contains(root, target):\n    if root is None:\n        return False\n    if target == root.value:\n        return True\n    if target < root.value:\n        return contains(root.right, target)\n    return contains(root.left, target)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The search goes to the wrong side.",
+            "why": "In a search tree, smaller values are in the left subtree and larger values in the right one.",
+            "hints": [
+              "You look for `6` and stand at `8`. On which side can `6` be?",
+              "What does your code do when the target is smaller than the value of the node?",
+              "Go left if the target is smaller, and right otherwise."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets return in the recursive step",
+      "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef contains(root, target):\n    if root is None:\n        return False\n    if target == root.value:\n        return True\n    if target < root.value:\n        contains(root.left, target)\n    else:\n        contains(root.right, target)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The result of this recursive call is thrown away.",
+            "why": "Without `return`, this call gives back `None`, even if the value was found further down.",
+            "hints": [
+              "Look for a value that is not in the root. What does the first call give back to its caller?",
+              "Compare the recursive calls with the base cases. What is missing?",
+              "Put `return` in front of both recursive calls."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef contains(root, target):\n    node = root\n    while node is not None and node.value != target:\n        node = node.left if target < node.value else node.right\n    return node is not None\n",
+    "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef contains(root, target):\n    if root is None:\n        return False\n    if target == root.value:\n        return True\n    side = root.left if target < root.value else root.right\n    return contains(side, target)\n"
+  ]
+}

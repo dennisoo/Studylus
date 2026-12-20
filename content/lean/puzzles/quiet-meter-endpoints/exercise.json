@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/quiet-meter-endpoints",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Quiet meter endpoints"
+    }
+  },
+  "examples": [
+    {
+      "expression": "meterOdds 2 5",
+      "expected": "2"
+    },
+    {
+      "expression": "meterOdds 5 2",
+      "expected": "-2"
+    },
+    {
+      "expression": "meterOdds 3 9",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always reports a positive count",
+      "code": "def meterOdds (start stop : Nat) : Int :=\n  if start % 2 == stop % 2 then 0\n  else\n    let count := ((max start stop + 1) / 2) - (min start stop / 2)\n    Int.ofNat count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Always reports a positive count.",
+            "why": "The magnitude is returned without applying the direction.",
+            "hints": [
+              "Try the same endpoints in the opposite order.",
+              "What changes when the meter moves backward?",
+              "Apply the sign associated with stop minus start."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def meterOdds (start stop : Nat) : Int :=\n  if start % 2 == stop % 2 then 0\n  else\n    let low := min start stop\n    let high := max start stop\n    let count := (List.range' low (high + 1 - low)).countP (fun mark => mark % 2 == 1)\n    if start > stop then 0 - Int.ofNat count else Int.ofNat count\n",
+    "def meterOdds (start stop : Nat) : Int :=\n  let distance := (Int.ofNat stop - Int.ofNat start)\n  if distance.natAbs % 2 == 0 then 0\n  else distance.sign * Int.ofNat ((distance.natAbs + 1) / 2)\n"
+  ]
+}

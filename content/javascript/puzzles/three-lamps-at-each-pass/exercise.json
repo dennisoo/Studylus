@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/three-lamps-at-each-pass",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/abs"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Three lamps at each pass"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lampPasses(4, [1, 0, 3])",
+      "expected": "[true, true, false, true]"
+    },
+    {
+      "expression": "lampPasses(3, [0, 0])",
+      "expected": "[true, true, false]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "count",
+      "type": "number",
+      "example": "4"
+    },
+    {
+      "name": "passes",
+      "type": "number[]",
+      "example": "[1, 0, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A skipped pass leaves an old toggle in memory",
+      "code": "function lampPasses(count, passes) {\n  const lamps = Array(count).fill(false);\n  let previous = -3;\n  for (const selected of passes) {\n    if (Math.abs(previous - selected) <= 1) {\n      continue;\n    }\n    for (let pos = Math.max(0,selected - 1); pos <= Math.min(count - 1,selected + 1); pos += 1) {\n      lamps[pos] = !lamps[pos];\n    }\n    previous = selected;\n  }\n  return lamps;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A later pass may be skipped even after a pass with no changes.",
+            "why": "The previous successful pass is still remembered.",
+            "hints": [
+              "Try three passes on the same lamp.",
+              "What did the middle pass toggle?",
+              "Clear the remembered toggles when the current pass toggles nothing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function lampPasses(count, passes) {\n  let touched = new Set();\n  const passTimes = Array.from({ length: count }, () => []);\n  for (const [time,selected] of passes.entries()) {\n    if (touched.has(selected)) {\n      touched = new Set();\n    } else {\n      touched = new Set([selected - 1,selected,selected + 1].filter((index) => index >= 0 && index < count));\n      for (const index of touched) passTimes[index].push(time);\n    }\n  }\n  return passTimes.map((times) => times.length % 2 !== 0);\n}\n",
+    "function lampPasses(count, passes) {\n  const active = [];\n  for (let index = 0; index < passes.length; index += 1) {\n    const current = passes[index];\n    active.push(index === 0 || !active[index - 1] || Math.abs(current - passes[index - 1]) > 1);\n  }\n  const boundaries = Array(count + 1).fill(0);\n  for (const [i,pos] of passes.entries()) {\n    if (active[i]) {\n      boundaries[Math.max(0,pos - 1)] ^= 1;\n      boundaries[Math.min(count,pos + 2)] ^= 1;\n    }\n  }\n  let state = 0;\n  return boundaries.slice(0,count).map((toggle) => {\n    state ^= toggle;\n    return state === 1;\n  });\n}\n"
+  ]
+}

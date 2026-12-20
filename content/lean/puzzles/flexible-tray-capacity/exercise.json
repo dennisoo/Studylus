@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/flexible-tray-capacity",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Flexible tray capacity"
+    }
+  },
+  "examples": [
+    {
+      "expression": "trayShortages [(true,5,2),(true,1,3),(false,1,2)]",
+      "expected": "[0, 0, 1]"
+    },
+    {
+      "expression": "trayShortages [(true,5,0),(false,0,3),(true,1,2)]",
+      "expected": "[0, 3, 1]"
+    },
+    {
+      "expression": "trayShortages [(true,5,1),(true,1,1),(true,0,3)]",
+      "expected": "[0, 0, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Transfers spare only when the side changes",
+      "code": "def trayShortages (trays : List (Bool × Nat × Nat)) : List Nat :=\n  let rec scan (left : List (Bool × Nat × Nat)) (previous : Option Bool)\n      (spare : Nat) : List Nat :=\n    match left with\n    | [] => []\n    | (side, capacity, demand) :: rest =>\n      let available := capacity + if previous != some side then spare else 0\n      (demand - available) :: scan rest (some side) (available - demand)\n  scan trays none 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Transfers spare only when the side changes.",
+            "why": "The condition carries spare between different sides instead of same-side trays.",
+            "hints": [
+              "Try consecutive trays on different sides with spare capacity to carry.",
+              "What must agree before old spare is added?",
+              "Use the old spare only for the same side."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def trayShortages (trays : List (Bool × Nat × Nat)) : List Nat :=\n  let groups := trays.splitBy (fun a b => a.1 == b.1)\n  groups.flatMap fun group =>\n    let (_, _, shortages) := group.foldl (fun (sum, low, output) (_, capacity, demand) =>\n      let next := sum + Int.ofNat capacity - Int.ofNat demand\n      (next, min next low, (low - next).toNat :: output))\n      ((0, 0, []) : Int × Int × List Nat)\n    shortages.reverse\n",
+    "def trayShortages (trays : List (Bool × Nat × Nat)) : List Nat :=\n  let rec takeStock (demand : Nat) (stock : List Nat) : Nat × List Nat :=\n    match stock with\n    | [] => (demand, [])\n    | batch :: tail =>\n      if batch ≥ demand then (0, (batch - demand) :: tail)\n      else takeStock (demand - batch) tail\n  let groups := trays.splitBy (fun a b => a.1 == b.1)\n  groups.flatMap fun group =>\n    let (_, misses) := group.foldl (fun (stock, misses) (_, capacity, demand) =>\n      let (lack, remaining) := takeStock demand (capacity :: stock)\n      (remaining, lack :: misses)) (([], []) : List Nat × List Nat)\n    misses.reverse\n"
+  ]
+}

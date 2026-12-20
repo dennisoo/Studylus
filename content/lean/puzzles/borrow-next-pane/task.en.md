@@ -1,0 +1,1 @@
+Use `panePairs board` to pair row 0 with row 1, row 2 with row 3, and so on. For each pair report whether their occupied column ranges overlap. The range goes from the first to the last present cell, including holes between them. A row without present cells has no range and cannot overlap. Return `none` for any unpaired final row.

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/subtract-below-shelf",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Can these shelf readings agree?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shelfPair 3 0 1 4",
+      "expected": "true"
+    },
+    {
+      "expression": "shelfPair 3 0 0 4",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats a zero display as an empty shelf",
+      "code": "def shelfPair (hidden before after added : Nat) : Bool :=\n  if before == 0 then after == added-hidden\n  else after == before+added\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Some valid pairs of displayed counts are rejected.",
+            "why": "A display of zero does not reveal how many items are hidden.",
+            "hints": [
+              "Could there be items on a shelf that shows zero?",
+              "Try two shelves that show zero but hold different counts. Add the same number to each.",
+              "When the first display is zero, allow the full range of possible second displays."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shelfPair (hidden before after added : Nat) : Bool :=\n  let showItems (n : Nat) := n-hidden\n  if before > 0 then showItems (hidden+before+added) == after\n  else (List.range (hidden+1)).any fun n => showItems (n+added) == after\n",
+    "def shelfPair (hidden before after added : Nat) : Bool :=\n  let bounds (v : Nat) := (if v == 0 then 0 else v+hidden, v+hidden)\n  let (lo, hi) := bounds before\n  let (lo', hi') := bounds after\n  decide (max (lo+added) lo' ≤ min (hi+added) hi')\n"
+  ]
+}

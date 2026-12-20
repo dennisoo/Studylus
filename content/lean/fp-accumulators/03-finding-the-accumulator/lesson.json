@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-accumulators/03-finding-the-accumulator",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Finding the accumulator",
+      "term": "Accumulator and invariant",
+      "termSummary": "An accumulator is an extra argument that carries the result so far. Its invariant is a sentence that holds in every call, such as: the helper returns the accumulator plus the sum of the list.",
+      "tryPrompt": "Change the start value in `sum` from `0` to `1` and run `#eval sum [4, 5, 6]`. Say in one sentence why the answer changes, using the sentence about `go acc xs`.",
+      "stepNotes": {},
+      "simplified": "The lesson checks the invariant with `#eval` on examples and by a short rewriting, not by a proof. The step `(acc + x) + sum xs` uses that `+` on `Nat` can be regrouped, which is true but is not proved here. That `List.map`, `List.foldr` and `List.filter` are replaced by loop versions in compiled code is from the reference page on lists (`csimp`); we also ran them on a million items."
+    }
+  }
+}

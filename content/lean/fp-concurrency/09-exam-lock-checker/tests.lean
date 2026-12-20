@@ -1,0 +1,20 @@
+def add (k : Nat) : List Op := [.read, .write k]
+def safe (k : Nat) : List Op := [.lock "m"] ++ add k ++ [.unlock "m"]
+
+#eval Studylus.check "stepThread (World.mk 5 []) (Thread.mk 0 [.read, .write 1])" (stepThread (World.mk 5 []) (Thread.mk 0 [.read, .write 1])) (some (World.mk 5 [], Thread.mk 5 [.write 1]))
+#eval Studylus.check "stepThread (World.mk 5 [\"m\"]) (Thread.mk 2 [.write 1])" (stepThread (World.mk 5 ["m"]) (Thread.mk 2 [.write 1])) (some (World.mk 3 ["m"], Thread.mk 2 []))
+#eval Studylus.check "stepThread (World.mk 5 [\"m\"]) (Thread.mk 0 [.lock \"n\"])" (stepThread (World.mk 5 ["m"]) (Thread.mk 0 [.lock "n"])) (some (World.mk 5 ["n", "m"], Thread.mk 0 []))
+#eval Studylus.check "stepThread (World.mk 5 [\"m\"]) (Thread.mk 0 [.lock \"m\"])" (stepThread (World.mk 5 ["m"]) (Thread.mk 0 [.lock "m"])) (none)
+#eval Studylus.check "stepThread (World.mk 5 [\"n\", \"m\"]) (Thread.mk 0 [.unlock \"m\", .read])" (stepThread (World.mk 5 ["n", "m"]) (Thread.mk 0 [.unlock "m", .read])) (some (World.mk 5 ["n"], Thread.mk 0 [.read]))
+#eval Studylus.check "stepThread (World.mk 5 []) (Thread.mk 0 [])" (stepThread (World.mk 5 []) (Thread.mk 0 [])) (none)
+#eval Studylus.check "moves (World.mk 1 []) [Thread.mk 0 [.read], Thread.mk 7 [.write 1]]" (moves (World.mk 1 []) [Thread.mk 0 [.read], Thread.mk 7 [.write 1]]) ([(World.mk 1 [], [Thread.mk 1 [], Thread.mk 7 [.write 1]]), (World.mk 8 [], [Thread.mk 0 [.read], Thread.mk 7 []])])
+#eval Studylus.check "moves (World.mk 1 [\"m\"]) [Thread.mk 0 [.lock \"m\"], Thread.mk 0 [], Thread.mk 0 [.read]]" (moves (World.mk 1 ["m"]) [Thread.mk 0 [.lock "m"], Thread.mk 0 [], Thread.mk 0 [.read]]) ([(World.mk 1 ["m"], [Thread.mk 0 [.lock "m"], Thread.mk 0 [], Thread.mk 1 []])])
+#eval Studylus.check "endings 0 (World.mk 3 []) [Thread.mk 0 []]" (endings 0 (World.mk 3 []) [Thread.mk 0 []]) ([.value 3])
+#eval Studylus.check "endings 0 (World.mk 3 [\"m\"]) [Thread.mk 0 [.lock \"m\"]]" (endings 0 (World.mk 3 ["m"]) [Thread.mk 0 [.lock "m"]]) ([])
+#eval Studylus.check "endings 1 (World.mk 3 []) [Thread.mk 0 [.read, .read]]" (endings 1 (World.mk 3 []) [Thread.mk 0 [.read, .read]]) ([])
+#eval Studylus.check "explore 10 [add 1, add 5]" (explore 10 [add 1, add 5]) ([.value 16, .value 15, .value 11])
+#eval Studylus.check "explore 10 [safe 1, safe 5]" (explore 10 [safe 1, safe 5]) ([.value 16])
+#eval Studylus.check "explore 0 [safe 1, safe 1, safe 1]" (explore 0 [safe 1, safe 1, safe 1]) ([.value 3])
+#eval Studylus.check "explore 0 [[.lock \"m\", .lock \"n\"] ++ add 1 ++ [.unlock \"n\", .unlock \"m\"], [.lock \"n\", .lock \"m\"] ++ add 1 ++ [.unlock \"m\", .unlock \"n\"]]" (explore 0 [[.lock "m", .lock "n"] ++ add 1 ++ [.unlock "n", .unlock "m"], [.lock "n", .lock "m"] ++ add 1 ++ [.unlock "m", .unlock "n"]]) ([.value 2, .deadlock])
+#eval Studylus.check "explore 0 [[.lock \"m\", .lock \"m\"]]" (explore 0 [[.lock "m", .lock "m"]]) ([.deadlock])
+#eval Studylus.check "explore 4 []" (explore 4 []) ([.value 4])

@@ -1,0 +1,34 @@
+{
+  "id": "python/kl-generators-decorators",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "pillar": "stdlib",
+  "prerequisites": [
+    "python/kl-collections"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Generators & decorators",
+      "summary": "Produce values one at a time with yield, wrap functions with decorators, and use wraps and cache from functools."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-generator",
+    "02b-predict-decorator"
+  ],
+  "write": [
+    "03-running-total",
+    "04-never-negative",
+    "05-fix-used-generator"
+  ],
+  "prove": [
+    "06-exam-chunks",
+    "07-exam-retry"
+  ]
+}

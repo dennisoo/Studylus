@@ -1,0 +1,5 @@
+#eval Studylus.check "borrowedEdges [[1,2],[],[3,4],[5,6]]" (borrowedEdges [[1,2],[],[3,4],[5,6]]) ([some 2, none, some 4, some 5])
+#eval Studylus.check "borrowedEdges [[]]" (borrowedEdges [[]]) ([none])
+#eval Studylus.check "borrowedEdges []" (borrowedEdges []) ([])
+#eval Studylus.check "borrowedEdges [[],[5,9]]" (borrowedEdges [[],[5,9]]) ([none,some 5])
+#eval Studylus.check "borrowedEdges [[0],[1,2],[],[3,4]]" (borrowedEdges [[0],[1,2],[],[3,4]]) ([some 0,some 1,none,some 3])

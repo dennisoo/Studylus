@@ -1,0 +1,1 @@
+`gate_passes(events)` takes a string of lowercase labels, dots and hash signs. The gate starts open with two available passes. A dot opens it and restores two available passes. A hash closes it. A letter gets through only if the gate is open and it has a pass left; getting through uses one pass. Return the letters that get through, in order.

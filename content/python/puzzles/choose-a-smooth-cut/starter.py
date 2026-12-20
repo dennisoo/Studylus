@@ -1,0 +1,2 @@
+def cuts(strip):
+    pass

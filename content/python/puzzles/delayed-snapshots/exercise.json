@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/delayed-snapshots",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#sequence-types-list-tuple-range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Delayed snapshots"
+    }
+  },
+  "examples": [
+    {
+      "expression": "snap([5, 2, 1], 2)",
+      "expected": "[5, 2, 5, 1]"
+    },
+    {
+      "expression": "snap([-1, 1, 1], 1)",
+      "expected": "[-1, 1, -1, 1, -1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[int]",
+      "example": "[5, 2, 1]"
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Copies the initial marker too",
+      "code": "def snap(values, mark):\n    result = []\n    for current in values:\n        result.append(current)\n        if current == mark:\n            result.append(values[0])\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "An initial marker gets an extra copy.",
+            "why": "Only later original readings can request a copy.",
+            "hints": [
+              "Try a single marker.",
+              "Which index is the first allowed match?",
+              "Exclude position zero from the insertion rule."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def snap(values, mark):\n    if not values:\n        return []\n\n    def pieces(value):\n        return [value, values[0]] if value == mark else [value]\n\n    return values[:1] + [item for value in values[1:] for item in pieces(value)]\n",
+    "def snap(values, mark):\n    result = list(values)\n    for i in range(len(values) - 1, 0, -1):\n        if values[i] == mark:\n            result.insert(i + 1, values[0])\n    return result\n"
+  ]
+}

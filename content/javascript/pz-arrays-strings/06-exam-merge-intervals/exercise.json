@@ -1,0 +1,56 @@
+{
+  "id": "javascript/pz-arrays-strings/06-exam-merge-intervals",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Merge overlapping intervals"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mergeIntervals([[1, 3], [8, 10], [2, 6]])",
+      "expected": "[[1, 6], [8, 10]]"
+    },
+    {
+      "expression": "mergeIntervals([[1, 4], [4, 5]])",
+      "expected": "[[1, 5]]"
+    },
+    {
+      "expression": "mergeIntervals([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "intervals",
+      "type": "[number, number][]",
+      "example": "[[1, 3], [8, 10], [2, 6]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using < instead of <= fails to merge touching intervals like [1, 4] and [4, 5]",
+      "code": "function mergeIntervals(intervals) {\n  if (intervals.length === 0) return [];\n  const sorted = intervals\n    .map(([s, e]) => [s, e])\n    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n  const merged = [sorted[0]];\n  for (let i = 1; i < sorted.length; i++) {\n    const [start, end] = sorted[i];\n    const last = merged.at(-1);\n    if (start < last[1]) {\n      last[1] = Math.max(last[1], end);\n    } else {\n      merged.push([start, end]);\n    }\n  }\n  return merged;\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function mergeIntervals(intervals) {\n  if (intervals.length === 0) return [];\n  const sorted = [...intervals]\n    .map((pair) => [pair[0], pair[1]])\n    .sort((a, b) => a[0] - b[0]);\n  const out = [];\n  for (const [start, end] of sorted) {\n    if (out.length === 0 || start > out.at(-1)[1]) {\n      out.push([start, end]);\n    } else {\n      out.at(-1)[1] = Math.max(out.at(-1)[1], end);\n    }\n  }\n  return out;\n}",
+    "function mergeIntervals(intervals) {\n  return intervals\n    .map(([a, b]) => [a, b])\n    .sort((x, y) => x[0] - y[0])\n    .reduce((acc, [start, end]) => {\n      const prev = acc.at(-1);\n      if (!prev || start > prev[1]) {\n        acc.push([start, end]);\n      } else {\n        prev[1] = Math.max(prev[1], end);\n      }\n      return acc;\n    }, []);\n}"
+  ]
+}

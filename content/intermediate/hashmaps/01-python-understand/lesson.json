@@ -1,0 +1,41 @@
+{
+  "id": "intermediate/hashmaps/01-python-understand",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#dict",
+    "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset",
+    "https://docs.python.org/3/glossary.html#term-hashable",
+    "https://docs.python.org/3/tutorial/datastructures.html#dictionaries",
+    "https://docs.python.org/3/tutorial/datastructures.html#sets",
+    "https://docs.python.org/3/faq/design.html#how-are-dictionaries-implemented-in-cpython"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Hash maps in Python",
+      "term": "dict and set",
+      "termSummary": "In Python, `dict` is the hash map and `set` is the set. Keys must be hashable. `key in d` checks keys, `d[key]` raises `KeyError` for a missing key, and `d.get(key, default)` does not.",
+      "tryPrompt": "Add `\"plum\"` to the end of `words` and click Show steps. Watch the count for `plum` grow while the size of the set stays the same.",
+      "stepNotes": {
+        "1": "Five words. `fig` shows up three times.",
+        "2": "`{}` creates an empty dict, not an empty set.",
+        "3": "An empty set has to be written `set()`.",
+        "4": "Take the next word from the list.",
+        "5": "`counts.get(word, 0)` gives the old count, or `0` if the word is not a key yet. The new count is stored under that key.",
+        "6": "Add the word to the set. If it is already in the set, nothing changes.",
+        "8": "A dict prints its keys in the order they were first added.",
+        "9": "The set holds three different words, however often each was added.",
+        "10": "`in` asks the set whether `\"plum\"` is a member, and prints `True`."
+      }
+    }
+  }
+}

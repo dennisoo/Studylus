@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/empty-scaffold-reads",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Empty scaffold reads"
+    }
+  },
+  "examples": [
+    {
+      "expression": "scaffoldRead [[],[5,0]] [(0,0),(1,1),(2,0)]",
+      "expected": "[Sum.inl true, Sum.inr 0, Sum.inl false]"
+    },
+    {
+      "expression": "scaffoldRead [] [(3,4)]",
+      "expected": "[Sum.inl false]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats an empty existing row as a missing row",
+      "code": "def scaffoldRead (board : List (List Nat)) (points : List (Nat × Nat)) : List (Sum Bool Nat) := \n  points.map fun (r,c) =>\n    match board[r]? with\n    | none => .inl false\n    | some row =>\n      match row[c]? with\n      | none => .inl (!row.isEmpty)\n      | some v => .inr v\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Reports an existing empty row as a missing row.",
+            "why": "Checking !row.isEmpty returns false for an empty row even though the row lookup succeeded.",
+            "hints": [
+              "Try reading column zero of a present empty row.",
+              "An empty row still has a row index.",
+              "Report a column failure when the row lookup succeeds but the tile lookup fails."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def scaffoldRead (board : List (List Nat)) (points : List (Nat × Nat)) : List (Sum Bool Nat) := \n  let indexed := board.zipIdx.flatMap fun (line,r) =>\n    line.zipIdx.map (fun (v,c) => ((r,c),v))\n  points.map fun (r,c) =>\n    match indexed.find? (fun p => p.1 == (r,c)) with\n    | some p => .inr p.2\n    | none => .inl (decide (r < board.length))\n",
+    "def scaffoldRead (board : List (List Nat)) (points : List (Nat × Nat)) : List (Sum Bool Nat) := Id.run do\n  let mut output := Array.replicate points.length (Sum.inl false : Sum Bool Nat)\n  let grouped := (points.map Prod.fst).eraseDups\n  for r in grouped do\n    if let some line := board[r]? then\n      let demands := points.zipIdx.filterMap fun ((row,col),i) =>\n        if row == r then some (col,i) else none\n      for (c,i) in demands do\n        let classified := match line[c]? with\n          | none => Sum.inl true\n          | some v => Sum.inr v\n        output := output.set! i classified\n  return output.toList\n"
+  ]
+}

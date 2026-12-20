@@ -1,0 +1,80 @@
+{
+  "id": "python/puzzles/washroom-batch-shares",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Work with a periodic pause"
+    }
+  },
+  "examples": [
+    {
+      "expression": "remaining_work(5, 5, 4)",
+      "expected": "[2, 4]"
+    },
+    {
+      "expression": "remaining_work(0, 5, 4)",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "remaining_work(1, 0, 2)",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "work_a",
+      "type": "int",
+      "example": "5"
+    },
+    {
+      "name": "work_b",
+      "type": "int",
+      "example": "5"
+    },
+    {
+      "name": "ticks",
+      "type": "int",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Runs B on a blocked preferred tick",
+      "code": "def remaining_work(work_a, work_b, ticks):\n    def preferred(elapsed):\n        return elapsed // 3\n\n    low, high = 0, ticks\n    while low < high:\n        middle = (low + high) // 2\n        second = preferred(middle)\n        if middle - second >= work_a or second >= work_b:\n            high = middle\n        else:\n            low = middle + 1\n    second = preferred(low)\n    left = max(0, work_a - (low - second))\n    right = max(0, work_b - second)\n    return [\n        max(0, left - (ticks - low)),\n        max(0, right - (ticks - low - ticks // 4 + low // 4)),\n    ]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "B can run when both its preference and pause apply.",
+            "why": "Counting every third tick includes ticks when B is paused.",
+            "hints": [
+              "Try tick twelve with work left for both machines.",
+              "Can a preferred turn override B's pause?",
+              "Check whether B is paused even in the branch where B is preferred."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def remaining_work(work_a, work_b, ticks):\n    cycles = min(ticks // 12, max(0, work_a - 1) // 9, max(0, work_b - 1) // 3)\n    work_a -= 9 * cycles\n    work_b -= 3 * cycles\n    tick = cycles * 12\n    while tick < ticks and work_a and work_b:\n        tick += 1\n        if tick % 3 == 0 and tick % 4:\n            work_b -= 1\n        else:\n            work_a -= 1\n    if work_a:\n        work_a = max(0, work_a - (ticks - tick))\n    if work_b:\n        available = ticks - tick - (ticks // 4 - tick // 4)\n        work_b = max(0, work_b - available)\n    return [work_a, work_b]\n",
+    "def remaining_work(work_a, work_b, ticks):\n    first_turns = (1, 2, 4, 5, 7, 8, 10, 11, 12)\n    second_turns = (3, 6, 9)\n\n    def finish(units, turns):\n        if not units:\n            return 0\n        cycles, position = divmod(units - 1, len(turns))\n        return 12 * cycles + turns[position]\n\n    a_done = finish(work_a, first_turns)\n    b_done = finish(work_b, second_turns)\n    stop = min(ticks, a_done, b_done)\n    cycles, tail = divmod(stop, 12)\n    b_used = 3 * cycles + sum(turn <= tail for turn in second_turns)\n    left = work_a - (stop - b_used)\n    right = work_b - b_used\n    if a_done == stop:\n        right = max(0, right - (ticks - ticks // 4 - stop + stop // 4))\n    if b_done == stop:\n        left = max(0, left - (ticks - stop))\n    return [left, right]\n"
+  ]
+}

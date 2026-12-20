@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-lambda-calculus/02-substitution",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://plato.stanford.edu/entries/lambda-calculus/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Substitution: calling a function",
+      "term": "Substitution",
+      "termSummary": "`t[x := r]` replaces the free occurrences of `x` in `t` by `r`. It stops at a binder with the same name. Calling `(λx. b) a` means building `b[x := a]`. The simple version is right when `r` is closed.",
+      "tryPrompt": "Add `#eval ((app (var \"x\") (lam \"x\" (var \"x\"))).subst \"x\" idy).render` below the demo. Which `x` is replaced and which is not?",
+      "stepNotes": {},
+      "simplified": "This lesson's `subst` is correct only for a closed `r`. The general, capture-avoiding version follows in the next lesson. The beta step here is only the step at the top of a term."
+    }
+  }
+}

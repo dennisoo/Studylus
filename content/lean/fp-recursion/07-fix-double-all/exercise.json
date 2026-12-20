@@ -1,0 +1,71 @@
+{
+  "id": "lean/fp-recursion/07-fix-double-all",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "i18n": {
+    "en": {
+      "topic": "Recursion: recursive data and recursive functions",
+      "title": "Fix the call that does not get smaller"
+    }
+  },
+  "examples": [
+    {
+      "expression": "doubleAll [1, 2, 3]",
+      "expected": "[2, 4, 6]"
+    },
+    {
+      "expression": "doubleAll []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Still calls on the whole list",
+      "code": "def doubleAll : List Nat -> List Nat\n  | [] => []\n  | x :: xs => 2 * x :: doubleAll (x :: xs)",
+      "rule": "termination"
+    },
+    {
+      "label": "Calls on the whole list through a new name",
+      "code": "def doubleAll (ys : List Nat) : List Nat :=\n  match ys with\n  | [] => []\n  | x :: _ => 2 * x :: doubleAll ys",
+      "rule": "termination"
+    },
+    {
+      "label": "Drops the first item by returning the rest only",
+      "code": "def doubleAll : List Nat -> List Nat\n  | [] => []\n  | _ :: xs => doubleAll xs",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This arm throws the first item away and only handles the rest.",
+            "why": "The result must contain the doubled first item in front of the doubled rest.",
+            "hints": [
+              "What happens to the first item in this arm?",
+              "Name it `x` and put `2 * x` in front of the answer for the rest.",
+              "Write `2 * x :: doubleAll xs`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def doubleAll (xs : List Nat) : List Nat :=\n  match xs with\n  | [] => []\n  | x :: rest => (x + x) :: doubleAll rest",
+    "def doubleAll : List Nat -> List Nat\n  | [] => []\n  | x :: xs =>\n    let doubled := doubleAll xs\n    2 * x :: doubled"
+  ]
+}

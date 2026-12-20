@@ -1,0 +1,1 @@
+`stampFields text code` counts comma-separated fields that have exactly one asterisk and the character immediately before it equals `code`. A field starting with an asterisk does not qualify. Only the exact character matches. Empty fields never qualify.

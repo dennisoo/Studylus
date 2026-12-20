@@ -1,0 +1,3 @@
+`finishAfterPause(jobs, days, loss)` takes job sizes, daily capacities, and a penalty. Return the earliest day number (starting at 1) by which every job can finish, or -1 if impossible. One job can run per day if its size fits. Jobs can run in any order and each runs once. You can skip days. After the first skipped day, subtract loss from the capacity of every later day; further skips do not increase the penalty. Return 0 for no jobs. There are at most 14 jobs and 14 days. Sizes and capacities are integers 1–100 and loss is an integer 0–100.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

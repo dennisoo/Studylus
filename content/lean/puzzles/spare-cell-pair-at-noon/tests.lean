@@ -1,0 +1,6 @@
+#eval Studylus.check "freeSeats [[false,true,true,false],[true,false,true,false]] 2 1 1" (freeSeats [[false,true,true,false],[true,false,true,false]] 2 1 1) (some (1, 1, 3))
+#eval Studylus.check "freeSeats [[false,false]] 0 0 1" (freeSeats [[false,false]] 0 0 1) (none)
+#eval Studylus.check "freeSeats [] 1 0 0" (freeSeats [] 1 0 0) (none)
+#eval Studylus.check "freeSeats [[false,false,false]] 1 0 0" (freeSeats [[false,false,false]] 1 0 0) (some (0,0,1))
+#eval Studylus.check "freeSeats [[false,true,false,false]] 2 0 0" (freeSeats [[false,true,false,false]] 2 0 0) (none)
+#eval Studylus.check "freeSeats [[true,false,false,false]] 2 0 0" (freeSeats [[true,false,false,false]] 2 0 0) (some (0,1,3))

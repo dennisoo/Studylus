@@ -1,0 +1,74 @@
+{
+  "id": "python/syntax-basics/04-describe-value",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#truth-value-testing"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Distinguish None from falsy"
+    }
+  },
+  "examples": [
+    {
+      "expression": "describe_value(None)",
+      "expected": "'missing'"
+    },
+    {
+      "expression": "describe_value(0)",
+      "expected": "'empty'"
+    },
+    {
+      "expression": "describe_value('hi')",
+      "expected": "'ok: hi'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "int | str | list[int] | None",
+      "example": "None"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checking falsiness before checking is None",
+      "code": "def describe_value(value):\n    if not value:\n        return \"empty\"\n    if value is None:\n        return \"missing\"\n    return f\"ok: {value}\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`if not value:` matches `None` before `value is None` runs.",
+            "why": "Because `None` is falsy, checking `not value` first returns `\"empty\"` for `None`.",
+            "hints": [
+              "Trace what happens when `value` is `None`.",
+              "Which check must come first so `None` gets `\"missing\"`?",
+              "Put `if value is None: return \"missing\"` before `if not value:`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def describe_value(value):\n    if value is None:\n        return \"missing\"\n    elif not value:\n        return \"empty\"\n    else:\n        return f\"ok: {value}\"",
+    "def describe_value(value):\n    return \"missing\" if value is None else (\"empty\" if not value else f\"ok: {value}\")"
+  ]
+}

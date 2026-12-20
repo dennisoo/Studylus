@@ -1,0 +1,35 @@
+{
+  "id": "intermediate/dynamic-programming/00-concept",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate",
+    "intermediate-javascript"
+  ],
+  "concept": true,
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html",
+    "https://xlinux.nist.gov/dads/HTML/divideAndConquer.html",
+    "https://xlinux.nist.gov/dads/HTML/greedyalgo.html",
+    "https://xlinux.nist.gov/dads/HTML/backtrack.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "What is dynamic programming? (General concept)",
+      "term": "Dynamic programming, memoization and tables",
+      "termSummary": "Dynamic programming solves every smaller problem once and reuses the answer. Top-down keeps the recursion and stores the answers in a memo. Bottom-up fills a table from the smallest problem to the largest.",
+      "tryPrompt": "Change `ways(5)` to `ways(6)`. How many entries does the memo have at the end? Click Show steps and check your guess.",
+      "stepNotes": {
+        "1": "The memo is empty. No answer is known yet.",
+        "5": "Steps 0 and 1 are known right away.",
+        "6": "There is exactly one way.",
+        "7": "Is the answer missing in the memo?",
+        "8": "Yes. Calculate it from the two smaller problems and store it.",
+        "9": "The answer is in the memo. Return it.",
+        "12": "In how many ways can you reach step 5?"
+      }
+    }
+  }
+}

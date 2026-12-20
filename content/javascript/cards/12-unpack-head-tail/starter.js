@@ -1,0 +1,2 @@
+function headAndTail(items) {
+}

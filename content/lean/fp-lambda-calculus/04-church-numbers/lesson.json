@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-lambda-calculus/04-church-numbers",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Church numbers: numbers as functions",
+      "term": "Church numeral",
+      "termSummary": "The Church number `n` applies a step function `f` exactly `n` times to a start value `z`. In Lean its type is `(α : Type) -> (α -> α) -> α -> α`. `succ`, `add` and `mul` rearrange `f` and `z`. A Church number is the fold of the unary number it stands for.",
+      "tryPrompt": "Add `#eval two Nat (fun k => k + 10) 0` and `#eval (Church.add two three) String (fun s => s ++ \"!\") \"\"` and say what each does with `f`.",
+      "stepNotes": {},
+      "simplified": "The untyped lambda calculus has no types; the Lean version needs the type argument. `Type 1` is mentioned but not explained. The numbers in this lesson are only the successors of zero, no predecessor and no subtraction."
+    }
+  }
+}

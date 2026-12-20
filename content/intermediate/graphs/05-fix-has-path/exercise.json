@@ -1,0 +1,100 @@
+{
+  "id": "intermediate/graphs/05-fix-has-path",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate"
+  ],
+  "graphCall": "has_path(graph, {start}, {goal})",
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/depthfirst.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Graphs",
+      "title": "Fix the path search"
+    }
+  },
+  "examples": [
+    {
+      "expression": "has_path({\"a\": [\"b\", \"c\"], \"b\": [\"a\"], \"c\": [\"a\", \"d\"], \"d\": [\"c\"]}, \"a\", \"d\")",
+      "expected": "True"
+    },
+    {
+      "expression": "has_path({\"a\": [\"b\"], \"b\": [\"a\"], \"c\": [\"d\"], \"d\": [\"c\"]}, \"a\", \"d\")",
+      "expected": "False"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "graph",
+      "type": "dict[str, list[str]]",
+      "example": "{\"a\": [\"b\", \"c\"], \"b\": [\"a\"], \"c\": [\"a\", \"d\"], \"d\": [\"c\"]}"
+    },
+    {
+      "name": "start",
+      "type": "str",
+      "example": "\"a\""
+    },
+    {
+      "name": "goal",
+      "type": "str",
+      "example": "\"d\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Gives up after the first neighbor",
+      "code": "def has_path(graph, start, goal):\n    seen = set()\n\n    def search(node):\n        if node == goal:\n            return True\n        seen.add(node)\n        for neighbor in graph[node]:\n            if neighbor not in seen:\n                return search(neighbor)\n        return False\n\n    return search(start)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This returns the answer of the first new neighbor, even if it is \"no\".",
+            "why": "A dead end behind one neighbor says nothing about the others. Only a \"yes\" may end the search early.",
+            "hints": [
+              "Which neighbor of `a` is searched in the first example, and which one never?",
+              "What should happen after `search(neighbor)` returns `False`?",
+              "Return `True` only if `search(neighbor)` is true. Otherwise let the loop go on."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only looks at direct neighbors",
+      "code": "def has_path(graph, start, goal):\n    return start == goal or goal in graph[start]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This only finds goals that are at most one step away.",
+            "why": "A path can lead over many nodes. The neighbors of the neighbors count too.",
+            "hints": [
+              "How many steps is `d` away from `a` in the first example?",
+              "What would you have to ask each neighbor?",
+              "Search from each neighbor again, and mark the nodes you have already seen."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def has_path(graph, start, goal):\n    seen = {start}\n    stack = [start]\n    while stack:\n        node = stack.pop()\n        if node == goal:\n            return True\n        for neighbor in graph[node]:\n            if neighbor not in seen:\n                seen.add(neighbor)\n                stack.append(neighbor)\n    return False\n",
+    "def has_path(graph, start, goal):\n    seen = set()\n\n    def search(node):\n        if node == goal:\n            return True\n        seen.add(node)\n        return any(search(other) for other in graph[node] if other not in seen)\n\n    return search(start)\n"
+  ]
+}

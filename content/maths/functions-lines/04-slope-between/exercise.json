@@ -1,0 +1,113 @@
+{
+  "id": "maths/functions-lines/04-slope-between",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://openstax.org/books/college-algebra-2e/pages/4-1-linear-functions",
+    "https://docs.python.org/3/library/exceptions.html#ValueError"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions and straight lines",
+      "title": "Rise over run"
+    }
+  },
+  "examples": [
+    {
+      "expression": "slope_between((1, 3), (3, 7))",
+      "expected": "2.0"
+    },
+    {
+      "expression": "slope_between((0, 4), (2, 0))",
+      "expected": "-2.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "p",
+      "type": "tuple[float, float]",
+      "example": "(1, 3)"
+    },
+    {
+      "name": "q",
+      "type": "tuple[float, float]",
+      "example": "(3, 7)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Run over rise",
+      "code": "def slope_between(p, q):\n    if p[0] == q[0]:\n        raise ValueError(\"vertical line\")\n    return (q[0] - p[0]) / (q[1] - p[1])\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Run and rise are swapped.",
+            "why": "The slope is how much $y$ changes for one step in $x$: rise divided by run, $\\frac{\\text{rise}}{\\text{run}}$.",
+            "hints": [
+              "Try `(1, 3)` and `(3, 7)`. The slope should be 2.",
+              "Which difference goes on top?",
+              "Divide the difference of the `y` values by the difference of the `x` values."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Mixed order of the points",
+      "code": "def slope_between(p, q):\n    if p[0] == q[0]:\n        raise ValueError(\"vertical line\")\n    return (q[1] - p[1]) / (p[0] - q[0])\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`y` uses `q - p`, but `x` uses `p - q`.",
+            "why": "Using opposite orders flips the sign: a rising line looks like it is falling.",
+            "hints": [
+              "Check the sign for `(1, 3)` and `(3, 7)`.",
+              "Both differences need the same order.",
+              "Use `q[0] - p[0]` as well."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "No check for a vertical line",
+      "code": "def slope_between(p, q):\n    return (q[1] - p[1]) / (q[0] - p[0])\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "For the same `x`, this raises `ZeroDivisionError` instead of the `ValueError` the task asks for.",
+            "why": "A vertical line has no slope. The task wants a clear `ValueError`.",
+            "hints": [
+              "Which points have a run of 0?",
+              "Check before dividing.",
+              "`if p[0] == q[0]: raise ValueError(...)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def slope_between(p, q):\n    (x1, y1), (x2, y2) = p, q\n    if x1 == x2:\n        raise ValueError(\"vertical line\")\n    return (y2 - y1) / (x2 - x1)\n",
+    "def slope_between(p, q):\n    rise = q[1] - p[1]\n    run = q[0] - p[0]\n    if not run:\n        raise ValueError(\"vertical line\")\n    return rise / run\n"
+  ]
+}

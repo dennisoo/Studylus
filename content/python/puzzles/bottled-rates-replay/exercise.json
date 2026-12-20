@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/bottled-rates-replay",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/heapq.html#heapq.heappop"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Rates after overlaps expire"
+    }
+  },
+  "examples": [
+    {
+      "expression": "active_rates([0, 4, 2, 1, 3, 7], [1, 3])",
+      "expected": "[7, 2]"
+    },
+    {
+      "expression": "active_rates([], [0])",
+      "expected": "[0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "ranges",
+      "type": "list[int]",
+      "example": "[0, 4, 2, 1, 3, 7]"
+    },
+    {
+      "name": "times",
+      "type": "list[int]",
+      "example": "[1, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Includes the end tick",
+      "code": "def active_rates(ranges, times):\n    result = []\n    for time in times:\n        rate = 0\n        for i in range(0, len(ranges), 3):\n            start, end, value = ranges[i:i + 3]\n            if start <= time <= end:\n                rate = value\n        result.append(rate)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A rate still applies at its excluded endpoint.",
+            "why": "The end test must be strict.",
+            "hints": [
+              "Query the exact moment that a rate ends.",
+              "Is a range still active at its end?",
+              "Check that the time is strictly less than the end value."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def active_rates(ranges, times):\n    from bisect import bisect_left\n\n    order = sorted(range(len(times)), key=times.__getitem__)\n    ordered_times = [times[j] for j in order]\n    next_slot = list(range(len(times) + 1))\n    result = [0] * len(times)\n\n    def remaining(i):\n        while next_slot[i] != i:\n            next_slot[i] = next_slot[next_slot[i]]\n            i = next_slot[i]\n        return i\n\n    for j in range(len(ranges) - 3, -1, -3):\n        start, stop, rate = ranges[j:j + 3]\n        i = remaining(bisect_left(ordered_times, start))\n        while i < len(times) and ordered_times[i] < stop:\n            result[order[i]] = rate\n            next_slot[i] = remaining(i + 1)\n            i = next_slot[i]\n    return result\n",
+    "def active_rates(ranges, times):\n    from bisect import bisect_left\n\n    unique_times = sorted(set(times))\n    base = 1 << len(unique_times).bit_length()\n    updates = [(-1, 0)] * (2 * base)\n    for i in range(0, len(ranges), 3):\n        start, stop, rate = ranges[i:i + 3]\n        left = base + bisect_left(unique_times, start)\n        right = base + bisect_left(unique_times, stop)\n        while left < right:\n            if left % 2:\n                updates[left] = (i, rate)\n                left += 1\n            if right % 2:\n                right -= 1\n                updates[right] = (i, rate)\n            left //= 2\n            right //= 2\n    for i in range(2, len(updates)):\n        updates[i] = max(updates[i], updates[i // 2])\n    return [updates[base + bisect_left(unique_times, time)][1] for time in times]\n"
+  ]
+}

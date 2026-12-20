@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/tallest-row-window",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "A level shelf"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shelf(['12', '21'])",
+      "expected": "2"
+    },
+    {
+      "expression": "shelf(['11', '11'])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[str]",
+      "example": "['12', '21']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Joins shelves after an early tie",
+      "code": "def shelf(rows):\n    best = 0\n    for upper, lower in zip(rows, rows[1:]):\n        steps = [int(b) - int(a) for a, b in zip(upper, lower)]\n        for start in range(len(steps)):\n            level = 0\n            for stop in range(start, len(steps)):\n                level += steps[stop]\n                if level == 0:\n                    best = max(best, stop - start + 1)\n                if level < 0:\n                    break\n    return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A stretch can be recorded even if its totals already tied earlier.",
+            "why": "Only the final column may close the gap.",
+            "hints": [
+              "Try two columns of equal digits in both rows.",
+              "Can a shelf continue after the first tie?",
+              "Stop extending this start when the lower total is equal or smaller."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shelf(rows):\n    best = 0\n    for upper, lower in zip(rows, rows[1:]):\n        level = 0\n        open_starts = [(0, 0)]\n        for end, (a, b) in enumerate(zip(upper, lower), 1):\n            level += int(b) - int(a)\n            while open_starts and open_starts[-1][0] > level:\n                open_starts.pop()\n            if open_starts and open_starts[-1][0] == level:\n                _, start = open_starts.pop()\n                best = max(best, end - start)\n            open_starts.append((level, end))\n    return best\n",
+    "def shelf(rows):\n    from itertools import accumulate\n\n    best = 0\n    for top, bottom in zip(rows, rows[1:]):\n        changes = (int(b) - int(a) for a, b in zip(top, bottom))\n        levels = list(accumulate(changes, initial=0))\n        earlier = {}\n        for end, level in enumerate(levels):\n            if level in earlier:\n                start = earlier[level]\n                if all(x > level for x in levels[start + 1:end]):\n                    best = max(best, end - start)\n            earlier[level] = end\n    return best\n"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/excess-scatter",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/tutorial/datastructures.html#more-on-lists"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Front or back at the workbench"
+    }
+  },
+  "examples": [
+    {
+      "expression": "item_positions([1, 1])",
+      "expected": "[1, 4]"
+    },
+    {
+      "expression": "item_positions([2, 2, 1])",
+      "expected": "[2, 0, 2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "requests",
+      "type": "list[int]",
+      "example": "[1, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always moves forward",
+      "code": "def item_positions(requests):\n    items = list(range(5))\n    result = []\n    for value in requests:\n        position = items.index(value)\n        result.append(position)\n        items.insert(0, items.pop(position))\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "An item in an odd position is moved to the wrong end.",
+            "why": "The update ignores the earlier position's parity.",
+            "hints": [
+              "Try an item at position one.",
+              "Before its move, does its position have odd or even parity?",
+              "Move the requested item to the back when its old position is odd."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def item_positions(requests):\n    keys = list(range(5))\n    result = []\n    for time, value in enumerate(requests, 5):\n        position = sum(key < keys[value] for key in keys)\n        result.append(position)\n        keys[value] = time if position % 2 else -time\n    return result\n",
+    "def item_positions(requests):\n    ranks = list(range(5))\n    result = []\n    for value in requests:\n        old = ranks[value]\n        result.append(old)\n        if old % 2:\n            ranks = [rank - (rank > old) for rank in ranks]\n            ranks[value] = 4\n        else:\n            ranks = [rank + (rank < old) for rank in ranks]\n            ranks[value] = 0\n    return result\n"
+  ]
+}

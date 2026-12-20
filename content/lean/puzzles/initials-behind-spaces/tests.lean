@@ -1,0 +1,7 @@
+#eval Studylus.check "caseGap \"a   B c\"" (caseGap "a   B c") (some 1)
+#eval Studylus.check "caseGap \" a A\"" (caseGap " a A") (some 2)
+#eval Studylus.check "caseGap \"a 9 B \"" (caseGap "a 9 B ") (none)
+#eval Studylus.check "caseGap \"a B\"" (caseGap "a B") (some 1)
+#eval Studylus.check "caseGap \"Ä a\"" (caseGap "Ä a") (none)
+#eval Studylus.check "caseGap \" c c  D\"" (caseGap " c c  D") (some 4)
+#eval Studylus.check "caseGap \"a\\t B\"" (caseGap "a\t B") (none)

@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/17-strip-ends",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Trim first and last item"
+    }
+  },
+  "examples": [
+    {
+      "expression": "trim_ends([1, 2, 3, 4])",
+      "expected": "[2, 3]"
+    },
+    {
+      "expression": "trim_ends([1])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[1, 2, 3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using items[1:-2] drops the last two elements",
+      "code": "def trim_ends(items):\n    return items[1:-2]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`items[1:-2]` stops two items from the end instead of one.",
+            "why": "Because slice end bounds are exclusive, `-1` already excludes only the final element.",
+            "hints": [
+              "Check what `items[1:-2]` returns on `[1, 2, 3, 4]`.",
+              "Remember the stop index of a slice is excluded.",
+              "Use `items[1:-1]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def trim_ends(items):\n    if len(items) <= 2:\n        return []\n    return items[1 : len(items) - 1]",
+    "def trim_ends(items):\n    return [items[i] for i in range(1, len(items) - 1)]"
+  ]
+}

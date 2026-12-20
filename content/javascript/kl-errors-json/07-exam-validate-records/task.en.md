@@ -1,0 +1,1 @@
+Write `validUsersFromJson(jsonText)` that parses `jsonText`. If parsing fails or the parsed value is not an array, return `[]`. Otherwise return all entries that are non-null objects with a non-empty string `name` and a finite numeric `age >= 0`.

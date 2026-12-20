@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/nonmatching-layered-stencils",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Nonmatching layered stencils"
+    }
+  },
+  "examples": [
+    {
+      "expression": "layeredStencils [[false,false],[false,false]] [[1,1]] [[2],[2]]",
+      "expected": "some 2"
+    },
+    {
+      "expression": "layeredStencils [[true,false]] [[1,0]] [[2]]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only tries the original second-stencil orientation",
+      "code": "def layeredStencils (bed : List (List Bool)) (first second : List (List Nat)) : Option Nat := \n  let h := bed.length\n  let w := (bed.headD []).length\n  let rotate := fun (panel : List (List Nat)) =>\n    (List.range (panel.headD []).length).map fun c =>\n      panel.reverse.map (fun line => line[c]?.getD 0)\n  let _r1 := rotate second\n  let _r2 := rotate _r1\n  let _r3 := rotate _r2\n  let places := fun (panel : List (List Nat)) =>\n    let ph := panel.length\n    let pw := (panel.headD []).length\n    let paint := panel.zipIdx.flatMap fun (line,r) =>\n      line.zipIdx.filterMap (fun (v,c) => if v != 0 then some (r,c,v) else none)\n    (List.range h).flatMap fun y =>\n      (List.range w).filterMap fun z =>\n        if y+ph <= h && z+pw <= w &&\n            paint.all (fun (r,c,_) => (bed[y+r]?.bind (fun row => row[z+c]?)) == some false)\n        then some (paint.map (fun (r,c,v) => (y+r,z+c,v))) else none\n  let a := places first\n  let b := places second\n  let results := a.flatMap fun one =>\n    b.filterMap fun other =>\n      let shared := one.filterMap fun (r,c,v) =>\n        (other.find? (fun (y,z,_) => y == r && z == c)).map (fun (_,_,q) => (v,q))\n      if shared.all (fun (p,q) => p != q) then some shared.length else none\n  results.max?\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 19,
+        "i18n": {
+          "en": {
+            "what": "Only tries the unrotated orientation of the second stencil.",
+            "why": "Calling places on second alone ignores its 90, 180, and 270 degree rotations.",
+            "hints": [
+              "Try two narrow strips with different directions.",
+              "Turning the second strip can make more cells overlap.",
+              "Include all four second-stencil orientations when enumerating placements."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def layeredStencils (bed : List (List Bool)) (first second : List (List Nat)) : Option Nat := Id.run do\n  let h := bed.length\n  let w := (bed.headD []).length\n  let co := fun dimsHeight dimsWidth =>\n    (List.range h).flatMap (fun r => (List.range w).filterMap (fun c =>\n      if r+dimsHeight <= h && c+dimsWidth <= w then some (r,c) else none))\n  let en := fun (panel : List (List Nat)) (rotation : Nat) =>\n    let ph := panel.length\n    let pw := (panel.headD []).length\n    (co (if rotation%2 == 0 then ph else pw) (if rotation%2 == 0 then pw else ph)).filterMap\n      (fun (y,x) =>\n        let mapped := panel.zipIdx.flatMap (fun (line,r) =>\n          line.zipIdx.filterMap (fun (v,c) =>\n            if v == 0 then none else\n              let (a,b) := match rotation with\n                | 0 => (r,c)\n                | 1 => (c,ph-1-r)\n                | 2 => (ph-1-r,pw-1-c)\n                | _ => (pw-1-c,r)\n              some (y+a,x+b,v)))\n        if mapped.any (fun (r,c,_) => (bed[r]?.bind (fun row => row[c]?)) == some true)\n        then none else some mapped)\n  let firsts := en first 0\n  let seconds := (List.range 4).flatMap (en second)\n  let mut best : Option Nat := none\n  for a in firsts do\n    for b in seconds do\n      let mut pairs := 0\n      let mut safe := true\n      for (r,c,_) in (bed.zipIdx.flatMap (fun (row,r) => row.zipIdx.map (fun (v,c) => (r,c,v)))) do\n        let l := (a.find? (fun (y,x,_) => y == r && x == c)).map (fun (_,_,v) => v)\n        let s := (b.find? (fun (y,x,_) => y == r && x == c)).map (fun (_,_,v) => v)\n        if l.isSome && s.isSome then\n          pairs := pairs+1\n          if l == s then safe := false\n      if safe then best := some (max (best.getD 0) pairs)\n  return best\n",
+    "def layeredStencils (bed : List (List Bool)) (first second : List (List Nat)) : Option Nat := \n  let h := bed.length\n  let w := (bed.headD []).length\n  let rotate := fun (panel : List (List Nat)) =>\n    (List.range (panel.headD []).length).map fun c =>\n      panel.reverse.map (fun line => line[c]?.getD 0)\n  let r1 := rotate second\n  let r2 := rotate r1\n  let r3 := rotate r2\n  let bits := fun (values : List (Nat × Nat × Nat)) =>\n    values.foldl (fun (n : Nat) (r,c,_) => n+2^(r*w+c)) 0\n  let pins := bits (bed.zipIdx.flatMap (fun (line,r) =>\n    line.zipIdx.filterMap (fun (v,c) => if v then some (r,c,1) else none)))\n  let enc := fun (panel : List (List Nat)) =>\n    (List.range h).flatMap fun y =>\n      (List.range w).filterMap fun x =>\n        if y+panel.length > h || x+(panel.headD []).length > w then none else\n          let painted := panel.zipIdx.flatMap (fun (line,r) =>\n            line.zipIdx.filterMap (fun (v,c) => if v == 0 then none else some (y+r,x+c,v)))\n          let covered := bits painted\n          if Nat.land pins covered != 0 then none else\n            let shades := (painted.map (fun (_,_,v) => v)).eraseDups\n            let masks := shades.map (fun v =>\n              (v,bits (painted.filter (fun (_,_,label) => label == v))))\n            some (covered,masks)\n  let initial := enc first\n  let rotated := [second,r1,r2,r3].flatMap enc\n  let options := initial.flatMap fun (one,shades) =>\n    rotated.filterMap fun (other,colors) =>\n      let clashed := shades.any (fun (v,places) =>\n        let same := (colors.find? (fun p => p.1 == v)).map Prod.snd |>.getD 0\n        Nat.land places same != 0)\n      let overlap := Nat.land one other\n      if clashed then none else\n        some ((List.range (h*w)).countP (fun n => Nat.land overlap (2^n) != 0))\n  options.max?\n"
+  ]
+}

@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("truce('abc', 'cba')", lambda: mod.truce('abc', 'cba'), 'b')
+    case("truce('ab', 'ab')", lambda: mod.truce('ab', 'ab'), '')
+    case("truce('', '')", lambda: mod.truce('', ''), '')
+    case("truce('a', 'a')", lambda: mod.truce('a', 'a'), '')
+    case("truce('ab', 'ba')", lambda: mod.truce('ab', 'ba'), '')
+    case("truce('abcd', 'dcba')", lambda: mod.truce('abcd', 'dcba'), 'b')
+    case("truce('abcd', 'cdba')", lambda: mod.truce('abcd', 'cdba'), 'b')
+    case("truce('abcd', 'bacd')", lambda: mod.truce('abcd', 'bacd'), '')
+    case("truce('abcde', 'dceba')", lambda: mod.truce('abcde', 'dceba'), 'c')

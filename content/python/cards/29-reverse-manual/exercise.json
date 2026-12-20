@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/29-reverse-manual",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "constraints": {
+    "forbiddenCalls": [
+      "reversed"
+    ],
+    "forbiddenMethods": [
+      "reverse"
+    ],
+    "forbidReverseSlice": true
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Reverse a list manually"
+    }
+  },
+  "examples": [
+    {
+      "expression": "reverse_list([1, 2, 3])",
+      "expected": "[3, 2, 1]"
+    },
+    {
+      "expression": "reverse_list([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[Any]",
+      "example": "[1, 2, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using forbidden slice [::-1]",
+      "code": "def reverse_list(items):\n    return items[::-1]",
+      "rule": "forbidden-shortcut"
+    },
+    {
+      "label": "Using forbidden reversed() call",
+      "code": "def reverse_list(items):\n    return list(reversed(items))",
+      "rule": "forbidden-shortcut"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def reverse_list(items):\n    result = []\n    for item in items:\n        result.insert(0, item)\n    return result",
+    "def reverse_list(items):\n    result = items.copy()\n    left = 0\n    right = len(result) - 1\n    while left < right:\n        result[left], result[right] = result[right], result[left]\n        left += 1\n        right -= 1\n    return result"
+  ]
+}

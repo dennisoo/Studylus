@@ -1,0 +1,6 @@
+#eval Studylus.check "folderReserve [[1,2],[],[],[4],[]]" (folderReserve [[1,2],[],[],[4],[]]) (6)
+#eval Studylus.check "folderReserve [[1,2],[3],[]]" (folderReserve [[1,2],[3],[]]) (4)
+#eval Studylus.check "folderReserve [[],[]]" (folderReserve [[],[]]) (0)
+#eval Studylus.check "folderReserve [[1,2,3]]" (folderReserve [[1,2,3]]) (3)
+#eval Studylus.check "folderReserve [[],[1],[],[],[]]" (folderReserve [[],[1],[],[],[]]) (2)
+#eval Studylus.check "folderReserve [[1],[2,3],[4,5,6],[],[]]" (folderReserve [[1],[2,3],[4,5,6],[],[]]) (9)

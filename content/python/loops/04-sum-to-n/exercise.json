@@ -1,0 +1,55 @@
+{
+  "id": "python/loops/04-sum-to-n",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+    "https://docs.python.org/3/library/functions.html#sum"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Loops",
+      "title": "Sum from 1 to n"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 4", "expected": "10" },
+    { "expression": "Input: 0", "expected": "0" }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "str",
+      "example": "\"4\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using range(1, n) leaves out n itself",
+      "code": "n = int(input())\ntotal = 0\nfor number in range(1, n):\n    total += number\nprint(total)\n",
+      "rule": "range-stop-excluded"
+    },
+    {
+      "label": "Starting total at 1 instead of 0",
+      "code": "n = int(input())\ntotal = 1\nfor number in range(1, n + 1):\n    total += number\nprint(total)\n",
+      "rule": "wrong-start"
+    },
+    {
+      "label": "Resetting total = 0 inside the loop",
+      "code": "n = int(input())\nfor number in range(1, n + 1):\n    total = 0\n    total += number\nprint(total)\n",
+      "rule": "reset-in-loop"
+    }
+  ],
+  "idioms": ["sum"],
+  "alternatives": [
+    "n = int(input())\nprint(sum(range(1, n + 1)))\n",
+    "n = int(input())\ntotal = 0\ni = 1\nwhile i <= n:\n    total += i\n    i += 1\nprint(total)\n"
+  ]
+}

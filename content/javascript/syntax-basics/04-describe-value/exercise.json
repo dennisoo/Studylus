@@ -1,0 +1,64 @@
+{
+  "id": "javascript/syntax-basics/04-describe-value",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Syntax & basics",
+      "title": "Classify JS values strictly"
+    }
+  },
+  "examples": [
+    {
+      "expression": "describeValue(null)",
+      "expected": "\"missing\""
+    },
+    {
+      "expression": "describeValue(\"\")",
+      "expected": "\"empty\""
+    },
+    {
+      "expression": "describeValue(0)",
+      "expected": "\"zero\""
+    },
+    {
+      "expression": "describeValue(false)",
+      "expected": "\"ok\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "any",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using loose == treats 0 and \"\" as equal",
+      "code": "function describeValue(value) {\n  if (value === null || value === undefined) {\n    return \"missing\";\n  }\n  if (value == \"\") {\n    return \"empty\";\n  }\n  if (value === 0) {\n    return \"zero\";\n  }\n  return \"ok\";\n}",
+      "rule": "strict-equality"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function describeValue(value) {\n  if (value === undefined || value === null) return \"missing\";\n  if (value === \"\") return \"empty\";\n  return value === 0 ? \"zero\" : \"ok\";\n}",
+    "function describeValue(value) {\n  switch (value) {\n    case null:\n    case undefined:\n      return \"missing\";\n    case \"\":\n      return \"empty\";\n    case 0:\n      return \"zero\";\n    default:\n      return \"ok\";\n  }\n}"
+  ]
+}

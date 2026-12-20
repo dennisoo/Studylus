@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/single-tied-stall",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Single tied stall"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tiedStall [[(2,1),(5,8)],[(2,5)],[(3,9)]]",
+      "expected": "some 0"
+    },
+    {
+      "expression": "tiedStall [[(2,7)],[(2,1)],[(2,4)]]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a price tie with more than one stall",
+      "code": "def tiedStall (stalls : List (List (Nat × Nat))) : Option Nat := \n  let summaries := stalls.zipIdx.filterMap fun (offers,i) =>\n    ((offers.map Prod.fst).min?).map (fun p => (i,p,(offers.map Prod.snd).max?.getD 0))\n  summaries.findSome? fun (i,cheapest,best) =>\n    let rivals := summaries.filter (fun (j,p,_) => j != i && p == cheapest)\n    if rivals.any (fun (_,_,q) => best > q) then some i else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A stall is accepted even when three or more stalls share the same cheapest price.",
+            "why": "Checking `rivals.any (fun (_,_,q) => best > q)` accepts a stall whenever it beats any rival, without verifying that there is exactly one rival.",
+            "hints": [
+              "Try three stalls whose cheapest prices are the same.",
+              "Beating one of several tied stalls is not enough.",
+              "Find the complete group tied on cheapest price before comparing their quotas."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tiedStall (stalls : List (List (Nat × Nat))) : Option Nat := \n  let byPrice := stalls.zipIdx.foldl (fun (table : List (Nat × List (Nat × Nat))) (quotes,i) =>\n    let profile := quotes.foldl (fun (prior : Option (Nat × Nat)) (p,q) =>\n      some (min p ((prior.map Prod.fst).getD p),max q ((prior.map Prod.snd).getD q))) none\n    match profile with\n    | none => table\n    | some (p,q) =>\n      let existing := ((table.find? (fun row => row.1 == p)).map Prod.snd).getD []\n      (p,(i,q)::existing) :: table.eraseP (fun row => row.1 == p)) []\n  (byPrice.filterMap (fun (_,units) =>\n    match units with\n    | [(i,a),(j,b)] => if a > b then some i else if b > a then some j else none\n    | _ => none)).min?\n",
+    "def tiedStall (stalls : List (List (Nat × Nat))) : Option Nat := \n  let descriptors := stalls.zipIdx.filterMap fun (line,i) =>\n    let price := (line.mergeSort (fun a b => a.1 <= b.1)).head?.map Prod.fst\n    price.map (fun p => (p,i,(line.foldr (fun q n => max n q.2) 0)))\n  let ranked := descriptors.mergeSort (fun (a,_,_) (b,_,_) => a <= b)\n  let (_,groups) := ranked.foldl (fun (previous,groups) (p,i,q) =>\n    match groups with\n    | list :: rest => if previous == some p then (some p,((i,q)::list)::rest)\n      else (some p,[(i,q)]::groups)\n    | [] => (some p,[[(i,q)]])) ((none : Option Nat),([] : List (List (Nat × Nat))))\n  let winners := groups.filterMap (fun list =>\n    match list.mergeSort (fun a b => a.2 >= b.2) with\n    | [(i,q),(_,z)] => if q > z then some i else none\n    | _ => none)\n  winners.min?\n"
+  ]
+}

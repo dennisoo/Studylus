@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/twin-budget-handoff",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/4.27.0/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Who takes the lead?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "leadChanges [(3, 0), (0, 3), (0, 2)]",
+      "expected": "[2]"
+    },
+    {
+      "expression": "leadChanges [(0, 0), (0, 1), (2, 0), (0, 4)]",
+      "expected": "[2, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the leader at a tie",
+      "code": "def leadChanges (moves : List (Int × Int)) : List Nat :=\n  let rec go (gap : Int) (leader : Option Bool) (index : Nat) : List (Int × Int) → List Nat\n    | [] => []\n    | (a, b) :: rest =>\n      let next := gap + a - b\n      if next == 0 then go next none (index + 1) rest\n      else\n        let left := next > 0\n        let later := go next (some left) (index + 1) rest\n        if leader == some (!left) then index :: later else later\n  go 0 none 0 moves\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A handoff may disappear after a tied score.",
+            "why": "Ties erase the remembered leader rather than pausing the comparison.",
+            "hints": [
+              "Try a leader, a tie, then the opposite leader.",
+              "Which previous position counts when a score is tied?",
+              "Keep the last non-tied leader in the tie branch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def leadChanges (moves : List (Int × Int)) : List Nat :=\n  let totals := moves.foldl (fun (gs : List Int) p => (gs.headD 0 + p.1 - p.2) :: gs) []\n  let leaders := totals.reverse.zipIdx.filterMap fun (g, i) =>\n    if g == 0 then none else some (decide (g > 0), i)\n  (leaders.zip leaders.tail).filterMap fun (before, after) =>\n    if before.1 != after.1 then some after.2 else none\n",
+    "def leadChanges (moves : List (Int × Int)) : List Nat :=\n  let gap := fun (m : Int × Int) => m.1 - m.2\n  let rec previous (score : Int) : List (Int × Int) → Option Bool\n    | [] => none\n    | m :: earlier =>\n      let before := score - gap m\n      if before == 0 then previous before earlier else some (decide (before > 0))\n  moves.zipIdx.filterMap fun (_, i) =>\n    let elapsed := moves.take (i + 1)\n    let score := elapsed.foldl (fun n m => n + gap m) 0\n    if score != 0 && previous score elapsed.reverse == some (decide (score < 0))\n    then some i else none\n"
+  ]
+}

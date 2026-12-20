@@ -1,0 +1,8 @@
+#eval Studylus.check "soloSlices [1, 2, 1]" (soloSlices [1, 2, 1]) (4)
+#eval Studylus.check "soloSlices [0, 1, 0, 2]" (soloSlices [0, 1, 0, 2]) (6)
+#eval Studylus.check "soloSlices []" (soloSlices []) (0)
+#eval Studylus.check "soloSlices [0, 0]" (soloSlices [0, 0]) (0)
+#eval Studylus.check "soloSlices [1]" (soloSlices [1]) (1)
+#eval Studylus.check "soloSlices [2, 2, 2]" (soloSlices [2, 2, 2]) (3)
+#eval Studylus.check "soloSlices [1, 1, 2, 2]" (soloSlices [1, 1, 2, 2]) (6)
+#eval Studylus.check "soloSlices [2, 0, 1, 0, 2, 1]" (soloSlices [2, 0, 1, 0, 2, 1]) (12)

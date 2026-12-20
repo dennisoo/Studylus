@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/19-row-extremes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "higher-order",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Tuples/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions",
+      "title": "Row extremes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rowExtremes (-7) [-4, -9]",
+      "expected": "(-9, -4)"
+    },
+    {
+      "expression": "rowExtremes 0 [-1, 8, 8, -3]",
+      "expected": "(-3, 8)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An invented reading",
+      "code": "def rowExtremes (seed : Int) (readings : List Int) : Int × Int :=\n  readings.foldl (fun (bounds : Int × Int) x =>\n    (min bounds.1 x, max bounds.2 x)) (0, 0)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The initial bounds are both zero.",
+            "why": "Zero may never have been measured; the seed always was.",
+            "hints": [
+              "Try a seed of 5 with no later readings.",
+              "What bounds are already known before reading the list?",
+              "Use the seed in both positions of the starting pair."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rowExtremes (seed : Int) (readings : List Int) : Int × Int :=\n  (readings.foldl min seed, readings.foldl max seed)",
+    "def rowExtremes (seed : Int) : List Int -> Int × Int\n  | [] => (seed, seed)\n  | x :: rest =>\n    let (low, high) := rowExtremes seed rest\n    (min low x, max high x)"
+  ]
+}

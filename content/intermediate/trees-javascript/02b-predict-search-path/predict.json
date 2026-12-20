@@ -1,0 +1,25 @@
+{
+  "id": "intermediate/trees-javascript/02b-predict-search-path",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes"
+  ],
+  "expectedOutput": "8\n3\n6\nnot found\n",
+  "i18n": {
+    "en": {
+      "title": "The path of a search",
+      "explanation": "`7` is smaller than `8`, so the search goes left. It is larger than `3`, so it goes right to `6`. `7` would have to be to the right of `6`, but there is no child. `10` is never visited."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/fog-line-first-obstruction",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "The fog on the diagonal"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lastBeacon [[2], [0, 3], [0, 0, 1]] 7",
+      "expected": "2"
+    },
+    {
+      "expression": "lastBeacon [[0], [], [0, 0, 0]] 0",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Recarries an earlier charge",
+      "code": "def lastBeacon (board : List (List Nat)) (budget : Nat) : Nat :=\n  let rec walk (rows : List (List Nat)) (i left previous : Nat) : Nat :=\n    match rows with\n    | [] => 0\n    | row :: rest =>\n      match row[i]? with\n      | none => 0\n      | some cost =>\n        let charge := previous + cost\n        if charge > left then 0 else 1 + walk rest (i+1) (left-charge) charge\n  walk board 0 budget 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Visibility can end too early after the second cell.",
+            "why": "The remembered amount includes the previous cell twice across future charges.",
+            "hints": [
+              "Compare three consecutive costs.",
+              "What exactly should the third cell inherit?",
+              "Pass the second cell’s own value, not its combined charge."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def lastBeacon (board : List (List Nat)) (budget : Nat) : Nat :=\n  let diagonal := board.zipIdx.map fun (row,i) => row[i]?\n  let values := (diagonal.takeWhile Option.isSome).filterMap id\n  let charges := List.zipWith (· + ·) values (0 :: values)\n  let rec seek (fuel low high : Nat) : Nat :=\n    match fuel with\n    | 0 => low\n    | n+1 =>\n      if low == high then low else\n      let middle := (low + high + 1) / 2\n      if (charges.take middle).sum ≤ budget\n      then seek n middle high\n      else seek n low (middle-1)\n  seek charges.length 0 charges.length\n",
+    "def lastBeacon (board : List (List Nat)) (budget : Nat) : Nat :=\n  let values := (board.zipIdx.map fun (row,i) => row[i]?).takeWhile Option.isSome\n  let costs := values.filterMap id\n  costs.zipIdx.countP fun (value, i) => 2 * (costs.take i).sum + value ≤ budget\n"
+  ]
+}

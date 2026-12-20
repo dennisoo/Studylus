@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/two-periods-without-paired-blanks",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Two periods without paired blanks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "exclusiveWindows 6 (3, 2, 2) (2, 0, 1)",
+      "expected": "3"
+    },
+    {
+      "expression": "exclusiveWindows 7 (2, 1, 2) (3, 2, 1)",
+      "expected": "5"
+    },
+    {
+      "expression": "exclusiveWindows 0 (2, 0, 1) (3, 0, 1)",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Includes the first time outside the horizon",
+      "code": "def exclusiveWindows (ticks : Nat) (first second : Nat × Nat × Nat) : Nat :=\n  let openAt (calendar : Nat × Nat × Nat) (i : Nat) : Bool :=\n    let (period, start, duration) := calendar\n    (i % period + period - start) % period < duration\n  let cycle := Nat.lcm first.1 second.1\n  let oneOpen := fun i => openAt first i != openAt second i\n  (ticks / cycle) * (List.range cycle).countP oneOpen +\n    (List.range (ticks % cycle + 1)).countP oneOpen\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Includes the first time outside the horizon.",
+            "why": "The tail includes its upper endpoint although the time horizon excludes that endpoint.",
+            "hints": [
+              "Try a horizon of zero with an open schedule at time zero.",
+              "Is time equal to the horizon part of the window?",
+              "Use only the remaining times strictly before the leftover horizon."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def exclusiveWindows (ticks : Nat) (first second : Nat × Nat × Nat) : Nat :=\n  let (p, phaseA, durationA) := first\n  let (q, phaseB, durationB) := second\n  let a := (List.range durationA).map (fun i => (phaseA + i) % p)\n  let b := (List.range durationB).map (fun i => (phaseB + i) % q)\n  let visits := fun period phase => if ticks ≤ phase then 0 else 1 + (ticks - phase - 1) / period\n  let totalA := (a.map (visits p)).sum\n  let totalB := (b.map (visits q)).sum\n  let cycle := Nat.lcm p q\n  let overlap := (a.map fun x =>\n    (b.map fun y =>\n      match (List.range (cycle / p)).find? (fun k => (x + p * k) % q == y) with\n      | none => 0\n      | some interval => visits cycle (x + interval * p)).sum).sum\n  totalA + totalB - 2 * overlap\n",
+    "def exclusiveWindows (ticks : Nat) (first second : Nat × Nat × Nat) : Nat := Id.run do\n  let (p, phaseA, durationA) := first\n  let (q, phaseB, durationB) := second\n  let mut count := 0\n  let starts := Nat.lcm p q / p\n  let rec phaseCount (fuel phase duration windowStart windowSize : Nat) : Nat :=\n    match fuel with\n    | 0 => 0\n    | fuel + 1 =>\n      if duration == 0 then 0\n      else\n        (if (phase + q - windowStart) % q < windowSize then 1 else 0) +\n          phaseCount fuel ((phase + 1) % q) (duration - 1) windowStart windowSize\n  for block in [:starts] do\n    let start := block * p\n    if start < ticks then\n      let repeats := (ticks - start - 1) / (p * starts) + 1\n      let lastDuration := min p (ticks - start - (repeats - 1) * p * starts)\n      let countBlock := fun duration =>\n        let aopen := ((List.range duration).filter (fun i => (i + p - phaseA) % p < durationA))\n        let bonly := phaseCount p (start % q) duration phaseB durationB\n        let overlap := aopen.countP (fun offset => ((start + offset) % q + q - phaseB) % q < durationB)\n        aopen.length + bonly - 2 * overlap\n      count := count + (repeats - 1) * countBlock p + countBlock lastDuration\n  return count\n"
+  ]
+}

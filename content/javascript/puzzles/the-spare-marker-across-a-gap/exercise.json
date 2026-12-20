@@ -1,0 +1,86 @@
+{
+  "id": "javascript/puzzles/the-spare-marker-across-a-gap",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "The spare marker across a gap"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spareMarkers([\"A\", \"B\", \"Bee\", \"Bzz\"], \"A\", \"B\", 1, 2)",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "spareMarkers([\"A\", \"Bee\"], \"A\", \"B\", 1, 2)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "string[]",
+      "example": "[\"A\", \"B\", \"Bee\", \"Bzz\"]"
+    },
+    {
+      "name": "anchor",
+      "type": "string",
+      "example": "\"A\""
+    },
+    {
+      "name": "prefix",
+      "type": "string",
+      "example": "\"B\""
+    },
+    {
+      "name": "low",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "high",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts the second marker in the gap",
+      "code": "function spareMarkers(labels, anchor, prefix, low, high) {\n  for (let i = 0; i < labels.length; i += 1) {\n    if (labels[i] !== anchor) {\n      continue;\n    }\n    const last = Math.min(labels.length - 1, i + high + 1);\n    for (let j = i + low; j <= last; j += 1) {\n      if (labels[j].startsWith(prefix)) {\n        return [i, j];\n      }\n    }\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Accepts pairs with fewer than low entries between them, or even the anchor itself.",
+            "why": "Starting the inner loop at i + low counts the second index inside the gap instead of requiring low entries strictly between i and j.",
+            "hints": [
+              "Place a matching marker immediately after the anchor.",
+              "Adjacent markers have zero entries strictly between them.",
+              "Begin testing after one extra step beyond the required gap."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function spareMarkers(labels, anchor, prefix, low, high) {\n  const next = Array(labels.length + 1).fill(labels.length);\n  for (let j = labels.length - 1; j >= 0; j -= 1) {\n    next[j] = labels[j].startsWith(prefix) ? j : next[j + 1];\n  }\n  const i = labels.findIndex((value, index) => {\n    const right = next[index + low + 1] ?? labels.length;\n    return value === anchor && right < labels.length && right <= index + high + 1;\n  });\n  return i === -1 ? [] : [i, next[i + low + 1]];\n}\n",
+    "function spareMarkers(labels, anchor, prefix, low, high) {\n  let answer = [];\n  for (const [j, value] of labels.entries()) {\n    if (!value.startsWith(prefix)) {\n      continue;\n    }\n    const lower = Math.max(0, j - high - 1);\n    const upper = j - low - 1;\n    const i = labels.indexOf(anchor, lower);\n    if (i !== -1 && i <= upper && (!answer.length || i < answer[0])) {\n      answer = [i, j];\n    }\n  }\n  return answer;\n}\n"
+  ]
+}

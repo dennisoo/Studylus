@@ -1,0 +1,6 @@
+#eval Studylus.check "promoteVotes [some true, some false, some true]" (promoteVotes [some true, some false, some true]) ([2])
+#eval Studylus.check "promoteVotes [some true, none, some true, some true]" (promoteVotes [some true, none, some true, some true]) ([3])
+#eval Studylus.check "promoteVotes []" (promoteVotes []) ([])
+#eval Studylus.check "promoteVotes [some false, some true]" (promoteVotes [some false, some true]) ([])
+#eval Studylus.check "promoteVotes [some true, some true, some true]" (promoteVotes [some true, some true, some true]) ([1, 2])
+#eval Studylus.check "promoteVotes [some true, none, some false]" (promoteVotes [some true, none, some false]) ([])

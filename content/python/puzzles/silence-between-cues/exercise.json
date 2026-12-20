@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/silence-between-cues",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.isupper"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Blank lines between unlike cues"
+    }
+  },
+  "examples": [
+    {
+      "expression": "blank_gaps_between_cues('a//B')",
+      "expected": "[1]"
+    },
+    {
+      "expression": "blank_gaps_between_cues('a/A/B//c')",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "blank_gaps_between_cues('//a//')",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "script",
+      "type": "str",
+      "example": "'a//B'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts pairs of the same case",
+      "code": "def blank_gaps_between_cues(script):\n    cues = [(i, line[0].isupper()) for i, line in enumerate(script.split('/')) if line]\n    return [\n        j - i - 1\n        for (i, left), (j, right) in zip(cues, cues[1:])\n        if left == right\n    ]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Counts for a lowercase-to-uppercase pair are missing.",
+            "why": "The case comparator is reversed.",
+            "hints": [
+              "Try one lowercase cue followed by an uppercase cue.",
+              "Should identical case or opposite case qualify?",
+              "Choose a pair only when its two case flags differ."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def blank_gaps_between_cues(script):\n    previous = None\n    empty = 0\n    result = []\n    for line in script.split('/'):\n        if not line:\n            empty += 1\n        else:\n            uppercase = line[0].isupper()\n            if previous is not None and uppercase != previous:\n                result.append(empty)\n            previous, empty = uppercase, 0\n    return result\n",
+    "def blank_gaps_between_cues(script):\n    import re\n\n    pattern = r'([A-Za-z])[^/]*(/+)(?=[A-Za-z])'\n    counts = []\n    for match in re.finditer(pattern, script):\n        if match[1].isupper() != script[match.end()].isupper():\n            counts.append(len(match[2]) - 1)\n    return counts\n"
+  ]
+}

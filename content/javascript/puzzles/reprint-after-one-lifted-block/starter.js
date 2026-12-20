@@ -1,0 +1,2 @@
+function liftedCuts(strip, proof) {
+}

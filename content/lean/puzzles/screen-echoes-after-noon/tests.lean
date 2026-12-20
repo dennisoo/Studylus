@@ -1,0 +1,5 @@
+#eval Studylus.check "screenEcho 2 [(true,1,5),(true,1,0),(false,0,0),(true,0,3),(false,1,1)]" (screenEcho 2 [(true,1,5),(true,1,0),(false,0,0),(true,0,3),(false,1,1)]) ([[], [(0, 3)]])
+#eval Studylus.check "screenEcho 2 [(true,0,4),(false,0,0),(true,0,0),(false,0,0),(false,0,0)]" (screenEcho 2 [(true,0,4),(false,0,0),(true,0,0),(false,0,0),(false,0,0)]) ([[(0, 4)], [(0, 0)], []])
+#eval Studylus.check "screenEcho 0 [(true,0,9),(false,0,0)]" (screenEcho 0 [(true,0,9),(false,0,0)]) ([[]])
+#eval Studylus.check "screenEcho 2 [(true,1,1),(true,0,4),(false,0,0)]" (screenEcho 2 [(true,1,1),(true,0,4),(false,0,0)]) ([[(0,4),(1,1)]])
+#eval Studylus.check "screenEcho 2 [(true,0,1)]" (screenEcho 2 [(true,0,1)]) ([])

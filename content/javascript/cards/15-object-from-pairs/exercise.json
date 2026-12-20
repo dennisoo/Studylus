@@ -1,0 +1,55 @@
+{
+  "id": "javascript/cards/15-object-from-pairs",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Build object from [key, value] pairs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pairsToObject([['a', 1], ['b', 2]])",
+      "expected": "{ a: 1, b: 2 }"
+    },
+    {
+      "expression": "pairsToObject([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "pairs",
+      "type": "[string, number][]",
+      "example": "[[\"a\", 1], [\"b\", 2]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning inside the loop stops after the first pair",
+      "code": "function pairsToObject(pairs) {\n  const out = {};\n  for (const [k, v] of pairs) {\n    out[k] = v;\n    return out;\n  }\n  return out;\n}",
+      "rule": "early-return"
+    }
+  ],
+  "idioms": [
+    "Object.fromEntries"
+  ],
+  "alternatives": [
+    "function pairsToObject(pairs) {\n  const out = {};\n  for (const [k, v] of pairs) {\n    out[k] = v;\n  }\n  return out;\n}",
+    "function pairsToObject(pairs) {\n  return pairs.reduce((obj, [key, val]) => {\n    obj[key] = val;\n    return obj;\n  }, {});\n}"
+  ]
+}

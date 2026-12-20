@@ -1,0 +1,69 @@
+{
+  "id": "javascript/kl-arrays-iterables/07-exam-flatten-tags",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Array methods & pipelines",
+      "title": "Unique normalized tags across posts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "collectTags([{ tags: [' JS ', 'web'] }, { tags: ['js', '  ', 'Node'] }])",
+      "expected": "[\"js\", \"node\", \"web\"]"
+    },
+    {
+      "expression": "collectTags([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "posts",
+      "type": "{ tags: string[] }[]",
+      "example": "[{ tags: [' JS ', 'web'] }, { tags: ['js', '  ', 'Node'] }]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeping empty whitespace tags after trim()",
+      "code": "function collectTags(posts) {\n  const clean = posts\n    .flatMap((post) => post.tags)\n    .map((tag) => tag.trim().toLowerCase());\n  return [...new Set(clean)].sort();\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Blank tags become `\"\"` after `.trim()` and stay in the result.",
+            "why": "Empty strings should be filtered out after trimming whitespace.",
+            "hints": [
+              "What happens when `\"  \"` is passed through `.trim().toLowerCase()`?",
+              "Filter out strings whose length is `0`.",
+              "Add `.filter((tag) => tag.length > 0)` before building the `Set`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    ".flatMap",
+    "Set"
+  ],
+  "alternatives": [
+    "function collectTags(posts) {\n  const unique = new Set();\n  for (const post of posts) {\n    for (const raw of post.tags) {\n      const normalized = raw.trim().toLowerCase();\n      if (normalized.length > 0) unique.add(normalized);\n    }\n  }\n  return [...unique].sort();\n}",
+    "function collectTags(posts) {\n  return Array.from(\n    new Set(\n      posts.flatMap((p) =>\n        p.tags.map((t) => t.trim().toLowerCase()).filter(Boolean)\n      )\n    )\n  ).toSorted();\n}"
+  ]
+}

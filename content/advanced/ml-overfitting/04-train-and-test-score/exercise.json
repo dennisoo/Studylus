@@ -1,0 +1,101 @@
+{
+  "id": "advanced/ml-overfitting/04-train-and-test-score",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Overfitting: learned or memorized?",
+      "title": "Train and test score"
+    }
+  },
+  "examples": [
+    {
+      "expression": "train_and_test_score([[1], [2], [3], [4], [5], [6], [7], [8]], [0, 0, 1, 0, 1, 1, 0, 1], 2)",
+      "expected": "(1.0, 0.0)"
+    },
+    {
+      "expression": "train_and_test_score([[1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12]], [0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1], 4)",
+      "expected": "(0.89, 0.67)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "X",
+      "type": "list[list[float]]",
+      "example": "[[1], [2], [3], [4], [5], [6], [7], [8]]"
+    },
+    {
+      "name": "y",
+      "type": "list[int]",
+      "example": "[0, 0, 1, 0, 1, 1, 0, 1]"
+    },
+    {
+      "name": "depth",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets max_depth",
+      "code": "from sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\n\ndef train_and_test_score(X, y, depth):\n    parts = train_test_split(X, y, test_size=0.25, random_state=0)\n    X_train, X_test, y_train, y_test = parts\n    model = DecisionTreeClassifier(random_state=0)\n    model.fit(X_train, y_train)\n    train_score = model.score(X_train, y_train)\n    test_score = model.score(X_test, y_test)\n    return round(float(train_score), 2), round(float(test_score), 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The tree is created without `max_depth`, so `depth` is never used.",
+            "why": "Without a limit, the tree keeps splitting until every training row is right. The training score is then always 1.0.",
+            "hints": [
+              "Is the parameter `depth` used anywhere in your function?",
+              "Try the call with `depth` 1 and with `depth` 8. The result should be different.",
+              "Pass it on: `DecisionTreeClassifier(max_depth=depth, random_state=0)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Test score from training data",
+      "code": "from sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\n\ndef train_and_test_score(X, y, depth):\n    parts = train_test_split(X, y, test_size=0.25, random_state=0)\n    X_train, X_test, y_train, y_test = parts\n    model = DecisionTreeClassifier(max_depth=depth, random_state=0)\n    model.fit(X_train, y_train)\n    train_score = model.score(X_train, y_train)\n    test_score = model.score(X_train, y_train)\n    return round(float(train_score), 2), round(float(test_score), 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "`test_score` is calculated on the training rows, so both numbers are the same.",
+            "why": "A test score has to come from rows that the model has not seen.",
+            "hints": [
+              "Compare the two `score` lines. What is different between them?",
+              "`X_test` and `y_test` are never used in your function.",
+              "Use `model.score(X_test, y_test)` for the test score."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from sklearn.metrics import accuracy_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\n\ndef train_and_test_score(X, y, depth):\n    X_train, X_test, y_train, y_test = train_test_split(\n        X, y, test_size=0.25, random_state=0\n    )\n    model = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)\n    train_score = accuracy_score(y_train, model.predict(X_train))\n    test_score = accuracy_score(y_test, model.predict(X_test))\n    return round(float(train_score), 2), round(float(test_score), 2)\n",
+    "from sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\n\ndef train_and_test_score(X, y, depth):\n    X_train, X_test, y_train, y_test = train_test_split(\n        X, y, test_size=0.25, random_state=0\n    )\n    model = DecisionTreeClassifier(max_depth=depth, random_state=0)\n    model.fit(X_train, y_train)\n    return tuple(\n        round(float(model.score(rows, labels)), 2)\n        for rows, labels in [(X_train, y_train), (X_test, y_test)]\n    )\n"
+  ]
+}

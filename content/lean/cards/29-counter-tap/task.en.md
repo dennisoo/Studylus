@@ -1,0 +1,1 @@
+Write `counterTap amount`, a state step for a natural-number counter. When called on `current`, it returns a pair: the old counter value first, and the new counter value `current + amount` second. An amount of zero leaves the counter unchanged.

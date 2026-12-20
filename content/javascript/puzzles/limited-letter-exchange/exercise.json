@@ -1,0 +1,67 @@
+{
+  "id": "javascript/puzzles/limited-letter-exchange",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A single return offer"
+    }
+  },
+  "examples": [
+    {
+      "expression": "returnOffer([\"ab\",\"ba\",\"ba\"])",
+      "expected": "1"
+    },
+    {
+      "expression": "returnOffer([\"aa\",\"ab\",\"ba\"])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "offers",
+      "type": "string[]",
+      "example": "[\"ab\",\"ba\",\"ba\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats duplicate replies as one",
+      "code": "function returnOffer(offers) {\n  const counts = new Map();\n  for (const offer of offers) counts.set(offer, (counts.get(offer) ?? 0) + 1);\n  return offers.findIndex(([give, want]) =>\n    give !== want && counts.has(want + give));\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "It accepts an offer with several return entries.",
+            "why": "Checking whether a return exists does not tell how many times it appears.",
+            "hints": [
+              "Try listing a return twice.",
+              "Compare the first offer with each of its replies.",
+              "Use the count for the reversed pair, not just its presence."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function returnOffer(offers) {\n  for (let i = 0; i < offers.length; i++) {\n    const [give, want] = offers[i];\n    if (give === want) continue;\n    let matches = 0;\n    for (const other of offers) {\n      if (other[0] === want && other[1] === give) matches++;\n      if (matches > 1) break;\n    }\n    if (matches === 1) return i;\n  }\n  return -1;\n}\n",
+    "function returnOffer(offers) {\n  const once = new Set();\n  const many = new Set();\n  for (const [give, want] of offers) {\n    if (give === want) continue;\n    const supported = want + give;\n    if (many.has(supported)) continue;\n    if (once.delete(supported)) many.add(supported);\n    else once.add(supported);\n  }\n  return offers.findIndex(offer => once.has(offer));\n}\n"
+  ]
+}

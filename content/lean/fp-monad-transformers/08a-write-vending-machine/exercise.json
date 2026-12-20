@@ -1,0 +1,126 @@
+{
+  "id": "lean/fp-monad-transformers/08a-write-vending-machine",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/",
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Combining monads",
+      "title": "A vending machine with StateT"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(buy \"tea\").run (box 70)",
+      "expected": "Except.ok (50, { credit := 20, stock := [(\"gum\", 5), (\"tea\", 1), (\"soup\", 0)] })"
+    },
+    {
+      "expression": "(buy \"tea\").run (box 20)",
+      "expected": "Except.error \"30 missing\""
+    },
+    {
+      "expression": "(buyAll [\"gum\", \"tea\", \"gum\"]).run (box 100)",
+      "expected": "Except.ok (90, { credit := 10, stock := [(\"gum\", 3), (\"tea\", 1), (\"soup\", 0)] })"
+    },
+    {
+      "expression": "refund.run (box 40)",
+      "expected": "Except.ok (40, { credit := 0, stock := [(\"gum\", 5), (\"tea\", 2), (\"soup\", 0)] })"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "buy writes an old state back",
+      "code": "structure Vending where\n  credit : Nat\n  stock : List (String × Nat)\n  deriving Repr, BEq\n\nabbrev Machine := StateT Vending (Except String)\n\ndef priceOf (name : String) : Except String Nat :=\n  match name with\n  | \"tea\" => pure 50\n  | \"soup\" => pure 80\n  | \"gum\" => pure 20\n  | _ => throw s!\"unknown: {name}\"\n\ndef insertCoin (coin : Nat) : Machine Unit := do\n  if !([10, 20, 50, 100].contains coin) then throw s!\"no such coin: {coin}\"\n  modify (fun v => { v with credit := v.credit + coin })\n\ndef takeOne (name : String) : Machine Unit := do\n  let v <- get\n  let count := (v.stock.lookup name).getD 0\n  if count == 0 then throw s!\"sold out: {name}\"\n  set { v with stock := v.stock.map (fun (n, c) => if n == name then (n, c - 1) else (n, c)) }\n\ndef buy (name : String) : Machine Nat := do\n  let price <- priceOf name\n  let v <- get\n  if v.credit < price then throw s!\"{price - v.credit} missing\"\n  takeOne name\n  set { v with credit := v.credit - price }\n  return price\n\ndef buyAll : List String -> Machine Nat\n  | [] => return 0\n  | name :: rest => do\n    let price <- buy name\n    let others <- buyAll rest\n    return price + others\n\ndef refund : Machine Nat := do\n  let v <- get\n  set { v with credit := 0 }\n  return v.credit\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 30,
+        "i18n": {
+          "en": {
+            "what": "`v` was read before `takeOne`, and writing it back brings the old stock back.",
+            "why": "`takeOne` changes the state. The value `v` from before does not know that. `set` replaces the **whole** state, so the change of the stock is lost.",
+            "hints": [
+              "What is the stock after `(buy \"tea\").run (box 70)`?",
+              "When was `v` read, and what has happened since then?",
+              "Use `modify`, which works on the state as it is now, or read the state again."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "refund does not empty the credit",
+      "code": "structure Vending where\n  credit : Nat\n  stock : List (String × Nat)\n  deriving Repr, BEq\n\nabbrev Machine := StateT Vending (Except String)\n\ndef priceOf (name : String) : Except String Nat :=\n  match name with\n  | \"tea\" => pure 50\n  | \"soup\" => pure 80\n  | \"gum\" => pure 20\n  | _ => throw s!\"unknown: {name}\"\n\ndef insertCoin (coin : Nat) : Machine Unit := do\n  if !([10, 20, 50, 100].contains coin) then throw s!\"no such coin: {coin}\"\n  modify (fun v => { v with credit := v.credit + coin })\n\ndef takeOne (name : String) : Machine Unit := do\n  let v <- get\n  let count := (v.stock.lookup name).getD 0\n  if count == 0 then throw s!\"sold out: {name}\"\n  set { v with stock := v.stock.map (fun (n, c) => if n == name then (n, c - 1) else (n, c)) }\n\ndef buy (name : String) : Machine Nat := do\n  let price <- priceOf name\n  let credit := (<- get).credit\n  if credit < price then throw s!\"{price - credit} missing\"\n  takeOne name\n  modify (fun v => { v with credit := v.credit - price })\n  return price\n\ndef buyAll : List String -> Machine Nat\n  | [] => return 0\n  | name :: rest => do\n    let price <- buy name\n    let others <- buyAll rest\n    return price + others\n\ndef refund : Machine Nat := do\n  let v <- get\n  return v.credit\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 42,
+        "i18n": {
+          "en": {
+            "what": "The customer gets the money, but the machine still has the credit.",
+            "why": "The result of a step and the state after it are two different things. Returning the credit does not change the state.",
+            "hints": [
+              "What is the state after `refund.run (box 40)`?",
+              "Could the customer press the button twice?",
+              "Set the credit to `0` and then return the old credit."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A coin replaces the credit",
+      "code": "structure Vending where\n  credit : Nat\n  stock : List (String × Nat)\n  deriving Repr, BEq\n\nabbrev Machine := StateT Vending (Except String)\n\ndef priceOf (name : String) : Except String Nat :=\n  match name with\n  | \"tea\" => pure 50\n  | \"soup\" => pure 80\n  | \"gum\" => pure 20\n  | _ => throw s!\"unknown: {name}\"\n\ndef insertCoin (coin : Nat) : Machine Unit := do\n  if !([10, 20, 50, 100].contains coin) then throw s!\"no such coin: {coin}\"\n  modify (fun v => { v with credit := coin })\n\ndef takeOne (name : String) : Machine Unit := do\n  let v <- get\n  let count := (v.stock.lookup name).getD 0\n  if count == 0 then throw s!\"sold out: {name}\"\n  set { v with stock := v.stock.map (fun (n, c) => if n == name then (n, c - 1) else (n, c)) }\n\ndef buy (name : String) : Machine Nat := do\n  let price <- priceOf name\n  let credit := (<- get).credit\n  if credit < price then throw s!\"{price - credit} missing\"\n  takeOne name\n  modify (fun v => { v with credit := v.credit - price })\n  return price\n\ndef buyAll : List String -> Machine Nat\n  | [] => return 0\n  | name :: rest => do\n    let price <- buy name\n    let others <- buyAll rest\n    return price + others\n\ndef refund : Machine Nat := do\n  let v <- get\n  set { v with credit := 0 }\n  return v.credit\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The new coin replaces the credit that was there before.",
+            "why": "`{ v with credit := ... }` gives the field a new value. The old value is not added by itself.",
+            "hints": [
+              "What is `(insertCoin 50).run (box 20)`?",
+              "What should happen with the 20 that are already in the machine?",
+              "The new credit is `v.credit + coin`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The stock is checked before the credit",
+      "code": "structure Vending where\n  credit : Nat\n  stock : List (String × Nat)\n  deriving Repr, BEq\n\nabbrev Machine := StateT Vending (Except String)\n\ndef priceOf (name : String) : Except String Nat :=\n  match name with\n  | \"tea\" => pure 50\n  | \"soup\" => pure 80\n  | \"gum\" => pure 20\n  | _ => throw s!\"unknown: {name}\"\n\ndef insertCoin (coin : Nat) : Machine Unit := do\n  if !([10, 20, 50, 100].contains coin) then throw s!\"no such coin: {coin}\"\n  modify (fun v => { v with credit := v.credit + coin })\n\ndef takeOne (name : String) : Machine Unit := do\n  let v <- get\n  let count := (v.stock.lookup name).getD 0\n  if count == 0 then throw s!\"sold out: {name}\"\n  set { v with stock := v.stock.map (fun (n, c) => if n == name then (n, c - 1) else (n, c)) }\n\ndef buy (name : String) : Machine Nat := do\n  let price <- priceOf name\n  takeOne name\n  let credit := (<- get).credit\n  if credit < price then throw s!\"{price - credit} missing\"\n  modify (fun v => { v with credit := v.credit - price })\n  return price\n\ndef buyAll : List String -> Machine Nat\n  | [] => return 0\n  | name :: rest => do\n    let price <- buy name\n    let others <- buyAll rest\n    return price + others\n\ndef refund : Machine Nat := do\n  let v <- get\n  set { v with credit := 0 }\n  return v.credit\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 27,
+        "i18n": {
+          "en": {
+            "what": "With too little credit for something that is sold out, the error is about the stock.",
+            "why": "The order of the steps decides which error comes first. The task says: price, credit, stock.",
+            "hints": [
+              "What is `(buy \"soup\").run (box 30)`?",
+              "Which step fails first in your code?",
+              "Check the credit before you call `takeOne`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Vending where\n  credit : Nat\n  stock : List (String × Nat)\n  deriving Repr, BEq\n\nabbrev Machine := StateT Vending (Except String)\n\ndef priceOf (name : String) : Except String Nat :=\n  match name with\n  | \"tea\" => pure 50\n  | \"soup\" => pure 80\n  | \"gum\" => pure 20\n  | _ => throw s!\"unknown: {name}\"\n\ndef insertCoin (coin : Nat) : Machine Unit := do\n  if !([10, 20, 50, 100].contains coin) then throw s!\"no such coin: {coin}\"\n  modify (fun v => { v with credit := v.credit + coin })\n\ndef takeOne (name : String) : Machine Unit := do\n  let v <- get\n  let count := (v.stock.lookup name).getD 0\n  if count == 0 then throw s!\"sold out: {name}\"\n  set { v with stock := v.stock.map (fun (n, c) => if n == name then (n, c - 1) else (n, c)) }\n\ndef buy (name : String) : Machine Nat := do\n  let price <- priceOf name\n  let credit := (<- get).credit\n  if credit < price then throw s!\"{price - credit} missing\"\n  takeOne name\n  modify (fun v => { v with credit := v.credit - price })\n  return price\n\ndef buyAll : List String -> Machine Nat\n  | names => do\n    let prices <- names.mapM buy\n    return prices.sum\n\ndef refund : Machine Nat := do\n  let v <- get\n  set { v with credit := 0 }\n  return v.credit\n",
+    "structure Vending where\n  credit : Nat\n  stock : List (String × Nat)\n  deriving Repr, BEq\n\nabbrev Machine := StateT Vending (Except String)\n\ndef priceOf (name : String) : Except String Nat :=\n  match name with\n  | \"tea\" => pure 50\n  | \"soup\" => pure 80\n  | \"gum\" => pure 20\n  | _ => throw s!\"unknown: {name}\"\n\ndef insertCoin (coin : Nat) : Machine Unit := do\n  match coin with\n  | 10 | 20 | 50 | 100 => modify (fun v => { v with credit := v.credit + coin })\n  | _ => throw s!\"no such coin: {coin}\"\n\ndef takeOne (name : String) : Machine Unit := do\n  match (<- get).stock.lookup name with\n  | none | some 0 => throw s!\"sold out: {name}\"\n  | some (k + 1) =>\n    modify (fun v => { v with stock := v.stock.map (fun p => if p.1 == name then (name, k) else p) })\n\ndef buy (name : String) : Machine Nat := do\n  let price <- priceOf name\n  let credit := (<- get).credit\n  if credit < price then throw s!\"{price - credit} missing\"\n  takeOne name\n  modify (fun v => { v with credit := v.credit - price })\n  return price\n\ndef buyAll : List String -> Machine Nat\n  | [] => return 0\n  | name :: rest => do\n    let price <- buy name\n    let others <- buyAll rest\n    return price + others\n\ndef refund : Machine Nat := do\n  modifyGet (fun v => (v.credit, { v with credit := 0 }))\n"
+  ]
+}

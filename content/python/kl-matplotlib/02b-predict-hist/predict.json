@@ -1,0 +1,24 @@
+{
+  "id": "python/kl-matplotlib/02b-predict-hist",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.hist.html"
+  ],
+  "expectedOutput": "[3, 2, 4]\n[0.0, 4.0, 8.0, 10.0]\n",
+  "i18n": {
+    "en": {
+      "title": "Count the bins",
+      "explanation": "The bins are 0 to 4, 4 to 8 and 8 to 10. The first holds 1, 2 and 3. The value 4 sits on an edge and goes into the second bin together with 5, so it has two values. The last bin includes its right edge, so it counts 8, 8, 10 and 10. The edges come back as floats."
+    }
+  }
+}

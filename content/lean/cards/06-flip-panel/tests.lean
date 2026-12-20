@@ -1,0 +1,6 @@
+#eval Studylus.check "flipPanel ⟨7, 2⟩" (flipPanel ⟨7, 2⟩) ((⟨2, 7⟩ : PanelSize))
+#eval Studylus.check "flipPanel ⟨1, 4⟩" (flipPanel ⟨1, 4⟩) ((⟨4, 1⟩ : PanelSize))
+#eval Studylus.check "flipPanel ⟨3, 3⟩" (flipPanel ⟨3, 3⟩) ((⟨3, 3⟩ : PanelSize))
+#eval Studylus.check "flipPanel ⟨0, 5⟩" (flipPanel ⟨0, 5⟩) ((⟨5, 0⟩ : PanelSize))
+#eval Studylus.check "flipPanel ⟨6, 0⟩" (flipPanel ⟨6, 0⟩) ((⟨0, 6⟩ : PanelSize))
+#eval Studylus.check "flipPanel ⟨0, 0⟩" (flipPanel ⟨0, 0⟩) ((⟨0, 0⟩ : PanelSize))

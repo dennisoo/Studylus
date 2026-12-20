@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-interpreter/01-variables-and-environments",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Variables and environments",
+      "term": "Environment",
+      "termSummary": "An environment is a list of (name, value) pairs with the newest pair first. A variable is looked up by taking the first pair with its name. A `let` evaluates its body with one more pair in front; the old list is not changed, so the binding ends with the body.",
+      "tryPrompt": "Add `#eval eval [] (.add (.letIn \"x\" (.num 1) (.var \"x\")) (.var \"x\"))` at the bottom of the editor and run it: the result is `none`, because the last `x` is outside of the `let`. Then replace `[]` by `[(\"x\", 10)]` and run it again.",
+      "stepNotes": {},
+      "simplified": "The lesson writes the trees by hand and does not read program text. It passes `none` on with `match`; a shorter notation for that comes later in the course."
+    }
+  }
+}

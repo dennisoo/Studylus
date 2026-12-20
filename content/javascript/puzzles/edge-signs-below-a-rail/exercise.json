@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/edge-signs-below-a-rail",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Edge signs below a rail"
+    }
+  },
+  "examples": [
+    {
+      "expression": "railRows([\".++\", \".-.\", \"+--\", \"-..\"])",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "railRows([\"++\", \".-\"])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\".++\", \".-.\", \"+--\", \"-..\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the inside of a run",
+      "code": "function railRows(board) {\n  return board.slice(0,-1).flatMap((line,row) => {\n    for (let col = 0; col < line.length; col += 1) {\n      if (line[col] === \"+\" && board[row + 1][col] === \"-\") return [row];\n    }\n    return [];\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A minus below a non-starting plus can qualify.",
+            "why": "The scan no longer verifies that the plus begins a run.",
+            "hints": [
+              "Try a row with two plus signs and a minus only under the second.",
+              "Which adjacent cell distinguishes a run start from its interior?",
+              "Require no plus immediately to the left before checking below."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function railRows(board) {\n  const rows = [];\n  for (let under = 1; under < board.length; under += 1) {\n    for (const mark of board[under].matchAll(/-/g)) {\n      const over = board[under - 1];\n      if (over[mark.index] === \"+\" && over[mark.index - 1] !== \"+\") {\n        rows.push(under - 1);\n        break;\n      }\n    }\n  }\n  return rows;\n}\n",
+    "function railRows(board) {\n  return board.slice(1).flatMap((below,index) => {\n    const pairs = [...board[index]].map((above,col) => above === \"+\" ?\n      below[col] === \"-\" ? \"x\" : \"p\" : \".\");\n    return /(^|\\.)x/.test(pairs.join(\"\")) ? [index] : [];\n  });\n}\n"
+  ]
+}

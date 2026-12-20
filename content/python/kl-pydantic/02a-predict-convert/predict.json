@@ -1,0 +1,25 @@
+{
+  "id": "python/kl-pydantic/02a-predict-convert",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pydantic"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pydantic.dev/latest/concepts/models/",
+    "https://docs.pydantic.dev/latest/concepts/conversion_table/"
+  ],
+  "expectedOutput": "6\n2\n['name', 'amount']\n",
+  "i18n": {
+    "en": {
+      "title": "Which way does Pydantic convert?",
+      "explanation": "`\"3\"` becomes the number `3`, so `* 2` gives `6` and not `33`. In the second call both fields are wrong: a `str` field does not accept the number `5`, and `\"x\"` is not a whole number. Pydantic checks all fields before it raises the error, so it reports both."
+    }
+  }
+}

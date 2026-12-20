@@ -1,0 +1,60 @@
+{
+  "id": "javascript/cards/06-first-above",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "First item above limit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "firstAbove([2, 8, 5], 4)",
+      "expected": "8"
+    },
+    {
+      "expression": "firstAbove([1, 4], 4)",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[2, 8, 5]"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using >= includes limit itself",
+      "code": "function firstAbove(numbers, limit) {\n  for (const n of numbers) {\n    if (n >= limit) return n;\n  }\n  return null;\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [
+    ".find"
+  ],
+  "alternatives": [
+    "function firstAbove(numbers, limit) {\n  return numbers.find((n) => n > limit) ?? null;\n}",
+    "function firstAbove(numbers, limit) {\n  for (const val of numbers) {\n    if (val > limit) {\n      return val;\n    }\n  }\n  return null;\n}"
+  ]
+}

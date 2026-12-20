@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/one-late-pallet",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#sum"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Share after one heavy pallet"
+    }
+  },
+  "examples": [
+    {
+      "expression": "adjusted_pallet_share([1, 1, 8])",
+      "expected": "1"
+    },
+    {
+      "expression": "adjusted_pallet_share([1, 1, 2])",
+      "expected": "-1"
+    },
+    {
+      "expression": "adjusted_pallet_share([8])",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "weights",
+      "type": "list[int]",
+      "example": "[1, 1, 8]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts an unchanged share",
+      "code": "def adjusted_pallet_share(weights):\n    if len(weights) < 2:\n        return -1\n    total = sum(weights)\n    original = total // len(weights)\n    heavy = [value for value in weights if value > original]\n    if len(heavy) != 1:\n        return -1\n    return (total - heavy[0]) // (len(weights) - 1)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "It returns a share even if removing the pallet does not change it.",
+            "why": "There is no final comparison with the original share.",
+            "hints": [
+              "Try a removal that leaves the rounded-down share unchanged.",
+              "Finding one heavy pallet is not enough on its own.",
+              "Compare the recomputed share to the original before returning it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def adjusted_pallet_share(weights):\n    if len(weights) < 2:\n        return -1\n    ordered = sorted(weights)\n    original = sum(ordered) // len(weights)\n    if not ordered[-2] <= original < ordered[-1]:\n        return -1\n    result = sum(ordered[:-1]) // (len(weights) - 1)\n    return result if result < original else -1\n",
+    "def adjusted_pallet_share(weights):\n    if len(weights) < 2:\n        return -1\n    original = sum(weights) // len(weights)\n    count, light_sum = 0, 0\n    for value in weights:\n        if value <= original:\n            count += 1\n            light_sum += value\n    if count == len(weights) - 1 and light_sum < count * original:\n        return light_sum // count\n    return -1\n"
+  ]
+}

@@ -1,0 +1,2 @@
+def standardize(values):
+    pass

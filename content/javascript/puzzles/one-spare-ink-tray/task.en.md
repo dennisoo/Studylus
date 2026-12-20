@@ -1,0 +1,3 @@
+`ink(stock, reserve, events)` returns remaining ink and rejected requests. A positive event requests that much ink. Pay from stock if possible. If short, use the spare tray only if it has not been used since the last refill and can cover the entire shortfall. Spending any spare makes the rest unavailable, and stock becomes zero. Otherwise reject without spending. A negative event refills its absolute amount and makes the spare tray available again. Zero does nothing. Inputs are integers with magnitude at most 1,000,000 and at most 1,000 events; initial stock and reserve are nonnegative.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

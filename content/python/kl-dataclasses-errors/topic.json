@@ -1,0 +1,17 @@
+{
+  "id": "python/kl-dataclasses-errors",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pillar": "stdlib",
+  "i18n": {
+    "en": {
+      "title": "Dataclasses, typing & error handling",
+      "summary": "Model structured records with @dataclass, add type hints, and handle exceptions cleanly with EAFP."
+    }
+  },
+  "understand": ["01-understand"],
+  "predict": ["02a-predict-dataclass", "02b-predict-try-else-finally"],
+  "write": ["03-parse-positive-ints", "04-order-totals", "05-fix-broad-except"],
+  "prove": ["06-exam-safe-ratios", "07-exam-validate-records"]
+}

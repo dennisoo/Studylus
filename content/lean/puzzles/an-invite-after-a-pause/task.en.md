@@ -1,0 +1,1 @@
+`repeatInvite invites` returns each invitation's second name if either of its names equals the second name of the immediately previous event. A `none` event is a pause and cannot match or provide a previous name. Compare original events, including invitations not selected. Keep results in order and compare names exactly.

@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/a-stop-with-enough-changed-names",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A stop with enough changed names"
+    }
+  },
+  "examples": [
+    {
+      "expression": "nameBoundary(\"xacb\", \"ybac\", 1)",
+      "expected": "1"
+    },
+    {
+      "expression": "nameBoundary(\"abc\", \"abc\", 0)",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first",
+      "type": "string",
+      "example": "\"xacb\""
+    },
+    {
+      "name": "second",
+      "type": "string",
+      "example": "\"ybac\""
+    },
+    {
+      "name": "changed",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rotates the suffix in the opposite direction",
+      "code": "function nameBoundary(first, second, changed) {\n  let mismatches = 0;\n  for (let cut = 0; cut <= first.length; cut += 1) {\n    const tail = first.slice(cut);\n    const rolled = tail.length ? tail.slice(1) + tail[0] : \"\";\n    if (mismatches === changed && rolled === second.slice(cut)) {\n      return cut;\n    }\n    if (cut < first.length && first[cut] !== second[cut]) {\n      mismatches += 1;\n    }\n  }\n  return -1;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Use a suffix with three distinct characters.",
+            "why": "Moving the first letter to the end rotates left.",
+            "hints": [
+              "Use a suffix with three distinct characters.",
+              "Moving the first letter to the end rotates left.",
+              "Move the last suffix letter to its beginning."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function nameBoundary(first, second, changed) {\n  const n = first.length;\n  const tailMatches = Array(n + 1).fill(true);\n  for (let i = n - 2; i >= 0; i -= 1) {\n    tailMatches[i] = first[i] === second[i + 1] && tailMatches[i + 1];\n  }\n  const prefix = [0];\n  for (let i = 0; i < n; i += 1) {\n    prefix.push(prefix[i] + Number(first[i] !== second[i]));\n  }\n  return prefix.findIndex((count, i) =>\n    count === changed && (i === n || (tailMatches[i] && first[n - 1] === second[i])),\n  );\n}\n",
+    "function nameBoundary(first, second, changed) {\n  const n = first.length;\n  let rightMismatch = -1;\n  const different = [];\n  for (let i = 0; i < n; i += 1) {\n    if (first[i] !== second[i]) {\n      different.push(i);\n    }\n    if (i + 1 < n && first[i] !== second[i + 1]) {\n      rightMismatch = i;\n    }\n  }\n  if (changed > different.length) {\n    return -1;\n  }\n  const low = changed === 0 ? 0 : different[changed - 1] + 1;\n  const high = different[changed] ?? n;\n  const earliest = Math.max(low, rightMismatch + 1);\n  if (earliest > high) {\n    return -1;\n  }\n  const index = second.indexOf(first[n - 1] ?? \"\", earliest);\n  if (index >= earliest && index < n && index <= high) {\n    return index;\n  }\n  return high === n ? n : -1;\n}\n"
+  ]
+}

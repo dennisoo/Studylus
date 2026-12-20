@@ -1,0 +1,66 @@
+{
+  "id": "python/syntax-functions/06-exam-format-line",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#keyword-arguments"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arguments & scope",
+      "title": "Prefix and suffix with defaults"
+    }
+  },
+  "examples": [
+    {
+      "expression": "format_line('read')",
+      "expected": "'- read'"
+    },
+    {
+      "expression": "format_line('warn', prefix='! ', suffix='!')",
+      "expected": "'! warn!'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"warn\""
+    },
+    {
+      "name": "prefix",
+      "type": "str",
+      "example": "\"! \""
+    },
+    {
+      "name": "suffix",
+      "type": "str",
+      "example": "\"!\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Missing return statement",
+      "code": "def format_line(text, prefix=\"- \", suffix=\"\"):\n    line = f\"{prefix}{text}{suffix}\"\n    line",
+      "rule": "missing-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def format_line(text, prefix=\"- \", suffix=\"\"):\n    return prefix + text + suffix",
+    "def format_line(text, prefix=\"- \", suffix=\"\"):\n    result = f\"{prefix}{text}\"\n    return f\"{result}{suffix}\""
+  ]
+}

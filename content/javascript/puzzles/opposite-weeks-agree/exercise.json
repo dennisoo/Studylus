@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/opposite-weeks-agree",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_inequality"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Opposite weeks agree"
+    }
+  },
+  "examples": [
+    {
+      "expression": "weekSwaps([\"a\", \"b\", \"a\"], [\"b\", \"a\", \"b\"])",
+      "expected": "[[0, 1], [1, 2]]"
+    },
+    {
+      "expression": "weekSwaps([\"a\", \"a\", \"b\"], [\"a\", \"a\", \"b\"])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first",
+      "type": "string[]",
+      "example": "[\"a\", \"b\", \"a\"]"
+    },
+    {
+      "name": "second",
+      "type": "string[]",
+      "example": "[\"b\", \"a\", \"b\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats identical labels as a swap",
+      "code": "function weekSwaps(first, second) {\n  const result = [];\n  for (let i = 0; i + 1 < first.length; i += 1) {\n    if (first[i] === second[i + 1] && first[i + 1] === second[i]) result.push([i,i + 1]);\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "An unchanged repeated pair can appear.",
+            "why": "The cross-check alone does not distinguish an actual exchange of different labels.",
+            "hints": [
+              "Try two equal labels in both weeks.",
+              "Has anything changed in that pair?",
+              "Require different original labels before comparing them in swapped order."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function weekSwaps(first, second) {\n  const flips = second.slice(1).map((right,i) => JSON.stringify([right,second[i]]));\n  return flips.flatMap((candidate,i) =>\n    first[i] !== first[i + 1] && JSON.stringify(first.slice(i,i + 2)) === candidate ? [[i,i + 1]] : []);\n\n}\n",
+    "function weekSwaps(first, second) {\n  const transitions = new Map();\n  for (const [i,value] of first.entries()) {\n    if (value === second[i]) continue;\n    if (!transitions.has(value)) transitions.set(value,new Map());\n    const from = transitions.get(value);\n    if (!from.has(second[i])) from.set(second[i],new Set());\n    from.get(second[i]).add(i);\n  }\n  const pairs = [];\n  for (const [initial,changes] of transitions) {\n    for (const [after,positions] of changes) {\n      const opposite = transitions.get(after)?.get(initial);\n      if (!opposite) continue;\n      for (const index of positions) if (opposite.has(index + 1)) pairs.push([index,index + 1]);\n    }\n  }\n  return pairs.sort((a,b) => a[0] - b[0]);\n}\n"
+  ]
+}

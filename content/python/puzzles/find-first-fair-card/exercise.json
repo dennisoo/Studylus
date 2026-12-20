@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/find-first-fair-card",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#comparisons"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A mark between the edges"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fair(['202', '421'])",
+      "expected": "'421'"
+    },
+    {
+      "expression": "fair(['012', '123'])",
+      "expected": "'012'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "cards",
+      "type": "list[str]",
+      "example": "['202', '421']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Descending cards are skipped",
+      "code": "def fair(cards):\n    for card in cards:\n        left, mark, right = card\n        if left < mark < right:\n            return card\n    return ''\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Descending cards are skipped.",
+            "why": "Only the order from a smaller left edge to a larger right edge is tested.",
+            "hints": [
+              "Read a card from the right.",
+              "Does reversing a qualifying card change its middle digit?",
+              "Check both possible orders of its edges."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fair(cards):\n    for card in cards:\n        values = sorted(card)\n        if len(set(values)) == 3 and values[1] == card[1]:\n            return card\n    return ''\n",
+    "def fair(cards):\n    for card in cards:\n        a, b, c = map(int, card)\n        if (b - a) * (c - b) > 0:\n            return card\n    return ''\n"
+  ]
+}

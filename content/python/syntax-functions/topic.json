@@ -1,0 +1,34 @@
+{
+  "id": "python/syntax-functions",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "i18n": {
+    "en": {
+      "title": "Functions, arguments & scope",
+      "summary": "Default/keyword args, the mutable default pitfall, tuple returns, and LEGB scope."
+    }
+  },
+  "understand": [
+    "01-overview"
+  ],
+  "predict": [
+    "02a-predict-defaults",
+    "02b-predict-unpack"
+  ],
+  "write": [
+    "03-apply-discount",
+    "04-split-total",
+    "05-fix-mutable-default"
+  ],
+  "prove": [
+    "06-exam-format-line",
+    "07-exam-bounds-span"
+  ]
+}

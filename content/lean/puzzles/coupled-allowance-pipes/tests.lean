@@ -1,0 +1,6 @@
+#eval Studylus.check "recordGrants 5 [2,6,0,1]" (recordGrants 5 [2,6,0,1]) (([2, 3, 0], 0))
+#eval Studylus.check "recordGrants 5 [2,7,1]" (recordGrants 5 [2,7,1]) (([2], 3))
+#eval Studylus.check "recordGrants 0 [0,5]" (recordGrants 0 [0,5]) (([0], 0))
+#eval Studylus.check "recordGrants 4 []" (recordGrants 4 []) (([], 4))
+#eval Studylus.check "recordGrants 4 [1,1]" (recordGrants 4 [1,1]) (([1, 1], 2))
+#eval Studylus.check "recordGrants 2 [4,0,0]" (recordGrants 2 [4,0,0]) (([2, 0, 0], 0))

@@ -1,0 +1,6 @@
+#eval Studylus.check "repeatInvite [some (\"A\",\"B\"),some (\"B\",\"C\"),none,some (\"C\",\"D\")]" (repeatInvite [some ("A","B"),some ("B","C"),none,some ("C","D")]) (["C"])
+#eval Studylus.check "repeatInvite [some (\"A\",\"B\"),some (\"X\",\"B\"),some (\"Q\",\"R\"),some (\"R\",\"S\")]" (repeatInvite [some ("A","B"),some ("X","B"),some ("Q","R"),some ("R","S")]) (["B", "S"])
+#eval Studylus.check "repeatInvite [none,some (\"A\",\"B\")]" (repeatInvite [none,some ("A","B")]) ([])
+#eval Studylus.check "repeatInvite [some (\"A\",\"B\"),none,some (\"B\",\"C\"),some (\"C\",\"D\")]" (repeatInvite [some ("A","B"),none,some ("B","C"),some ("C","D")]) (["D"])
+#eval Studylus.check "repeatInvite [some (\"\", \"\"),some (\"\", \"Z\")]" (repeatInvite [some ("", ""),some ("", "Z")]) (["Z"])
+#eval Studylus.check "repeatInvite []" (repeatInvite []) ([])

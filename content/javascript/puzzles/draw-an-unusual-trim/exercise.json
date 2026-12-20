@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/draw-an-unusual-trim",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Draw an unusual trim"
+    }
+  },
+  "examples": [
+    {
+      "expression": "chooseTrim(10, 8, [[6, 5], [4, 4], [3, 5]])",
+      "expected": "1"
+    },
+    {
+      "expression": "chooseTrim(4, 6, [])",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "number",
+      "example": "10"
+    },
+    {
+      "name": "right",
+      "type": "number",
+      "example": "8"
+    },
+    {
+      "name": "widths",
+      "type": "[number, number][]",
+      "example": "[[6, 5], [4, 4], [3, 5]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only snaps down",
+      "code": "function chooseTrim(left, right, widths) {\n  const error = (length, width) => (length % width) ** 2;\n  let best = Infinity;\n  let plan = -1;\n  for (const [i, [a, b]] of widths.entries()) {\n    const cost = error(left, a) + error(right, b);\n    if (cost < best) {\n      best = cost;\n      plan = i;\n    }\n  }\n  return plan;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Try a length one short of the next multiple.",
+            "why": "The next larger multiple can be closer than the one below.",
+            "hints": [
+              "Try a length one short of the next multiple.",
+              "The next larger multiple can be closer than the one below.",
+              "Compare the distances on both sides before squaring."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function chooseTrim(left, right, widths) {\n  const options = widths.map(([a, b], i) => {\n    const changeLeft = left - a * Math.round(left / a);\n    const changeRight = right - b * Math.round(right / b);\n    return [changeLeft ** 2 + changeRight ** 2, i];\n  });\n  options.sort(([a, i], [b, j]) => a - b || i - j);\n  return options[0]?.[1] ?? -1;\n}\n",
+    "function chooseTrim(left, right, widths) {\n  function squaredDistance(length, unit) {\n    let low = 0;\n    let high = length + 1;\n    while (high - low > 1) {\n      const center = Math.floor((high + low) / 2);\n      if (center * unit <= length) {\n        low = center;\n      } else {\n        high = center;\n      }\n    }\n    return Math.min((length - low * unit) ** 2, (high * unit - length) ** 2);\n  }\n  let minimum = Infinity;\n  let index = -1;\n  widths.forEach(([a, b], i) => {\n    const cost = squaredDistance(left, a) + squaredDistance(right, b);\n    if (cost < minimum) {\n      index = i;\n      minimum = cost;\n    }\n  });\n  return index;\n}\n"
+  ]
+}

@@ -1,0 +1,6 @@
+#eval Studylus.check "underlinePairs \"_1_2_3\"" (underlinePairs "_1_2_3") ("11_233")
+#eval Studylus.check "underlinePairs \"__1x_2\"" (underlinePairs "__1x_2") ("_11x_2")
+#eval Studylus.check "underlinePairs \"_a_\"" (underlinePairs "_a_") ("_a_")
+#eval Studylus.check "underlinePairs \"_7/_8/_9/_0\"" (underlinePairs "_7/_8/_9/_0") ("77/_8/99/_0")
+#eval Studylus.check "underlinePairs \"_٣_1\"" (underlinePairs "_٣_1") ("_٣11")
+#eval Studylus.check "underlinePairs \"\"" (underlinePairs "") ("")

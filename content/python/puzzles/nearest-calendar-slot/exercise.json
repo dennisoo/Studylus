@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/nearest-calendar-slot",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Standby calendar"
+    }
+  },
+  "examples": [
+    {
+      "expression": "slot([1, 0, 4, -4])",
+      "expected": "-4"
+    },
+    {
+      "expression": "slot([-1, 1])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "offers",
+      "type": "list[int]",
+      "example": "[1, 0, 4, -4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An older equally close offer wins",
+      "code": "def slot(offers):\n    chosen = 0\n    for day in offers:\n        if day == 0:\n            chosen = 0\n        elif not chosen or abs(day) < abs(chosen):\n            chosen = day\n    return chosen\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "An older equally close offer wins.",
+            "why": "The chosen day changes only for a strictly smaller distance.",
+            "hints": [
+              "Try symmetric dates announced in sequence.",
+              "Which one should win at equal distance?",
+              "Allow a newer offer to replace an equally close one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def slot(offers):\n    live = []\n    for day in reversed(offers):\n        if not day:\n            break\n        live.append(day)\n    return min(live, key=abs, default=0)\n",
+    "def slot(offers):\n    start = max((i + 1 for i, d in enumerate(offers) if d == 0), default=0)\n    if start == len(offers):\n        return 0\n    rank = min((abs(offers[i]), -i) for i in range(start, len(offers)))\n    return offers[-rank[1]]\n"
+  ]
+}

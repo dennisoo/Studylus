@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/alternating-unit-pack",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Alternating unit pack"
+    }
+  },
+  "examples": [
+    {
+      "expression": "packRest(13, 5, 3)",
+      "expected": "0"
+    },
+    {
+      "expression": "packRest(4, 5, 1)",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "amount",
+      "type": "number",
+      "example": "13"
+    },
+    {
+      "name": "first",
+      "type": "number",
+      "example": "5"
+    },
+    {
+      "name": "second",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An exactly fitting final piece is left over",
+      "code": "function packRest(amount, first, second) {\n  const cycle = first + second;\n  const leftover = amount % cycle;\n  return leftover > first ? leftover - first : leftover;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "An exactly fitting final piece is left over.",
+            "why": "A piece may use the last units completely.",
+            "hints": [
+              "Use an amount equal to the first size.",
+              "Must any units be left after a piece?",
+              "Accept a piece when the remaining amount equals its size."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function packRest(amount, first, second) {\n  let low = 0;\n  let high = amount;\n  const cost = (count) =>\n    Math.ceil(count / 2) * first + Math.floor(count / 2) * second;\n  while (low < high) {\n    const count = Math.ceil((low + high) / 2);\n    if (cost(count) <= amount) low = count;\n    else high = count - 1;\n  }\n  return amount - cost(low);\n}\n",
+    "function packRest(amount, first, second) {\n  const group = first + second;\n  let block = group;\n  while (block <= amount / 2) block *= 2;\n  let remaining = amount;\n  while (block >= group) {\n    if (remaining >= block) remaining -= block;\n    block /= 2;\n  }\n  if (remaining < first) return remaining;\n  return remaining - first;\n}\n"
+  ]
+}

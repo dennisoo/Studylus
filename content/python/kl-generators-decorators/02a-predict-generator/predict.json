@@ -1,0 +1,22 @@
+{
+  "id": "python/kl-generators-decorators/02a-predict-generator",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/reference/expressions.html#yield-expressions",
+    "https://docs.python.org/3/howto/functional.html#generators"
+  ],
+  "expectedOutput": "created\nstart\n1\nmore\n[2]\n[]\n",
+  "i18n": {
+    "en": {
+      "title": "When does the code run?",
+      "explanation": "`numbers()` only creates the generator, so `created` comes first. `next` runs the body up to the first `yield`: `start`, then `1`. `list` goes on after that `yield`, prints `more` and collects the rest: `[2]`. Now the generator is used up, and the second `list` gets nothing."
+    }
+  }
+}

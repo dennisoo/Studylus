@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/cell-corridor-flip-count",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Choose a cross of switches"
+    }
+  },
+  "examples": [
+    {
+      "expression": "switchCrosses [[true, false], [false, true]] 3",
+      "expected": "2"
+    },
+    {
+      "expression": "switchCrosses [[true, false], [false, true]] 0",
+      "expected": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Subtracts one copy of a dark center",
+      "code": "def switchCrosses (board : List (List Bool)) (lit : Nat) : Nat :=\n  let w := (board.headD []).length\n  let off := (List.range w).map fun c => board.countP fun row => !(row[c]?.getD false)\n  (board.map fun row =>\n    let dark := row.count false\n    row.zipIdx.countP fun (value,c) =>\n      let total := dark + off[c]?.getD 0\n      (if value then total+1 else total-1) == lit).sum\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Choices with an unlit crossing can have a total one too high.",
+            "why": "Both the row and the column dark count include that same center, but it stays dark.",
+            "hints": [
+              "Trace a single unlit switch.",
+              "Before correcting for the center, how many times was it counted?",
+              "Remove both contributions for an unlit center."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def switchCrosses (board : List (List Bool)) (lit : Nat) : Nat :=\n  (board.zipIdx.map fun (row,r) =>\n    row.zipIdx.countP fun (center,c) =>\n      let across := row.zipIdx.countP fun (v,j) => j != c && !v\n      let down := board.zipIdx.countP fun (other,i) => i != r && !(other[c]?.getD false)\n      across + down + (if center then 1 else 0) == lit).sum\n",
+    "def switchCrosses (board : List (List Bool)) (lit : Nat) : Nat :=\n  let indexed := board.zipIdx.map fun (row,r) => (row.zipIdx, r)\n  let cols := (board.headD []).length\n  (indexed.map fun (_,r) =>\n    (List.range cols).countP fun c =>\n      let flipped := indexed.map fun (row,i) =>\n        (row.map fun (on,j) =>\n          let byRow := if i == r then !on else on\n          (if j == c then !byRow else byRow, j), i)\n      let total := (flipped.map fun (row,i) =>\n        row.countP fun (on,j) => on && (i == r || j == c)).sum\n      total == lit).sum\n"
+  ]
+}

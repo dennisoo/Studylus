@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/rounds-that-use-the-spare",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Rounds that use the spare"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spareRounds(16, 5, 2, 3)",
+      "expected": "4"
+    },
+    {
+      "expression": "spareRounds(15, 5, 9, 3)",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "units",
+      "type": "number",
+      "example": "16"
+    },
+    {
+      "name": "batch",
+      "type": "number",
+      "example": "5"
+    },
+    {
+      "name": "spare",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "minimum",
+      "type": "number",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses spares to start a new batch",
+      "code": "function spareRounds(units, batch, spare, minimum) {\n  const complete = Math.floor(units / batch);\n  const leftover = units % batch;\n  return complete + Number(leftover + spare >= minimum);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "An exactly divisible order can gain an extra batch.",
+            "why": "There is no check for leftover items.",
+            "hints": [
+              "Try a divisible order with a large spare count.",
+              "Can spare items start a batch by themselves?",
+              "Require actual leftovers before testing their combined amount."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function spareRounds(units, batch, spare, minimum) {\n  let remaining = units;\n  let result = 0;\n  while (remaining >= batch) {\n    remaining -= batch;\n    result += 1;\n  }\n  if (remaining > 0 && remaining + spare >= minimum) result += 1;\n  return result;\n}\n",
+    "function spareRounds(units, batch, spare, minimum) {\n  function possible(count) {\n    const need = (count - 1) * batch;\n    if (count * batch <= units) return true;\n    return need < units && need + minimum <= units + spare;\n  }\n  let low = 0;\n  let high = units + 1;\n  while (low + 1 < high) {\n    const mid = Math.floor((low + high) / 2);\n    if (possible(mid)) low = mid;\n    else high = mid;\n  }\n  return low;\n}\n"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "intermediate/stacks-queues/03-type-keys",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks",
+    "https://docs.python.org/3/library/stdtypes.html#str.join"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Stacks & queues",
+      "title": "Type and undo"
+    }
+  },
+  "examples": [
+    {
+      "expression": "type_keys([\"a\", \"b\", \"undo\", \"c\"])",
+      "expected": "'ac'"
+    },
+    {
+      "expression": "type_keys([\"undo\", \"a\"])",
+      "expected": "'a'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "keys",
+      "type": "list[str]",
+      "example": "[\"a\", \"b\", \"undo\", \"c\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Removes the oldest letter",
+      "code": "def type_keys(keys):\n    typed = []\n    for key in keys:\n        if key != \"undo\":\n            typed.append(key)\n        elif typed:\n            typed.pop(0)\n    return \"\".join(typed)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`pop(0)` removes the first letter, not the last one.",
+            "why": "Undo takes back the newest letter, so the letters have to come off like plates from a pile.",
+            "hints": [
+              "Trace `[\"a\", \"b\", \"undo\", \"c\"]`. Which letter should disappear?",
+              "Which end of the list holds the newest letter?",
+              "Use `pop()` without an index."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Pops without checking for an empty stack",
+      "code": "def type_keys(keys):\n    typed = []\n    for key in keys:\n        if key == \"undo\":\n            typed.pop()\n        else:\n            typed.append(key)\n    return \"\".join(typed)\n",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def type_keys(keys):\n    text = \"\"\n    for key in keys:\n        if key == \"undo\":\n            text = text[:-1]\n        else:\n            text += key\n    return text\n",
+    "def type_keys(keys):\n    typed = []\n    for key in keys:\n        if key == \"undo\":\n            if typed:\n                typed.pop()\n        else:\n            typed.append(key)\n    return \"\".join(typed)\n"
+  ]
+}

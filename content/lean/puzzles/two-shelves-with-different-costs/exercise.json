@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/two-shelves-with-different-costs",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Two shelves with different costs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pairedShelves [[(7,3,0),(9,2,1)],[(5,2,1),(3,2,2)]] 4",
+      "expected": "some 27"
+    },
+    {
+      "expression": "pairedShelves [[(8,1,1)],[(6,1,1)]] 2",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Pairs placements on the same row",
+      "code": "def pairedShelves (rows : List (List (Nat × Nat × Nat))) (budget : Nat) : Option Nat := \n  let choices := rows.zipIdx.flatMap fun (row,i) => row.map (fun entry => (i,entry))\n  let scores := choices.flatMap fun (_i,a,c,k) =>\n    choices.filterMap fun (_j,b,d,m) =>\n      if c+d <= budget && k != m then some (a*b) else none\n  scores.max?\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Allows pairing two placements from the same shelf row.",
+            "why": "The inner filter checks cost and edge class but drops the requirement that the two row indices differ.",
+            "hints": [
+              "Try a grid with just one shelf row and two affordable choices.",
+              "A high product is not valid if both placements share a row.",
+              "Carry row numbers into the pairing step."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pairedShelves (rows : List (List (Nat × Nat × Nat))) (budget : Nat) : Option Nat := \n  let (_,best) := rows.foldl (fun (prior,best) shelf =>\n    let after := shelf.foldl (fun (best : Option Nat) (a,c,k) =>\n      let other := (prior.filterMap fun (b,d,m) =>\n        if k != m && c+d <= budget then some b else none).max?\n      match other with\n      | none => best\n      | some v => some (max (best.getD 0) (a*v))) best\n    (prior++shelf,after)) (([] : List (Nat × Nat × Nat)),none)\n  best\n",
+    "def pairedShelves (rows : List (List (Nat × Nat × Nat))) (budget : Nat) : Option Nat := Id.run do\n  let placements := (rows.zipIdx.flatMap (fun (line,i) => line.map (i,·))).mergeSort\n    (fun (_,a,_,_) (_,b,_,_) => a >= b)\n  let mut best : Option Nat := none\n  for (i,a,c,k) in placements do\n    if let some (_,b,_,_) := placements.find? (fun (j,_,d,m) =>\n        i != j && c+d <= budget && k != m) then\n      best := some (max (best.getD 0) (a*b))\n  return best\n"
+  ]
+}

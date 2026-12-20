@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/one-step-slippage",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "One step slippage"
+    }
+  },
+  "examples": [
+    {
+      "expression": "traceSlip [[0],[],[7,8]] [(1,0),(0,0),(0,1),(2,1),(3,0)]",
+      "expected": "[none, some (0, 0), some (0, 0), some (2, 1), some (2, 1)]"
+    },
+    {
+      "expression": "traceSlip [[]] [(0,0)]",
+      "expected": "[none]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reports none for an invalid step after a valid one",
+      "code": "def traceSlip (board : List (List Nat)) (trace : List (Nat × Nat)) : List (Option (Nat × Nat)) := \n  trace.map fun (r,c) =>\n    (board[r]?.bind (fun line => line[c]?)).map (fun _ => (r,c))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Outputs `none` for every invalid coordinate instead of repeating the last valid one.",
+            "why": "Using `trace.map` handles each coordinate independently and never carries forward the most recent valid position.",
+            "hints": [
+              "Try one valid coordinate then an invalid coordinate.",
+              "An invalid observation does not erase the last position.",
+              "Reuse the latest valid pair when a coordinate is missing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def traceSlip (board : List (List Nat)) (trace : List (Nat × Nat)) : List (Option (Nat × Nat)) := \n  let legal := board.zipIdx.flatMap fun (line,r) =>\n    (List.range line.length).map (r,·)\n  let rec fill (moves : List (Nat × Nat)) (position : Option (Nat × Nat)) :\n      List (Option (Nat × Nat)) :=\n    match moves with\n    | [] => []\n    | next :: rest =>\n      if legal.contains next then some next :: fill rest (some next)\n      else position :: fill rest position\n  fill trace none\n",
+    "def traceSlip (board : List (List Nat)) (trace : List (Nat × Nat)) : List (Option (Nat × Nat)) := \n  let valid := trace.zipIdx.filterMap fun ((r,c),i) =>\n    if c < (board[r]?.getD []).length then some (i,(r,c)) else none\n  let reverseValid := valid.reverse\n  (List.range trace.length).map fun i =>\n    (reverseValid.find? (fun p => p.1 <= i)).map Prod.snd\n"
+  ]
+}

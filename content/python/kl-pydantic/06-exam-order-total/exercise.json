@@ -1,0 +1,91 @@
+{
+  "id": "python/kl-pydantic/06-exam-order-total",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pydantic"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pydantic.dev/latest/concepts/models/",
+    "https://docs.pydantic.dev/latest/concepts/fields/",
+    "https://docs.pydantic.dev/latest/concepts/json/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Pydantic: check data at the door",
+      "title": "Total of a JSON order"
+    }
+  },
+  "examples": [
+    {
+      "expression": "order_total('{\"customer\": \"Ada\", \"lines\": [{\"price\": 250, \"amount\": 2}, {\"price\": 100, \"amount\": 1}]}')",
+      "expected": "600"
+    },
+    {
+      "expression": "order_total('{\"customer\": \"Ada\", \"lines\": [{\"price\": 250, \"amount\": 0}]}')",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"{\\\"customer\\\": \\\"Ada\\\", \\\"lines\\\": [{\\\"price\\\": 250, \\\"amount\\\": 2}, {\\\"price\\\": 100, \\\"amount\\\": 1}]}\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The minimum of amount is missing",
+      "code": "from pydantic import BaseModel, ValidationError\n\n\nclass Line(BaseModel):\n    price: int\n    amount: int\n\n\nclass Order(BaseModel):\n    customer: str\n    lines: list[Line]\n\n\ndef order_total(text):\n    try:\n        order = Order.model_validate_json(text)\n    except ValidationError:\n        return None\n    return sum(line.price * line.amount for line in order.lines)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This field accepts `0` and negative numbers.",
+            "why": "The type only says *whole number*. The task also asks for at least `1`.",
+            "hints": [
+              "What does your model do with an amount of `0`?",
+              "`Field` adds a limit to a type.",
+              "Write `amount: int = Field(ge=1)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Invalid data is not caught",
+      "code": "from pydantic import BaseModel, Field, ValidationError\n\n\nclass Line(BaseModel):\n    price: int\n    amount: int = Field(ge=1)\n\n\nclass Order(BaseModel):\n    customer: str\n    lines: list[Line]\n\n\ndef order_total(text):\n    order = Order.model_validate_json(text)\n    return sum(line.price * line.amount for line in order.lines)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "With wrong data this line raises a `ValidationError`, and the function never returns `None`.",
+            "why": "The task asks for `None` if the text is not valid.",
+            "hints": [
+              "What happens if a field is missing?",
+              "Catch the error that Pydantic raises.",
+              "Put the line into `try` and write `except ValidationError: return None`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import json\n\nfrom pydantic import BaseModel, PositiveInt, ValidationError\n\n\nclass Line(BaseModel):\n    price: int\n    amount: PositiveInt\n\n\nclass Order(BaseModel):\n    customer: str\n    lines: list[Line]\n\n\ndef order_total(text):\n    try:\n        order = Order.model_validate(json.loads(text))\n    except (json.JSONDecodeError, ValidationError):\n        return None\n    total = 0\n    for line in order.lines:\n        total += line.price * line.amount\n    return total\n",
+    "from pydantic import BaseModel, ValidationError, field_validator\n\n\nclass Line(BaseModel):\n    price: int\n    amount: int\n\n    @field_validator(\"amount\")\n    @classmethod\n    def at_least_one(cls, value):\n        if value < 1:\n            raise ValueError(\"at least 1\")\n        return value\n\n    def total(self):\n        return self.price * self.amount\n\n\nclass Order(BaseModel):\n    customer: str\n    lines: list[Line]\n\n\ndef order_total(text):\n    try:\n        return sum(line.total() for line in Order.model_validate_json(text).lines)\n    except ValidationError:\n        return None\n"
+  ]
+}

@@ -1,0 +1,5 @@
+#eval Studylus.check "repaint [[1,2,1,1],[1],[],[1,0,1]] 1 4" (repaint [[1,2,1,1],[1],[],[1,0,1]] 1 4) ([[4, 2, 1, 1], [4], [], [4, 0, 4]])
+#eval Studylus.check "repaint [[0,0,1,0]] 0 0" (repaint [[0,0,1,0]] 0 0) ([[0, 0, 1, 0]])
+#eval Studylus.check "repaint [] 1 3" (repaint [] 1 3) ([])
+#eval Studylus.check "repaint [[1,1],[1],[2,1,2]] 1 8" (repaint [[1,1],[1],[2,1,2]] 1 8) ([[1,1],[8],[2,8,2]])
+#eval Studylus.check "repaint [[0,1,0],[1,0,1]] 1 0" (repaint [[0,1,0],[1,0,1]] 1 0) ([[0,0,0],[0,0,0]])

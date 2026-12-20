@@ -1,0 +1,7 @@
+#eval Studylus.check "receiptsReady [1, 2] [some 1, some 2, some 8, some 9]" (receiptsReady [1, 2] [some 1, some 2, some 8, some 9]) (true)
+#eval Studylus.check "receiptsReady [1, 2] [some 1, some 8, some 2]" (receiptsReady [1, 2] [some 1, some 8, some 2]) (false)
+#eval Studylus.check "receiptsReady [1] [some 1, none, some 8]" (receiptsReady [1] [some 1, none, some 8]) (false)
+#eval Studylus.check "receiptsReady [1, 2] [some 8, some 1, some 2, some 9]" (receiptsReady [1, 2] [some 8, some 1, some 2, some 9]) (true)
+#eval Studylus.check "receiptsReady [1, 1] [some 1]" (receiptsReady [1, 1] [some 1]) (true)
+#eval Studylus.check "receiptsReady [] [none, some 2]" (receiptsReady [] [none, some 2]) (true)
+#eval Studylus.check "receiptsReady [1] [some 1, none, some 1, some 8]" (receiptsReady [1] [some 1, none, some 1, some 8]) (true)

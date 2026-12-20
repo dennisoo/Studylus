@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-recursion/02-structural-recursion",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Structural recursion on lists, numbers and trees",
+      "term": "Structural recursion",
+      "termSummary": "A function on a recursive type has one arm per constructor and calls itself on the smaller parts from the pattern. Lean sees that such a function ends, so no proof is needed.",
+      "tryPrompt": "Add a line `#eval sumList [10, 20, 30]` below the demo and run it, then change the `x + sumList xs` arm to `x * sumList xs` and think about what the base case should be.",
+      "stepNotes": {},
+      "simplified": "Lean checks structural recursion by compiling the match to a recursor on the type; the lesson only says that parts of the pattern are smaller."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "python/kl-datetime/02b-predict-timedelta",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/datetime.html#timedelta-objects"
+  ],
+  "expectedOutput": "1 day, 2:00:00\n1\n7200\n93600.0\n",
+  "i18n": {
+    "en": {
+      "title": "seconds or total_seconds?",
+      "explanation": "From March 1, 22:00 it is one full day to March 2, 22:00, and two more hours to midnight. `seconds` holds only those two hours: 7200. `total_seconds()` includes the day: 86400 + 7200 = 93600, as a `float`."
+    }
+  }
+}

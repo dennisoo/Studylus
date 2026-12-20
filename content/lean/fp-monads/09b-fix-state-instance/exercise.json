@@ -1,0 +1,127 @@
+{
+  "id": "lean/fp-monads/09b-fix-state-instance",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/The-Monad-Type-Class/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "Fix a State monad that loses its state"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(State.fresh).run 5",
+      "expected": "(5, 6)"
+    },
+    {
+      "expression": "(labelPair \"x\" \"y\").run 0",
+      "expected": "((\"x0\", \"y1\"), 2)"
+    },
+    {
+      "expression": "(labelAll [\"a\", \"b\", \"c\"]).run 0",
+      "expected": "([\"a0\", \"b1\", \"c2\"], 3)"
+    },
+    {
+      "expression": "(total [1, 2, 3]).run 0",
+      "expected": "((), 6)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only bind is fixed",
+      "code": "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef State.fresh : State Nat Nat := State.mk (fun n => (n, n))\n\ndef labelPair (a b : String) : State Nat (String × String) := do\n  let i <- State.fresh\n  let j <- State.fresh\n  pure (a ++ toString i, b ++ toString j)\n\ndef labelAll : List String -> State Nat (List String)\n  | [] => pure []\n  | x :: rest => do\n    let i <- State.fresh\n    let tail <- labelAll rest\n    pure ((x ++ toString i) :: tail)\n\ndef total : List Nat -> State Nat Unit\n  | [] => pure ()\n  | x :: rest => do\n    State.modify (fun t => t + x)\n    total rest\n\ndef bump : State Nat Nat := do\n  State.modify (fun n => n + 10)\n  State.get\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "`bind` passes the state on now, but `State.fresh` still does not change it, so every label gets the same number.",
+            "why": "There are two defects. The counter step has to return the current number and store the next one. Check each operation alone with `.run`.",
+            "hints": [
+              "What does `(State.fresh).run 0` give? What state should be left?",
+              "Look at the pair that `State.fresh` builds: the value and the new state.",
+              "The new state is `n + 1`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only fresh is fixed",
+      "code": "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let x := (m.run s).1\n    (f x).run s)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef State.fresh : State Nat Nat := State.mk (fun n => (n, n + 1))\n\ndef labelPair (a b : String) : State Nat (String × String) := do\n  let i <- State.fresh\n  let j <- State.fresh\n  pure (a ++ toString i, b ++ toString j)\n\ndef labelAll : List String -> State Nat (List String)\n  | [] => pure []\n  | x :: rest => do\n    let i <- State.fresh\n    let tail <- labelAll rest\n    pure ((x ++ toString i) :: tail)\n\ndef total : List Nat -> State Nat Unit\n  | [] => pure ()\n  | x :: rest => do\n    State.modify (fun t => t + x)\n    total rest\n\ndef bump : State Nat Nat := do\n  State.modify (fun n => n + 10)\n  State.get\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`State.fresh` counts now, but `bind` still starts the second step with the old state. In `labelPair` both labels get `0`.",
+            "why": "The second step has to see what the first step left behind. In `bind`, the state after `m` is the second part of `m.run s`.",
+            "hints": [
+              "What does `(labelPair \"x\" \"y\").run 0` give?",
+              "In `bind`, which state is given to `(f x).run`? Is it the one that `m.run s` returned?",
+              "Take both parts of `m.run s` and run `f x` with the second one."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "bind returns the state after the first step only",
+      "code": "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (((f x).run s2).1, s2))\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef State.fresh : State Nat Nat := State.mk (fun n => (n, n + 1))\n\ndef labelPair (a b : String) : State Nat (String × String) := do\n  let i <- State.fresh\n  let j <- State.fresh\n  pure (a ++ toString i, b ++ toString j)\n\ndef labelAll : List String -> State Nat (List String)\n  | [] => pure []\n  | x :: rest => do\n    let i <- State.fresh\n    let tail <- labelAll rest\n    pure ((x ++ toString i) :: tail)\n\ndef total : List Nat -> State Nat Unit\n  | [] => pure ()\n  | x :: rest => do\n    State.modify (fun t => t + x)\n    total rest\n\ndef bump : State Nat Nat := do\n  State.modify (fun n => n + 10)\n  State.get\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The second step now sees the right state, but the state that `bind` returns is the one after the first step. The work of the second step is lost.",
+            "why": "`bind m f` has to return the state after both steps. The final state is the second part of `(f x).run s2`.",
+            "hints": [
+              "What is the final state of `(labelPair \"x\" \"y\").run 0`?",
+              "Which state does the whole `bind` return, and which steps did it go through?",
+              "Return the result of `(f x).run s2` as it is."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "fresh returns the next number",
+      "code": "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef State.fresh : State Nat Nat := State.mk (fun n => (n + 1, n + 1))\n\ndef labelPair (a b : String) : State Nat (String × String) := do\n  let i <- State.fresh\n  let j <- State.fresh\n  pure (a ++ toString i, b ++ toString j)\n\ndef labelAll : List String -> State Nat (List String)\n  | [] => pure []\n  | x :: rest => do\n    let i <- State.fresh\n    let tail <- labelAll rest\n    pure ((x ++ toString i) :: tail)\n\ndef total : List Nat -> State Nat Unit\n  | [] => pure ()\n  | x :: rest => do\n    State.modify (fun t => t + x)\n    total rest\n\ndef bump : State Nat Nat := do\n  State.modify (fun n => n + 10)\n  State.get\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "The state is stored right, but the value that `State.fresh` returns is already the next number, so the labels start with `1` instead of `0`.",
+            "why": "`State.fresh` has to give the current number and then count up. The returned value is the old counter.",
+            "hints": [
+              "What does `(State.fresh).run 0` give as first part?",
+              "Which number should be handed out first when the counter is `0`?",
+              "Return `n` as the value and `n + 1` as the new state."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let r := m.run s\n    (f r.1).run r.2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef State.fresh : State Nat Nat := State.mk (fun n => (n, n + 1))\n\ndef labelPair (a b : String) : State Nat (String × String) := do\n  let i <- State.fresh\n  let j <- State.fresh\n  pure (a ++ toString i, b ++ toString j)\n\ndef labelAll : List String -> State Nat (List String)\n  | [] => pure []\n  | x :: rest => do\n    let i <- State.fresh\n    let tail <- labelAll rest\n    pure ((x ++ toString i) :: tail)\n\ndef total : List Nat -> State Nat Unit\n  | [] => pure ()\n  | x :: rest => do\n    State.modify (fun t => t + x)\n    total rest\n\ndef bump : State Nat Nat := do\n  State.modify (fun n => n + 10)\n  State.get\n",
+    "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef State.fresh : State Nat Nat := do\n  let n <- State.get\n  State.modify (fun t => t + 1)\n  pure n\n\ndef labelPair (a b : String) : State Nat (String × String) := do\n  let i <- State.fresh\n  let j <- State.fresh\n  pure (a ++ toString i, b ++ toString j)\n\ndef labelAll : List String -> State Nat (List String)\n  | [] => pure []\n  | x :: rest => do\n    let i <- State.fresh\n    let tail <- labelAll rest\n    pure ((x ++ toString i) :: tail)\n\ndef total : List Nat -> State Nat Unit\n  | [] => pure ()\n  | x :: rest => do\n    State.modify (fun t => t + x)\n    total rest\n\ndef bump : State Nat Nat := do\n  State.modify (fun n => n + 10)\n  State.get\n",
+    "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    match m.run s with\n    | (x, s2) => (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ndef State.fresh : State Nat Nat := State.mk (fun n => (n, n + 1))\n\ndef labelPair (a b : String) : State Nat (String × String) := do\n  let i <- State.fresh\n  let j <- State.fresh\n  pure (a ++ toString i, b ++ toString j)\n\ndef labelAll : List String -> State Nat (List String)\n  | [] => pure []\n  | x :: rest => do\n    let i <- State.fresh\n    let tail <- labelAll rest\n    pure ((x ++ toString i) :: tail)\n\ndef total : List Nat -> State Nat Unit\n  | [] => pure ()\n  | x :: rest => do\n    State.modify (fun t => t + x)\n    total rest\n\ndef bump : State Nat Nat := do\n  State.modify (fun n => n + 10)\n  State.get\n"
+  ]
+}

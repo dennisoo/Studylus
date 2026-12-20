@@ -1,0 +1,81 @@
+{
+  "id": "python/puzzles/uneven-orbit-visits",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#set-types-set-frozenset"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Shared marks on a ring"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spots(8, 2, 2, 2)",
+      "expected": "2"
+    },
+    {
+      "expression": "spots(6, -2, 1, 7)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "int",
+      "example": "8"
+    },
+    {
+      "name": "jump",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "other",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "moves",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "One visited time is missing",
+      "code": "def spots(size, jump, other, moves):\n    first = {(t * jump) % size for t in range(min(size, moves))}\n    second = {(mark + other) % size for mark in first}\n    return len(first & second)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "One visited time is missing.",
+            "why": "There are moves plus one observations because the walkers also visit their starting marks.",
+            "hints": [
+              "Try no moves and the same start.",
+              "List the times from the start to the last landing.",
+              "Include time equal to the move count."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def spots(size, jump, other, moves):\n    from math import gcd\n\n    period = size // gcd(size, jump)\n    length = min(period, moves + 1)\n    mark = 0\n    for offset in range(period):\n        if mark == other:\n            ahead = max(0, length - offset)\n            wrapped = max(0, length - (period - offset))\n            return ahead + wrapped\n        mark = (mark + jump) % size\n    return 0\n",
+    "def spots(size, jump, other, moves):\n    def when(start):\n        times = [-1] * size\n        mark = start\n        time = 0\n        while times[mark] < 0:\n            times[mark] = time\n            mark = (mark + jump) % size\n            time += 1\n        return times\n\n    return sum(0 <= a <= moves and 0 <= b <= moves\n               for a, b in zip(when(0), when(other), strict=True))\n"
+  ]
+}

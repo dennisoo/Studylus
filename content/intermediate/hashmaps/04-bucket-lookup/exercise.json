@@ -1,0 +1,96 @@
+{
+  "id": "intermediate/hashmaps/04-bucket-lookup",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#dict",
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+    "https://docs.python.org/3/library/functions.html#next"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Look in the right bucket"
+    }
+  },
+  "examples": [
+    {
+      "expression": "find_value([[(\"kiwi\", 5), (\"plum\", 4)], [], [], [(\"fig\", 3)]], \"fig\")",
+      "expected": "3"
+    },
+    {
+      "expression": "find_value([[(\"kiwi\", 5), (\"plum\", 4)], [], [], [(\"fig\", 3)]], \"plum\")",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "buckets",
+      "type": "list[list[tuple[str, int]]]",
+      "example": "[[(\"kiwi\", 5), (\"plum\", 4)], [], [], [(\"fig\", 3)]]"
+    },
+    {
+      "name": "key",
+      "type": "str",
+      "example": "\"fig\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning the first pair of the bucket",
+      "code": "def find_value(buckets, key):\n    bucket = buckets[len(key) % len(buckets)]\n    if bucket:\n        return bucket[0][1]\n    return None\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This returns the value of the first pair in the bucket without comparing the key.",
+            "why": "Keys that collide share a bucket. `plum` is in the same bucket as `kiwi`, so the first pair belongs to a different key, and a missing key like `pear` also gets a wrong answer.",
+            "hints": [
+              "Look up `\"plum\"` in a bucket that holds `kiwi` first.",
+              "Inside the bucket, how do you know a pair belongs to your key?",
+              "Loop over the pairs of the bucket, compare each stored key with `key`, and return the value on a match. Return `None` after the loop."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Raising an error for a missing key",
+      "code": "def find_value(buckets, key):\n    bucket = buckets[len(key) % len(buckets)]\n    return dict(bucket)[key]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "`dict(bucket)[key]` raises a `KeyError` when the key is not in the bucket.",
+            "why": "The task asks for `None` when the key is missing, not an error.",
+            "hints": [
+              "Which lookup in the tests is for a key that does not exist?",
+              "A dict has a way to read a key without raising an error.",
+              "Use `dict(bucket).get(key)`, or loop over the pairs and return `None` at the end."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def find_value(buckets, key):\n    bucket = buckets[len(key) % len(buckets)]\n    return dict(bucket).get(key)\n",
+    "def find_value(buckets, key):\n    bucket = buckets[len(key) % len(buckets)]\n    return next((value for stored, value in bucket if stored == key), None)\n"
+  ]
+}

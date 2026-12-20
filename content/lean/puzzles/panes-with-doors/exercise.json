@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/panes-with-doors",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Panes with doors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "markedPanes [['D','*','D','*','D'],['*','D','*','!','D']]",
+      "expected": "[2, 0]"
+    },
+    {
+      "expression": "markedPanes [[],['*','D','*'],['D','D']]",
+      "expected": "[0, 0, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores cracks inside a pane",
+      "code": "def markedPanes (board : List (List Char)) : List Nat := \n  board.map fun line =>\n    let doors := line.zipIdx.filterMap (fun (tile,i) => if tile == 'D' then some i else none)\n    (doors.zip (doors.drop 1)).countP fun (left,right) =>\n      let inside := (line.drop (left+1)).take (right-left-1)\n      inside.count '*' == 1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Counts panes that contain a crack as long as they have one mark.",
+            "why": "The predicate only checks `inside.count '*' == 1` and never rejects panes containing `'!'`.",
+            "hints": [
+              "Place a crack and a single mark in the same pane.",
+              "A mark count of one is only one part of the rule.",
+              "Reject the pane if there is any crack between the doors."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def markedPanes (board : List (List Char)) : List Nat := \n  board.map fun line =>\n    let doors := line.zipIdx.filterMap (fun (tile,i) => if tile == 'D' then some i else none)\n    (doors.zip (doors.drop 1)).countP fun (left,right) =>\n      let inside := (line.drop (left+1)).take (right-left-1)\n      inside.count '*' == 1 && !inside.contains '!'\n",
+    "def markedPanes (board : List (List Char)) : List Nat := Id.run do\n  board.map fun line => Id.run do\n    let mut starCount := 0\n    let mut crackCount := 0\n    let mut before : Option (Nat × Nat) := none\n    let mut answer := 0\n    for tile in line do\n      if tile == '*' then starCount := starCount+1\n      else if tile == '!' then crackCount := crackCount+1\n      else if tile == 'D' then\n        if let some (stars,cracks) := before then\n          if starCount-stars == 1 && crackCount == cracks then answer := answer+1\n        before := some (starCount,crackCount)\n    return answer\n"
+  ]
+}

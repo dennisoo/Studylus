@@ -1,0 +1,89 @@
+{
+  "id": "intermediate/stacks-queues/05-fix-brackets",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Stacks & queues",
+      "title": "Fix the bracket check"
+    }
+  },
+  "examples": [
+    {
+      "expression": "is_balanced(\"(a[b])\")",
+      "expected": "True"
+    },
+    {
+      "expression": "is_balanced(\"((\")",
+      "expected": "False"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"(a[b])\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores brackets that are still open",
+      "code": "def is_balanced(text):\n    pairs = {\")\": \"(\", \"]\": \"[\"}\n    waiting = []\n    for char in text:\n        if char in \"([\":\n            waiting.append(char)\n        elif char in pairs and (not waiting or waiting.pop() != pairs[char]):\n            return False\n    return True\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The function returns `True` here even if opening brackets are still waiting on the stack.",
+            "why": "A text is only balanced if every opening bracket was closed, so the stack must be empty at the end.",
+            "hints": [
+              "What does `waiting` hold after reading `\"((\"`?",
+              "What has to be true about `waiting` when the text is fine?",
+              "Return `not waiting` at the end."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only counts the brackets",
+      "code": "def is_balanced(text):\n    return text.count(\"(\") == text.count(\")\") and text.count(\"[\") == text.count(\"]\")\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Counting only checks how many brackets there are, not their order.",
+            "why": "In `\"([)]\"` the counts match, but `]` has to come before `)`.",
+            "hints": [
+              "Compare the counts in `\"([)]\"` and `\"([])\"`.",
+              "When a closing bracket appears, which opening bracket must it match?",
+              "Keep the open brackets on a stack and compare each closing bracket with the newest one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def is_balanced(text):\n    pairs = {\")\": \"(\", \"]\": \"[\"}\n    waiting = []\n    for char in text:\n        if char in \"([\":\n            waiting.append(char)\n        elif char in pairs and (not waiting or waiting.pop() != pairs[char]):\n            return False\n    return len(waiting) == 0\n",
+    "def is_balanced(text):\n    expected = []\n    for char in text:\n        if char == \"(\":\n            expected.append(\")\")\n        elif char == \"[\":\n            expected.append(\"]\")\n        elif char in \")]\":\n            if not expected or expected.pop() != char:\n                return False\n    return not expected\n"
+  ]
+}

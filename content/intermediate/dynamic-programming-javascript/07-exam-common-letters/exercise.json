@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/dynamic-programming-javascript/07-exam-common-letters",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/longestCommonSubsequence.html",
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Letters in common"
+    }
+  },
+  "examples": [
+    {
+      "expression": "commonLength(\"carpet\", \"market\")",
+      "expected": "4"
+    },
+    {
+      "expression": "commonLength(\"abc\", \"xyz\")",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first",
+      "type": "string",
+      "example": "\"carpet\""
+    },
+    {
+      "name": "second",
+      "type": "string",
+      "example": "\"market\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the best result so far",
+      "code": "function commonLength(first, second) {\n  const table = Array.from({ length: first.length + 1 }, () => new Array(second.length + 1).fill(0));\n  for (let i = 1; i <= first.length; i++) {\n    for (let j = 1; j <= second.length; j++) {\n      if (first[i - 1] === second[j - 1]) {\n        table[i][j] = table[i - 1][j - 1] + 1;\n      }\n    }\n  }\n  return table[first.length][second.length];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "If the two letters differ, the cell stays 0. The sequence found so far is lost.",
+            "why": "Other letters may stand in between. Without a match, the best result of the shorter words still counts.",
+            "hints": [
+              "What is in the last cell for `\"abc\"` and `\"abx\"`, and what should it be?",
+              "Two letters differ. Which one could you leave out?",
+              "Without a match, take the larger value of the cell above and the cell to the left."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Uses one letter twice",
+      "code": "function commonLength(first, second) {\n  const table = Array.from({ length: first.length + 1 }, () => new Array(second.length + 1).fill(0));\n  for (let i = 1; i <= first.length; i++) {\n    for (let j = 1; j <= second.length; j++) {\n      if (first[i - 1] === second[j - 1]) {\n        table[i][j] = Math.max(table[i - 1][j], table[i][j - 1]) + 1;\n      } else {\n        table[i][j] = Math.max(table[i - 1][j], table[i][j - 1]);\n      }\n    }\n  }\n  return table[first.length][second.length];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This adds 1 to a result that may already use one of the two letters.",
+            "why": "The cell above already includes the current letter of `second`, and the cell to the left includes the current letter of `first`. Each letter can only be matched once.",
+            "hints": [
+              "What does your function return for `\"a\"` and `\"aaa\"`?",
+              "Both letters are used up by the match. Which parts of the words are left?",
+              "Add 1 to the cell diagonally above: one row up and one column to the left."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function commonLength(first, second) {\n  const memo = new Map();\n\n  function common(i, j) {\n    if (i === 0 || j === 0) {\n      return 0;\n    }\n    const key = `${i},${j}`;\n    if (!memo.has(key)) {\n      const result =\n        first[i - 1] === second[j - 1] ? common(i - 1, j - 1) + 1 : Math.max(common(i - 1, j), common(i, j - 1));\n      memo.set(key, result);\n    }\n    return memo.get(key);\n  }\n\n  return common(first.length, second.length);\n}\n",
+    "function commonLength(first, second) {\n  let before = new Array(second.length + 1).fill(0);\n  for (const a of first) {\n    const row = [0];\n    for (const [j, b] of [...second].entries()) {\n      row.push(a === b ? before[j] + 1 : Math.max(before[j + 1], row[j]));\n    }\n    before = row;\n  }\n  return before.at(-1);\n}\n"
+  ]
+}

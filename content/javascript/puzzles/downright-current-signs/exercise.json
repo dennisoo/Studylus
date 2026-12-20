@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/downright-current-signs",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/entries"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Flat turns on diagonals"
+    }
+  },
+  "examples": [
+    {
+      "expression": "currentBends([[0,0,0,0,0],[0,3,0,0,0],[0,0,3,0,0],[0,0,0,0,0],[0,0,0,0,4]])",
+      "expected": "[2, 1]"
+    },
+    {
+      "expression": "currentBends([[0,2,0,0,0],[0,0,-1,0,0],[0,0,0,-1,0],[0,0,0,0,2]])",
+      "expected": "[0, 2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "number[][]",
+      "example": "[[0,0,0,0,0],[0,3,0,0,0],[0,0,3,0,0],[0,0,0,0,0],[0,0,0,0,4]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts each stretch once",
+      "code": "function currentBends(grid) {\n  let high = 0;\n  let low = 0;\n  for (const [r, row] of grid.entries()) {\n    for (const [c, level] of row.entries()) {\n      const before = grid[r - 1]?.[c - 1];\n      if (before === undefined || before === level) continue;\n      let size = 1;\n      while (grid[r + size]?.[c + size] === level) size++;\n      const after = grid[r + size]?.[c + size];\n      if (before < level && after < level) high++;\n      if (before > level && after > level) low++;\n    }\n  }\n  return [high, low];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A high or low stretch adds just one to its total.",
+            "why": "The result counts all its cells, so a stretch can add more than one.",
+            "hints": [
+              "Think about two equal high cells between lower values.",
+              "What does the code add for a stretch of two cells?",
+              "Increase the matching total by the number of cells in the stretch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function currentBends(grid) {\n  const diagonals = new Map();\n  for (const [r, row] of grid.entries()) {\n    for (const [c, value] of row.entries()) {\n      const offset = c - r;\n      if (!diagonals.has(offset)) diagonals.set(offset, []);\n      const stretches = diagonals.get(offset);\n      const last = stretches.at(-1);\n      if (last?.level === value) last.size++;\n      else stretches.push({level: value, size: 1});\n    }\n  }\n  const totals = [0, 0];\n  for (const line of diagonals.values()) {\n    for (let i = 1; i + 1 < line.length; i++) {\n      const {level, size} = line[i];\n      const neighbors = [line[i - 1].level, line[i + 1].level];\n      if (level > Math.max(...neighbors)) totals[0] += size;\n      if (level < Math.min(...neighbors)) totals[1] += size;\n    }\n  }\n  return totals;\n}\n",
+    "function currentBends(grid) {\n  const totals = [0, 0];\n  const count = (startRow, startCol) => {\n    let last = grid[startRow]?.[startCol];\n    let inTrend = 0;\n    let length = 1;\n    for (let d = 1; grid[startRow + d]?.[startCol + d] !== undefined; d++) {\n      const value = grid[startRow + d][startCol + d];\n      if (value === last) {\n        length++;\n        continue;\n      }\n      const outTrend = Math.sign(value - last);\n      if (inTrend === -outTrend) totals[inTrend > 0 ? 0 : 1] += length;\n      inTrend = outTrend;\n      last = value;\n      length = 1;\n    }\n  };\n  for (let c = 0; c < (grid[0]?.length ?? 0); c++) count(0, c);\n  for (let r = 1; r < grid.length; r++) count(r, 0);\n  return totals;\n}\n"
+  ]
+}

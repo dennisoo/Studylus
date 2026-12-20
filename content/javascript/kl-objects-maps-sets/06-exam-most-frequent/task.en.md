@@ -1,0 +1,1 @@
+Write `mostFrequent(items)` returning the item that appears most often in `items` (preserving first-seen order on ties), or `null` if `items` is empty. Works for numbers, strings, or mixed primitive values.

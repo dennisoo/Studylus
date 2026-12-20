@@ -1,0 +1,100 @@
+{
+  "id": "advanced/ml-regression/04-predict-rent",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Regression: predict a number",
+      "title": "Predict a rent"
+    }
+  },
+  "examples": [
+    {
+      "expression": "predict_rent([40, 60, 80], [500, 700, 900], 70)",
+      "expected": "800"
+    },
+    {
+      "expression": "predict_rent([30, 50, 70, 90], [420, 560, 790, 910], 100)",
+      "expected": "1010"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "sizes",
+      "type": "list[float]",
+      "example": "[40, 60, 80]"
+    },
+    {
+      "name": "rents",
+      "type": "list[float]",
+      "example": "[500, 700, 900]"
+    },
+    {
+      "name": "size",
+      "type": "float",
+      "example": "70"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Average of all rents",
+      "code": "def predict_rent(sizes, rents, size):\n    return round(sum(rents) / len(rents))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This returns the average rent and ignores `size`.",
+            "why": "A flat of 100 square metres would cost the same as one of 30.",
+            "hints": [
+              "Call your function twice with different values for `size`.",
+              "The model has to learn how the rent depends on the size.",
+              "Train with `model.fit(rows, rents)`, then call `model.predict([[size]])`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Input and answer swapped",
+      "code": "from sklearn.linear_model import LinearRegression\n\n\ndef predict_rent(sizes, rents, size):\n    model = LinearRegression()\n    model.fit([[rent] for rent in rents], sizes)\n    return round(float(model.predict([[size]])[0]))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The model learns to predict the size from the rent.",
+            "why": "`fit(X, y)` takes what you know first and what you want to predict second.",
+            "hints": [
+              "What is known about the new flat, and what is asked?",
+              "The first argument of `fit` is the input.",
+              "Use the sizes as rows and `rents` as the second argument."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\n\ndef predict_rent(sizes, rents, size):\n    model = LinearRegression().fit(np.array(sizes).reshape(-1, 1), rents)\n    return int(round(model.predict([[size]])[0]))\n",
+    "import numpy as np\n\n\ndef predict_rent(sizes, rents, size):\n    slope, intercept = np.polyfit(sizes, rents, 1)\n    return round(float(slope * size + intercept))\n"
+  ]
+}

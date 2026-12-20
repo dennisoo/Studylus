@@ -1,0 +1,13 @@
+In this task you check a function on **search trees** completely: you write the helper functions, the function itself, a property that every correct `insert` must satisfy, and a generator for the tests.
+
+The starter defines `Tree`. A **search tree** keeps its values in order: in every node, all values in the left subtree are smaller than the value of the node, and all values in the right subtree are bigger. This is stronger than comparing a node with its two children. No value is in the tree twice. Two trees are given: `smallTree` is a search tree, `crookedTree` is not (the `7` is in the left subtree of `5`).
+
+**Step 1.** `Tree.toList t` lists the values of `t` from left to right: first the values of the left subtree, then the value of the node, then the values of the right subtree. For `smallTree` it is `[1, 3, 5]`.
+
+**Step 2.** `Tree.ordered t` is `true` if `t` is a search tree. The helper `strictlyAscending` is given.
+
+**Step 3.** `Tree.insert x t` puts `x` into the search tree `t` and gives a new search tree. Smaller values go to the left, bigger values to the right. If `x` is already in `t`, the tree stays as it is. The new value always replaces a `.leaf` by a node with two empty subtrees, at the place where the search for it ends.
+
+**Step 4.** `insertOk ins x t` is a property of any function `ins : Nat -> Tree -> Tree` that is meant to insert. It looks at one input. If `t` is not a search tree, the answer is `true`. Otherwise it is `true` if the result `ins x t` is a search tree **and** its in-order list is the list of `t` with `x` added at the place that keeps the order (or the list of `t` unchanged if `x` is in it already). The tests try wrong inserts: `insertEqualRight` (a value that is already there goes to the right again), `insertAtRoot` (puts `t` in the left subtree of a new root `x`), `insertAlwaysLeft` (goes left, whatever `x` is), `insertLosesRight` (replaces the whole right subtree by one node), a function that does not insert at all (it returns `t`) and one that inserts `x + 1` instead of `x`. `refInsert` in the tests is a correct insert.
+
+**Step 5.** `genTree : Gen Tree` makes search trees. Insert random numbers one after the other into `Tree.leaf`, with your `Tree.insert`. Use `Gen.listOf g` for a list of values from a generator `g` (`Gen.chooseNat` is a generator for random numbers), and `xs.foldl f start` to go through the list. The tests draw 80 samples (sizes 0 to 14) and demand: every sample is generated and is a search tree; at least 15 samples are different; **some** sample is the empty tree and **some** sample has four or more values. The tests have their own check for search trees.

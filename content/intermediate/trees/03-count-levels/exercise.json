@@ -1,0 +1,76 @@
+{
+  "id": "intermediate/trees/03-count-levels",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarytree.html",
+    "https://docs.python.org/3/library/dataclasses.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Trees",
+      "title": "Count the levels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_levels(Node(5, Node(2), Node(9, Node(7))))",
+      "expected": "3"
+    },
+    {
+      "expression": "count_levels(None)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "root",
+      "type": "Node | None",
+      "example": "Node(5, Node(2), Node(9, Node(7)))"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds both subtrees",
+      "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef count_levels(root):\n    if root is None:\n        return 0\n    return 1 + count_levels(root.left) + count_levels(root.right)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "This adds the results of both subtrees, so it counts nodes instead of levels.",
+            "why": "The left and the right subtree lie next to each other. Only the deeper one decides how many levels there are.",
+            "hints": [
+              "How many levels does a root with two leaves have? What does your function return?",
+              "You know the levels of the left and of the right subtree. Which of the two numbers matters?",
+              "Use `1 +` the larger of the two results."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Does not handle a missing node",
+      "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef count_levels(root):\n    if root.left is None and root.right is None:\n        return 1\n    return 1 + max(count_levels(root.left), count_levels(root.right))\n",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef count_levels(root):\n    if root is None:\n        return 0\n    left = count_levels(root.left)\n    right = count_levels(root.right)\n    if left > right:\n        return left + 1\n    return right + 1\n",
+    "from dataclasses import dataclass\n\n\n@dataclass\nclass Node:\n    value: int\n    left: \"Node | None\" = None\n    right: \"Node | None\" = None\n\n\ndef count_levels(root):\n    levels = 0\n    current = [root] if root else []\n    while current:\n        levels += 1\n        children = [child for node in current for child in (node.left, node.right)]\n        current = [child for child in children if child]\n    return levels\n"
+  ]
+}

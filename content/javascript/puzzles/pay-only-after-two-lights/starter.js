@@ -1,0 +1,2 @@
+function lightPayments(events) {
+}

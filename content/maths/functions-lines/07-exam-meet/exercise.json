@@ -1,0 +1,112 @@
+{
+  "id": "maths/functions-lines/07-exam-meet",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://openstax.org/books/college-algebra-2e/pages/4-1-linear-functions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions and straight lines",
+      "title": "Where do two lines meet?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "meet((2, -4), (-1, 5))",
+      "expected": "(3.0, 2.0)"
+    },
+    {
+      "expression": "meet((2, 1), (2, 5))",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line1",
+      "type": "tuple[float, float]",
+      "example": "(2, -4)"
+    },
+    {
+      "name": "line2",
+      "type": "tuple[float, float]",
+      "example": "(-1, 5)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Subtracts the intercepts the wrong way round",
+      "code": "def meet(line1, line2):\n    (m1, b1), (m2, b2) = line1, line2\n    if m1 == m2:\n        return None\n    x = (b1 - b2) / (m1 - m2)\n    return x, m1 * x + b1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`b1 - b2` has the wrong order for `m1 - m2`.",
+            "why": "From $m_1 x + b_1 = m_2 x + b_2$ follows $(m_1 - m_2)\\,x = b_2 - b_1$. Here $m$ is a slope and $b$ an intercept. Both differences must be taken in opposite order.",
+            "hints": [
+              "Check the result for `(2, -4)` and `(-1, 5)` in both lines.",
+              "Move the `x` parts to one side and the intercepts to the other.",
+              "`x = (b2 - b1) / (m1 - m2)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Divides by zero for parallel lines",
+      "code": "def meet(line1, line2):\n    (m1, b1), (m2, b2) = line1, line2\n    x = (b2 - b1) / (m1 - m2)\n    return x, m1 * x + b1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Parallel lines have $m_1 - m_2 = 0$.",
+            "why": "The task says to return `None` when there is no single meeting point.",
+            "hints": [
+              "What are the slopes of parallel lines?",
+              "Check before dividing.",
+              "`if m1 == m2: return None`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Mixes the slope of one line with the intercept of the other",
+      "code": "def meet(line1, line2):\n    (m1, b1), (m2, b2) = line1, line2\n    if m1 == m2:\n        return None\n    x = (b2 - b1) / (m1 - m2)\n    return x, m2 * x + b1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`y` mixes the slope of line 2 with the intercept of line 1.",
+            "why": "Each line needs its own slope and its own intercept.",
+            "hints": [
+              "Put the result into both lines.",
+              "Slope and intercept belong together.",
+              "Use `m1 * x + b1`, or `m2 * x + b2`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def meet(line1, line2):\n    slope1, intercept1 = line1\n    slope2, intercept2 = line2\n    if slope1 == slope2:\n        return None\n    x = (intercept2 - intercept1) / (slope1 - slope2)\n    return x, slope2 * x + intercept2\n",
+    "def meet(line1, line2):\n    (m1, b1), (m2, b2) = line1, line2\n    if m1 == m2:\n        return None\n    x = (b2 - b1) / (m1 - m2)\n    return x, m1 * x + b1\n"
+  ]
+}

@@ -1,0 +1,6 @@
+#eval Studylus.check "headerMismatch [\"a7\",\"b12\",\"c1\"] [\"a7\",\"b34\",\"c2\"]" (headerMismatch ["a7","b12","c1"] ["a7","b34","c2"]) (some 1)
+#eval Studylus.check "headerMismatch [\"a1\",\"b10\"] [\"A2\",\"b2\"]" (headerMismatch ["a1","b10"] ["A2","b2"]) (none)
+#eval Studylus.check "headerMismatch [\"a1\"] [\"a2\",\"c3\"]" (headerMismatch ["a1"] ["a2","c3"]) (some 0)
+#eval Studylus.check "headerMismatch [\"a0\",\"a1\"] [\"a0\",\"a9\"]" (headerMismatch ["a0","a1"] ["a0","a9"]) (some 1)
+#eval Studylus.check "headerMismatch [\"a١\"] [\"a2\"]" (headerMismatch ["a١"] ["a2"]) (none)
+#eval Studylus.check "headerMismatch [] [\"a3\"]" (headerMismatch [] ["a3"]) (none)

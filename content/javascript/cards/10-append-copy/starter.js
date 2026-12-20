@@ -1,0 +1,2 @@
+function appendCopy(items, value) {
+}

@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-text-json-paths/06-exam-group-by-suffix",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/pathlib.html#pathlib.PurePath.suffix"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text, JSON, regex & paths",
+      "title": "Group paths by suffix"
+    }
+  },
+  "examples": [
+    {
+      "expression": "group_by_suffix(['src/app.py', 'v1.0/README', 'test.PY'])",
+      "expected": "{'.py': ['src/app.py', 'test.PY'], '': ['v1.0/README']}"
+    },
+    {
+      "expression": "group_by_suffix([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "paths",
+      "type": "list[str]",
+      "example": "[\"src/app.py\", \"v1.0/README\", \"test.PY\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Not lowercasing the suffix before grouping",
+      "code": "from collections import defaultdict\nfrom pathlib import PurePosixPath\n\ndef group_by_suffix(paths: list[str]) -> dict[str, list[str]]:\n    groups = defaultdict(list)\n    for path in paths:\n        groups[PurePosixPath(path).suffix].append(path)\n    return dict(groups)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`PurePosixPath(path).suffix` keeps uppercase extensions such as `'.PY'` separate from `'.py'`.",
+            "why": "Uppercase and lowercase suffixes should land in the same lowercase key.",
+            "hints": [
+              "What key does `'test.PY'` get without `.lower()`?",
+              "Normalize the suffix before inserting into `groups`.",
+              "Use `PurePosixPath(path).suffix.lower()` as the dictionary key."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from pathlib import PurePosixPath\n\ndef group_by_suffix(paths: list[str]) -> dict[str, list[str]]:\n    groups: dict[str, list[str]] = {}\n    for path in paths:\n        ext = PurePosixPath(path).suffix.lower()\n        groups.setdefault(ext, []).append(path)\n    return groups",
+    "import posixpath\n\ndef group_by_suffix(paths: list[str]) -> dict[str, list[str]]:\n    groups: dict[str, list[str]] = {}\n    for path in paths:\n        ext = posixpath.splitext(path)[1].lower()\n        if ext not in groups:\n            groups[ext] = []\n        groups[ext].append(path)\n    return groups"
+  ]
+}

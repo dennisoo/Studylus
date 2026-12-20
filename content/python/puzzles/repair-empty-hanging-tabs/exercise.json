@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repair-empty-hanging-tabs",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Tabs above a real blank"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_hanging_tabs('TT/.')",
+      "expected": "1"
+    },
+    {
+      "expression": "count_hanging_tabs('T/')",
+      "expected": "0"
+    },
+    {
+      "expression": "count_hanging_tabs('T/T/.')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'TT/.'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Pads missing cells as dots",
+      "code": "def count_hanging_tabs(grid):\n    from itertools import zip_longest\n\n    rows = grid.split('/')\n    return sum(top == 'T' and bottom == '.'\n               for upper, lower in zip(rows, rows[1:])\n               for top, bottom in zip_longest(upper, lower, fillvalue='.'))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A tab over a nonexistent cell can count.",
+            "why": "Padding a short lower row creates fake blank cells.",
+            "hints": [
+              "Try a top row longer than the row below it.",
+              "Can a missing cell be an explicit dot?",
+              "Only compare columns that are present in both rows."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_hanging_tabs(grid):\n    from itertools import zip_longest\n\n    return sum(''.join(cell or ' ' for cell in column).count('T.')\n               for column in zip_longest(*grid.split('/'), fillvalue=None))\n",
+    "def count_hanging_tabs(grid):\n    tabs = set()\n    blanks = set()\n    for i, row in enumerate(grid.split('/')):\n        for j, cell in enumerate(row):\n            if cell == 'T':\n                tabs.add((i + 1, j))\n            else:\n                blanks.add((i, j))\n    return len(tabs & blanks)\n"
+  ]
+}

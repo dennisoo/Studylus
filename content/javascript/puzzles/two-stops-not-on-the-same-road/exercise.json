@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/two-stops-not-on-the-same-road",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Two stops not on the same road"
+    }
+  },
+  "examples": [
+    {
+      "expression": "distinctStops([[1, 4, 2], [1, 8, 3], [2, 4, 3], [2, 8, 3]])",
+      "expected": "[0, 3]"
+    },
+    {
+      "expression": "distinctStops([[9, 4, 2], [7, 5, 2]])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "stops",
+      "type": "[number, number, number][]",
+      "example": "[[1, 4, 2], [1, 8, 3], [2, 4, 3], [2, 8, 3]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Pairs the same position token on two roads",
+      "code": "function distinctStops(stops) {\n  for (const [i, [, length, road]] of stops.entries()) {\n    for (let j = i + 1; j < stops.length; j += 1) {\n      const [, nextLength, nextRoad] = stops[j];\n      if (nextRoad !== road && nextLength > length) {\n        return [i, j];\n      }\n    }\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Accepts pairs of stops that share the same position token.",
+            "why": "The comparison checks road label and route length but ignores the position token.",
+            "hints": [
+              "Try two different roads that use the same token.",
+              "A different road does not imply a different token.",
+              "Check token inequality separately from the other comparisons."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function distinctStops(stops) {\n  let best = [];\n  for (let j = stops.length - 1; j > 0; j -= 1) {\n    const [where, route, road] = stops[j];\n    const start = stops.slice(0, j).findIndex(([p, length, r]) =>\n      p !== where && r !== road && length < route,\n    );\n    if (start >= 0 && (!best.length || start <= best[0])) {\n      best = [start, j];\n    }\n  }\n  return best;\n}\n",
+    "function distinctStops(stops) {\n  const ordered = stops.map(([p, size, r], i) => [size, r, p, i]);\n  ordered.sort(([a], [b]) => b - a);\n  for (const [i, [position, work, road]] of stops.entries()) {\n    let earliest = Infinity;\n    for (const [size, kind, place, j] of ordered) {\n      if (size <= work) {\n        break;\n      }\n      if (kind !== road && place !== position && j > i) {\n        earliest = Math.min(earliest, j);\n      }\n    }\n    if (earliest !== Infinity) {\n      return [i, earliest];\n    }\n  }\n  return [];\n}\n"
+  ]
+}

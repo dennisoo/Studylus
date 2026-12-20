@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/last-decimal-receipt",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#abs",
+    "https://docs.python.org/3.14/library/functions.html#divmod"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "The dropped digit charge"
+    }
+  },
+  "examples": [
+    {
+      "expression": "round_price_correction(148)",
+      "expected": "15"
+    },
+    {
+      "expression": "round_price_correction(-148)",
+      "expected": "-15"
+    },
+    {
+      "expression": "round_price_correction(144)",
+      "expected": "14"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "correction",
+      "type": "int",
+      "example": "148"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds an unsigned charge",
+      "code": "def round_price_correction(correction):\n    amount, dropped = divmod(abs(correction), 10)\n    signed = -amount if correction < 0 else amount\n    if dropped > amount % 10:\n        signed += 1\n    return signed\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A negative correction moves toward zero after the charge.",
+            "why": "The sign was restored before adding the charge.",
+            "hints": [
+              "Try a negative correction whose last digit qualifies for an extra charge.",
+              "Should the magnitude of the negative result increase or decrease?",
+              "Apply the charge to the magnitude before restoring the original sign."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def round_price_correction(correction):\n    text = str(abs(correction))\n    previous = text[-2] if len(text) > 1 else '0'\n    digits = int(text[:-1] or '0')\n    charge = int(text[-1] > previous)\n    return (digits + charge) * (-1 if correction < 0 else 1)\n",
+    "def round_price_correction(correction):\n    magnitude = abs(correction)\n    discarded = magnitude % 100\n    threshold = 11 * (discarded // 10)\n    if discarded > threshold:\n        magnitude += 10\n    return magnitude // 10 if correction >= 0 else -(magnitude // 10)\n"
+  ]
+}

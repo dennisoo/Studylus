@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/longest-bound-alternation",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Leave out one tile"
+    }
+  },
+  "examples": [
+    {
+      "expression": "missingTile 1 3 [(1, 2), (9, 8), (3, 2)]",
+      "expected": "1"
+    },
+    {
+      "expression": "missingTile 4 4 [(4, 4), (4, 4)]",
+      "expected": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Joins two failures",
+      "code": "def missingTile (start goal : Nat) (tiles : List (Nat × Nat)) : Nat :=\n  let walk := fun (atPin : Nat) (t : Nat × Nat) =>\n    if atPin == t.1 then some t.2 else if atPin == t.2 then some t.1 else none\n  let right := tiles.foldr (fun t (needs : List (Option Nat)) =>\n    (needs.headD none >>= fun x => walk x t) :: needs) [some goal]\n  let pairs := tiles.zip right.tail\n  let (_, count) := pairs.foldl (fun (s : Option Nat × Nat) (p : (Nat × Nat) × Option Nat) =>\n    (s.1 >>= (fun x => walk x p.1), s.2 + if s.1 == p.2 then 1 else 0))\n    (some start, 0)\n  count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Some positions between two impossible half-chains get counted.",
+            "why": "Two failed walks both produce none, so equality alone cannot establish a shared pin.",
+            "hints": [
+              "Try tiles unrelated to either end pin.",
+              "What does equality mean when neither half reached a real pin?",
+              "Count matching ends only when they are actual pin numbers."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def missingTile (start goal : Nat) (tiles : List (Nat × Nat)) : Nat :=\n  Id.run do\n    let walk := fun (atPin : Nat) (t : Nat × Nat) =>\n      if atPin == t.1 then some t.2 else if atPin == t.2 then some t.1 else none\n    let mut straight := some start\n    let mut skipped : List (Nat × Nat) := []\n    for t in tiles do\n      let advanced := skipped.filterMap fun (atPin, count) =>\n        (walk atPin t).map fun next => (next, count)\n      skipped := match straight with\n        | none => advanced\n        | some pin =>\n          let existing := (advanced.lookup pin).getD 0\n          (pin, existing + 1) :: advanced.eraseP (fun p => p.1 == pin)\n      straight := straight >>= fun x => walk x t\n    return (skipped.lookup goal).getD 0\n",
+    "def missingTile (start goal : Nat) (tiles : List (Nat × Nat)) : Nat :=\n  Id.run do\n    let twist := fun (t : Nat × Nat) => t.1 ^^^ t.2\n    let delta := tiles.foldl (fun x t => x ^^^ twist t) (start ^^^ goal)\n    let accepts := fun (p : Nat) (t : Nat × Nat) => p == t.1 || p == t.2\n    let mut pin := start\n    let mut clean := true\n    let mut count := 0\n    for t in tiles do\n      if !(accepts (pin ^^^ delta) t) then count := 0\n      if clean && twist t == delta then count := count + 1\n      clean := clean && accepts pin t\n      pin := pin ^^^ twist t\n    return count\n"
+  ]
+}

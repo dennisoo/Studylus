@@ -1,0 +1,99 @@
+{
+  "id": "advanced/ml-prepare-data/06-exam-standardize",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "sklearn",
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html",
+    "https://pandas.pydata.org/docs/reference/api/pandas.Series.std.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Prepare data for a model",
+      "title": "Standardize by hand"
+    }
+  },
+  "examples": [
+    {
+      "expression": "standardize([2, 4], [3, 7])",
+      "expected": "([-1.0, 1.0], [0.0, 4.0])"
+    },
+    {
+      "expression": "standardize([5, 5, 5], [7, 5])",
+      "expected": "([0.0, 0.0, 0.0], [2.0, 0.0])"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "train",
+      "type": "list[float]",
+      "example": "[2, 4]"
+    },
+    {
+      "name": "test",
+      "type": "list[float]",
+      "example": "[3, 7]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Divides by n - 1",
+      "code": "def standardize(train, test):\n    mean = sum(train) / len(train)\n    spread = (sum((value - mean) ** 2 for value in train) / (len(train) - 1)) ** 0.5\n    if spread == 0:\n        spread = 1\n    return [round((value - mean) / spread, 2) for value in train], [round((value - mean) / spread, 2) for value in test]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This is the sample standard deviation (pandas `.std()`).",
+            "why": "The task asks for the population standard deviation: the squared distances are divided by the number of values. That is what `StandardScaler` uses. It also fails for a single value, because `len(train) - 1` is 0.",
+            "hints": [
+              "Work out the spread of `[2, 4]` by hand. Is it 1 or 1.41?",
+              "Look at what the sum is divided by.",
+              "Divide by `len(train)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "No rule for a constant column",
+      "code": "def standardize(train, test):\n    mean = sum(train) / len(train)\n    spread = (sum((value - mean) ** 2 for value in train) / len(train)) ** 0.5\n    return [round((value - mean) / spread, 2) for value in train], [round((value - mean) / spread, 2) for value in test]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "If all training values are equal, `spread` is 0.",
+            "why": "Dividing by 0 stops the program with a `ZeroDivisionError`. The task says to divide by 1 in this case.",
+            "hints": [
+              "Try `[5, 5, 5]` as `train`.",
+              "Handle the case before the division.",
+              "`if spread == 0:` set `spread = 1`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from statistics import pstdev\n\n\ndef standardize(train, test):\n    mean = sum(train) / len(train)\n    spread = pstdev(train) or 1\n    return [round((value - mean) / spread, 2) for value in train], [round((value - mean) / spread, 2) for value in test]\n",
+    "def standardize(train, test):\n    count = len(train)\n    mean = sum(train) / count\n    total = 0\n    for value in train:\n        total += (value - mean) ** 2\n    spread = (total / count) ** 0.5\n    divisor = spread if spread > 0 else 1\n\n    def scale(values):\n        return [round((value - mean) / divisor, 2) for value in values]\n\n    return scale(train), scale(test)\n"
+  ]
+}

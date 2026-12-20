@@ -1,0 +1,104 @@
+{
+  "id": "lean/fp-lambda-calculus/07-fix-shadowed-subst",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://plato.stanford.edu/entries/lambda-calculus/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "i18n": {
+    "en": {
+      "topic": "Lambda calculus: functions are enough",
+      "title": "Fix the replacement below a function"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Term.substList (lam \"x\" (v \"x\")) [(\"x\", idy)]",
+      "expected": "Term.lam \"x\" (Term.var \"x\")"
+    },
+    {
+      "expression": "Term.substList (lam \"x\" (ap (v \"x\") (v \"y\"))) [(\"x\", idy), (\"y\", selfApp)]",
+      "expected": "Term.lam \"x\" (Term.app (Term.var \"x\") (Term.lam \"z\" (Term.app (Term.var \"z\") (Term.var \"z\"))))"
+    },
+    {
+      "expression": "Term.substList (lam \"y\" (ap (v \"x\") (v \"y\"))) [(\"x\", idy), (\"y\", selfApp)]",
+      "expected": "Term.lam \"y\" (Term.app (Term.lam \"y\" (Term.var \"y\")) (Term.var \"y\"))"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The filter keeps the wrong pairs",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substList (t : Term) (env : List (Prod String Term)) : Term :=\n  match t with\n  | .var x => lookupName env x\n  | .app f a => .app (f.substList env) (a.substList env)\n  | .lam x b => .lam x (b.substList (env.filter (fun p => p.1 == x)))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "This keeps only the pairs for the parameter and throws away all the others.",
+            "why": "`filter` keeps the elements for which the test is `true`. Below `λx`, the pairs for `x` must go and all the others must stay.",
+            "hints": [
+              "What does `Term.substList (lam \"z\" (v \"x\")) [(\"x\", idy)]` give? It should be `lam \"z\" idy`.",
+              "Which pairs pass the test `p.1 == x`?",
+              "Use `p.1 != x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Nothing is replaced below a function",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substList (t : Term) (env : List (Prod String Term)) : Term :=\n  match t with\n  | .var x => lookupName env x\n  | .app f a => .app (f.substList env) (a.substList env)\n  | .lam x b => .lam x b\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "This returns every function unchanged.",
+            "why": "Only the pairs for the parameter name have to be ignored below the function. The other pairs still apply to its body.",
+            "hints": [
+              "What does `Term.substList (lam \"z\" (v \"x\")) [(\"x\", idy)]` give? It should be `lam \"z\" idy`.",
+              "What happens to the body of a function in this arm?",
+              "Call `b.substList` on the body, with the pairs that still apply."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The pair for the parameter is put at the end",
+      "code": "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substList (t : Term) (env : List (Prod String Term)) : Term :=\n  match t with\n  | .var x => lookupName env x\n  | .app f a => .app (f.substList env) (a.substList env)\n  | .lam x b => .lam x (b.substList (env ++ [(x, .var x)]))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "The new pair `(x, .var x)` is added behind the old pairs, so an older pair for `x` is still found first.",
+            "why": "The helper `lookupName` uses the first pair it finds with the right name. For the pair to hide the older ones, it has to stand in front of them.",
+            "hints": [
+              "What does `Term.substList (lam \"x\" (v \"x\")) [(\"x\", idy)]` give? It should be `lam \"x\" (v \"x\")`.",
+              "Which pair for `x` does `lookupName` find first in `env ++ [(x, .var x)]`?",
+              "Put the new pair in front: `(x, .var x) :: env`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substList (t : Term) (env : List (Prod String Term)) : Term :=\n  match t with\n  | .var x => lookupName env x\n  | .app f a => .app (f.substList env) (a.substList env)\n  | .lam x b => .lam x (b.substList ((x, .var x) :: env))\n",
+    "inductive Term where\n  | var (name : String)\n  | lam (param : String) (body : Term)\n  | app (fn arg : Term)\n  deriving Repr, BEq\n\ndef lookupName : List (Prod String Term) -> String -> Term\n  | [], x => .var x\n  | (y, t) :: rest, x => if y == x then t else lookupName rest x\n\ndef Term.substList : Term -> List (Prod String Term) -> Term\n  | .var x, env => lookupName env x\n  | .app f a, env => .app (f.substList env) (a.substList env)\n  | .lam x b, env =>\n    let rest := env.filter (fun p => p.1 != x)\n    .lam x (b.substList rest)\n"
+  ]
+}

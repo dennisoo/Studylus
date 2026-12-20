@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/twin-slopes-by-row",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Twin slopes by row"
+    }
+  },
+  "examples": [
+    {
+      "expression": "slopeSeams([[0, 9, 0, 0], [0, 1, 4, 0], [0, 0, 0, 3]])",
+      "expected": "[-1, 2, -1]"
+    },
+    {
+      "expression": "slopeSeams([[0, 0, 0, 0]])",
+      "expected": "[-1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "number[][]",
+      "example": "[[0, 9, 0, 0], [0, 1, 4, 0], [0, 0, 0, 3]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows a flat slope",
+      "code": "function slopeSeams(board) {\n  return board.map((line,row) => {\n    if (row === 0 || row + 1 === board.length) return -1;\n    for (let col = 2; col + 1 < line.length; col += 1) {\n      const rise = line[col - 1] - board[row - 1][col - 2];\n      const fall = board[row + 1][col + 1] - line[col];\n      if (rise * fall <= 0) return col;\n    }\n    return -1;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A zero change can qualify as uphill or downhill.",
+            "why": "Zero also passes the non-strict product test.",
+            "hints": [
+              "Try one change of zero and one nonzero.",
+              "Can a flat change have the required opposite direction?",
+              "Reject all seams whose two changes have product zero."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function slopeSeams(board) {\n  const diagonals = board.map((line,row) => line.map((value,col) =>\n    Math.sign(value - (board[row - 1]?.[col - 1] ?? value))));\n  return diagonals.map((line,row) => {\n    if (!row || row + 1 === diagonals.length) return -1;\n    return line.findIndex((sign,col) => col >= 2 && sign !== undefined &&\n      line[col - 1] !== 0 && line[col - 1] === -diagonals[row + 1][col + 1]);\n  });\n}\n",
+    "function slopeSeams(board) {\n  const width = board[0]?.length ?? 0;\n  const ups = new Set();\n  const downs = new Set();\n  for (let row = 1; row < board.length; row += 1) {\n    for (let col = 1; col < width; col += 1) {\n      const current = board[row][col];\n      const old = board[row - 1][col - 1];\n      if (current > old) ups.add(row * width + col);\n      if (current < old) downs.add(row * width + col);\n    }\n  }\n  return board.map((line,row) => {\n    if (row === 0 || row === board.length - 1) return -1;\n    for (let seam = 2; seam + 1 < line.length; seam += 1) {\n      const left = row * width + seam - 1;\n      const right = left + width + 2;\n      if ((ups.has(left) && downs.has(right)) || (downs.has(left) && ups.has(right))) return seam;\n    }\n    return -1;\n  });\n}\n"
+  ]
+}

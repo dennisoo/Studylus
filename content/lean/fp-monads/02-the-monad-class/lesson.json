@@ -1,0 +1,24 @@
+{
+  "id": "lean/fp-monads/02-the-monad-class",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "One interface: pure and bind",
+      "term": "Monad",
+      "termSummary": "A monad is a type constructor `m` with `pure : α -> m α` and `bind : m α -> (α -> m β) -> m β`, where `bind` does the bookkeeping of the type: stop at the first `none`, keep an error message, join notes. Lean has the class `Monad`; giving `pure` and `bind` is enough for an instance. `m α` is a computation that gives an `α` with something extra, and there is no general way to take the `α` out.",
+      "tryPrompt": "Add `def addGift (price : Nat) : Logged Nat := Logged.mk [\"gift wrap: +3\"] (price + 3)` to the demo and chain it after `addShipping`. Then change the order of the steps and look at both the value and the notes.",
+      "stepNotes": {},
+      "simplified": "The real `Monad` extends `Applicative` and `Bind`, with more functions that have defaults (`map`, `seq` and others). The class `Chain` in the lesson is our own simplified version with two functions. Universe levels are left out. The rules that `pure` and `bind` must follow come in the last lesson."
+    }
+  }
+}

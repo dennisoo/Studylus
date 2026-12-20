@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/first-readable-frame",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Minimum readable frame"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rim(['ab', 'ac'])",
+      "expected": "1"
+    },
+    {
+      "expression": "rim(['aba', 'aca'])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "tags",
+      "type": "list[str]",
+      "example": "['ab', 'ac']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The far edge is hidden in the comparison",
+      "code": "def rim(tags):\n    if len(tags) < 2:\n        return 0\n    for width in range(1, len(tags[0]) + 1):\n        views = {tag[:width] for tag in tags}\n        if len(views) == len(tags):\n            return width\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The far edge is hidden in the comparison.",
+            "why": "Two tags with the same beginning may already have different endings.",
+            "hints": [
+              "Try two tags with matching starts.",
+              "What can a viewer see at width one?",
+              "Make each visible signature depend on both ends."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from itertools import combinations\n\n\ndef rim(tags):\n    needed = 0\n    for a, b in combinations(tags, 2):\n        distances = [min(i + 1, len(a) - i) for i in range(len(a)) if a[i] != b[i]]\n        if not distances:\n            return -1\n        needed = max(needed, min(distances))\n    return needed\n",
+    "def rim(tags):\n    if len(set(tags)) < len(tags):\n        return -1\n    groups = [tags]\n    width = 0\n    while any(len(group) > 1 for group in groups):\n        refined = []\n        for group in groups:\n            buckets = {}\n            for tag in group:\n                key = (tag[width], tag[-width - 1])\n                buckets.setdefault(key, []).append(tag)\n            refined.extend(buckets.values())\n        groups = refined\n        width += 1\n    return width\n"
+  ]
+}

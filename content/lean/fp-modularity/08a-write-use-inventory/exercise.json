@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-modularity/08a-write-use-inventory",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/#module-headers",
+    "https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/#Private-and-Public-Definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Modularity: abstraction, interfaces and modules",
+      "title": "Use an inventory through its interface"
+    }
+  },
+  "examples": [
+    {
+      "expression": "counts (fulfil stock [(\"bolt\", 3), (\"nut\", 1)])",
+      "expected": "some (2, 1, 3)"
+    },
+    {
+      "expression": "shortages stock [(\"bolt\", 3), (\"bolt\", 3)]",
+      "expected": "[]"
+    },
+    {
+      "expression": "counts (fulfil stock [(\"bolt\", 3), (\"bolt\", 3)])",
+      "expected": "none"
+    },
+    {
+      "expression": "shortages stock [(\"nut\", 3), (\"bolt\", 1), (\"gear\", 1)]",
+      "expected": "[\"nut\", \"gear\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lines that do not fit are skipped",
+      "code": "import Inventory\n\ndef restock (inv : Inventory) (delivery : List (String × Nat)) : Inventory :=\n  match delivery with\n  | [] => inv\n  | (name, k) :: rest => restock (inv.add name k) rest\n\ndef shortages (inv : Inventory) (order : List (String × Nat)) : List String :=\n  match order with\n  | [] => []\n  | (name, k) :: rest =>\n    if inv.count name < k then name :: shortages inv rest else shortages inv rest\n\ndef fulfil (inv : Inventory) (order : List (String × Nat)) : Option Inventory :=\n  match order with\n  | [] => some inv\n  | (name, k) :: rest =>\n    match inv.take? name k with\n    | none => fulfil inv rest\n    | some left => fulfil left rest\n\ndef fillable (order : List (String × Nat)) (inv : Inventory) : Bool :=\n  match fulfil inv order with\n  | some _ => true\n  | none => false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 19,
+        "i18n": {
+          "en": {
+            "what": "When a line cannot be filled, `fulfil` goes on with the next line instead of giving `none`.",
+            "why": "The order is filled completely or not at all. A line that cannot be filled makes the whole result `none`.",
+            "hints": [
+              "What does `fulfil stock [(\"bolt\", 3), (\"bolt\", 3)]` give? The second line cannot be filled.",
+              "Look at the case where `take?` gives `none`. What does the task say should happen?",
+              "Return `none` there."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A line that is exactly short is reported",
+      "code": "import Inventory\n\ndef restock (inv : Inventory) (delivery : List (String × Nat)) : Inventory :=\n  match delivery with\n  | [] => inv\n  | (name, k) :: rest => restock (inv.add name k) rest\n\ndef shortages (inv : Inventory) (order : List (String × Nat)) : List String :=\n  match order with\n  | [] => []\n  | (name, k) :: rest =>\n    if inv.count name <= k then name :: shortages inv rest else shortages inv rest\n\ndef fulfil (inv : Inventory) (order : List (String × Nat)) : Option Inventory :=\n  match order with\n  | [] => some inv\n  | (name, k) :: rest =>\n    match inv.take? name k with\n    | none => none\n    | some left => fulfil left rest\n\ndef fillable (order : List (String × Nat)) (inv : Inventory) : Bool :=\n  match fulfil inv order with\n  | some _ => true\n  | none => false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "`shortages` compares with `<=`, so a line that asks for exactly what is in stock is reported as short.",
+            "why": "A line is short only if the stock is **smaller** than the quantity. If the stock has 5 and the line wants 5, the line can be filled.",
+            "hints": [
+              "Is `(\"bolt\", 5)` short, with 5 bolts in stock?",
+              "Compare `count <= k` with `count < k` when both numbers are 5.",
+              "Use `<`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The last line of a delivery is ignored",
+      "code": "import Inventory\n\ndef restock (inv : Inventory) (delivery : List (String × Nat)) : Inventory :=\n  match delivery with\n  | [] => inv\n  | [_] => inv\n  | (name, k) :: rest => restock (inv.add name k) rest\n\ndef shortages (inv : Inventory) (order : List (String × Nat)) : List String :=\n  match order with\n  | [] => []\n  | (name, k) :: rest =>\n    if inv.count name < k then name :: shortages inv rest else shortages inv rest\n\ndef fulfil (inv : Inventory) (order : List (String × Nat)) : Option Inventory :=\n  match order with\n  | [] => some inv\n  | (name, k) :: rest =>\n    match inv.take? name k with\n    | none => none\n    | some left => fulfil left rest\n\ndef fillable (order : List (String × Nat)) (inv : Inventory) : Bool :=\n  match fulfil inv order with\n  | some _ => true\n  | none => false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A delivery with one line left is treated like an empty one, so the last line is never added.",
+            "why": "`restock` has to add every line, also the last one. The case for the empty list is the end of the walk, not the case with one line.",
+            "hints": [
+              "What is the count of `\"gear\"` after `restock stock [(\"gear\", 2)]`?",
+              "Which cases does the `match` have? What happens with a list that has exactly one line?",
+              "Remove the extra case; the case for `[]` already ends the walk."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The stock is not passed on",
+      "code": "import Inventory\n\ndef restock (inv : Inventory) (delivery : List (String × Nat)) : Inventory :=\n  match delivery with\n  | [] => inv\n  | (name, k) :: rest => restock (inv.add name k) rest\n\ndef shortages (inv : Inventory) (order : List (String × Nat)) : List String :=\n  match order with\n  | [] => []\n  | (name, k) :: rest =>\n    if inv.count name < k then name :: shortages inv rest else shortages inv rest\n\ndef fulfil (inv : Inventory) (order : List (String × Nat)) : Option Inventory :=\n  match order with\n  | [] => some inv\n  | (name, k) :: rest =>\n    match inv.take? name k with\n    | none => none\n    | some _ => fulfil inv rest\n\ndef fillable (order : List (String × Nat)) (inv : Inventory) : Bool :=\n  match fulfil inv order with\n  | some _ => true\n  | none => false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "After a line is taken, the next line is checked against the old stock again.",
+            "why": "The lines are filled one after another from what is left. If the stock is not passed on, two lines for the same name can use the same pieces twice, and the result still shows the full stock.",
+            "hints": [
+              "What does `fulfil stock [(\"bolt\", 3), (\"bolt\", 3)]` give? There are only 5 bolts.",
+              "Which stock does the recursive call get? The one before or after taking the line?",
+              "Pass `left` to the recursive call."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`fillable` says the opposite",
+      "code": "import Inventory\n\ndef restock (inv : Inventory) (delivery : List (String × Nat)) : Inventory :=\n  match delivery with\n  | [] => inv\n  | (name, k) :: rest => restock (inv.add name k) rest\n\ndef shortages (inv : Inventory) (order : List (String × Nat)) : List String :=\n  match order with\n  | [] => []\n  | (name, k) :: rest =>\n    if inv.count name < k then name :: shortages inv rest else shortages inv rest\n\ndef fulfil (inv : Inventory) (order : List (String × Nat)) : Option Inventory :=\n  match order with\n  | [] => some inv\n  | (name, k) :: rest =>\n    match inv.take? name k with\n    | none => none\n    | some left => fulfil left rest\n\ndef fillable (order : List (String × Nat)) (inv : Inventory) : Bool :=\n  match fulfil inv order with\n  | some _ => false\n  | none => true\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "The two results of `fillable` are exchanged.",
+            "why": "`fillable` is `true` exactly when `fulfil` gives a `some`.",
+            "hints": [
+              "What does `fillable [] stock` give? An empty order can always be filled.",
+              "Which result of `fulfil` means that the order can be filled?",
+              "`some _` gives `true`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import Inventory\n\ndef restock (inv : Inventory) (delivery : List (String × Nat)) : Inventory :=\n  delivery.foldl (fun acc line => acc.add line.1 line.2) inv\n\ndef shortages (inv : Inventory) (order : List (String × Nat)) : List String :=\n  (order.filter (fun line => inv.count line.1 < line.2)).map (fun line => line.1)\n\ndef fulfil (inv : Inventory) (order : List (String × Nat)) : Option Inventory :=\n  match order with\n  | [] => some inv\n  | (name, k) :: rest =>\n    match inv.take? name k with\n    | none => none\n    | some left => fulfil left rest\n\ndef fillable (order : List (String × Nat)) (inv : Inventory) : Bool :=\n  match fulfil inv order with\n  | some _ => true\n  | none => false\n",
+    "import Inventory\n\ndef restock (inv : Inventory) (delivery : List (String × Nat)) : Inventory :=\n  match delivery with\n  | [] => inv\n  | (name, k) :: rest => restock (inv.add name k) rest\n\ndef shortages (inv : Inventory) (order : List (String × Nat)) : List String :=\n  match order with\n  | [] => []\n  | (name, k) :: rest =>\n    if inv.count name < k then name :: shortages inv rest else shortages inv rest\n\ndef fulfil (inv : Inventory) (order : List (String × Nat)) : Option Inventory :=\n  order.foldl\n    (fun acc line =>\n      match acc with\n      | none => none\n      | some current => current.take? line.1 line.2)\n    (some inv)\n\ndef fillable (order : List (String × Nat)) (inv : Inventory) : Bool :=\n  (fulfil inv order).isSome\n"
+  ]
+}

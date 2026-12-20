@@ -1,0 +1,70 @@
+{
+  "id": "javascript/puzzles/line-edge-code",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Line edge code"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dotEdges(\"..hi.\")",
+      "expected": "[2, 1]"
+    },
+    {
+      "expression": "dotEdges(\"...\")",
+      "expected": "[3, 0]"
+    },
+    {
+      "expression": "dotEdges(\"\")",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"..hi.\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts the same dots twice",
+      "code": "function dotEdges(line) {\n  let start = 0;\n  while (line[start] === \".\") start += 1;\n  let end = line.length;\n  while (end > 0 && line[end - 1] === \".\") end -= 1;\n  return [start, line.length - end];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A line of dots gets a nonzero trailing count.",
+            "why": "The ending count overlaps the starting dots.",
+            "hints": [
+              "Try a line with only one dot.",
+              "How far can the end scan go before reaching counted dots?",
+              "Stop the end scan at the edge already reached by the start scan."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function dotEdges(line) {\n  const first = line.search(/[a-z]/);\n  if (first < 0) return [line.length, 0];\n  const last = line.match(/([a-z])\\.*$/).index;\n  return [first, line.length - last - 1];\n}\n",
+    "function dotEdges(line) {\n  const parts = line.split(/[a-z]+/);\n  if (parts.length === 1) return [parts[0].length, 0];\n  return [parts[0].length, parts[parts.length - 1].length];\n}\n"
+  ]
+}

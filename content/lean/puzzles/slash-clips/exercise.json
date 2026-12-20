@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/slash-clips",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Slash clips"
+    }
+  },
+  "examples": [
+    {
+      "expression": "slashClips \"!!/a!/!b\"",
+      "expected": "2"
+    },
+    {
+      "expression": "slashClips \"!a/!/!!/\"",
+      "expected": "2"
+    },
+    {
+      "expression": "slashClips \"/a//\"",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Removes only one trailing mark for the whole text",
+      "code": "def slashClips (text : String) : Nat :=\n  let chars := text.toList\n  let endings := (chars.zip (chars.drop 1 ++ ['/'])).countP\n    (fun (a, b) => a == '!' && b == '/')\n  chars.count '!' - min 1 endings\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Removes only one trailing mark for the whole text.",
+            "why": "The expression caps all removals together rather than removing one per field.",
+            "hints": [
+              "Try two fields that each end in an exclamation mark.",
+              "Where is the one-removal limit applied?",
+              "Subtract one for every field ending in an exclamation mark."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def slashClips (text : String) : Nat :=\n  let pieces := text.toList.foldr (fun c chunks =>\n    if c == '/' then [] :: chunks\n    else match chunks with\n      | [] => [[c]]\n      | head :: tail => (c :: head) :: tail) [[]]\n  (pieces.map fun field =>\n    let edited := if field.getLast? == some '!' then field.dropLast else field\n    edited.count '!').sum\n",
+    "def slashClips (text : String) : Nat :=\n  let (_, count) := text.toList.foldl (fun (pending, count) c =>\n    let next := if pending && c != '/' then count + 1 else count\n    (c == '!', next)) (false, 0)\n  count\n"
+  ]
+}

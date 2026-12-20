@@ -1,0 +1,1 @@
+`soloParcels parcels` counts parcels whose requested bin differs from both their actual bin and the previous parcel's requested bin. Each pair is `(requested, actual)`. The first parcel has no previous request, so count it when its bins differ. Always use the preceding parcel, even if it did not count.

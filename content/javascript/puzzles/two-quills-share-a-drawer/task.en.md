@@ -1,0 +1,3 @@
+`quillRequests(writers, length)` receives a sequence of nonnegative writer IDs and a lease length (a nonnegative integer). Return one boolean per request. At position i an accepted request holds the quill through position i+length. The holder may renew at any request up to and including that position. At the exact end position, a different writer may take the quill instead. Before that position, other writers are refused. After the end position any writer can take it. A renewal uses the full lease length from the new position. Initially no writer holds the quill.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

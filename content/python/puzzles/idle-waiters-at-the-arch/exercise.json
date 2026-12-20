@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/idle-waiters-at-the-arch",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/heapq.html#heapq.heappop"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Seats after the last inspection"
+    }
+  },
+  "examples": [
+    {
+      "expression": "assign_seats('a?b++', 2)",
+      "expected": "['a0']"
+    },
+    {
+      "expression": "assign_seats('ab?++-c?+', 2)",
+      "expected": "['a0', 'b1', 'c0']"
+    },
+    {
+      "expression": "assign_seats('a+', 1)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "str",
+      "example": "'a?b++'"
+    },
+    {
+      "name": "seat_count",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Seats uninspected arrivals",
+      "code": "def assign_seats(commands, seat_count):\n    from collections import deque\n    from heapq import heappop, heappush\n\n    waiting = deque()\n    free = list(range(seat_count))\n    occupied = []\n    eligible = 0\n    result = []\n    for command in commands:\n        if command == '?':\n            eligible = len(waiting)\n        elif command == '+':\n            if waiting and free:\n                seat = heappop(free)\n                heappush(occupied, seat)\n                result.append(waiting.popleft() + str(seat))\n                eligible -= 1\n        elif command == '-':\n            if occupied:\n                heappush(free, heappop(occupied))\n        else:\n            waiting.append(command)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "A visitor who arrived after the last inspection can get a seat.",
+            "why": "The serving condition should use eligible queue length.",
+            "hints": [
+              "Add a visitor just after an inspection and leave a seat free.",
+              "Did that new visitor qualify at the last inspection?",
+              "Count only the prefix of the waiting line present at the last inspection."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def assign_seats(commands, seat_count):\n    from collections import deque\n\n    arrivals = deque()\n    taken = [False] * seat_count\n    inspected = -1\n    result = []\n    for time, command in enumerate(commands):\n        if command == '?':\n            inspected = time\n        elif command == '-':\n            if True in taken:\n                taken[taken.index(True)] = False\n        elif command == '+':\n            if arrivals and arrivals[0][0] < inspected and False in taken:\n                _, person = arrivals.popleft()\n                seat = taken.index(False)\n                taken[seat] = True\n                result.append(person + str(seat))\n        else:\n            arrivals.append((time, command))\n    return result\n",
+    "def assign_seats(commands, seat_count):\n    from collections import deque\n\n    fresh = deque()\n    eligible = deque()\n    mask = (1 << seat_count) - 1\n    used = 0\n    result = []\n    for command in commands:\n        if command == '?':\n            eligible.extend(fresh)\n            fresh.clear()\n        elif command == '-':\n            used &= used - 1 if used else 0\n        elif command == '+':\n            free = mask ^ used\n            if free and eligible:\n                next_seat = free & -free\n                used |= next_seat\n                result.append(eligible.popleft() + str(next_seat.bit_length() - 1))\n        else:\n            fresh.append(command)\n    return result\n"
+  ]
+}

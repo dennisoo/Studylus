@@ -1,0 +1,7 @@
+#eval Studylus.check "creaseStrip [1, 2, 4, 8, 16] [2, 1]" (creaseStrip [1, 2, 4, 8, 16] [2, 1]) ([15, 16])
+#eval Studylus.check "creaseStrip [2, 3, 5] [8]" (creaseStrip [2, 3, 5] [8]) ([5, 3, 2])
+#eval Studylus.check "creaseStrip [] [0, 7]" (creaseStrip [] [0, 7]) ([])
+#eval Studylus.check "creaseStrip [1, -2] []" (creaseStrip [1, -2] []) ([1, -2])
+#eval Studylus.check "creaseStrip [1, 2, 4, 8, 16] [3]" (creaseStrip [1, 2, 4, 8, 16] [3]) ([12, 18, 1])
+#eval Studylus.check "creaseStrip [3, -3, 0] [0, 1]" (creaseStrip [3, -3, 0] [0, 1]) ([0, 0])
+#eval Studylus.check "creaseStrip [4] [0, 4, 1]" (creaseStrip [4] [0, 4, 1]) ([4])

@@ -1,0 +1,107 @@
+{
+  "id": "lean/fp-concurrency/07a-write-run-all",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/",
+    "https://lean-lang.org/doc/reference/latest/IO/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Concurrency (bonus)",
+      "title": "Run all jobs at once"
+    }
+  },
+  "examples": [
+    {
+      "expression": "outcome (runAll [after 60 \"a\", after 5 \"b\", after 30 \"c\"])",
+      "expected": "Except.ok [\"a\", \"b\", \"c\"]"
+    },
+    {
+      "expression": "outcome (runAll [pure 1, broken \"one\", broken \"two\"])",
+      "expected": "Except.error \"one\""
+    },
+    {
+      "expression": "outcome (pair runAll)",
+      "expected": "Except.ok [true, true]"
+    },
+    {
+      "expression": "outcome (runWorking [pure 4, broken \"x\", pure 6, broken \"y\", broken \"z\"])",
+      "expected": "Except.ok ([4, 6], 3)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Every task is finished before the next one starts",
+      "code": "def startAll {α : Type} (jobs : List (IO α)) : IO (List (Task (Except IO.Error α))) :=\n  jobs.mapM (fun job => do\n    let task <- IO.asTask job .dedicated\n    let _ <- IO.wait task\n    return task)\n\ndef waitAll {α : Type} (tasks : List (Task (Except IO.Error α))) : IO (List (Except IO.Error α)) :=\n  tasks.mapM (fun task => IO.wait task)\n\ndef runAll {α : Type} (jobs : List (IO α)) : IO (List α) := do\n  let tasks <- startAll jobs\n  let results <- waitAll tasks\n  results.mapM IO.ofExcept\n\ndef runWorking {α : Type} (jobs : List (IO α)) : IO (List α × Nat) := do\n  let results <- waitAll (<- startAll jobs)\n  let values := results.filterMap (fun result =>\n    match result with\n    | .ok v => some v\n    | .error _ => none)\n  return (values, results.length - values.length)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`startAll` waits for each task before it starts the next one.",
+            "why": "The results are right, but nothing runs side by side. Jobs that need each other can never meet.",
+            "hints": [
+              "What is `outcome (pair runAll)`?",
+              "At what moment does the second job start?",
+              "`startAll` only starts. Leave all waiting to `waitAll`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "runAll stops waiting at the first error",
+      "code": "def startAll {α : Type} (jobs : List (IO α)) : IO (List (Task (Except IO.Error α))) :=\n  jobs.mapM (fun job => IO.asTask job .dedicated)\n\ndef waitAll {α : Type} (tasks : List (Task (Except IO.Error α))) : IO (List (Except IO.Error α)) :=\n  tasks.mapM (fun task => IO.wait task)\n\ndef runAll {α : Type} (jobs : List (IO α)) : IO (List α) := do\n  let tasks <- startAll jobs\n  tasks.mapM (fun task => do IO.ofExcept (<- IO.wait task))\n\ndef runWorking {α : Type} (jobs : List (IO α)) : IO (List α × Nat) := do\n  let results <- waitAll (<- startAll jobs)\n  let values := results.filterMap (fun result =>\n    match result with\n    | .ok v => some v\n    | .error _ => none)\n  return (values, results.length - values.length)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The error is thrown while other jobs are still at work.",
+            "why": "`mapM` stops at the first error, so the tasks behind it are not waited for. The task says that all jobs are done when `runAll` fails.",
+            "hints": [
+              "What is `outcome workIsFinished`?",
+              "What happens to the jobs behind the failed one?",
+              "Wait for all with `waitAll`, and look at the errors only then."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "runWorking counts the jobs that worked",
+      "code": "def startAll {α : Type} (jobs : List (IO α)) : IO (List (Task (Except IO.Error α))) :=\n  jobs.mapM (fun job => IO.asTask job .dedicated)\n\ndef waitAll {α : Type} (tasks : List (Task (Except IO.Error α))) : IO (List (Except IO.Error α)) :=\n  tasks.mapM (fun task => IO.wait task)\n\ndef runAll {α : Type} (jobs : List (IO α)) : IO (List α) := do\n  let tasks <- startAll jobs\n  let results <- waitAll tasks\n  results.mapM IO.ofExcept\n\ndef runWorking {α : Type} (jobs : List (IO α)) : IO (List α × Nat) := do\n  let results <- waitAll (<- startAll jobs)\n  let values := results.filterMap (fun result =>\n    match result with\n    | .ok v => some v\n    | .error _ => none)\n  return (values, values.length)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "The number is the number of values, not the number of failed jobs.",
+            "why": "The second part of the pair has to be the number of results that are an error.",
+            "hints": [
+              "What is `outcome (runWorking [pure 4, broken \"x\", pure 6, broken \"y\", broken \"z\"])`?",
+              "How many jobs were there, and how many have a value?",
+              "Use `results.length - values.length`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def startAll {α : Type} (jobs : List (IO α)) : IO (List (Task (Except IO.Error α))) :=\n  jobs.mapM (fun job => IO.asTask job .dedicated)\n\ndef waitAll {α : Type} (tasks : List (Task (Except IO.Error α))) : IO (List (Except IO.Error α)) :=\n  do\n    let mut results := []\n    for task in tasks do\n      results := results ++ [<- IO.wait task]\n    return results\n\ndef runAll {α : Type} (jobs : List (IO α)) : IO (List α) := do\n  let mut values := []\n  for result in (<- waitAll (<- startAll jobs)) do\n    match result with\n    | .ok v => values := values ++ [v]\n    | .error e => throw e\n  return values\n\ndef runWorking {α : Type} (jobs : List (IO α)) : IO (List α × Nat) := do\n  let results <- waitAll (<- startAll jobs)\n  let values := results.filterMap (fun result =>\n    match result with\n    | .ok v => some v\n    | .error _ => none)\n  return (values, results.length - values.length)\n",
+    "def startAll {α : Type} (jobs : List (IO α)) : IO (List (Task (Except IO.Error α))) :=\n  match jobs with\n  | [] => return []\n  | job :: rest => do\n    let task <- IO.asTask job .dedicated\n    let others <- startAll rest\n    return task :: others\n\ndef waitAll {α : Type} (tasks : List (Task (Except IO.Error α))) : IO (List (Except IO.Error α)) :=\n  tasks.mapM (fun task => IO.wait task)\n\ndef runAll {α : Type} (jobs : List (IO α)) : IO (List α) := do\n  let tasks <- startAll jobs\n  let results <- waitAll tasks\n  results.mapM IO.ofExcept\n\ndef runWorking {α : Type} (jobs : List (IO α)) : IO (List α × Nat) := do\n  let results <- waitAll (<- startAll jobs)\n  return results.foldr (fun result (values, failed) =>\n    match result with\n    | .ok v => (v :: values, failed)\n    | .error _ => (values, failed + 1)) ([], 0)\n"
+  ]
+}

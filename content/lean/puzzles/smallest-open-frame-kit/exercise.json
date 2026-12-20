@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/smallest-open-frame-kit",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Smallest open frame kit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "frameKit [(7,1),(3,2),(5,1),(5,1)] 5",
+      "expected": "some (1, 2)"
+    },
+    {
+      "expression": "frameKit [(4,8),(4,8),(4,9)] 4",
+      "expected": "some (0, 2)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Requires the shorter part to appear first",
+      "code": "def frameKit (parts : List (Nat × Nat)) (target : Nat) : Option (Nat × Nat) := \n  let indexed := parts.zipIdx\n  let choices := indexed.flatMap fun ((a,brand),i) =>\n    indexed.filterMap fun ((b,maker),j) =>\n      if i < j && a <= target && target <= b && brand != maker then some (b-a,i,j) else none\n  let ordered := choices.mergeSort (fun (d,i,j) (e,k,l) =>\n    d < e || (d == e && (i < k || (i == k && j <= l))))\n  ordered.head?.map (fun (_,i,j) => (i,j))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Valid pairs where the first chosen part appears after the second part in `parts` are skipped.",
+            "why": "The `i < j` condition restricts the first part to appear earlier in the list, even though the first index may be larger than the second.",
+            "hints": [
+              "Try a long part listed before the matching short part.",
+              "The pair order represents short and long roles, not input order.",
+              "Check lengths and maker without requiring the first index to be smaller."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def frameKit (parts : List (Nat × Nat)) (target : Nat) : Option (Nat × Nat) := Id.run do\n  let uppers := parts.zipIdx.filter (fun ((height,_),_) => height >= target)\n  let ordered := uppers.mergeSort (fun ((a,_),i) ((b,_),j) =>\n    a < b || (a == b && i <= j))\n  let mut best : Option (Nat × Nat × Nat) := none\n  for ((small,maker),i) in parts.zipIdx do\n    if small <= target then\n      if let some ((big,_),j) := ordered.find? (fun ((_,brand),_) => brand != maker) then\n        let span := big-small\n        if best.all (fun (d,_,_) => span < d) then best := some (span,i,j)\n  return best.map (fun (_,i,j) => (i,j))\n",
+    "def frameKit (parts : List (Nat × Nat)) (target : Nat) : Option (Nat × Nat) := \n  let indexed := parts.zipIdx\n  let widest := parts.foldl (fun n (a,_) => max n a) 0\n  let possible := indexed.flatMap fun ((x,_),_) =>\n    indexed.filterMap (fun ((y,_),_) => if x <= target && y >= target then some (y-x) else none)\n  let spans := possible.eraseDups.mergeSort (· <= ·)\n  let available := fun span =>\n    indexed.findSome? fun ((small,maker),i) =>\n      if small > target then none else\n        (indexed.find? (fun ((big,brand),_) =>\n          big == small+span && big >= target && brand != maker)).map (fun (_,j) => (i,j))\n  (spans.filter (· <= widest)).findSome? available\n"
+  ]
+}

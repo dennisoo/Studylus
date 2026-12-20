@@ -1,0 +1,5 @@
+#eval Studylus.check "weakDisplay 5 8 [(true,9),(false,6),(true,3),(false,4)]" (weakDisplay 5 8 [(true,9),(false,6),(true,3),(false,4)]) ([6, 3])
+#eval Studylus.check "weakDisplay 3 3 [(false,4),(true,4),(false,3)]" (weakDisplay 3 3 [(false,4),(true,4),(false,3)]) ([4, 3])
+#eval Studylus.check "weakDisplay 2 3 []" (weakDisplay 2 3 []) ([])
+#eval Studylus.check "weakDisplay 0 9 [(false,1),(false,2),(true,1)]" (weakDisplay 0 9 [(false,1),(false,2),(true,1)]) ([1,2,1])
+#eval Studylus.check "weakDisplay 9 2 [(false,8),(false,7),(true,2)]" (weakDisplay 9 2 [(false,8),(false,7),(true,2)]) ([])

@@ -1,0 +1,70 @@
+{
+  "id": "javascript/kl-errors-json/03-safe-json-get",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Errors, validation & JSON",
+      "title": "Read JSON object safely"
+    }
+  },
+  "examples": [
+    {
+      "expression": "parseJsonObject('{\"a\":1}')",
+      "expected": "{ a: 1 }"
+    },
+    {
+      "expression": "parseJsonObject('[1, 2]')",
+      "expected": "null"
+    },
+    {
+      "expression": "parseJsonObject('not json')",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "'{\"a\":1}'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting typeof null === \"object\" or Array.isArray check",
+      "code": "function parseJsonObject(text) {\n  try {\n    const data = JSON.parse(text);\n    return typeof data === \"object\" ? data : null;\n  } catch (_err) {\n    return null;\n  }\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`typeof data === \"object\"` is `true` for both `null` and arrays like `[1, 2]`.",
+            "why": "In JavaScript, `typeof null === \"object\"` and arrays are also objects.",
+            "hints": [
+              "What does `typeof JSON.parse(\"[1, 2]\")` return?",
+              "Check both `data !== null` and `!Array.isArray(data)`.",
+              "Require `data !== null && typeof data === \"object\" && !Array.isArray(data)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function parseJsonObject(text) {\n  let parsed;\n  try {\n    parsed = JSON.parse(text);\n  } catch (_err) {\n    return null;\n  }\n  return parsed && typeof parsed === \"object\" && !Array.isArray(parsed) ? parsed : null;\n}",
+    "function parseJsonObject(text) {\n  try {\n    const val = JSON.parse(text);\n    return val !== null && typeof val === \"object\" && !Array.isArray(val) ? val : null;\n  } catch (_e) {\n    return null;\n  }\n}"
+  ]
+}

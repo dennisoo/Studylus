@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-collections/02b-predict-comprehensions",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions"
+  ],
+  "expectedOutput": "[4, 16]\n{'hi': 2, 'code': 4}\n2\n",
+  "i18n": {
+    "en": {
+      "title": "Comprehensions and sets",
+      "explanation": "The list comprehension keeps even numbers and squares them. `set([1, 2, 1, 2])` has 2 unique items."
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/06-flip-panel",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "data",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Structures-and-Constructors/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Data & matching",
+      "title": "Flip a panel"
+    }
+  },
+  "examples": [
+    {
+      "expression": "flipPanel ⟨7, 2⟩",
+      "expected": "{ width := 2, height := 7 }"
+    },
+    {
+      "expression": "flipPanel ⟨1, 4⟩",
+      "expected": "{ width := 4, height := 1 }"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reads the height twice",
+      "code": "structure PanelSize where\n  width : Nat\n  height : Nat\n  deriving Repr, BEq\n\ndef flipPanel (panel : PanelSize) : PanelSize :=\n  { width := panel.height, height := panel.height }\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Copies the old height into both fields.",
+            "why": "A quarter turn exchanges two dimensions; it does not make the panel square.",
+            "hints": [
+              "Try a panel with width 2 and height 5.",
+              "Each old field belongs in a different new field.",
+              "The new height comes from the old width."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure PanelSize where\n  width : Nat\n  height : Nat\n  deriving Repr, BEq\n\ndef flipPanel : PanelSize -> PanelSize\n  | ⟨w, h⟩ => ⟨h, w⟩",
+    "structure PanelSize where\n  width : Nat\n  height : Nat\n  deriving Repr, BEq\n\ndef flipPanel (panel : PanelSize) : PanelSize :=\n  PanelSize.mk panel.height panel.width"
+  ]
+}

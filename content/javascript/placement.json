@@ -1,0 +1,181 @@
+{
+  "area": "javascript",
+  "language": "javascript",
+  "tasks": [
+    {
+      "id": "js-p01-strict-eq",
+      "kind": "predict",
+      "difficulty": 1,
+      "topicFolder": "syntax-basics",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality"],
+      "i18n": {
+        "en": {
+          "title": "Strict ===, ??, and + coercion",
+          "prompt": "What does JavaScript print for these four expressions?"
+        }
+      },
+      "code": "console.log(5 === \"5\");\nconsole.log(0 ?? 42);\nconsole.log(\"3\" + 4);\nconsole.log(Math.trunc(-7 / 2));\n",
+      "expectedOutput": "false\n0\n34\n-3\n"
+    },
+    {
+      "id": "js-p02-is-adult",
+      "kind": "write",
+      "difficulty": 2,
+      "topicFolder": "syntax-basics",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators"],
+      "i18n": {
+        "en": {
+          "title": "Boolean check: isAdult",
+          "prompt": "Write `isAdult(age)` returning `true` if `age` is at least `18`, otherwise `false`."
+        }
+      },
+      "starterCode": "function isAdult(age) {\n}\n",
+      "solutionCode": "function isAdult(age) {\n  return age >= 18;\n}\n",
+      "testsCode": "function run(mod, testCase) {\n  testCase(\"isAdult(18)\", () => mod.isAdult(18), true);\n  testCase(\"isAdult(17)\", () => mod.isAdult(17), false);\n  testCase(\"isAdult(25)\", () => mod.isAdult(25), true);\n  testCase(\"isAdult(0)\", () => mod.isAdult(0), false);\n}\n"
+    },
+    {
+      "id": "js-p03-for-of",
+      "kind": "predict",
+      "difficulty": 3,
+      "topicFolder": "syntax-control-flow",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"],
+      "i18n": {
+        "en": {
+          "title": "for...of vs. switch",
+          "prompt": "Predict the exact lines printed by this loop."
+        }
+      },
+      "code": "for (const n of [1, 2, 3, 4]) {\n  if (n % 2 === 0) {\n    console.log(n, \"even\");\n  } else if (n === 3) {\n    console.log(n, \"three\");\n  }\n}\n",
+      "expectedOutput": "2 even\n3 three\n4 even\n"
+    },
+    {
+      "id": "js-p04-sum-even",
+      "kind": "write",
+      "difficulty": 4,
+      "topicFolder": "syntax-control-flow",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration"],
+      "i18n": {
+        "en": {
+          "title": "Sum of even numbers",
+          "prompt": "Write `sumEven(numbers)` returning the sum of all even integers in the array `numbers`."
+        }
+      },
+      "starterCode": "function sumEven(numbers) {\n}\n",
+      "solutionCode": "function sumEven(numbers) {\n  let total = 0;\n  for (const n of numbers) {\n    if (n % 2 === 0) {\n      total += n;\n    }\n  }\n  return total;\n}\n",
+      "testsCode": "function run(mod, testCase) {\n  testCase(\"sumEven([1, 2, 3, 4])\", () => mod.sumEven([1, 2, 3, 4]), 6);\n  testCase(\"sumEven([1, 3, 5])\", () => mod.sumEven([1, 3, 5]), 0);\n  testCase(\"sumEven([])\", () => mod.sumEven([]), 0);\n  testCase(\"sumEven([-2, 5, 8])\", () => mod.sumEven([-2, 5, 8]), 6);\n}\n"
+    },
+    {
+      "id": "js-p05-defaults-rest",
+      "kind": "predict",
+      "difficulty": 5,
+      "topicFolder": "syntax-functions",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Default_parameters"],
+      "i18n": {
+        "en": {
+          "title": "Default and rest parameters",
+          "prompt": "What does JavaScript print when `null` vs `undefined` is passed for a default parameter?"
+        }
+      },
+      "code": "function tag(name = \"guest\", ...extras) {\n  return `${name}:${extras.length}`;\n}\nconsole.log(tag(undefined, \"a\", \"b\"));\nconsole.log(tag(null, \"a\"));\n",
+      "expectedOutput": "guest:2\nnull:1\n"
+    },
+    {
+      "id": "js-p06-apply-discount",
+      "kind": "write",
+      "difficulty": 6,
+      "topicFolder": "syntax-functions",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions"],
+      "i18n": {
+        "en": {
+          "title": "Filter and transform array",
+          "prompt": "Write `doublePositives(numbers)` returning a new array containing twice each strictly positive number in `numbers`."
+        }
+      },
+      "starterCode": "function doublePositives(numbers) {\n}\n",
+      "solutionCode": "function doublePositives(numbers) {\n  return numbers.filter((n) => n > 0).map((n) => n * 2);\n}\n",
+      "testsCode": "function run(mod, testCase) {\n  testCase(\"doublePositives([-1, 0, 2, 5])\", () => mod.doublePositives([-1, 0, 2, 5]), [4, 10]);\n  testCase(\"doublePositives([])\", () => mod.doublePositives([]), []);\n  testCase(\"doublePositives([-3, -2])\", () => mod.doublePositives([-3, -2]), []);\n}\n"
+    },
+    {
+      "id": "js-p07-spread-clone",
+      "kind": "predict",
+      "difficulty": 7,
+      "topicFolder": "syntax-collections",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"],
+      "i18n": {
+        "en": {
+          "title": "Shallow spread vs. reference",
+          "prompt": "Predict what is logged after spreading `base` and mutating the copy."
+        }
+      },
+      "code": "const base = { count: 1, tags: [\"a\"] };\nconst copy = { ...base, count: 2 };\ncopy.tags.push(\"b\");\nconsole.log(base.count, base.tags.join(\",\"));\nconsole.log(copy.count, copy.tags.join(\",\"));\n",
+      "expectedOutput": "1 a,b\n2 a,b\n"
+    },
+    {
+      "id": "js-p08-word-lengths",
+      "kind": "write",
+      "difficulty": 8,
+      "topicFolder": "syntax-collections",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects"],
+      "i18n": {
+        "en": {
+          "title": "Build a word-length object",
+          "prompt": "Write `wordLengths(words)` returning an object mapping each word in `words` to its character length."
+        }
+      },
+      "starterCode": "function wordLengths(words) {\n}\n",
+      "solutionCode": "function wordLengths(words) {\n  const result = {};\n  for (const word of words) {\n    result[word] = word.length;\n  }\n  return result;\n}\n",
+      "testsCode": "function run(mod, testCase) {\n  testCase(\"wordLengths(['hi', 'code'])\", () => mod.wordLengths([\"hi\", \"code\"]), { hi: 2, code: 4 });\n  testCase(\"wordLengths([])\", () => mod.wordLengths([]), {});\n  testCase(\"wordLengths(['a', 'hi'])\", () => mod.wordLengths([\"a\", \"hi\"]), { a: 1, hi: 2 });\n}\n"
+    },
+    {
+      "id": "js-p09-sort-pitfall",
+      "kind": "predict",
+      "difficulty": 9,
+      "topicFolder": "syntax-pitfalls",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted"],
+      "i18n": {
+        "en": {
+          "title": "sort() vs. toSorted()",
+          "prompt": "Predict the output when `.sort()` and `.toSorted((a, b) => a - b)` are run."
+        }
+      },
+      "code": "const nums = [10, 2, 1];\nconst lex = nums.toSorted();\nconst numeric = nums.toSorted((a, b) => a - b);\nconsole.log(lex.join(\",\"));\nconsole.log(numeric.join(\",\"));\nconsole.log(nums.join(\",\"));\n",
+      "expectedOutput": "1,10,2\n1,2,10\n10,2,1\n"
+    },
+    {
+      "id": "js-p10-safe-parse-ints",
+      "kind": "write",
+      "difficulty": 10,
+      "topicFolder": "syntax-pitfalls",
+      "languageVersion": "ES2023",
+      "status": "reviewed",
+      "sources": ["https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isInteger"],
+      "i18n": {
+        "en": {
+          "title": "Parse valid integers strictly",
+          "prompt": "Write `safeParseInts(texts)` returning an array of integer numbers for strings in `texts` that represent an exact integer (ignoring empty/whitespace-only or non-integer strings like `'3.5'` or `'12px'`)."
+        }
+      },
+      "starterCode": "function safeParseInts(texts) {\n}\n",
+      "solutionCode": "function safeParseInts(texts) {\n  const result = [];\n  for (const text of texts) {\n    const trimmed = text.trim();\n    if (trimmed.length === 0) continue;\n    const num = Number(trimmed);\n    if (Number.isInteger(num)) {\n      result.push(num);\n    }\n  }\n  return result;\n}\n",
+      "testsCode": "function run(mod, testCase) {\n  testCase(\"safeParseInts(['10', 'bad', '-3', ''])\", () => mod.safeParseInts([\"10\", \"bad\", \"-3\", \"\"]), [10, -3]);\n  testCase(\"safeParseInts(['12px', '3.5', ' 7 '])\", () => mod.safeParseInts([\"12px\", \"3.5\", \" 7 \"]), [7]);\n  testCase(\"safeParseInts([])\", () => mod.safeParseInts([]), []);\n}\n"
+    }
+  ]
+}

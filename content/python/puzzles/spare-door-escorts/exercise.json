@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/spare-door-escorts",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#slicings"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Matching exits in the row below"
+    }
+  },
+  "examples": [
+    {
+      "expression": "escorted_letter_pairs('a.a/.a.')",
+      "expected": "1"
+    },
+    {
+      "expression": "escorted_letter_pairs('aa/aa')",
+      "expected": "0"
+    },
+    {
+      "expression": "escorted_letter_pairs('a.a.a/.a.a.')",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'a.a/.a.'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Includes exits below the endpoints",
+      "code": "def escorted_letter_pairs(grid):\n    rows = grid.split('/')\n    result = 0\n    for upper, lower in zip(rows, rows[1:]):\n        previous = {}\n        for j, value in enumerate(upper):\n            if value != '.':\n                if value in previous and value in lower[previous[value]:j + 1]:\n                    result += 1\n                previous[value] = j\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "An exit directly below one door can count.",
+            "why": "The qualifying lower column must lie strictly inside the pair.",
+            "hints": [
+              "Try two doors with a matching exit directly below one door.",
+              "Does that exit lie between the two door columns?",
+              "Exclude both endpoint columns from the lower-row check."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def escorted_letter_pairs(grid):\n    rows = grid.split('/')\n    result = 0\n    for upper, lower in zip(rows, rows[1:]):\n        states = {}\n        for door, exit_code in zip(upper, lower):\n            if door != '.':\n                result += states.get(door, False)\n                states[door] = False\n            if exit_code != '.' and exit_code in states and exit_code != door:\n                states[exit_code] = True\n    return result\n",
+    "def escorted_letter_pairs(grid):\n    from bisect import bisect_right\n\n    rows = grid.split('/')\n    result = 0\n    for upper, lower in zip(rows, rows[1:]):\n        exits = {}\n        starts = {}\n        for index, value in enumerate(lower):\n            exits.setdefault(value, []).append(index)\n        for index, value in enumerate(upper):\n            if value != '.':\n                starts.setdefault(value, []).append(index)\n        for value, doors in starts.items():\n            possible = exits.get(value, ())\n            for left, right in zip(doors, doors[1:]):\n                k = bisect_right(possible, left)\n                result += k < len(possible) and possible[k] < right\n    return result\n"
+  ]
+}

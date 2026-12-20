@@ -1,0 +1,8 @@
+#eval Studylus.check "colorSwap 4 4 2" (colorSwap 4 4 2) (some 3)
+#eval Studylus.check "colorSwap 2 7 2" (colorSwap 2 7 2) (none)
+#eval Studylus.check "colorSwap 1 1 1" (colorSwap 1 1 1) (some 1)
+#eval Studylus.check "colorSwap 4 6 3" (colorSwap 4 6 3) (some 4)
+#eval Studylus.check "colorSwap 3 3 2" (colorSwap 3 3 2) (some 3)
+#eval Studylus.check "colorSwap 7 2 2" (colorSwap 7 2 2) (none)
+#eval Studylus.check "colorSwap 3 4 1" (colorSwap 3 4 1) (none)
+#eval Studylus.check "colorSwap 200 200 2" (colorSwap 200 200 2) (some 150)

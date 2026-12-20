@@ -1,0 +1,127 @@
+{
+  "id": "maths/change-gradient/06-exam-gradient",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "ml-maths"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "numpy",
+      "scipy",
+      "sympy",
+      "sklearn"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://openstax.org/books/calculus-volume-3/pages/4-3-partial-derivatives",
+    "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative",
+    "https://numpy.org/doc/stable/reference/generated/numpy.gradient.html",
+    "https://scikit-learn.org/stable/modules/sgd.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Change and gradient: how a model learns",
+      "title": "Gradient of a function of weights"
+    }
+  },
+  "examples": [
+    {
+      "expression": "gradient(lambda w: w[0] ** 2 + 3 * w[1], [2, 5], 0.001)",
+      "expected": "[4.0, 3.0]"
+    },
+    {
+      "expression": "gradient(lambda w: w[0] * w[1], [2, 3], 0.001)",
+      "expected": "[3.0, 2.0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "f",
+      "type": "Callable[[list[float]], float]",
+      "example": "lambda w: w[0] ** 2 + 3 * w[1]"
+    },
+    {
+      "name": "ws",
+      "type": "list[float]",
+      "example": "[2, 5]"
+    },
+    {
+      "name": "h",
+      "type": "float",
+      "example": "0.001"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Moves all weights at once",
+      "code": "def gradient(f, ws, h):\n    up = [w + h for w in ws]\n    down = [w - h for w in ws]\n    slope = round((f(up) - f(down)) / (2 * h), 3)\n    return [slope for _ in ws]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "All weights change together, and one slope is used for all of them.",
+            "why": "A partial slope changes one weight and keeps the others. For `w[0] * w[1]` at `[2, 3]` the shared slope is 5 for both, but the slopes are 3 and 2.",
+            "hints": [
+              "Check `gradient(lambda w: w[0] * w[1], [2, 3], 0.001)` by hand.",
+              "You need one measurement per weight.",
+              "Loop over the positions and change only position `i`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Changes the input",
+      "code": "def gradient(f, ws, h):\n    slopes = []\n    for i in range(len(ws)):\n        ws[i] += h\n        up = f(ws)\n        ws[i] -= 2 * h\n        down = f(ws)\n        slopes.append(round((up - down) / (2 * h), 3))\n    return slopes\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This changes the list `ws` that the caller gave, and does not change it back.",
+            "why": "After the call, every weight is `h` smaller. The caller's list is wrong, and later measurements of other weights already use the shifted values.",
+            "hints": [
+              "Look at `ws` after calling `gradient`.",
+              "`up = ws` would not copy the list either. A list name only points to the list.",
+              "Make a copy with `list(ws)` for each measurement."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forward difference",
+      "code": "def gradient(f, ws, h):\n    slopes = []\n    for i in range(len(ws)):\n        up = list(ws)\n        up[i] += h\n        slopes.append(round((f(up) - f(ws)) / h, 3))\n    return slopes\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This measures between `ws[i]` and `ws[i] + h` only.",
+            "why": "The result is less exact. For `w[0] ** 2` at 2 with `h = 0.1` it gives 4.1 instead of 4.0.",
+            "hints": [
+              "Which two points does the central difference use?",
+              "Move the weight up and also down.",
+              "Use `(f(up) - f(down)) / (2 * h)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def gradient(f, ws, h):\n    slopes = []\n    for i in range(len(ws)):\n        up = ws[:i] + [ws[i] + h] + ws[i + 1 :]\n        down = ws[:i] + [ws[i] - h] + ws[i + 1 :]\n        slopes.append(round((f(up) - f(down)) / (2 * h), 3))\n    return slopes\n",
+    "def gradient(f, ws, h):\n    work = list(ws)\n    slopes = []\n    for i, original in enumerate(ws):\n        work[i] = original + h\n        up = f(work)\n        work[i] = original - h\n        down = f(work)\n        work[i] = original\n        slopes.append(round((up - down) / (2 * h), 3))\n    return slopes\n"
+  ]
+}

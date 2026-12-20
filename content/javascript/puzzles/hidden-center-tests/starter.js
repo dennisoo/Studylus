@@ -1,0 +1,2 @@
+function centerWindows(board, sizes) {
+}

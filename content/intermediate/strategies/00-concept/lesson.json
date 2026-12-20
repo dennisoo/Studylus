@@ -1,0 +1,37 @@
+{
+  "id": "intermediate/strategies/00-concept",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate",
+    "intermediate-javascript"
+  ],
+  "concept": true,
+  "languageVersion": "3.14",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/greedyalgo.html",
+    "https://xlinux.nist.gov/dads/HTML/divideAndConquer.html",
+    "https://xlinux.nist.gov/dads/HTML/backtrack.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Greedy, divide and conquer, backtracking (General concept)",
+      "term": "Greedy, divide and conquer, backtracking",
+      "termSummary": "A greedy algorithm takes the best next step and never looks back. Divide and conquer splits a problem, solves the parts and combines the answers. Backtracking tries a choice and takes it back when it leads nowhere.",
+      "updatedNote": "New section: a sliding window finds the best section of neighbours.",
+      "tryPrompt": "Add the meeting `[15, 16]` at the end of the list. Will it be chosen? Click Show steps and check.",
+      "stepNotes": {
+        "2": "Five requests for the same room, sorted by their end.",
+        "3": "The room is free from the beginning.",
+        "4": "No meeting is chosen yet.",
+        "5": "Look at the meetings one after the other.",
+        "6": "Does it start after the last chosen meeting has ended?",
+        "7": "Yes. Take it, and never reconsider.",
+        "8": "From now on, the room is free again when this meeting ends.",
+        "9": "These meetings fit into the room."
+      }
+    }
+  }
+}

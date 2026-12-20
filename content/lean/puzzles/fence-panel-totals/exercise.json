@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/fence-panel-totals",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Read the fence joints"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fenceFit 20 4 2",
+      "expected": "some (3, 2)"
+    },
+    {
+      "expression": "fenceFit 21 4 2",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows wide gaps to meet",
+      "code": "def fenceFit (span panels gap : Nat) : Option (Nat × Nat) :=\n  if panels == 0 then none else\n    let net := span - (panels-1)*gap\n    let width := net/panels\n    let wide := net%panels\n    if width > 0 && wide < panels then some (width, wide) else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Some accepted gaps cannot be placed without touching the same panel.",
+            "why": "The remainder fits the number of joints, but adjacent wide joints need separation.",
+            "hints": [
+              "Try four panels with three wide gaps.",
+              "Count how many panels a wide gap touches.",
+              "Each wide gap needs two panels not touched by another wide gap."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fenceFit (span panels gap : Nat) : Option (Nat × Nat) :=\n  (List.range (panels/2+1)).findSome? fun wide =>\n    let fixed := (panels-1)*gap+wide\n    if panels > 0 && fixed < span && (span-fixed)%panels == 0 then\n      some ((span-fixed)/panels, wide)\n    else none\n",
+    "def fenceFit (span panels gap : Nat) : Option (Nat × Nat) :=\n  if panels == 0 then none else\n    let joints := panels-1\n    let narrowMax := joints*gap\n    let wideMax := narrowMax + panels/2\n    let lo := max 1 ((span-wideMax+panels-1)/panels)\n    let used := panels*lo+narrowMax\n    if used ≤ span && span ≤ panels*lo+wideMax then some (lo, span-used)\n    else none\n"
+  ]
+}

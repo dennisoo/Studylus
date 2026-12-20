@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/first-bracketless-mark",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/at"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Separator with matching neighbors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "seamIndex(\"a|b|b\")",
+      "expected": "3"
+    },
+    {
+      "expression": "seamIndex(\"|x|\")",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"a|b|b\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Names the left neighbor",
+      "code": "function seamIndex(text) {\n  for (let i = 1; i + 1 < text.length; i++) {\n    if (text[i] === \"|\" && text.at(i - 1) === text.at(i + 1)) {\n      return i - 1;\n    }\n  }\n  return -1;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A qualifying bar gets the preceding index.",
+            "why": "The required index points to the bar itself.",
+            "hints": [
+              "Try a bar between two equal letters.",
+              "Check which character is at the returned index.",
+              "Return the location of the separator, not one of its neighbors."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function seamIndex(text) {\n  const match = /(.)(?=\\|\\1)/.exec(text);\n  return match === null ? -1 : match.index + 1;\n}\n",
+    "function seamIndex(text) {\n  let best = Infinity;\n  for (const neighbor of new Set(text)) {\n    const start = text.indexOf(neighbor + \"|\" + neighbor);\n    if (start !== -1) {\n      best = Math.min(best, start + 1);\n    }\n  }\n  return best === Infinity ? -1 : best;\n}\n"
+  ]
+}

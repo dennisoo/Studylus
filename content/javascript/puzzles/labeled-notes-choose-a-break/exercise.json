@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/labeled-notes-choose-a-break",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Labeled notes choose a break"
+    }
+  },
+  "examples": [
+    {
+      "expression": "exclusiveBreak([\"a\", \"b\", \"a\", \"c\"])",
+      "expected": "2"
+    },
+    {
+      "expression": "exclusiveBreak([\"a\", \"a\", \"a\"])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "string[]",
+      "example": "[\"a\", \"b\", \"a\", \"c\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the earliest tied cut",
+      "code": "function exclusiveBreak(labels) {\n  const future = new Map();\n  for (const label of labels) future.set(label,(future.get(label) ?? 0) + 1);\n  const seen = new Set();\n  let best = -1;\n  let gap = Infinity;\n  for (let index = 0; index + 1 < labels.length; index += 1) {\n    const label = labels[index];\n    seen.add(label);\n    const remaining = future.get(label) - 1;\n    if (remaining > 0) future.set(label,remaining);\n    else future.delete(label);\n    const difference = Math.abs(seen.size - future.size);\n    if (difference < gap) {\n      best = index + 1;\n      gap = difference;\n    }\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "Tied cuts can return a smaller index.",
+            "why": "An equal score does not replace the earlier cut.",
+            "hints": [
+              "Try an array whose cuts all balance.",
+              "Which way does the cut index move during the search?",
+              "Allow a tied score to replace an earlier candidate."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function exclusiveBreak(labels) {\n  const bounds = new Map();\n  for (const [index,label] of labels.entries()) {\n    if (bounds.has(label)) bounds.get(label)[1] = index;\n    else bounds.set(label,[index,index]);\n  }\n  const shifts = Array(labels.length + 1).fill(0);\n  for (const [first,last] of bounds.values()) {\n    shifts[0] -= 1;\n    shifts[first + 1] += 1;\n    shifts[last + 1] += 1;\n  }\n  let balance = shifts[0];\n  let smallest = Infinity;\n  let chosen = -1;\n  for (let cut = 1; cut < labels.length; cut += 1) {\n    balance += shifts[cut];\n    if (Math.abs(balance) <= smallest) {\n      smallest = Math.abs(balance);\n      chosen = cut;\n    }\n  }\n  return chosen;\n}\n",
+    "function exclusiveBreak(labels) {\n  const choices = [];\n  for (let cut = 1; cut < labels.length; cut += 1) {\n    const a = new Set(labels.slice(0,cut));\n    const b = new Set(labels.slice(cut));\n    let balance = 0;\n    for (const label of a) if (!b.has(label)) balance += 1;\n    for (const label of b) if (!a.has(label)) balance -= 1;\n    choices.push([Math.abs(balance),cut]);\n  }\n  choices.sort((a,b) => a[0] - b[0] || b[1] - a[1]);\n  return choices[0]?.[1] ?? -1;\n}\n"
+  ]
+}

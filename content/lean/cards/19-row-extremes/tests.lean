@@ -1,0 +1,5 @@
+#eval Studylus.check "rowExtremes 5 []" (rowExtremes 5 []) ((5, 5))
+#eval Studylus.check "rowExtremes (-7) [-4, -9]" (rowExtremes (-7) [-4, -9]) ((-9, -4))
+#eval Studylus.check "rowExtremes 2 [5]" (rowExtremes 2 [5]) ((2, 5))
+#eval Studylus.check "rowExtremes 5 [2, 2]" (rowExtremes 5 [2, 2]) ((2, 5))
+#eval Studylus.check "rowExtremes 0 [-1, 8, 8, -3]" (rowExtremes 0 [-1, 8, 8, -3]) ((-3, 8))

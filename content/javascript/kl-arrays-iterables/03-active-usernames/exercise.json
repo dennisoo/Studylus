@@ -1,0 +1,69 @@
+{
+  "id": "javascript/kl-arrays-iterables/03-active-usernames",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Array methods & pipelines",
+      "title": "Filter and sort active handles"
+    }
+  },
+  "examples": [
+    {
+      "expression": "activeHandles([{ handle: 'Zed', active: true }, { handle: 'Amy', active: false }, { handle: 'bob', active: true }])",
+      "expected": "[\"bob\", \"zed\"]"
+    },
+    {
+      "expression": "activeHandles([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "users",
+      "type": "{ handle: string; active: boolean }[]",
+      "example": "[{ handle: 'Zed', active: true }, { handle: 'Amy', active: false }, { handle: 'bob', active: true }]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting to lowercase handles before sorting",
+      "code": "function activeHandles(users) {\n  return users\n    .filter((u) => u.active === true)\n    .map((u) => u.handle)\n    .sort();\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This keeps original uppercase letters in the output handles.",
+            "why": "Uppercase letters sort before lowercase letters in UTF-16 order and do not match the required lowercase format.",
+            "hints": [
+              "Look at `\"Zed\"` vs `\"zed\"` in the expected output.",
+              "Convert each surviving handle to lowercase.",
+              "Use `u.handle.toLowerCase()` inside `.map(...)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    ".filter",
+    ".map"
+  ],
+  "alternatives": [
+    "function activeHandles(users) {\n  const names = [];\n  for (const user of users) {\n    if (user.active === true) {\n      names.push(user.handle.toLowerCase());\n    }\n  }\n  return names.toSorted();\n}",
+    "function activeHandles(users) {\n  return users\n    .flatMap((u) => (u.active === true ? [u.handle.toLowerCase()] : []))\n    .toSorted();\n}"
+  ]
+}

@@ -1,0 +1,6 @@
+#eval Studylus.check "retagCorner ⟨2, 5, \"old\"⟩ \"new\"" (retagCorner ⟨2, 5, "old"⟩ "new") ((⟨2, 5, "new"⟩ : TaggedCorner))
+#eval Studylus.check "retagCorner ⟨-2, 0, \"q\"⟩ \"\"" (retagCorner ⟨-2, 0, "q"⟩ "") ((⟨-2, 0, ""⟩ : TaggedCorner))
+#eval Studylus.check "retagCorner ⟨0, -3, \"\"⟩ \"x\"" (retagCorner ⟨0, -3, ""⟩ "x") ((⟨0, -3, "x"⟩ : TaggedCorner))
+#eval Studylus.check "retagCorner ⟨1, 1, \"a\"⟩ \"a\"" (retagCorner ⟨1, 1, "a"⟩ "a") ((⟨1, 1, "a"⟩ : TaggedCorner))
+#eval Studylus.check "retagCorner ⟨0, 0, \"x\"⟩ \"  \"" (retagCorner ⟨0, 0, "x"⟩ "  ") ((⟨0, 0, "  "⟩ : TaggedCorner))
+#eval Studylus.check "retagCorner ⟨-4, -5, \"A\"⟩ \"BB\"" (retagCorner ⟨-4, -5, "A"⟩ "BB") ((⟨-4, -5, "BB"⟩ : TaggedCorner))

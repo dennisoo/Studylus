@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/recovered-receipt-durations",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/ceil"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Recovered receipt durations"
+    }
+  },
+  "examples": [
+    {
+      "expression": "recoverUnits(13, 3, 2)",
+      "expected": "[5]"
+    },
+    {
+      "expression": "recoverUnits(0, 0, 0)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "units",
+      "type": "number",
+      "example": "13"
+    },
+    {
+      "name": "packs",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows a redundant extra box",
+      "code": "function recoverUnits(units, packs, limit) {\n  if (units === 0 || packs === 0) return [];\n  const first = Math.ceil(units / packs);\n  const last = Math.min(units,Math.floor((units + limit) / packs),\n    packs === 1 ? units : Math.floor(units / (packs - 1)));\n  const result = [];\n  for (let size = first; size <= last; size += 1) result.push(size);\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A size that needs fewer boxes can appear.",
+            "why": "The upper bound permits the first packs-1 boxes to hold the entire order.",
+            "hints": [
+              "Try an order that exactly fills one fewer box.",
+              "Must there be any units left for the last box?",
+              "Require the capacity of the first packs-1 boxes to be strictly below the order."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function recoverUnits(units, packs, limit) {\n  return [...Array(units).keys()].map((index) => index + 1).filter((size) =>\n    Math.ceil(units / size) === packs && packs * size - units <= limit,\n  );\n}\n",
+    "function recoverUnits(units, packs, limit) {\n  if (!packs || !units) return [];\n  const result = [];\n  for (let spare = 0; spare <= limit; spare += 1) {\n    const total = units + spare;\n    if (total % packs === 0) {\n      const size = total / packs;\n      if (size <= units && spare < size) result.push(size);\n    }\n  }\n  return result;\n}\n"
+  ]
+}

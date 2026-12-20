@@ -1,0 +1,33 @@
+{
+  "id": "javascript/syntax-functions/01-overview",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Functions, arrows, and closures",
+      "term": "Lexical closure & arrow syntax",
+      "termSummary": "Arrow functions `(x) => x * 2` give concise expressions and preserve surrounding lexical bindings; inner functions keep access to outer parameters as closures.",
+      "tryPrompt": "Change `2` on line 5 to `3` and step through to watch `multiplier` stay captured inside `times`.",
+      "stepNotes": {
+        "1": "`makeMultiplier` defines a function that takes `factor`.",
+        "2": "Returning an arrow function captures `factor` in a closure.",
+        "5": "Calling `makeMultiplier(2)` creates a function whose `factor` is `2`.",
+        "6": "`double(5)` runs the inner arrow function with `n = 5` and `factor = 2`.",
+        "7": "Log the computed result."
+      }
+    }
+  }
+}

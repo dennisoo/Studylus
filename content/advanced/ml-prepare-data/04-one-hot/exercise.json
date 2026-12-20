@@ -1,0 +1,93 @@
+{
+  "id": "advanced/ml-prepare-data/04-one-hot",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html",
+    "https://pandas.pydata.org/docs/reference/api/pandas.get_dummies.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Prepare data for a model",
+      "title": "One-hot by hand"
+    }
+  },
+  "examples": [
+    {
+      "expression": "one_hot([\"red\", \"blue\"], [\"red\", \"green\", \"blue\"])",
+      "expected": "[[1, 0, 0], [0, 0, 1]]"
+    },
+    {
+      "expression": "one_hot([\"pink\"], [\"red\", \"blue\"])",
+      "expected": "[[0, 0]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[str]",
+      "example": "[\"red\", \"blue\"]"
+    },
+    {
+      "name": "categories",
+      "type": "list[str]",
+      "example": "[\"red\", \"green\", \"blue\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Crashes on an unknown value",
+      "code": "def one_hot(values, categories):\n    rows = []\n    for value in values:\n        row = [0] * len(categories)\n        row[categories.index(value)] = 1\n        rows.append(row)\n    return rows\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`index` raises a `ValueError` when the value is not in the list.",
+            "why": "The task says that an unknown value gives a row of zeros. A new value is normal in real data.",
+            "hints": [
+              "Call your function with `[\"pink\"]` and `[\"red\", \"blue\"]`.",
+              "Check first whether the value is a known category.",
+              "Set the 1 only `if value in categories`, otherwise keep the zeros."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Categories taken from the values",
+      "code": "def one_hot(values, categories):\n    found = sorted(set(values))\n    return [[int(value == category) for category in found] for value in values]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The columns come from the values, not from `categories`.",
+            "why": "Columns of categories that did not occur are missing, and the order may differ. The columns must always be the same, whatever the data is.",
+            "hints": [
+              "Compare the number of columns with `len(categories)`.",
+              "The second argument says which columns exist.",
+              "Loop over `categories` for the columns."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def one_hot(values, categories):\n    position = {category: index for index, category in enumerate(categories)}\n    rows = []\n    for value in values:\n        row = [0] * len(categories)\n        if value in position:\n            row[position[value]] = 1\n        rows.append(row)\n    return rows\n",
+    "import numpy as np\n\n\ndef one_hot(values, categories):\n    identity = np.eye(len(categories), dtype=int)\n    rows = []\n    for value in values:\n        if value in categories:\n            rows.append(identity[categories.index(value)].tolist())\n        else:\n            rows.append([0] * len(categories))\n    return rows\n"
+  ]
+}

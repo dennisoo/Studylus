@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/vent-cable-covers",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Patches near hard borders"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_patch_cost('x.x')",
+      "expected": "3"
+    },
+    {
+      "expression": "min_patch_cost('xx#xx')",
+      "expected": "4"
+    },
+    {
+      "expression": "min_patch_cost('.x')",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "strip",
+      "type": "str",
+      "example": "'x.x'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only starts patches on damage",
+      "code": "def min_patch_cost(strip):\n    size = len(strip)\n    price = [size + 1] * size + [0]\n    for i in range(size - 1, -1, -1):\n        if strip[i] != 'x':\n            price[i] = price[i + 1]\n        for width in (2, 3):\n            piece = strip[i:i + width]\n            if (len(piece) == width and '#' not in piece and 'x' in piece\n                    and (width == 2 or piece[1] == '.') and strip[i] == 'x'):\n                price[i] = min(price[i], width + price[i + width])\n    return price[0] if price[0] <= size else -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A patch starting on a clear spot can be missed.",
+            "why": "Clear spots can be part of a patch if it covers damage later.",
+            "hints": [
+              "Try a strip starting with a dot followed by one damaged cell.",
+              "Does a two-cell patch have to start on the damage it covers?",
+              "Allow patch starts on clear cells when the chosen patch includes damage."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def min_patch_cost(strip):\n    from heapq import heappop, heappush\n\n    waiting = [(0, 0)]\n    visited = set()\n    while waiting:\n        cost, start = heappop(waiting)\n        if start in visited:\n            continue\n        visited.add(start)\n        damage = strip.find('x', start)\n        if damage < 0:\n            return cost\n        for width in (2, 3):\n            for left in range(max(start, damage - width + 1), damage + 1):\n                piece = strip[left:left + width]\n                if (len(piece) == width and '#' not in piece\n                        and (width == 2 or piece[1] == '.')):\n                    heappush(waiting, (cost + width, left + width))\n    return -1\n",
+    "def min_patch_cost(strip):\n    damage = [i for i, value in enumerate(strip) if value == 'x']\n    if not damage:\n        return 0\n    intervals = []\n    for start in range(len(strip)):\n        for width in (2, 3):\n            end = start + width\n            patch = strip[start:end]\n            if (len(patch) == width and '#' not in patch and 'x' in patch\n                    and (width == 2 or patch[1] == '.')):\n                intervals.append((start, end, width))\n    cost = {}\n    for start, end, width in intervals:\n        candidate = width if start <= damage[0] else None\n        for left, right in cost:\n            if right <= start and 'x' not in strip[right:start]:\n                test = cost[left, right] + width\n                candidate = test if candidate is None else min(candidate, test)\n        if candidate is not None:\n            cost[start, end] = candidate\n    return min((value for (_, end), value in cost.items() if end > damage[-1]),\n               default=-1)\n"
+  ]
+}

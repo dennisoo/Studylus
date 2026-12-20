@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/tagged-pallets-for-a-deadline",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Tagged pallets for a deadline"
+    }
+  },
+  "examples": [
+    {
+      "expression": "taggedShift 3",
+      "expected": "(2, 2, 3)"
+    },
+    {
+      "expression": "taggedShift 4",
+      "expected": "(4, 4, 5)"
+    },
+    {
+      "expression": "taggedShift 8",
+      "expected": "(5, 6, 8)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats a target exactly at the first-shift total as later",
+      "code": "def taggedShift (target : Nat) : Nat × Nat × Nat :=\n  if target == 0 then (0, 0, 0)\n  else\n    let completed (block : Nat) := block * (block + 2)\n    let rec bisect (fuel low high : Nat) : Nat :=\n      match fuel with\n      | 0 => low\n      | fuel + 1 =>\n        if low ≥ high then low\n        else\n          let middle := (low + high) / 2\n          if completed middle ≥ target then bisect fuel low middle\n          else bisect fuel (middle + 1) high\n    let block := bisect 32 1 target\n    let prior := completed (block - 1)\n    if target < prior + block then (3 * block - 2, prior + 1, prior + block)\n    else (3 * block - 1, prior + block + 1, completed block)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "Treats a target exactly at the first-shift total as later.",
+            "why": "The strict comparison misses a target reached exactly on the first shift.",
+            "hints": [
+              "Try a target equal to the first shift's end total.",
+              "Has this target already been reached at the end of that shift?",
+              "Keep an exact endpoint in the earlier inclusive range."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def taggedShift (target : Nat) : Nat × Nat × Nat :=\n  let rec run (fuel block before : Nat) : Nat × Nat × Nat :=\n    match fuel with\n    | 0 => (0, 0, 0)\n    | fuel + 1 =>\n      if target ≤ before + block then (block * 3 - 2, before + 1, before + block)\n      else if target ≤ before + 2 * block + 1 then\n        (block * 3 - 1, before + block + 1, before + 2 * block + 1)\n      else run fuel (block + 1) (before + 2 * block + 1)\n  if target == 0 then (0, 0, 0) else run target 1 0\n",
+    "def taggedShift (target : Nat) : Nat × Nat × Nat := Id.run do\n  if target == 0 then return (0, 0, 0)\n  let mut made := 0\n  for index in [:3 * target] do\n    let block := index / 3 + 1\n    let supply := match index % 3 with\n      | 0 => block\n      | 1 => block + 1\n      | _ => 0\n    let next := made + supply\n    if next ≥ target then return (index + 1, made + 1, next)\n    made := next\n  return (0, 0, 0)\n"
+  ]
+}

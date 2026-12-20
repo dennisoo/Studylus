@@ -1,0 +1,89 @@
+{
+  "id": "intermediate/dynamic-programming/05-fix-count-paths",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Fix the path counter"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_paths([[0, 1, 0], [0, 0, 0]])",
+      "expected": "1"
+    },
+    {
+      "expression": "count_paths([[0, 0, 0], [0, 1, 0], [0, 0, 0]])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "list[list[int]]",
+      "example": "[[0, 1, 0], [0, 0, 0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores blocked squares at the edge",
+      "code": "def count_paths(grid):\n    rows = len(grid)\n    columns = len(grid[0])\n    table = [[1] * columns for _ in range(rows)]\n    for row in range(1, rows):\n        for column in range(1, columns):\n            if grid[row][column] == 1:\n                table[row][column] = 0\n            else:\n                table[row][column] = table[row - 1][column] + table[row][column - 1]\n    return table[-1][-1]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This gives every square in the first row and the first column one path, even if a square on the way is blocked.",
+            "why": "Along the edge there is only one way. A blocked square closes it for everything behind it.",
+            "hints": [
+              "Compare row 0 of the grid with row 0 of the table. Which cells are wrong?",
+              "How many paths lead to a square on the top edge if the one before it is blocked?",
+              "Start with 0 everywhere and 1 at the start. Then go through all rows and columns, and only add neighbors that exist."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Walks through blocked squares",
+      "code": "def count_paths(grid):\n    rows = len(grid)\n    columns = len(grid[0])\n    table = [[1] * columns for _ in range(rows)]\n    for row in range(1, rows):\n        for column in range(1, columns):\n            table[row][column] = table[row - 1][column] + table[row][column - 1]\n    return table[-1][-1]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This never looks at the squares of the grid, so blocked squares are counted like free ones.",
+            "why": "No path leads to a blocked square. Its cell has to be 0, so that nothing is added behind it.",
+            "hints": [
+              "What does your function return if the goal is blocked?",
+              "How many paths lead to a blocked square?",
+              "Check the grid before you fill a cell."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_paths(grid):\n    paths = [1] + [0] * (len(grid[0]) - 1)\n    for squares in grid:\n        for column, square in enumerate(squares):\n            if square == 1:\n                paths[column] = 0\n            elif column > 0:\n                paths[column] += paths[column - 1]\n    return paths[-1]\n",
+    "def count_paths(grid):\n    memo = {(0, 0): 1}\n\n    def paths(row, column):\n        if row < 0 or column < 0 or grid[row][column] == 1:\n            return 0\n        if (row, column) not in memo:\n            memo[(row, column)] = paths(row - 1, column) + paths(row, column - 1)\n        return memo[(row, column)]\n\n    return paths(len(grid) - 1, len(grid[0]) - 1)\n"
+  ]
+}

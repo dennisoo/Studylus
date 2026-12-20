@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/20-offset-by",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "higher-order",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions",
+      "title": "Build a signed offset function"
+    }
+  },
+  "examples": [
+    {
+      "expression": "offsetBy 3 0",
+      "expected": "3"
+    },
+    {
+      "expression": "[1, 1, -2].map (offsetBy 2)",
+      "expected": "[3, 3, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Moving in the opposite direction",
+      "code": "def offsetBy (offset : Int) : Int -> Int :=\n  fun reading => reading - offset\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The function subtracts the offset.",
+            "why": "A positive offset must raise the reading, not lower it.",
+            "hints": [
+              "Try moving a reading of zero by three.",
+              "Which quantity carries the sign of the change?",
+              "Use addition, which already handles negative offsets."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def offsetBy (offset : Int) : Int -> Int :=\n  Int.add offset",
+    "def offsetBy (offset reading : Int) : Int :=\n  reading + offset"
+  ]
+}

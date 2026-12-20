@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/screen-echoes-after-noon",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Screen echoes after noon"
+    }
+  },
+  "examples": [
+    {
+      "expression": "screenEcho 2 [(true,1,5),(true,1,0),(false,0,0),(true,0,3),(false,1,1)]",
+      "expected": "[[], [(0, 3)]]"
+    },
+    {
+      "expression": "screenEcho 2 [(true,0,4),(false,0,0),(true,0,0),(false,0,0),(false,0,0)]",
+      "expected": "[[(0, 4)], [(0, 0)], []]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares snapshots with the original screen",
+      "code": "def screenEcho (width : Nat) (events : List (Bool × Nat × Nat)) : List (List (Nat × Nat)) := \n  let initial := Array.replicate width 0\n  let (_,out) := events.foldl (fun (screen,out) (write,index,value) =>\n    if write then (if index < width then screen.set! index value else screen,out)\n    else\n      let changes := (screen.toList.zipIdx).filter (fun (v,_) => v != 0)\n      (screen,changes.map (fun (v,i) => (i,v)) :: out)) (initial,[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Each snapshot reports every nonzero cell instead of only cells that changed since the previous snapshot.",
+            "why": "Comparing against `0` instead of a saved `reference` screen repeats unchanged nonzero values and misses cells reset back to zero.",
+            "hints": [
+              "Write a nonzero value and take two snapshots without changing it.",
+              "The second snapshot should not report what the first already saw.",
+              "Compare against the previous snapshot, including any nonzero values there."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def screenEcho (width : Nat) (events : List (Bool × Nat × Nat)) : List (List (Nat × Nat)) := \n  let (_,epochs) := events.foldl (fun (block,complete) (write,index,value) =>\n    if write then ((index,value)::block,complete) else ([],block::complete))\n    (([] : List (Nat × Nat)),([] : List (List (Nat × Nat))))\n  let (_,out) := epochs.reverse.foldl (fun (previous,out) writes =>\n    let latest := fun c => (writes.find? (fun p => p.1 == c)).map Prod.snd\n    let changed := (List.range width).filterMap fun c =>\n      (latest c).bind (fun v => if v != previous c then some (c,v) else none)\n    ((fun c => (latest c).getD (previous c)),changed::out)) ((fun (_ : Nat) => 0),[])\n  out.reverse\n",
+    "def screenEcho (width : Nat) (events : List (Bool × Nat × Nat)) : List (List (Nat × Nat)) := Id.run do\n  let mut last := Array.replicate width 0\n  let mut pending : List (Nat × Nat) := []\n  let mut answer := #[]\n  for (write,index,value) in events do\n    if write then\n      if index < width then\n        pending := pending.eraseP (fun p => p.1 == index)\n        if last[index]? != some value then pending := (index,value)::pending\n    else\n      let result := pending.mergeSort (fun a b => a.1 <= b.1)\n      for (c,v) in result do\n        last := last.set! c v\n      answer := answer.push result\n      pending := []\n  return answer.toList\n"
+  ]
+}

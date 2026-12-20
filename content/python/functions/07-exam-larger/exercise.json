@@ -1,0 +1,69 @@
+{
+  "id": "python/functions/07-exam-larger",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements",
+    "https://docs.python.org/3/library/functions.html#max"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions",
+      "title": "Larger of two numbers"
+    }
+  },
+  "examples": [
+    { "expression": "larger(3, 8)", "expected": "8" },
+    { "expression": "larger(9, 2)", "expected": "9" }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "int",
+      "example": "3"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "example": "8"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Printing the larger number instead of returning it",
+      "code": "def larger(a, b):\n    if a >= b:\n        print(a)\n    else:\n        print(b)\n",
+      "rule": "print-instead-of-return"
+    },
+    {
+      "label": "Forgetting to return b when a is not greater than b",
+      "code": "def larger(a, b):\n    if a > b:\n        return a\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "When `a` is not greater than `b`, nothing is returned and the caller gets `None`.",
+            "why": "The `if` branch handles `a > b`, while the case `b >= a` falls off the end of the function.",
+            "hints": [
+              "What happens on `larger(3, 8)`?",
+              "Which value should the function return if `a > b` is false?",
+              "Add `return b` after the `if` statement."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["max"],
+  "alternatives": [
+    "def larger(a, b):\n    return max(a, b)\n",
+    "def larger(a, b):\n    return a if a >= b else b\n"
+  ]
+}

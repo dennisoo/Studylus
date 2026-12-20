@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/first-change-ribbon",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str",
+    "https://docs.python.org/3.14/library/re.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "First change ribbon"
+    }
+  },
+  "examples": [
+    {
+      "expression": "return_span('aaXYaZ')",
+      "expected": "'XY'"
+    },
+    {
+      "expression": "return_span('aXaba')",
+      "expected": "'X'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'aaXYaZ'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the last return",
+      "code": "def return_span(text):\n    if not text:\n        return \"\"\n    start = len(text) - len(text.lstrip(text[0]))\n    end = text.rfind(text[0])\n    return text[start:end]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The result can include the first character again.",
+            "why": "Later copies of the first character are outside the first stretch.",
+            "hints": [
+              "Try a ribbon where the first character returns twice.",
+              "Which return ends the stretch?",
+              "Find the first occurrence after the skipped opening."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import re\n\n\ndef return_span(text):\n    found = re.search(r\"\\A(.)\\1*((?:(?!\\1).)+)\\1\", text, re.DOTALL)\n    return found[2] if found else \"\"\n",
+    "def return_span(text):\n    if not text:\n        return \"\"\n    first = text[0]\n    between = []\n    for char in text:\n        if char != first:\n            between.append(char)\n        elif between:\n            return \"\".join(between)\n    return \"\"\n"
+  ]
+}

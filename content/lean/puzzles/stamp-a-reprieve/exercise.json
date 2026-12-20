@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/stamp-a-reprieve",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Stamp a reprieve"
+    }
+  },
+  "examples": [
+    {
+      "expression": "reprieve 3 1 [(0,0),(1,9),(2,2),(1,0),(1,0),(0,0)]",
+      "expected": "[0, 0, 2, 3, 3, 2]"
+    },
+    {
+      "expression": "reprieve 2 7 [(9,2),(0,0),(1,0)]",
+      "expected": "[2, 1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Resumes from zero on a recall",
+      "code": "def reprieve (capacity initial : Nat) (events : List (Nat × Nat)) : List Nat := \n  let (_,out) := events.foldl (fun (pending,out) (op,n) =>\n    let next := if op == 0 then pending-1 else if op == 1 then min capacity (pending+1)\n      else if op == 2 then min capacity n else pending\n    (next,next::out)) (min capacity initial,[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Code 1 restores an item even when the pending count has already reached zero.",
+            "why": "Omitting the `pending > 0` guard lets code 1 increment `pending` from `0` to `1` instead of leaving it at `0`.",
+            "hints": [
+              "Reach zero, then use a recall without a reset.",
+              "A recall needs an item that is still pending.",
+              "Check that the current pending count is positive before restoring one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def reprieve (capacity initial : Nat) (events : List (Nat × Nat)) : List Nat := \n  events.zipIdx.map fun (_,i) =>\n    let backward := (events.take (i+1)).reverse\n    let suffix := backward.takeWhile (fun p => p.1 != 2)\n    let reset := (backward.drop suffix.length).head?.map Prod.snd\n    let start := min capacity (reset.getD initial)\n    suffix.reverse.foldl (fun pending (op,_) =>\n      if op == 0 then pending-1\n      else if op == 1 && pending > 0 then min capacity (pending+1) else pending) start\n",
+    "def reprieve (capacity initial : Nat) (events : List (Nat × Nat)) : List Nat := Id.run do\n  let mut vacant := capacity-min capacity initial\n  let mut answers := #[]\n  for (code,amount) in events do\n    if code == 0 then vacant := min capacity (vacant+1)\n    else if code == 1 then\n      if vacant < capacity then vacant := vacant-1\n    else if code == 2 then vacant := capacity-amount\n    answers := answers.push (capacity-vacant)\n  return answers.toList\n"
+  ]
+}

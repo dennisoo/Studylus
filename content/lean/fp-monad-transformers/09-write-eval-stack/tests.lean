@@ -1,0 +1,15 @@
+deriving instance BEq for Except
+
+#eval Studylus.check "(spend.run []).run 3" ((spend.run []).run 3) (.ok ((), 2))
+#eval Studylus.check "(spend.run []).run 0" ((spend.run []).run 0) (.error "out of steps")
+#eval Studylus.check "((eval (.var \"x\")).run [(\"y\", 1), (\"x\", 7), (\"x\", 8)]).run 5" (((eval (.var "x")).run [("y", 1), ("x", 7), ("x", 8)]).run 5) (.ok (7, 4))
+#eval Studylus.check "runTerm 10 (.num 4)" (runTerm 10 (.num 4)) (.ok (4, 1))
+#eval Studylus.check "runTerm 10 (.add (.num 1) (.num 2))" (runTerm 10 (.add (.num 1) (.num 2))) (.ok (3, 3))
+#eval Studylus.check "runTerm 3 (.add (.num 1) (.num 2))" (runTerm 3 (.add (.num 1) (.num 2))) (.ok (3, 3))
+#eval Studylus.check "runTerm 2 (.add (.num 1) (.num 2))" (runTerm 2 (.add (.num 1) (.num 2))) (.error "out of steps")
+#eval Studylus.check "runTerm 10 (.var \"z\")" (runTerm 10 (.var "z")) (.error "unknown variable z")
+#eval Studylus.check "runTerm 0 (.var \"z\")" (runTerm 0 (.var "z")) (.error "out of steps")
+#eval Studylus.check "runTerm 10 (.letIn \"x\" (.num 5) (.add (.var \"x\") (.var \"x\")))" (runTerm 10 (.letIn "x" (.num 5) (.add (.var "x") (.var "x")))) (.ok (10, 5))
+#eval Studylus.check "runTerm 20 (.letIn \"x\" (.num 1) (.letIn \"x\" (.num 2) (.var \"x\")))" (runTerm 20 (.letIn "x" (.num 1) (.letIn "x" (.num 2) (.var "x")))) (.ok (2, 5))
+#eval Studylus.check "runTerm 20 (.letIn \"x\" (.num 1) (.add (.letIn \"x\" (.num 2) (.var \"x\")) (.var \"x\")))" (runTerm 20 (.letIn "x" (.num 1) (.add (.letIn "x" (.num 2) (.var "x")) (.var "x")))) (.ok (3, 7))
+#eval Studylus.check "runTerm 20 (.add (.letIn \"x\" (.num 1) (.var \"x\")) (.var \"x\"))" (runTerm 20 (.add (.letIn "x" (.num 1) (.var "x")) (.var "x"))) (.error "unknown variable x")

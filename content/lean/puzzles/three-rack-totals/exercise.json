@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/three-rack-totals",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Three rack totals"
+    }
+  },
+  "examples": [
+    {
+      "expression": "thirdRack 3 4 (-2)",
+      "expected": "some 1"
+    },
+    {
+      "expression": "thirdRack 8 2 3",
+      "expected": "some 3"
+    },
+    {
+      "expression": "thirdRack 2 5 (-2)",
+      "expected": "some (-1)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Assumes the first tally is the smaller bound",
+      "code": "def thirdRack (total first second : Int) : Option Int :=\n  let tally := total - first - second\n  if first ≤ tally && tally ≤ second then some tally else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Assumes the first tally is the smaller bound.",
+            "why": "The first tally is assumed to be the lower endpoint even if it is larger.",
+            "hints": [
+              "Try the same tallies in the opposite order.",
+              "Which tally provides the lower endpoint?",
+              "Use the smaller tally as lower bound and the larger as upper bound."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def thirdRack (total first second : Int) : Option Int :=\n  let needed := total - (first + second)\n  let ordered := [needed, first, second].mergeSort\n  if ordered[1]? == some needed then some needed else none\n",
+    "def thirdRack (total first second : Int) : Option Int :=\n  let combinedGap := (total - first - first - second).natAbs +\n    (total - first - second - second).natAbs\n  if combinedGap == (first - second).natAbs then some (total - first - second) else none\n"
+  ]
+}

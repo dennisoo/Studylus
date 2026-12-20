@@ -1,0 +1,6 @@
+#eval Studylus.check "markerText .pause" (markerText .pause) "wait"
+#eval Studylus.check "markerText (.written \"ink\")" (markerText (.written "ink")) "ink"
+#eval Studylus.check "markerText .step" (markerText .step) "go"
+#eval Studylus.check "markerText (.written \"\")" (markerText (.written "")) ""
+#eval Studylus.check "markerText (.written \"é\")" (markerText (.written "é")) "é"
+#eval Studylus.check "markerText (.written \" aab \")" (markerText (.written " aab ")) " aab "

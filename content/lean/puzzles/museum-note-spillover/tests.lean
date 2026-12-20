@@ -1,0 +1,7 @@
+#eval Studylus.check "spillWidths \"x!!\" \"!!y\"" (spillWidths "x!!" "!!y") ([1, 2])
+#eval Studylus.check "spillWidths \"!|a|a\" \"a|a|!\"" (spillWidths "!|a|a" "a|a|!") ([])
+#eval Studylus.check "spillWidths \"a|!\" \"!|b\"" (spillWidths "a|!" "!|b") ([1])
+#eval Studylus.check "spillWidths \"x|!|a\" \"!|a|x\"" (spillWidths "x|!|a" "!|a|x") ([3])
+#eval Studylus.check "spillWidths \"!\" \"!\"" (spillWidths "!" "!") ([1])
+#eval Studylus.check "spillWidths \"\" \"!\"" (spillWidths "" "!") ([])
+#eval Studylus.check "spillWidths \"one|two\" \"two|three\"" (spillWidths "one|two" "two|three") ([])

@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/rectangle-page-gain",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Moving page bookmark"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pageMarks [[1, 2, 3], [8, 2, 4], [8, 0, 9], [7, 2, 9]] 2",
+      "expected": "[2, 1, 0]"
+    },
+    {
+      "expression": "pageMarks [[1, 2, 3], [1, 2, 3], [9, 2, 0]] 7",
+      "expected": "[3, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rereads the previous change",
+      "code": "def pageMarks (pages : List (List Nat)) (start : Nat) : List Nat :=\n  let w := (pages.headD []).length\n  let step (state : Nat × List Nat) (rows : List Nat × List Nat) :=\n    let order := (List.range w).map fun i => (state.1+i) % w\n    match order.find? (fun i => rows.1[i]? != rows.2[i]?) with\n    | none => (state.1, w :: state.2)\n    | some i => (i, i :: state.2)\n  ((pages.zip pages.tail).foldl step (start % w, [])).2.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The next row pair may report the same column even when a later column should come first.",
+            "why": "The bookmark stays on the reported difference.",
+            "hints": [
+              "Trace two changes in successive row pairs.",
+              "Is the old difference itself the first column to inspect?",
+              "Advance by one and wrap before the next comparison."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pageMarks (pages : List (List Nat)) (start : Nat) : List Nat :=\n  let w := (pages.headD []).length\n  Id.run do\n    let mut mark := start % w\n    let mut out := #[]\n    for (a,b) in pages.zip pages.tail do\n      let changed := ((a.zip b).zipIdx.filter (fun ((x,y),_) => x != y)).map Prod.snd\n      let after := changed.find? (· ≥ mark)\n      let hit := after.orElse fun _ => changed.head?\n      out := out.push (hit.getD w)\n      if let some c := hit then mark := (c+1) % w\n    return out.toList\n",
+    "def pageMarks (pages : List (List Nat)) (start : Nat) : List Nat :=\n  let w := (pages.headD []).length\n  let rec readPairs (rows : List (List Nat × List Nat)) (p : Nat) : List Nat :=\n    match rows with\n    | [] => []\n    | (a,b) :: more =>\n      let hit := ((a.zip b).zipIdx).foldl (fun (best : Option (Nat × Nat)) ((x,y),c) =>\n        let distance := (c+w-p) % w\n        if x == y || distance ≥ (best.map Prod.fst).getD w then best else some (distance,c)) none\n      match hit with\n      | none => w :: readPairs more p\n      | some (_,c) => c :: readPairs more ((c+1) % w)\n  readPairs (pages.zip pages.tail) (start % w)\n"
+  ]
+}

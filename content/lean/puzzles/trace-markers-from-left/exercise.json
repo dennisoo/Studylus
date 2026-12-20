@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/trace-markers-from-left",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Trace markers from left"
+    }
+  },
+  "examples": [
+    {
+      "expression": "maskLabel [] [] []",
+      "expected": "none"
+    },
+    {
+      "expression": "maskLabel [] [] [[1],[],[]]",
+      "expected": "some []"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "One mask is enough",
+      "code": "def maskLabel (left right : List (Option Nat)) (labels : List (List Nat)) : Option (List Nat) :=\n  let fits := fun (mask : List (Option Nat)) (xs : List Nat) =>\n    mask.length == xs.length &&\n      (mask.zip xs).all (fun (want, n) => want.isNone || want == some n)\n  labels.find? fun xs => fits left xs || fits right xs\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A label can fail one mask and still be returned.",
+            "why": "The two masks describe the same label.",
+            "hints": [
+              "Give the masks different fixed numbers.",
+              "Check how the two results are combined.",
+              "Reject a candidate on either disagreement."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def maskLabel (left right : List (Option Nat)) (labels : List (List Nat)) : Option (List Nat) :=\n  let rec allowed : List (Option Nat) -> List (Option Nat) -> List Nat -> Bool\n    | [], [], [] => true\n    | a :: as, b :: bs, x :: xs =>\n      a.getD x == x && b.getD x == x && allowed as bs xs\n    | _, _, _ => false\n  (labels.filter (allowed left right)).head?\n",
+    "def maskLabel (left right : List (Option Nat)) (labels : List (List Nat)) : Option (List Nat) :=\n  let project := fun (mask : List (Option Nat)) (xs : List Nat) =>\n    (mask.zip xs).map fun (slot, n) => slot.map (fun _ => n)\n  labels.foldr (fun xs next =>\n    if xs.length == left.length && xs.length == right.length &&\n        project left xs == left && project right xs == right\n    then some xs else next) none\n"
+  ]
+}

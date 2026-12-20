@@ -1,0 +1,2 @@
+def pairwise(points):
+    pass

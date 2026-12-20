@@ -1,0 +1,95 @@
+{
+  "id": "python/kl-matplotlib/07-exam-two-panels",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html",
+    "https://matplotlib.org/stable/gallery/subplots_axes_and_figures/shared_axis_demo.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Matplotlib: draw and read charts",
+      "title": "Two charts that share the y axis"
+    }
+  },
+  "examples": [
+    {
+      "expression": "len(draw_compare([1, 2], [3, 4]).axes)",
+      "expected": "2"
+    },
+    {
+      "expression": "[ax.get_title() for ax in draw_compare([1, 2], [3, 4]).axes]",
+      "expected": "['Before', 'After']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "before",
+      "type": "list[float]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "after",
+      "type": "list[float]",
+      "example": "[3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stacked instead of side by side",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef draw_compare(before, after):\n    fig, (top, bottom) = plt.subplots(2, 1, sharey=True)\n    top.plot(before)\n    top.set_title(\"Before\")\n    bottom.plot(after)\n    bottom.set_title(\"After\")\n    return fig\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`plt.subplots(2, 1)` means two rows and one column.",
+            "why": "The charts are drawn on top of each other, but the task asks for one row and two columns.",
+            "hints": [
+              "Where is the second chart compared with the first?",
+              "The first number of `plt.subplots` is the number of rows.",
+              "Use `plt.subplots(1, 2, sharey=True)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The y axes are not shared",
+      "code": "import matplotlib.pyplot as plt\n\n\ndef draw_compare(before, after):\n    fig, (left, right) = plt.subplots(1, 2)\n    left.plot(before)\n    left.set_title(\"Before\")\n    right.plot(after)\n    right.set_title(\"After\")\n    return fig\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Each Axes chooses its own y limits.",
+            "why": "With different value ranges the same height means different values, so the two charts cannot be compared by eye.",
+            "hints": [
+              "Compare the y ticks of both charts for `[1, 2]` and `[10, 20]`.",
+              "`plt.subplots` has an option that links the axes.",
+              "Add `sharey=True` to `plt.subplots`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import matplotlib.pyplot as plt\n\n\ndef draw_compare(before, after):\n    fig, axes = plt.subplots(ncols=2, sharey=True)\n    for ax, values, title in zip(axes, [before, after], [\"Before\", \"After\"]):\n        ax.plot(values)\n        ax.set_title(title)\n    return fig\n",
+    "import matplotlib.pyplot as plt\n\n\ndef draw_compare(before, after):\n    fig = plt.figure()\n    left = fig.add_subplot(1, 2, 1)\n    right = fig.add_subplot(1, 2, 2, sharey=left)\n    left.plot(before)\n    left.set_title(\"Before\")\n    right.plot(after)\n    right.set_title(\"After\")\n    return fig\n"
+  ]
+}

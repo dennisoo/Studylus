@@ -1,0 +1,25 @@
+{
+  "id": "intermediate/stacks-queues-javascript/02a-predict-stack",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop"
+  ],
+  "expectedOutput": "green\ngold\nblue\n1\n",
+  "i18n": {
+    "en": {
+      "title": "Pushing between pops",
+      "explanation": "`pop()` always takes the newest plate. First that is `green`. Then `gold` goes on top, so it comes off before `blue`. Only `red` is left."
+    }
+  }
+}

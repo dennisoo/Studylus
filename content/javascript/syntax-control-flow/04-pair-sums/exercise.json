@@ -1,0 +1,61 @@
+{
+  "id": "javascript/syntax-control-flow/04-pair-sums",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Control flow & iteration",
+      "title": "Pairwise sums of two arrays"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pairSums([1, 2, 3], [10, 20])",
+      "expected": "[11, 22]"
+    },
+    {
+      "expression": "pairSums([], [1])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "number[]",
+      "example": "[1, 2, 3]"
+    },
+    {
+      "name": "right",
+      "type": "number[]",
+      "example": "[10, 20]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning on first iteration gives only a one-element array",
+      "code": "function pairSums(left, right) {\n  const limit = Math.min(left.length, right.length);\n  const result = [];\n  for (let i = 0; i < limit; i++) {\n    result.push(left[i] + right[i]);\n    return result;\n  }\n  return result;\n}",
+      "rule": "early-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function pairSums(left, right) {\n  const out = [];\n  for (let i = 0; i < left.length && i < right.length; i++) {\n    out.push(left[i] + right[i]);\n  }\n  return out;\n}",
+    "function pairSums(left, right) {\n  const len = Math.min(left.length, right.length);\n  return left.slice(0, len).map((val, i) => val + right[i]);\n}"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/unpicked-reading-card",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Unpicked reading card"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bestReading [-4,0,-1] (-2) (-1)",
+      "expected": "some (-4)"
+    },
+    {
+      "expression": "bestReading [3,3] 5 3",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Replaces an earlier equal-distance candidate",
+      "code": "def bestReading (offered : List Int) (target forbidden : Int) : Option Int := \n  let distance := fun (x : Int) => (x-target).natAbs\n  offered.foldl (fun (best : Option Int) x =>\n    if x == forbidden then best else\n      match best with\n      | none => some x\n      | some y => if distance x <= distance y then some x else best) none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Overwrites the best candidate when a later measurement has the same distance to the target.",
+            "why": "Using `<=` instead of `<` picks the last tied measurement instead of keeping the one that appeared first.",
+            "hints": [
+              "Try two measurements on opposite sides at equal distances.",
+              "A tie keeps the candidate encountered first.",
+              "Replace the saved choice only on a strictly shorter distance."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bestReading (offered : List Int) (target forbidden : Int) : Option Int := \n  let valid := offered.filter (· != forbidden)\n  let distance := (valid.map (fun x => (x-target).natAbs)).min?\n  distance.bind (fun goal => valid.find? (fun x => (x-target).natAbs == goal))\n",
+    "def bestReading (offered : List Int) (target forbidden : Int) : Option Int := \n  let scored := offered.zipIdx.filterMap fun (x,i) =>\n    if x == forbidden then none else some ((x-target).natAbs,i,x)\n  let ordered := scored.mergeSort fun (d,i,_) (e,j,_) =>\n    d < e || (d == e && i <= j)\n  ordered.head?.map (fun (_,_,x) => x)\n"
+  ]
+}

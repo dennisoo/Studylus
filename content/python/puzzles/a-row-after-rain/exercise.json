@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/a-row-after-rain",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Dry neighbor and a drain"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_drained_wet_cells('WD/X.')",
+      "expected": "1"
+    },
+    {
+      "expression": "count_drained_wet_cells('DW/X.')",
+      "expected": "0"
+    },
+    {
+      "expression": "count_drained_wet_cells('DWD/.X.')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'WD/X.'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Never checks the dry neighbor",
+      "code": "def count_drained_wet_cells(grid):\n    rows = grid.split('/') if grid else []\n    drained = {j for row in rows for j, value in enumerate(row) if value == 'X'}\n    return sum(value == 'W' and j in drained\n               for row in rows for j, value in enumerate(row))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A wet cell can be counted when it has only a drain.",
+            "why": "The rule needs both a drain and a dry neighbor.",
+            "hints": [
+              "Try a wet cell over a drain with no dry neighbor.",
+              "Which other condition also has to hold?",
+              "Count only drained wet cells with a dry cell immediately to the left or right."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_drained_wet_cells(grid):\n    import re\n\n    rows = grid.split('/') if grid else []\n    dry_side = re.compile(r'(?<=D)W|W(?=D)')\n    wet_columns = [match.start() for row in rows for match in dry_side.finditer(row)]\n    columns_with_drain = {i for i, column in enumerate(zip(*rows)) if 'X' in column}\n    return sum(i in columns_with_drain for i in wet_columns)\n",
+    "def count_drained_wet_cells(grid):\n    rows = grid.split('/') if grid else []\n    marker = set()\n    drains = set()\n    for i, row in enumerate(rows):\n        for j, value in enumerate(row):\n            if value == 'D':\n                marker.update(((i, j - 1), (i, j + 1)))\n            elif value == 'X':\n                drains.add(j)\n    return sum((i, j) in marker and j in drains\n               for i, row in enumerate(rows) for j, value in enumerate(row)\n               if value == 'W')\n"
+  ]
+}

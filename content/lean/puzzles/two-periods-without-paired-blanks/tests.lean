@@ -1,0 +1,7 @@
+#eval Studylus.check "exclusiveWindows 6 (3, 2, 2) (2, 0, 1)" (exclusiveWindows 6 (3, 2, 2) (2, 0, 1)) (3)
+#eval Studylus.check "exclusiveWindows 7 (2, 1, 2) (3, 2, 1)" (exclusiveWindows 7 (2, 1, 2) (3, 2, 1)) (5)
+#eval Studylus.check "exclusiveWindows 0 (2, 0, 1) (3, 0, 1)" (exclusiveWindows 0 (2, 0, 1) (3, 0, 1)) (0)
+#eval Studylus.check "exclusiveWindows 5 (3, 0, 0) (3, 1, 3)" (exclusiveWindows 5 (3, 0, 0) (3, 1, 3)) (5)
+#eval Studylus.check "exclusiveWindows 9 (4, 3, 2) (4, 3, 2)" (exclusiveWindows 9 (4, 3, 2) (4, 3, 2)) (0)
+#eval Studylus.check "exclusiveWindows 5 (3, 0, 1) (2, 0, 0)" (exclusiveWindows 5 (3, 0, 1) (2, 0, 0)) (2)
+#eval Studylus.check "exclusiveWindows 1 (3, 1, 2) (2, 1, 1)" (exclusiveWindows 1 (3, 1, 2) (2, 1, 1)) (0)

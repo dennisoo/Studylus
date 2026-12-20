@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("min_shelf_removal('aba')", lambda: mod.min_shelf_removal('aba'), 1)
+    case("min_shelf_removal('aabb')", lambda: mod.min_shelf_removal('aabb'), 0)
+    case("min_shelf_removal('ababa')", lambda: mod.min_shelf_removal('ababa'), 3)
+    case("min_shelf_removal('')", lambda: mod.min_shelf_removal(''), 0)
+    case("min_shelf_removal('abca')", lambda: mod.min_shelf_removal('abca'), 1)
+    case("min_shelf_removal('abcabc')", lambda: mod.min_shelf_removal('abcabc'), 2)
+    case("min_shelf_removal('abba')", lambda: mod.min_shelf_removal('abba'), 1)
+    case("min_shelf_removal('aabaa')", lambda: mod.min_shelf_removal('aabaa'), 2)
+    case("min_shelf_removal('abacaba')", lambda: mod.min_shelf_removal('abacaba'), -1)

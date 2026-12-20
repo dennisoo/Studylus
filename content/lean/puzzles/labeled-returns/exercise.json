@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/labeled-returns",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Labeled returns"
+    }
+  },
+  "examples": [
+    {
+      "expression": "returnLabels [\"ab\", \"bc\", \"ca\", \"ab\"]",
+      "expected": "[\"bc\", \"ca\", \"ab\"]"
+    },
+    {
+      "expression": "returnLabels [\"ab\", \"ba\", \"ac\"]",
+      "expected": "[\"ac\"]"
+    },
+    {
+      "expression": "returnLabels [\"ab\", \"\", \"bc\"]",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares the two first characters at the outer edge",
+      "code": "def returnLabels (words : List String) : List String :=\n  let rec scan (rest : List String) (prevFirst prevLast : Option Char) : List String :=\n    match rest with\n    | [] => []\n    | word :: tail =>\n      let first := word.toList.head?\n      let last := word.toList.getLast?\n      let later := scan tail first last\n      if first.isSome && first == prevLast && first != prevFirst then word :: later else later\n  scan words none none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The return test looks at the wrong end of the current word.",
+            "why": "The comparison uses the current first character twice, rather than testing its last character at the outer edge.",
+            "hints": [
+              "Try two words that share both endpoint matches.",
+              "What should happen at the two outer endpoints?",
+              "The outer endpoints must differ as well as the inner endpoints matching."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def returnLabels (words : List String) : List String := Id.run do\n  let chars := words.toArray.map String.toList\n  let mut accepted := #[]\n  for i in [1:chars.size] do\n    let left := chars[i - 1]!\n    let right := chars[i]!\n    match left, right with\n    | a :: _, b :: _ =>\n      if left.getLast? == some b && right.getLast? != some a then\n        accepted := accepted.push (String.ofList right)\n    | _, _ => pure ()\n  return accepted.toList\n",
+    "def returnLabels (words : List String) : List String :=\n  let starts := words.map (fun word => word.toList.head?)\n  let ends := words.map (fun word => word.toList.reverse.head?)\n  let join := (ends.zip (starts.drop 1)).map fun (last, first) => first.isSome && first == last\n  let recoil := (starts.zip (ends.drop 1)).map (fun (first, last) => first == last)\n  (((words.drop 1).zip (join.zip recoil)).filterMap fun (word, passes, returns) =>\n    if passes && !returns then some word else none)\n"
+  ]
+}

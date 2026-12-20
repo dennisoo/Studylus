@@ -1,0 +1,61 @@
+{
+  "id": "python/syntax-pitfalls/03-parse-int",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Common Python pitfalls",
+      "title": "Parse int with fallback"
+    }
+  },
+  "examples": [
+    {
+      "expression": "parse_int('42')",
+      "expected": "42"
+    },
+    {
+      "expression": "parse_int('abc', fallback=-1)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"42\""
+    },
+    {
+      "name": "fallback",
+      "type": "int",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Calling int(text) without try/except crashes on non-digits",
+      "code": "def parse_int(text, fallback=0):\n    return int(text)",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def parse_int(text, fallback=0):\n    try:\n        value = int(text)\n    except ValueError:\n        return fallback\n    return value",
+    "def parse_int(text, fallback=0):\n    try:\n        result = int(text)\n    except ValueError:\n        result = fallback\n    return result"
+  ]
+}

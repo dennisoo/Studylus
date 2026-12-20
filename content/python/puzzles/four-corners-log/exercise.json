@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/four-corners-log",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#max"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "New records at the checkpoints"
+    }
+  },
+  "examples": [
+    {
+      "expression": "record_checkpoint_ids([1, 2, 2])",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "record_checkpoint_ids([2, -2, 2, 2])",
+      "expected": "[2, 2]"
+    },
+    {
+      "expression": "record_checkpoint_ids([4, 4, 1, 1])",
+      "expected": "[4, 4]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "list[int]",
+      "example": "[1, 2, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares with the current peak only",
+      "code": "def record_checkpoint_ids(commands):\n    counts = [0] * 4\n    result = []\n    for command in commands:\n        i = abs(command) - 1\n        old_peak = max(counts)\n        counts[i] = max(0, counts[i] + (1 if command > 0 else -1))\n        if counts[i] > old_peak:\n            result.append(i + 1)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A record can be reported again after counts fall.",
+            "why": "Records must beat the best count ever reached before.",
+            "hints": [
+              "Raise a checkpoint to a record, lower it, then bring it back to the same value.",
+              "Does matching a past record count as a new record?",
+              "Remember the greatest count reached in the whole history, including counts that later fell."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def record_checkpoint_ids(commands):\n    from itertools import accumulate\n\n    counts = [0] * 4\n    affected = []\n    for command in commands:\n        label = abs(command)\n        counts[label - 1] = max(0, counts[label - 1] + (1 if command > 0 else -1))\n        affected.append(counts[label - 1])\n    peaks = accumulate(affected, max, initial=0)\n    return [abs(command) for command, value, old in zip(commands, affected, peaks)\n            if value > old]\n",
+    "def record_checkpoint_ids(commands):\n    from itertools import accumulate\n\n    heights = {}\n    for label in range(1, 5):\n        times = [(i, 1 if command > 0 else -1) for i, command in enumerate(commands)\n                 if abs(command) == label]\n        totals = list(accumulate((amount for _, amount in times), initial=0))\n        lows = list(accumulate(totals, min))\n        for (i, _), total, low in zip(times, totals[1:], lows[1:]):\n            heights[i] = total - low\n    result = []\n    highest = 0\n    for i, command in enumerate(commands):\n        if heights[i] > highest:\n            highest = heights[i]\n            result.append(abs(command))\n    return result\n"
+  ]
+}

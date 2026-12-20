@@ -1,0 +1,2 @@
+function duskWindow(board, stencil) {
+}

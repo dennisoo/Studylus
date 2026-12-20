@@ -1,0 +1,6 @@
+#eval Studylus.check "shelfReturn 2 [some 8, none]" (shelfReturn 2 [some 8, none]) (2)
+#eval Studylus.check "shelfReturn 5 []" (shelfReturn 5 []) (5)
+#eval Studylus.check "shelfReturn 3 [none, none]" (shelfReturn 3 [none, none]) (3)
+#eval Studylus.check "shelfReturn 4 [some 7]" (shelfReturn 4 [some 7]) (7)
+#eval Studylus.check "shelfReturn 1 [some 2, some 3, none, none]" (shelfReturn 1 [some 2, some 3, none, none]) (2)
+#eval Studylus.check "shelfReturn 0 [some 2, some 2, none]" (shelfReturn 0 [some 2, some 2, none]) (2)

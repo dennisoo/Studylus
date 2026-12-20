@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/30-dedupe-order",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#sets"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Deduplicate keeping order"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dedupe_keep_order([3, 1, 3, 2, 1])",
+      "expected": "[3, 1, 2]"
+    },
+    {
+      "expression": "dedupe_keep_order([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[Any]",
+      "example": "[3, 1, 3, 2, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sorting loses the original first-seen order",
+      "code": "def dedupe_keep_order(items):\n    return sorted(set(items))",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`sorted(set(items))` rearranges elements into ascending order.",
+            "why": "The task asks to preserve the order in which each item first appeared (`[3, 1, 2]`, not `[1, 2, 3]`).",
+            "hints": [
+              "Compare `[3, 1, 2]` with `[1, 2, 3]` for input `[3, 1, 3, 2, 1]`.",
+              "Walk `items` in order and track seen items in a `set`.",
+              "Append each unseen item to `result` and add it to `seen`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def dedupe_keep_order(items):\n    return list(dict.fromkeys(items))",
+    "def dedupe_keep_order(items):\n    result = []\n    for item in items:\n        if item not in result:\n            result.append(item)\n    return result"
+  ]
+}

@@ -1,0 +1,6 @@
+#eval Studylus.check "quoteRelease [(1,3),(7,1),(9,2)]" (quoteRelease [(1,3),(7,1),(9,2)]) ([(1, 2), (2, 4), (0, 6)])
+#eval Studylus.check "quoteRelease [(1,4),(2,3),(9,1)]" (quoteRelease [(1,4),(2,3),(9,1)]) ([(1, 4), (2, 5), (0, 8)])
+#eval Studylus.check "quoteRelease []" (quoteRelease []) ([])
+#eval Studylus.check "quoteRelease [(3,2),(3,1),(3,1)]" (quoteRelease [(3,2),(3,1),(3,1)]) ([(0,2),(1,3),(2,4)])
+#eval Studylus.check "quoteRelease [(2,1),(1,3),(7,1),(9,2)]" (quoteRelease [(2,1),(1,3),(7,1),(9,2)]) ([(0,1),(2,3),(3,5),(1,7)])
+#eval Studylus.check "quoteRelease [(5,3),(1,1),(4,1)]" (quoteRelease [(5,3),(1,1),(4,1)]) ([(0,3),(2,4),(1,5)])

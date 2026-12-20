@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/pay-only-after-two-lights",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Pay only after two lights"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lightPayments([1, 1, 2, 2, 1, 2, 1, 1, 2])",
+      "expected": "[2, 0, 0, 2]"
+    },
+    {
+      "expression": "lightPayments([1, 1, 0, 2])",
+      "expected": "[0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "number[]",
+      "example": "[1, 1, 2, 2, 1, 2, 1, 1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Settles after one on signal",
+      "code": "function lightPayments(events) {\n  let streak = 0;\n  const amounts = [];\n  for (const event of events) {\n    if (event === 1) streak += 1;\n    else if (event === 0) streak = 0;\n    else if (streak >= 1) {\n      amounts.push(2);\n      streak = 0;\n    } else amounts.push(0);\n  }\n  return amounts;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A claim can pay after only one on.",
+            "why": "The required streak is too short.",
+            "hints": [
+              "Try a claim just after the first on.",
+              "How many on signals must be present at claim time?",
+              "Require a streak of at least two on signals."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function lightPayments(events) {\n  return events.join(\"\").split(\"0\").flatMap((run) => {\n    let last = 0;\n    const amounts = [];\n    for (const part of run.split(\"2\").slice(0,-1)) {\n      last += part.length;\n      amounts.push(last >= 2 ? 2 : 0);\n      if (last >= 2) last = 0;\n    }\n    return amounts;\n  });\n}\n",
+    "function lightPayments(events) {\n  return [...events.join(\"\").matchAll(/1(2*)11*2|2/g)].flatMap((hit) =>\n    hit[1] === undefined ? [0] : [...Array(hit[1].length).fill(0),2],\n  );\n}\n"
+  ]
+}

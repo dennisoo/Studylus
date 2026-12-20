@@ -1,0 +1,27 @@
+{
+  "id": "lean/fp-data/01-structures",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/",
+    "https://lean-lang.org/doc/reference/latest/Namespaces-and-Sections/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Structures: values that belong together",
+      "term": "Structure",
+      "termSummary": "A `structure` is a type whose values hold several named fields. You build one with `{ field := value, ... }`, read a field with `value.field`, and make a changed copy with `{ value with field := new }`. The original never changes.",
+      "tryPrompt": "Add a line `#eval { dune with pages := 700 }` at the bottom and run it. Then add `#eval dune` and check that the original still has 612 pages.",
+      "stepNotes": {},
+      "simplified": "`#eval` can print a structure even without `deriving Repr`; the lesson asks for `deriving Repr` anyway because exercise tests need it.",
+      "updatedNote": "The text now says more exactly what Repr is for."
+    }
+  }
+}

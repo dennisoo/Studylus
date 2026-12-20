@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/strategies-javascript/07-exam-count-queens",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/eightQueens.html",
+    "https://xlinux.nist.gov/dads/HTML/backtrack.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "Queens on a board"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countQueens(4)",
+      "expected": "2"
+    },
+    {
+      "expression": "countQueens(1)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "number",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the diagonals",
+      "code": "function countQueens(n) {\n  const columns = [];\n\n  function safe(column) {\n    const row = columns.length;\n    for (const [otherRow, other] of columns.entries()) {\n      if (other === column) {\n        return false;\n      }\n    }\n    return true;\n  }\n\n  function place() {\n    if (columns.length === n) {\n      return 1;\n    }\n    let count = 0;\n    for (let column = 0; column < n; column++) {\n      if (safe(column)) {\n        columns.push(column);\n        count += place();\n        columns.pop();\n      }\n    }\n    return count;\n  }\n\n  return place();\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This only checks whether two queens are in the same column.",
+            "why": "Queens also attack along the diagonals. On a board with 2 rows, two queens always attack each other.",
+            "hints": [
+              "Where are the two queens in your solution for `n = 2`?",
+              "On a diagonal, how do the row and the column change from square to square?",
+              "Two queens are on the same diagonal if they are as many rows apart as columns."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only checks the next row",
+      "code": "function countQueens(n) {\n  const columns = [];\n\n  function safe(column) {\n    const row = columns.length;\n    for (const [otherRow, other] of columns.entries()) {\n      if (other === column || (row - otherRow === 1 && Math.abs(other - column) === 1)) {\n        return false;\n      }\n    }\n    return true;\n  }\n\n  function place() {\n    if (columns.length === n) {\n      return 1;\n    }\n    let count = 0;\n    for (let column = 0; column < n; column++) {\n      if (safe(column)) {\n        columns.push(column);\n        count += place();\n        columns.pop();\n      }\n    }\n    return count;\n  }\n\n  return place();\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This only finds diagonal attacks between neighboring rows.",
+            "why": "A queen attacks along the whole diagonal, no matter how far away the other queen is.",
+            "hints": [
+              "Can a queen in row 0 and column 0 attack a queen in row 2 and column 2?",
+              "How many columns apart are two queens on the same diagonal that are 3 rows apart?",
+              "Compare the distance of the rows with the distance of the columns."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function countQueens(n) {\n  function place(row, columns, falling, rising) {\n    if (row === n) {\n      return 1;\n    }\n    let count = 0;\n    for (let column = 0; column < n; column++) {\n      if (!columns.has(column) && !falling.has(row - column) && !rising.has(row + column)) {\n        count += place(\n          row + 1,\n          new Set([...columns, column]),\n          new Set([...falling, row - column]),\n          new Set([...rising, row + column])\n        );\n      }\n    }\n    return count;\n  }\n\n  return place(0, new Set(), new Set(), new Set());\n}\n",
+    "function countQueens(n, queens = []) {\n  const row = queens.length;\n  if (row === n) {\n    return 1;\n  }\n  let count = 0;\n  for (let column = 0; column < n; column++) {\n    const attacked = queens.some((other, i) => other === column || Math.abs(other - column) === row - i);\n    if (!attacked) {\n      count += countQueens(n, [...queens, column]);\n    }\n  }\n  return count;\n}\n"
+  ]
+}

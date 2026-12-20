@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/read-two-change-pockets",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Read two change pockets"
+    }
+  },
+  "examples": [
+    {
+      "expression": "changePockets 17 3",
+      "expected": "some (2, 2)"
+    },
+    {
+      "expression": "changePockets 9 3",
+      "expected": "none"
+    },
+    {
+      "expression": "changePockets 5 5",
+      "expected": "some (0, 0)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts the reserved stock in the payout",
+      "code": "def changePockets (total reserve : Nat) : Option (Nat × Nat) :=\n  if reserve > total then none\n  else\n    let amount := total\n    let remainder := amount % 5\n    if remainder % 2 != 0 then none else some (amount / 5, remainder / 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Counts the reserved stock in the payout.",
+            "why": "The reserve is validated but never subtracted from the payout amount.",
+            "hints": [
+              "Try a payout after setting aside all available units.",
+              "How many units are actually left for the two pockets?",
+              "Subtract the reserve before calculating five-unit pieces."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def changePockets (total reserve : Nat) : Option (Nat × Nat) :=\n  if reserve > total then none\n  else\n    let rec remove (fuel amount fives : Nat) : Option (Nat × Nat) :=\n      match fuel with\n      | 0 => none\n      | fuel + 1 =>\n        if amount ≥ 5 then remove fuel (amount - 5) (fives + 1)\n        else if amount == 1 || amount == 3 then none\n        else some (fives, if amount == 4 then 2 else if amount == 2 then 1 else 0)\n    remove (total - reserve + 1) (total - reserve) 0\n",
+    "def changePockets (total reserve : Nat) : Option (Nat × Nat) :=\n  if reserve > total then none\n  else\n    let owed := total - reserve\n    let mostFives := (List.range (owed + 1)).reverse.find? (fun n => 5 * n ≤ owed)\n    mostFives.bind fun fives =>\n      ([0, 1, 2].find? (fun twos => 5 * fives + 2 * twos == owed)).map (fives, ·)\n"
+  ]
+}

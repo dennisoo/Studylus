@@ -1,0 +1,1 @@
+`alternating_multiple_sum(step_a, step_b, low, high)` takes positive step sizes `step_a` and `step_b` and bounds `1 <= low <= high <= 10^12`. Take all integers from `low` through `high` that are divisible by both steps, in increasing order. Add the first, subtract the second, add the third, and continue alternating. Return the signed sum, or `0` when there is no such integer.

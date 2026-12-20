@@ -1,0 +1,1 @@
+Use `seamPrice board` to sum heights across unlike-colored horizontal neighbors. Each tile gives its color then height. Each pair of side-by-side tiles with unequal colors contributes their absolute height difference. Equal colors contribute zero. Only pairs within a row count, and each counts once. Rows may have different lengths.

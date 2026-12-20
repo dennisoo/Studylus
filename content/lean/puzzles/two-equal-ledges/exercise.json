@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/two-equal-ledges",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Two equal ledges"
+    }
+  },
+  "examples": [
+    {
+      "expression": "unequalLedges [[some 1,some 8],[some 4,none]] [[some 1,some 9],[some 6,none]] [0] 2",
+      "expected": "some (0, some 1, some 1)"
+    },
+    {
+      "expression": "unequalLedges [[none,some 3]] [] [] 2",
+      "expected": "some (1, some 0, none)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reads a masked row as visible",
+      "code": "def unequalLedges (left right : List (List (Option Nat))) (masked : List Nat) (width : Nat) : Option (Nat × Option Nat × Option Nat) := \n  let visible := fun (board : List (List (Option Nat))) c =>\n    board.zipIdx.findSome? fun (line,r) =>\n      (line[c]?).join.map (fun v => (v,r))\n  let _ := masked\n  (List.range width).findSome? fun c =>\n    let a := visible left c\n    let b := visible right c\n    if a.map Prod.fst != b.map Prod.fst then some (c,a.map Prod.snd,b.map Prod.snd) else none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Includes masked rows when searching for the top visible label in each column.",
+            "why": "The `visible` helper ignores `masked`, so values in masked rows hide values in unmasked rows below them.",
+            "hints": [
+              "Mask the first row when it has a present value.",
+              "Masked rows should not block the search for the first visible label.",
+              "Skip masked row indices without renumbering the other rows."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def unequalLedges (left right : List (List (Option Nat))) (masked : List Nat) (width : Nat) : Option (Nat × Option Nat × Option Nat) := \n  let index := fun (board : List (List (Option Nat))) =>\n    board.zipIdx.reverse.foldl (fun (previous : List (Nat × Nat × Nat)) (line,r) =>\n      if masked.contains r then previous else\n        line.zipIdx.foldl (fun values (v,c) =>\n          match v with\n          | none => values\n          | some label => (c,label,r)::values.eraseP (fun (column,_,_) => column == c)) previous) []\n  let a := index left\n  let b := index right\n  (List.range width).findSome? fun c =>\n    let first := a.find? (fun (col,_,_) => col == c)\n    let second := b.find? (fun (col,_,_) => col == c)\n    if first.map (fun (_,v,_) => v) == second.map (fun (_,v,_) => v) then none else\n      some (c,first.map (fun (_,_,r) => r),second.map (fun (_,_,r) => r))\n",
+    "def unequalLedges (left right : List (List (Option Nat))) (masked : List Nat) (width : Nat) : Option (Nat × Option Nat × Option Nat) := Id.run do\n  let visible := fun (board : List (List (Option Nat))) => Id.run do\n    let mut seen : Array (Option (Nat × Nat)) := Array.replicate width none\n    for (line,r) in board.zipIdx do\n      if !masked.contains r then\n        for (v,c) in line.zipIdx do\n          if let some label := v then\n            if (seen[c]?).join.isNone then seen := seen.set! c (some (label,r))\n    return seen.toList\n  ((visible left).zip (visible right)).zipIdx.findSome? fun ((a,b),c) =>\n    if a.map Prod.fst != b.map Prod.fst then some (c,a.map Prod.snd,b.map Prod.snd) else none\n"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "python/syntax-collections/03-positive-squares",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections, slicing & comprehensions",
+      "title": "Square positive numbers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "positive_squares([-2, 0, 3, 4])",
+      "expected": "[9, 16]"
+    },
+    {
+      "expression": "positive_squares([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[-2, 0, 3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Including 0 with >= 0",
+      "code": "def positive_squares(numbers):\n    return [n * n for n in numbers if n >= 0]",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def positive_squares(numbers):\n    result = []\n    for n in numbers:\n        if n > 0:\n            result.append(n * n)\n    return result",
+    "def positive_squares(numbers):\n    return [n ** 2 for n in numbers if n > 0]"
+  ]
+}

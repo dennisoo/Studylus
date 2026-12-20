@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/unseated-tile-corners",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Unseated tile corners"
+    }
+  },
+  "examples": [
+    {
+      "expression": "loneCorners [[9,1,2],[3,4,5],[6,7,8]] [(1,1),(0,0),(3,0)]",
+      "expected": "[4, 1, 0]"
+    },
+    {
+      "expression": "loneCorners [[1,1],[2,3]] [(0,0),(1,0)]",
+      "expected": "[0, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows an incomplete square",
+      "code": "def loneCorners (board : List (List Nat)) (marks : List (Nat × Nat)) : List Nat := \n  let tileAt := fun r c => board[r]?.bind (fun line => line[c]?)\n  marks.map fun (r,c) =>\n    match tileAt r c with\n    | none => 0\n    | some tint =>\n      let rs := if r == 0 then [r] else [r-1,r]\n      let cs := if c == 0 then [c] else [c-1,c]\n      rs.foldl (fun n u => cs.foldl (fun n v =>\n        let window := [tileAt u v,tileAt (u+1) v,tileAt u (v+1),tileAt (u+1) (v+1)]\n        if window.count (some tint) == 1 then n+1 else n) n) 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Counts partial 2 by 2 windows that extend past the edge of the ragged board.",
+            "why": "Checking only `window.count (some tint) == 1` ignores `none` entries, so an incomplete window with missing cells still passes.",
+            "hints": [
+              "Try a corner on a row with no tiles underneath.",
+              "A color can look unique when some of the other cells are missing.",
+              "Require all four positions to exist before counting colors."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def loneCorners (board : List (List Nat)) (marks : List (Nat × Nat)) : List Nat := \n  let allCorners := (board.zip (board.drop 1)).zipIdx.flatMap fun ((top,bottom),r) =>\n    let pairs := top.zip bottom\n    (pairs.zip (pairs.drop 1)).zipIdx.flatMap (fun (((a,b),(c,d)),col) =>\n      let values := [a,b,c,d]\n      ([(a,(r,col)),(b,(r+1,col)),(c,(r,col+1)),(d,(r+1,col+1))]).filterMap\n        (fun (value,position) => if values.count value == 1 then some position else none))\n  marks.map allCorners.count\n",
+    "def loneCorners (board : List (List Nat)) (marks : List (Nat × Nat)) : List Nat := \n  let histogram := (board.zip (board.drop 1)).zipIdx.foldl (fun (ac : List ((Nat × Nat) × Nat)) ((top,bottom),r) =>\n    (List.range (min top.length bottom.length-1)).foldl (fun counts c =>\n      let grouped := ([(r,c,top[c]!),(r,c+1,top[c+1]!),\n        (r+1,c,bottom[c]!),(r+1,c+1,bottom[c+1]!)]).mergeSort\n        (fun (_,_,p) (_,_,q) => p <= q)\n      let worth := grouped.zipIdx.filterMap fun ((y,x,v),i) =>\n        if (i == 0 || (grouped[i-1]?.map (fun (_,_,v) => v)) != some v) &&\n            (grouped[i+1]?.map (fun (_,_,v) => v)) != some v then some (y,x) else none\n      worth.foldl (fun a key =>\n        let n := (a.find? (fun p => p.1 == key)).map Prod.snd |>.getD 0\n        (key,n+1)::a.eraseP (fun p => p.1 == key)) counts) ac) []\n  marks.map (fun p => (histogram.find? (fun entry => entry.1 == p)).map Prod.snd |>.getD 0)\n"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/second-discount-starts-later",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Second discount starts later"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stampBill(8, [2, 5, 6, 1], [4, 2, 8, 7], 1)",
+      "expected": "9"
+    },
+    {
+      "expression": "stampBill(3, [2, 9, 1, 1], [4, 3, 1, 1], 0)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "total",
+      "type": "number",
+      "example": "8"
+    },
+    {
+      "name": "first",
+      "type": "[number, number, number, number]",
+      "example": "[2, 5, 6, 1]"
+    },
+    {
+      "name": "second",
+      "type": "[number, number, number, number]",
+      "example": "[4, 2, 8, 7]"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Shares one discount threshold across both stamp types",
+      "code": "function stampBill(total, first, second, threshold) {\n  function fee(a, b) {\n    const fullFirst = Math.min(a, threshold);\n    const fullSecond = Math.min(b, threshold - fullFirst);\n    return fullFirst * first[2] + (a - fullFirst) * first[3] +\n      fullSecond * second[2] + (b - fullSecond) * second[3];\n  }\n  let cheapest = Infinity;\n  for (let a = 0; a <= first[1] && a * first[0] <= total; a += 1) {\n    const rest = total - a * first[0];\n    const b = rest / second[0];\n    if (rest % second[0] === 0 && b <= second[1]) {\n      cheapest = Math.min(cheapest, fee(a, b));\n    }\n  }\n  return cheapest === Infinity ? -1 : cheapest;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Buying both stamp types can undercharge the second type.",
+            "why": "The code subtracts the first type's full-price count from the second type's threshold.",
+            "hints": [
+              "Try an exact buy that must include one stamp of each type.",
+              "The first purchases of the two kinds have separate price bands.",
+              "Count full-price units independently before adding the two bills."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function stampBill(total, first, second, threshold) {\n  function ledger([unit, cap, full, discount]) {\n    const charges = new Map();\n    let paid = 0;\n    for (let count = 0; count <= cap && count * unit <= total; count += 1) {\n      charges.set(count * unit, paid);\n      paid += count < threshold ? full : discount;\n    }\n    return charges;\n  }\n  const left = ledger(first);\n  const right = ledger(second);\n  let best = Infinity;\n  for (const [value, paid] of left) {\n    const completion = right.get(total - value);\n    if (completion !== undefined) {\n      best = Math.min(best, paid + completion);\n    }\n  }\n  return best === Infinity ? -1 : best;\n}\n",
+    "function stampBill(total, first, second, threshold) {\n  const price = (quantity, item) =>\n    quantity * item[2] - Math.max(0, quantity - threshold) * (item[2] - item[3]);\n  let left = 0;\n  let right = Math.min(second[1], Math.floor(total / second[0]));\n  let best = Infinity;\n  while (left <= first[1] && right >= 0) {\n    const value = left * first[0] + right * second[0];\n    if (value === total) {\n      best = Math.min(best, price(left, first) + price(right, second));\n    }\n    if (value <= total) {\n      left += 1;\n    }\n    if (value >= total) {\n      right -= 1;\n    }\n  }\n  return best === Infinity ? -1 : best;\n}\n"
+  ]
+}

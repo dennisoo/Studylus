@@ -1,0 +1,7 @@
+#eval Studylus.check "measured \"\" '<' '>'" (measured "" '<' '>') (0)
+#eval Studylus.check "measured \"<>\" '<' '>'" (measured "<>" '<' '>') (0)
+#eval Studylus.check "measured \"A<猫é>z<q>\" '<' '>'" (measured "A<猫é>z<q>" '<' '>') (2)
+#eval Studylus.check "measured \">a<x|y>||<ab>\" '<' '>'" (measured ">a<x|y>||<ab>" '<' '>') (2)
+#eval Studylus.check "measured \"<aa\" '<' '>'" (measured "<aa" '<' '>') (0)
+#eval Studylus.check "measured \"<<q>\" '<' '>'" (measured "<<q>" '<' '>') (2)
+#eval Studylus.check "measured \"!xy?||!z?\" '!' '?'" (measured "!xy?||!z?" '!' '?') (3)

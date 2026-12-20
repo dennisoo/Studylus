@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/repair-second-choice-assignments",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.isupper"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Only the second request can change"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_accepted_pair('aB', 'aAb')",
+      "expected": "'ab'"
+    },
+    {
+      "expression": "first_accepted_pair('AA', 'AA')",
+      "expected": "''"
+    },
+    {
+      "expression": "first_accepted_pair('ab', 'bc')",
+      "expected": "'ab'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first_requests",
+      "type": "str",
+      "example": "'aB'"
+    },
+    {
+      "name": "second_requests",
+      "type": "str",
+      "example": "'aAb'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores the fallback's letter case",
+      "code": "def first_accepted_pair(first_requests, second_requests):\n    for i, (left, right) in enumerate(zip(first_requests, second_requests)):\n        if left != right:\n            return left + right\n        for fallback in second_requests[i + 1:i + 3]:\n            if fallback != left:\n                return left + fallback\n    return ''\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "B can choose a resource from the wrong case group.",
+            "why": "A fallback must keep the original request's letter case.",
+            "hints": [
+              "Try two tied lowercase requests followed by uppercase and lowercase fallback letters.",
+              "Which of those letters may B pick first?",
+              "Check the fallback's case before accepting a different letter."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_accepted_pair(first_requests, second_requests):\n    chosen = ''\n    next_first = next_second = ''\n    for i in range(len(second_requests) - 1, -1, -1):\n        right = second_requests[i]\n        if i < len(first_requests):\n            if first_requests[i] != right:\n                chosen = first_requests[i] + right\n            elif (\n                next_first\n                and next_first != right\n                and next_first.isupper() == right.isupper()\n            ):\n                chosen = right + next_first\n            elif (\n                next_second\n                and next_second != right\n                and next_second.isupper() == right.isupper()\n            ):\n                chosen = right + next_second\n        next_first, next_second = right, next_first\n    return chosen\n",
+    "def first_accepted_pair(first_requests, second_requests):\n    import re\n\n    for position, left in enumerate(first_requests[:len(second_requests)]):\n        right = second_requests[position]\n        if right != left:\n            return left + right\n        letter_class = '[A-Z]' if left.isupper() else '[a-z]'\n        pattern = re.compile('(?!' + left + ')' + letter_class)\n        window = second_requests[position + 1:position + 3]\n        match = pattern.search(window)\n        if match:\n            return left + match[0]\n    return ''\n"
+  ]
+}

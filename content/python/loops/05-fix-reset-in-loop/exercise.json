@@ -1,0 +1,54 @@
+{
+  "id": "python/loops/05-fix-reset-in-loop",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "program",
+  "task": "fix",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Loops",
+      "title": "Fix the disappearing total"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 3, 4, 5, 2", "expected": "11" },
+    { "expression": "Input: 1, 7", "expected": "7" }
+  ],
+  "inputs": [
+    {
+      "name": "count",
+      "type": "str",
+      "example": "\"3\""
+    },
+    {
+      "name": "value",
+      "type": "str",
+      "example": "\"4\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Setting total = 0 inside the loop wipes out previous rounds",
+      "code": "count = int(input())\nfor _ in range(count):\n    total = 0\n    value = int(input())\n    total += value\nprint(total)\n",
+      "rule": "reset-in-loop"
+    },
+    {
+      "label": "Using range(count - 1) skips the last input",
+      "code": "count = int(input())\ntotal = 0\nfor _ in range(count - 1):\n    value = int(input())\n    total += value\nprint(total)\n",
+      "rule": "range-stop-excluded"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "count = int(input())\ntotal = 0\ni = 0\nwhile i < count:\n    total += int(input())\n    i += 1\nprint(total)\n",
+    "count = int(input())\nprint(sum(int(input()) for _ in range(count)))\n"
+  ]
+}

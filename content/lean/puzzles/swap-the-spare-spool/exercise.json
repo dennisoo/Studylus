@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/swap-the-spare-spool",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Swap the spare spool"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spoolFinish [(3,8),(2,1),(1,0)] [true,false,false,false,false,false,false]",
+      "expected": "[2, 0, 1]"
+    },
+    {
+      "expression": "spoolFinish [(2,1),(2,9)] [true,false,false,false,false]",
+      "expected": "[0, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Exchanges jobs with the same remaining work",
+      "code": "def spoolFinish (jobs : List (Nat × Nat)) (events : List Bool) : List Nat := Id.run do\n  let mut remaining := (jobs.map Prod.fst).toArray\n  let priority := (jobs.map Prod.snd).toArray\n  let mut active := if jobs.isEmpty then none else some 0\n  let mut completed := #[]\n  let ids := List.range jobs.length\n  for jam in events do\n    if active.isNone then\n      let present := ids.filter (fun i => remaining[i]! > 0)\n      active := (present.mergeSort (fun i j => priority[i]! >= priority[j]!)).head?\n    if let some id := active then\n      if jam then\n        let relevant := ids.filter (fun i => i != id && remaining[i]! > 0 && remaining[i]! <= remaining[id]!)\n        let ranked := relevant.mergeSort (fun i j =>\n          remaining[i]! < remaining[j]! || (remaining[i]! == remaining[j]! && priority[i]! >= priority[j]!))\n        active := ranked.head?.orElse (fun _ => active)\n      else\n        remaining := remaining.modify id (·-1)\n        if remaining[id]! == 0 then\n          completed := completed.push id\n          active := none\n  return completed.toList\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "On a jam, the active job is swapped with a waiting job that has equal remaining work.",
+            "why": "Using `remaining[i]! <= remaining[id]!` instead of strict `<` allows equal-work jobs to displace the active job when only strictly shorter remaining work should trigger a switch.",
+            "hints": [
+              "Jam while the spare needs exactly as much work as the active job.",
+              "Urgency only breaks ties between eligible spares.",
+              "Before comparing urgency, require a strictly shorter remaining time than the active job."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def spoolFinish (jobs : List (Nat × Nat)) (events : List Bool) : List Nat := Id.run do\n  let mut remaining := (jobs.map Prod.fst).toArray\n  let priority := (jobs.map Prod.snd).toArray\n  let mut active := if jobs.isEmpty then none else some 0\n  let mut completed := #[]\n  let ids := List.range jobs.length\n  for jam in events do\n    if active.isNone then\n      let present := ids.filter (fun i => remaining[i]! > 0)\n      active := (present.mergeSort (fun i j => priority[i]! >= priority[j]!)).head?\n    if let some id := active then\n      if jam then\n        let relevant := ids.filter (fun i => remaining[i]! > 0 && remaining[i]! < remaining[id]!)\n        let ranked := relevant.mergeSort (fun i j =>\n          remaining[i]! < remaining[j]! || (remaining[i]! == remaining[j]! && priority[i]! >= priority[j]!))\n        active := ranked.head?.orElse (fun _ => active)\n      else\n        remaining := remaining.modify id (·-1)\n        if remaining[id]! == 0 then\n          completed := completed.push id\n          active := none\n  return completed.toList\n",
+    "def spoolFinish (jobs : List (Nat × Nat)) (events : List Bool) : List Nat := \n  let listed := jobs.zipIdx.map (fun ((w,p),i) => (p,i,w))\n  let rec play (todo : List Bool) (queue : List (Nat × Nat × Nat))\n      (running : Option (Nat × Nat × Nat)) : List Nat :=\n    match todo with\n    | [] => []\n    | jam :: rest =>\n      let ranked := queue.mergeSort (fun (p,i,_) (q,j,_) => p > q || (p == q && i <= j))\n      let current := running.orElse (fun _ => ranked.head?)\n      let waiting := if running.isNone then ranked.drop 1 else ranked\n      match current with\n      | none => []\n      | some (p,i,w) =>\n        if jam then\n          let small := waiting.filter (fun (_,_,v) => v < w)\n          let minWork := (small.map (fun (_,_,v) => v)).min?\n          let other := small.find? (fun (_,_,v) => some v == minWork)\n          match other with\n          | none => play rest waiting current\n          | some take => play rest ((p,i,w)::waiting.erase take) (some take)\n        else if w == 1 then i :: play rest waiting none\n        else play rest waiting (some (p,i,w-1))\n  play events (listed.drop 1) listed.head?\n"
+  ]
+}

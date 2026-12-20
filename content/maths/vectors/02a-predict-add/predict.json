@@ -1,0 +1,24 @@
+{
+  "id": "maths/vectors/02a-predict-add",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip",
+    "https://docs.python.org/3/tutorial/introduction.html#lists",
+    "https://openstax.org/books/calculus-volume-3/pages/2-1-vectors-in-the-plane"
+  ],
+  "expectedOutput": "[2, 3]\n[4, 6]\n[3, 1, -1, 2]\n",
+  "i18n": {
+    "en": {
+      "title": "Add two vectors",
+      "explanation": "$3 + (-1) = 2$ and $1 + 2 = 3$, so `added` is `[2, 3]`. Scaling doubles each component: `[4, 6]`. The last line does not add vectors. For lists, `+` glues them together, so you get a list with four numbers."
+    }
+  }
+}

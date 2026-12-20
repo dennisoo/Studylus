@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/flip-by-request-type",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.join"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Flip on a change of request"
+    }
+  },
+  "examples": [
+    {
+      "expression": "marker_history('aaba')",
+      "expected": "'0010'"
+    },
+    {
+      "expression": "marker_history('bb')",
+      "expected": "'00'"
+    },
+    {
+      "expression": "marker_history('')",
+      "expected": "''"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "requests",
+      "type": "str",
+      "example": "'aaba'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the remembered request",
+      "code": "def marker_history(requests):\n    previous = None\n    state = 0\n    output = []\n    for request in requests:\n        if request == 'x':\n            state = 0\n            previous = None\n        else:\n            if previous is not None and request != previous:\n                state = 1 - state\n            previous = request\n        output.append(str(state))\n    return ''.join(output)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The first request after a reset can fail to flip.",
+            "why": "Resetting the marker is not supposed to erase the last letter.",
+            "hints": [
+              "Try a, then x, then b.",
+              "Does x erase the preceding ordinary request?",
+              "Keep the most recent a or b when resetting the marker."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def marker_history(requests):\n    from itertools import groupby\n\n    reference = None\n    recent = None\n    result = []\n    for reset, group in groupby(requests, key=lambda letter: letter == 'x'):\n        if reset:\n            reference = recent\n            result.extend('0' for _ in group)\n        else:\n            for recent in group:\n                if reference is None:\n                    reference = recent\n                result.append('0' if recent == reference else '1')\n    return ''.join(result)\n",
+    "def marker_history(requests):\n    from itertools import accumulate\n\n    letters = [(i, request) for i, request in enumerate(requests) if request != 'x']\n    changes = [0] * len(requests)\n    for (_, old), (i, new) in zip(letters, letters[1:]):\n        changes[i] = int(old != new)\n    result = []\n    baseline = 0\n    for request, count in zip(requests, accumulate(changes)):\n        if request == 'x':\n            baseline = count\n        result.append(str((count - baseline) % 2))\n    return ''.join(result)\n"
+  ]
+}

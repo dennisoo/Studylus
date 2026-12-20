@@ -1,0 +1,3 @@
+`flagPiles(left, right, actions)` takes two ordered piles and [kind,a,b] actions. Return [emitted,leftRemaining,rightRemaining]. Pile 0 is left; pile 1 is right. Kind 0 moves the first b flags from pile a to the back of the other pile, preserving order. Kind 1 exchanges the first a flags of left and the first b of right, placing each incoming group before the rest of its new pile. Kind 2 emits the first b flags of pile a, removing them. On every action take only the available flags if fewer are present. Counts are nonnegative integers. Flags are integers and can repeat.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

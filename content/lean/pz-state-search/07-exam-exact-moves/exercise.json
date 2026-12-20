@@ -1,0 +1,65 @@
+{
+  "id": "lean/pz-state-search/07-exam-exact-moves",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Reach a reading exactly"
+    }
+  },
+  "examples": [
+    {
+      "expression": "exactMoves [1, 2] 2 0 3",
+      "expected": "some [1, 2]"
+    },
+    {
+      "expression": "exactMoves [] 0 (-2) (-2)",
+      "expected": "some []"
+    },
+    {
+      "expression": "exactMoves [3, -1] 2 0 1",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The last choice gets priority",
+      "code": "def exactMoves (moves : List Int) (steps : Nat) (start goal : Int) : Option (List Int) :=\n  let rec visit (left : Nat) (reading : Int) : Option (List Int) :=\n    match left with\n    | 0 => if reading == goal then some [] else none\n    | n + 1 =>\n      moves.reverse.findSome? (fun move =>\n        (visit n (reading + move)).map (fun tail => move :: tail))\n  visit steps start\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Search runs through the move list backwards.",
+            "why": "Several paths may reach the goal, but their prescribed order is part of the answer.",
+            "hints": [
+              "Try moves 1 and 2, with two steps and goal 3 from zero.",
+              "Which valid path begins with the earlier move?",
+              "Search the input list itself, without reversing it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def exactMoves (moves : List Int) (steps : Nat) (start goal : Int) : Option (List Int) :=\n  let rec paths : Nat -> List (List Int)\n    | 0 => [[]]\n    | n + 1 =>\n      let tails := paths n\n      moves.flatMap (fun move => tails.map (fun tail => move :: tail))\n  (paths steps).find? (fun path => start + path.sum == goal)",
+    "def exactMoves (moves : List Int) : Nat -> Int -> Int -> Option (List Int)\n  | 0, start, goal => if start == goal then some [] else none\n  | n + 1, start, goal =>\n    moves.findSome? (fun move => do\n      let tail <- exactMoves moves n (start + move) goal\n      return move :: tail)"
+  ]
+}

@@ -1,0 +1,5 @@
+#eval Studylus.check "pipeMatches [[some (3,true)],[some (2,false)],[some (3,false)]]" (pipeMatches [[some (3,true)],[some (2,false)],[some (3,false)]]) ([(0, 0, some 2)])
+#eval Studylus.check "pipeMatches [[some (3,true)],[],[some (3,true)]]" (pipeMatches [[some (3,true)],[],[some (3,true)]]) ([(0, 0, none), (2, 0, none)])
+#eval Studylus.check "pipeMatches []" (pipeMatches []) ([])
+#eval Studylus.check "pipeMatches [[some (0,true)],[none],[some (0,false)]]" (pipeMatches [[some (0,true)],[none],[some (0,false)]]) ([(0,0,none)])
+#eval Studylus.check "pipeMatches [[some (1,true),some (2,true)],[some (1,true),some (2,false)],[some (1,false)]]" (pipeMatches [[some (1,true),some (2,true)],[some (1,true),some (2,false)],[some (1,false)]]) ([(0,0,some 1),(0,1,some 1),(1,0,some 2)])

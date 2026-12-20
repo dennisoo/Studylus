@@ -1,0 +1,91 @@
+{
+  "id": "intermediate/sorting-searching-javascript/06-exam-ranking",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Searching & sorting",
+      "title": "Ranking"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rankPlayers([[\"mia\", 12], [\"ben\", 30], [\"ana\", 12]])",
+      "expected": "[\"ben\", \"ana\", \"mia\"]"
+    },
+    {
+      "expression": "rankPlayers([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "players",
+      "type": "[string, number][]",
+      "example": "[[\"mia\", 12], [\"ben\", 30], [\"ana\", 12]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores equal points",
+      "code": "function rankPlayers(players) {\n  const ranking = players.toSorted((a, b) => b[1] - a[1]);\n  return ranking.map(([name]) => name);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This only compares the points. Players with the same points stay in their original order.",
+            "why": "The sort is stable, so equal points change nothing about the order. The task asks for alphabetical order there.",
+            "hints": [
+              "Look at `mia` and `ana` in the first example. Who has to come first?",
+              "What should decide when the points are equal?",
+              "Add `||` and a second comparison for the names."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Lowest points first",
+      "code": "function rankPlayers(players) {\n  const ranking = players.toSorted((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));\n  return ranking.map(([name]) => name);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This puts the fewest points first.",
+            "why": "Sorting is ascending unless you say otherwise, but a ranking starts with the most points.",
+            "hints": [
+              "Who should be first in the first example, and who is first in your result?",
+              "How can you turn the order around for the points, but not for the names?",
+              "Subtract the other way round: `b[1] - a[1]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function rankPlayers(players) {\n  const byName = players.toSorted((a, b) => a[0].localeCompare(b[0]));\n  return byName.sort((a, b) => b[1] - a[1]).map((player) => player[0]);\n}\n",
+    "function rankPlayers(players) {\n  return [...players]\n    .sort(([nameA, pointsA], [nameB, pointsB]) => {\n      if (pointsA !== pointsB) {\n        return pointsB - pointsA;\n      }\n      return nameA.localeCompare(nameB);\n    })\n    .map(([name]) => name);\n}\n"
+  ]
+}

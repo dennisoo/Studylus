@@ -1,0 +1,75 @@
+{
+  "id": "javascript/puzzles/a-second-note-key",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/max"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "A second note key"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shortKey(\"ababa\", \"baba\")",
+      "expected": "\"abab\""
+    },
+    {
+      "expression": "shortKey(\"abc\", \"cb\")",
+      "expected": "\"bc\""
+    },
+    {
+      "expression": "shortKey(\"ab\", \"baba\")",
+      "expected": "\"\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "note",
+      "type": "string",
+      "example": "\"ababa\""
+    },
+    {
+      "name": "other",
+      "type": "string",
+      "example": "\"baba\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps a later tied key",
+      "code": "function shortKey(note, other) {\n  function bounds(reference) {\n    let next = new Uint16Array(reference.length + 1);\n    let current = new Uint16Array(reference.length + 1);\n    const all = Array(note.length);\n    for (let i = note.length - 1; i >= 0; i -= 1) {\n      let largest = 0;\n      let runner = 0;\n      for (let j = reference.length - 1; j >= 0; j -= 1) {\n        const match = note[i] === reference[j] ? next[j + 1] + 1 : 0;\n        current[j] = match;\n        if (match >= largest) {\n          runner = largest;\n          largest = match;\n        } else if (match > runner) runner = match;\n      }\n      all[i] = [largest,runner];\n      [current,next] = [next,current];\n    }\n    return all;\n  }\n  const ordinary = bounds(other);\n  const backwards = bounds([...other].reverse().join(\"\"));\n  let best = \"\";\n  for (const [index,[longest,duplicate]] of backwards.entries()) {\n    const length = Math.max(ordinary[index][0],duplicate) + 1;\n    if (length <= longest && (!best || length <= best.length)) best = note.slice(index,index + length);\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 27,
+        "i18n": {
+          "en": {
+            "what": "A key can start later than another valid key of equal length.",
+            "why": "The candidate can overwrite a tied choice.",
+            "hints": [
+              "Try two different shortest candidates that both have a unique reversed occurrence.",
+              "Which candidate is encountered first by the scan?",
+              "Replace a valid choice only with a strictly shorter one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function shortKey(note, other) {\n  function machine(text) {\n    const states = [{ link:-1,size:0,ends:0,next:new Map() }];\n    let last = 0;\n    for (const letter of text) {\n      const current = states.length;\n      states.push({ link:0,size:states[last].size + 1,ends:1,next:new Map() });\n      let previous = last;\n      while (previous >= 0 && !states[previous].next.has(letter)) {\n        states[previous].next.set(letter,current);\n        previous = states[previous].link;\n      }\n      if (previous >= 0) {\n        const there = states[previous].next.get(letter);\n        if (states[previous].size + 1 === states[there].size) states[current].link = there;\n        else {\n          const clone = states.length;\n          states.push({ link:states[there].link,size:states[previous].size + 1,ends:0,next:new Map(states[there].next) });\n          while (previous >= 0 && states[previous].next.get(letter) === there) {\n            states[previous].next.set(letter,clone);\n            previous = states[previous].link;\n          }\n          states[there].link = clone;\n          states[current].link = clone;\n        }\n      }\n      last = current;\n    }\n    for (const state of states.slice(1).sort((a,b) => b.size - a.size)) states[state.link].ends += state.ends;\n    return states;\n  }\n  const normal = machine(other);\n  const reverse = machine([...other].reverse().join(\"\"));\n  let best = \"\";\n  for (let start = 0; start < note.length; start += 1) {\n    let a = 0;\n    let b = 0;\n    for (let end = start; end < note.length && (!best || end - start + 1 < best.length); end += 1) {\n      const letter = note[end];\n      b = reverse[b].next.get(letter);\n      if (b === undefined) break;\n      a = a === undefined ? undefined : normal[a].next.get(letter);\n      if (a === undefined && reverse[b].ends === 1) {\n        best = note.slice(start,end + 1);\n        break;\n      }\n    }\n  }\n  return best;\n}\n",
+    "function shortKey(note, other) {\n  const reverse = [...other].reverse().join(\"\");\n  for (let size = 1; size <= note.length && size <= other.length; size += 1) {\n    const direct = new Set();\n    const counts = new Map();\n    for (let offset = 0; offset + size <= other.length; offset += 1) {\n      direct.add(other.slice(offset,offset + size));\n      const key = reverse.slice(offset,offset + size);\n      counts.set(key,(counts.get(key) ?? 0) + 1);\n    }\n    for (let offset = 0; offset + size <= note.length; offset += 1) {\n      const candidate = note.slice(offset,offset + size);\n      if (!direct.has(candidate) && counts.get(candidate) === 1) return candidate;\n    }\n  }\n  return \"\";\n}\n"
+  ]
+}

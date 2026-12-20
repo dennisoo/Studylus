@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/increasing-gaps-clock",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/while"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Increasing gaps clock"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ringCount(10, 1, 1)",
+      "expected": "2"
+    },
+    {
+      "expression": "ringCount(12, 1, 1)",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "time",
+      "type": "number",
+      "example": "10"
+    },
+    {
+      "name": "first",
+      "type": "number",
+      "example": "1"
+    },
+    {
+      "name": "pause",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A ring at the deadline is missed",
+      "code": "function ringCount(time, first, pause) {\n  let gap = first;\n  let elapsed = 0;\n  let rings = 0;\n  while (elapsed + gap < time) {\n    elapsed += gap;\n    rings++;\n    gap = 2 * gap + pause;\n  }\n  return rings;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A ring at the deadline is missed.",
+            "why": "A ring is counted at the instant its gap ends, including the final instant.",
+            "hints": [
+              "Which result changes one tick before a ring?",
+              "Compare the deadline to the next completed gap.",
+              "Count a gap that ends exactly on time."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function ringCount(time, first, pause) {\n  let low = 0;\n  let high = 32;\n  while (low < high) {\n    const count = Math.ceil((low + high) / 2);\n    const elapsed = (first + pause) * (2 ** count - 1) - count * pause;\n    if (elapsed <= time) low = count;\n    else high = count - 1;\n  }\n  return low;\n}\n",
+    "function ringCount(time, first, pause) {\n  function endAt(count) {\n    return (first + pause) * (2 ** count - 1) - count * pause;\n  }\n  let rings = Math.floor(Math.log2(1 + time / (first + pause)));\n  while (rings > 0 && endAt(rings) > time) rings--;\n  while (endAt(rings + 1) <= time) rings++;\n  return rings;\n}\n"
+  ]
+}

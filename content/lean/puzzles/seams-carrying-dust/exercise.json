@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/seams-carrying-dust",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Seams carrying dust"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dustSeams [[some 1,some 1,none,some 2],[some 2,some 2,some 9,some 3]]",
+      "expected": "[1]"
+    },
+    {
+      "expression": "dustSeams [[some 1],[some 2],[some 2],[]]",
+      "expected": "[1, 0, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts dusty columns even inside an even run",
+      "code": "def dustSeams (board : List (List (Option Nat))) : List Nat := \n  let dusty := fun (a,b) => a.isSome && b.isSome && a != (b : Option Nat)\n  (board.zip (board.drop 1)).map fun (upper,lower) =>\n    (upper.zip lower).countP dusty\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Every dusty column is counted, including columns that belong to even-length runs.",
+            "why": "Using `countP dusty` ignores consecutive run lengths and fails to exclude even-length runs.",
+            "hints": [
+              "Try two consecutive dusty columns with clear cells around them.",
+              "A run of length two adds nothing.",
+              "Finish identifying each run before contributing its length."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def dustSeams (board : List (List (Option Nat))) : List Nat := \n  (board.zip (board.drop 1)).map fun (above,below) =>\n    let isDust := fun n =>\n      match (above[n]?).join, (below[n]?).join with\n      | some a,some b => a != b\n      | _,_ => false\n    (List.range (min above.length below.length)).foldl (fun total n =>\n      if isDust n && (n == 0 || !isDust (n-1)) then\n        let width := ((List.range (min above.length below.length-n)).takeWhile (fun i => isDust (i+n))).length\n        total+if width%2 == 1 then width else 0\n      else total) 0\n",
+    "def dustSeams (board : List (List (Option Nat))) : List Nat := \n  (board.zip (board.drop 1)).map fun (above,below) =>\n    let badges := (above.zip below).zipIdx.filterMap fun ((a,b),i) =>\n      if a.isSome && b.isSome && a != b then some i else none\n    let (_,runs) := badges.foldl (fun (before,groups) i =>\n      if before == some (i-1) && i > 0 then\n        (some i,(groups.headD 0 + 1)::groups.drop 1)\n      else (some i,1::groups)) ((none : Option Nat),([] : List Nat))\n    (runs.filter (fun n => n%2 == 1)).foldl (· + ·) 0\n"
+  ]
+}

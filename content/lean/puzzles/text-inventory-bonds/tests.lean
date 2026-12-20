@@ -1,0 +1,7 @@
+#eval Studylus.check "bondText \"a|aa|aa\"" (bondText "a|aa|aa") ("a|..|..")
+#eval Studylus.check "bondText \"B|bB|aB\"" (bondText "B|bB|aB") ("B|b.|a.")
+#eval Studylus.check "bondText \"a||aa\"" (bondText "a||aa") ("a||aa")
+#eval Studylus.check "bondText \"1|11\"" (bondText "1|11") ("1|11")
+#eval Studylus.check "bondText \"a|a1|a\"" (bondText "a|a1|a") ("a|.1|a")
+#eval Studylus.check "bondText \"a|a b|abba\"" (bondText "a|a b|abba") ("a|. b|a..a")
+#eval Studylus.check "bondText \"é|é\"" (bondText "é|é") ("é|é")

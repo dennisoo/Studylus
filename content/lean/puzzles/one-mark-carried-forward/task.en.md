@@ -1,0 +1,1 @@
+`forwardMarks fields letter` returns one count per field. Count exact occurrences of `letter`. Also add one if the preceding field starts with `letter` and ends in a colon, and this field already contains `letter`. The bonus never carries beyond the very next field. Use the original fields for all checks.

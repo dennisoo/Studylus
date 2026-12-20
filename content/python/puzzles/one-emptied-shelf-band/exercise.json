@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/one-emptied-shelf-band",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/itertools.html#itertools.groupby"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "One cut, every label stays"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_shelf_removal('aba')",
+      "expected": "1"
+    },
+    {
+      "expression": "min_shelf_removal('aabb')",
+      "expected": "0"
+    },
+    {
+      "expression": "min_shelf_removal('ababa')",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "str",
+      "example": "'aba'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops a label entirely",
+      "code": "def min_shelf_removal(labels):\n    from itertools import groupby\n\n    for length in range(len(labels) + 1):\n        for start in range(len(labels) - length + 1):\n            rest = labels[:start] + labels[start + length:]\n            if sum(1 for _ in groupby(rest)) == len(set(rest)):\n                return length\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A too-short removal can erase the only copies of a label.",
+            "why": "The surviving labels must include every original label.",
+            "hints": [
+              "Try a string with one copy of a label between repeated runs of another label.",
+              "Can the shortest removal erase one kind of label?",
+              "Compare the set of kept labels to the set of original labels as well as checking the runs."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def min_shelf_removal(labels):\n    from itertools import groupby\n\n    runs = [(label, sum(1 for _ in group)) for label, group in groupby(labels)]\n    unique_labels = set(labels)\n    minimum = len(labels) + 1\n    for left in range(len(runs) + 1):\n        removed = 0\n        for right in range(left, len(runs) + 1):\n            kept = [label for label, _ in runs[:left] + runs[right:]]\n            kinds = [label for label, _ in groupby(kept)]\n            if set(kinds) == unique_labels and len(kinds) == len(unique_labels):\n                minimum = min(minimum, removed)\n            if right < len(runs):\n                removed += runs[right][1]\n    return minimum if minimum <= len(labels) else -1\n",
+    "def min_shelf_removal(labels):\n    needed = set(labels)\n\n    def valid_ends(text):\n        seen = set()\n        states = [(frozenset(), '')]\n        previous = ''\n        for letter in text:\n            if letter in seen and letter != previous:\n                break\n            seen.add(letter)\n            previous = letter\n            states.append((frozenset(seen), previous))\n        return states\n\n    left = valid_ends(labels)\n    right = valid_ends(labels[::-1])\n    shortest = len(labels) + 1\n    for left_len, (front, tail) in enumerate(left):\n        for right_len, (back, head) in enumerate(right):\n            overlap = front & back\n            if (left_len + right_len <= len(labels) and front | back == needed\n                    and (not overlap or overlap == {tail} and tail == head)):\n                shortest = min(shortest, len(labels) - left_len - right_len)\n    return shortest if shortest <= len(labels) else -1\n"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "python/kl-datetime",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "pillar": "stdlib",
+  "prerequisites": [
+    "python/kl-text-json-paths"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Dates & times",
+      "summary": "Calculate with dates and time spans, read and write date texts, and compare times from different time zones."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-dates",
+    "02b-predict-timedelta"
+  ],
+  "write": [
+    "03-days-late",
+    "04-to-iso",
+    "05-fix-duration"
+  ],
+  "prove": [
+    "06-exam-last-day",
+    "07-exam-to-utc"
+  ]
+}

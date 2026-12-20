@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repair-shade-timer",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/compound_stmts.html#the-if-statement"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "The next two samples"
+    }
+  },
+  "examples": [
+    {
+      "expression": "recorded_samples('psss')",
+      "expected": "1"
+    },
+    {
+      "expression": "recorded_samples('psps')",
+      "expected": "0"
+    },
+    {
+      "expression": "recorded_samples('ss')",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "str",
+      "example": "'psss'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the pause before checking it",
+      "code": "def recorded_samples(commands):\n    waiting = recorded = 0\n    for action in commands:\n        if action == 'p':\n            waiting = 2\n        else:\n            waiting = max(waiting - 1, 0)\n            if waiting == 0:\n                recorded += 1\n    return recorded\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The second paused sample can be recorded incorrectly.",
+            "why": "The decision uses the updated pause length rather than the old one.",
+            "hints": [
+              "Try exactly two samples after a pause.",
+              "Is the second sample paused when it starts?",
+              "Test the pause state before decrementing the remaining pause."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def recorded_samples(commands):\n    normal, *paused_runs = commands.split('p')\n    return len(normal) + sum(max(0, len(run) - 2) for run in paused_runs)\n",
+    "def recorded_samples(commands):\n    samples = recorded = next_allowed = 0\n    for action in commands:\n        if action == 'p':\n            next_allowed = samples + 3\n        else:\n            samples += 1\n            if samples >= next_allowed:\n                recorded += 1\n    return recorded\n"
+  ]
+}

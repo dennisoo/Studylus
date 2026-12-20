@@ -1,0 +1,38 @@
+{
+  "id": "advanced/ml-prepare-data/02-pipeline",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "pandas"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage",
+    "https://scikit-learn.org/stable/modules/compose.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.make_pipeline.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Prepare data without cheating",
+      "term": "Data leakage and pipelines",
+      "termSummary": "Everything the preparation learns from data (a median, a mean, a standard deviation) must come from the training part only. Learning it from the test part too is data leakage: the score can look better than it really is. A pipeline chains the steps and does this correctly by itself, also in cross-validation.",
+      "tryPrompt": "Change the test value `90` to `30` and click Show steps. Which of the two means changes: the one learned from the training rows, or the one with the leak?",
+      "stepNotes": {
+        "1": "The training rows. The scaler may learn from these.",
+        "2": "The test rows. They stand for data we have not seen yet.",
+        "3": "The mean, learned from the training rows only.",
+        "4": "The spread, also from the training rows only.",
+        "5": "Scale the training rows with these two numbers.",
+        "6": "Scale the test row with the same two numbers. It is far outside the training rows, so it gets a large value. That is correct: it is a surprise.",
+        "7": "The wrong way: the mean over training and test rows together. The test row has influenced a number that it must not know.",
+        "8": "Show the mean that a leak would give."
+      }
+    }
+  }
+}

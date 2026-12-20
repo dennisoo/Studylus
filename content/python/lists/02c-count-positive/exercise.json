@@ -1,0 +1,62 @@
+{
+  "id": "python/lists/02c-count-positive",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "paths": ["complete-beginner", "learn-syntax"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements",
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Count positive numbers"
+    }
+  },
+  "examples": [
+    { "expression": "count_positive([3, -1, 0, 5, 2])", "expected": "3" },
+    { "expression": "count_positive([])", "expected": "0" }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, -1, 0, 5, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using number >= 0 mistakenly counts 0",
+      "code": "def count_positive(numbers):\n    count = 0\n    for number in numbers:\n        if number >= 0:\n            count += 1\n    return count\n",
+      "rule": "wrong-boundary"
+    },
+    {
+      "label": "Returning inside the loop stops on the first positive number",
+      "code": "def count_positive(numbers):\n    for number in numbers:\n        if number > 0:\n            return number\n    return 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This returns the first positive number itself, not how many there are.",
+            "why": "`return` also ends the function, so every number after it is never looked at.",
+            "hints": [
+              "What does the task ask for: one of the numbers, or an amount?",
+              "You need a variable that remembers how many positive numbers you have seen so far.",
+              "Start a counter at `0`, add `1` for each positive number, and return the counter after the loop."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["sum"],
+  "alternatives": [
+    "def count_positive(numbers):\n    return sum(1 for number in numbers if number > 0)\n",
+    "def count_positive(numbers):\n    return len([number for number in numbers if number > 0])\n"
+  ]
+}

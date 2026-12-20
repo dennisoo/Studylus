@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/borrow-next-pane",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Borrow next pane"
+    }
+  },
+  "examples": [
+    {
+      "expression": "panePairs [[some 1,none,some 2],[none,some 4],[some 0]]",
+      "expected": "[some true, none]"
+    },
+    {
+      "expression": "panePairs [[],[some 0]]",
+      "expected": "[some false]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts matching marks instead of overlapping ranges",
+      "code": "def panePairs (board : List (List (Option Nat))) : List (Option Bool) := \n  let rec scan (rows : List (List (Option Nat))) : List (Option Bool) :=\n    match rows with\n    | [] => []\n    | [_] => [none]\n    | a :: b :: rest =>\n      let good := (a.zip b).any fun (x,y) => x.isSome && y.isSome\n      some good :: scan rest\n  scan board\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A hole between two marks still belongs to the range.",
+            "why": "Sharing an occupied position is stricter than sharing a column of the range.",
+            "hints": [
+              "A hole between two marks still belongs to the range.",
+              "Sharing an occupied position is stricter than sharing a column of the range.",
+              "Get each occupied range's endpoints before comparing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def panePairs (board : List (List (Option Nat))) : List (Option Bool) := \n  let mask := fun (line : List (Option Nat)) =>\n    let spans := line.dropWhile Option.isNone\n    let size := (spans.reverse.dropWhile Option.isNone).length\n    let first := line.length - spans.length\n    List.range size |>.map (· + first)\n  (List.range ((board.length + 1) / 2)).map fun i =>\n    (board[2*i+1]?).map fun b =>\n      let left := mask (board[2*i]?.getD [])\n      let right := mask b\n      left.any right.contains\n",
+    "def panePairs (board : List (List (Option Nat))) : List (Option Bool) := \n  let bounds := fun (line : List (Option Nat)) =>\n    line.zipIdx.foldl (fun (acc : Option (Nat × Nat)) (item,i) =>\n      if item.isNone then acc else some (acc.map Prod.fst |>.getD i, i)) none\n  let (_,answer) := board.foldl (fun (waiting,answer) line =>\n    match waiting with\n    | none => (some (bounds line), answer)\n    | some a =>\n      let good := match a, bounds line with\n        | some (l,r), some (x,y) => max l x <= min r y\n        | _, _ => false\n      (none, some good :: answer)) ((none : Option (Option (Nat × Nat))), [])\n  if board.length % 2 == 0 then answer.reverse else (none :: answer).reverse\n"
+  ]
+}

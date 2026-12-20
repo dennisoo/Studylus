@@ -1,0 +1,7 @@
+#eval Studylus.check "cartonLabels 8 2 3" (cartonLabels 8 2 3) (5)
+#eval Studylus.check "cartonLabels 9 2 1" (cartonLabels 9 2 1) (5)
+#eval Studylus.check "cartonLabels 0 3 2" (cartonLabels 0 3 2) (0)
+#eval Studylus.check "cartonLabels 10 10 0" (cartonLabels 10 10 0) (1)
+#eval Studylus.check "cartonLabels 101 10 1" (cartonLabels 101 10 1) (20)
+#eval Studylus.check "cartonLabels 4 2 0" (cartonLabels 4 2 0) (1)
+#eval Studylus.check "cartonLabels 23 2 5" (cartonLabels 23 2 5) (13)

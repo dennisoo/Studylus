@@ -1,0 +1,104 @@
+{
+  "id": "lean/fp-getting-started/08-exam-thermostat",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Conditionals/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Strings/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Getting started: values, types and functions",
+      "title": "Thermostat in three steps"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tempGap 15 20",
+      "expected": "-5"
+    },
+    {
+      "expression": "heaterLevel 5",
+      "expected": "2"
+    },
+    {
+      "expression": "statusText 20 (-3)",
+      "expected": "\"-3 -> 20: high\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The gap has the wrong sign",
+      "code": "def tempGap (target : Int) (current : Int) : Int :=\n  current - target\n\ndef heaterLevel (gap : Int) : Nat :=\n  if gap <= 0 then 0\n  else if gap < 5 then 1\n  else if gap < 10 then 2\n  else 3\n\ndef statusText (target : Int) (current : Int) : String :=\n  let level := heaterLevel (tempGap target current)\n  let word := if level == 0 then \"off\" else if level == 1 then \"low\" else if level == 2 then \"medium\" else \"high\"\n  s!\"{current} -> {target}: {word}\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`current - target` is the gap seen from the other side: it is positive when the room is too warm, so the heater runs at the wrong time.",
+            "why": "The gap is how much warmer the room should get, so it is `target` minus `current`. On `Int` the result can be negative, which means \"already warm enough\".",
+            "hints": [
+              "What does `tempGap 15 20` give, and what should it give?",
+              "Which of the two temperatures must be the left one in the subtraction?",
+              "Write `target - current`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A gap of exactly 5 is still low",
+      "code": "def tempGap (target : Int) (current : Int) : Int :=\n  target - current\n\ndef heaterLevel (gap : Int) : Nat :=\n  if gap <= 0 then 0\n  else if gap <= 5 then 1\n  else if gap < 10 then 2\n  else 3\n\ndef statusText (target : Int) (current : Int) : String :=\n  let level := heaterLevel (tempGap target current)\n  let word := if level == 0 then \"off\" else if level == 1 then \"low\" else if level == 2 then \"medium\" else \"high\"\n  s!\"{current} -> {target}: {word}\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`gap <= 5` counts a gap of `5` as level `1`, but the level `2` range starts at `5`.",
+            "why": "The ranges are `1` to `4`, `5` to `9` and `10` or more. The boundary value belongs to the higher level, so the comparison is strict.",
+            "hints": [
+              "What does `heaterLevel 5` give?",
+              "Which comparison is false for `5` but true for `4`?",
+              "Use `gap < 5`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "No gap switches the heater on",
+      "code": "def tempGap (target : Int) (current : Int) : Int :=\n  target - current\n\ndef heaterLevel (gap : Int) : Nat :=\n  if gap < 0 then 0\n  else if gap < 5 then 1\n  else if gap < 10 then 2\n  else 3\n\ndef statusText (target : Int) (current : Int) : String :=\n  let level := heaterLevel (tempGap target current)\n  let word := if level == 0 then \"off\" else if level == 1 then \"low\" else if level == 2 then \"medium\" else \"high\"\n  s!\"{current} -> {target}: {word}\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`gap < 0` leaves a gap of `0` to the next branch, so the heater runs at level `1` although the room already has the target temperature.",
+            "why": "A gap of `0` or less means the room is warm enough, so the level is `0` for both.",
+            "hints": [
+              "What does `heaterLevel 0` give?",
+              "Which comparison is also true for `0`?",
+              "Use `gap <= 0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tempGap (target : Int) (current : Int) : Int :=\n  target - current\n\ndef heaterLevel (gap : Int) : Nat :=\n  if gap <= 0 then 0\n  else if gap < 5 then 1\n  else if gap < 10 then 2\n  else 3\n\ndef statusText (target : Int) (current : Int) : String :=\n  let level := heaterLevel (tempGap target current)\n  let word :=\n    if level == 0 then \"off\"\n    else if level == 1 then \"low\"\n    else if level == 2 then \"medium\"\n    else \"high\"\n  s!\"{current} -> {target}: {word}\"",
+    "def tempGap (target : Int) (current : Int) : Int :=\n  target - current\n\ndef heaterLevel (gap : Int) : Nat :=\n  if gap >= 10 then 3\n  else if gap >= 5 then 2\n  else if gap > 0 then 1\n  else 0\n\ndef statusText (target : Int) (current : Int) : String :=\n  let level := heaterLevel (tempGap target current)\n  let word := if level == 3 then \"high\" else if level == 2 then \"medium\" else if level == 1 then \"low\" else \"off\"\n  toString current ++ \" -> \" ++ toString target ++ \": \" ++ word"
+  ]
+}

@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("order_total('{\"customer\": \"Ada\", \"lines\": [{\"price\": 250, \"amount\": 2}, {\"price\": 100, \"amount\": 1}]}')", lambda: mod.order_total('{"customer": "Ada", "lines": [{"price": 250, "amount": 2}, {"price": 100, "amount": 1}]}'), 600)
+    case("order_total('{\"customer\": \"Ada\", \"lines\": [{\"price\": 250, \"amount\": 0}]}')", lambda: mod.order_total('{"customer": "Ada", "lines": [{"price": 250, "amount": 0}]}'), None)
+    case("order_total('{\"customer\": \"Ada\", \"lines\": []}')", lambda: mod.order_total('{"customer": "Ada", "lines": []}'), 0)
+    case("order_total('{\"customer\": \"Ada\", \"lines\": [{\"price\": \"250\", \"amount\": 3}]}')", lambda: mod.order_total('{"customer": "Ada", "lines": [{"price": "250", "amount": 3}]}'), 750)
+    case("order_total('{\"customer\": \"Ada\", \"lines\": [{\"price\": 250}]}')", lambda: mod.order_total('{"customer": "Ada", "lines": [{"price": 250}]}'), None)
+    case("order_total('{\"lines\": []}')", lambda: mod.order_total('{"lines": []}'), None)
+    case("order_total('{\"customer\": \"Ada\", \"lines\": [{\"price\": 2.5, \"amount\": 2}]}')", lambda: mod.order_total('{"customer": "Ada", "lines": [{"price": 2.5, "amount": 2}]}'), None)
+    case("order_total('{\"customer\": ')", lambda: mod.order_total('{"customer": '), None)
+    case("order_total('[]')", lambda: mod.order_total('[]'), None)

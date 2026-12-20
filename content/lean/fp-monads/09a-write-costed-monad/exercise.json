@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-monads/09a-write-costed-monad",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/The-Monad-Type-Class/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/Example___-Arithmetic-in-Monads/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "Count the work of a computation"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spend 3",
+      "expected": "{ cost := 3, value := () }"
+    },
+    {
+      "expression": "(pure 5 : Costed Nat)",
+      "expected": "{ cost := 0, value := 5 }"
+    },
+    {
+      "expression": "position 3 [1, 2, 3, 4]",
+      "expected": "{ cost := 3, value := some 2 }"
+    },
+    {
+      "expression": "position 9 [1, 2, 3]",
+      "expected": "{ cost := 3, value := none }"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "bind forgets the cost of the first part",
+      "code": "structure Costed (α : Type) where\n  cost : Nat\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Costed where\n  pure x := Costed.mk 0 x\n  bind a f :=\n    let b := f a.value\n    Costed.mk b.cost b.value\n\ndef spend (n : Nat) : Costed Unit :=\n  Costed.mk n ()\n\ndef position (target : Nat) : List Nat -> Costed (Option Nat)\n  | [] => pure none\n  | x :: rest => do\n    spend 1\n    if x == target then\n      pure (some 0)\n    else\n      let found <- position target rest\n      pure (found.map (fun i => i + 1))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "`bind` keeps only the cost of the second part, so the work of `a` is lost.",
+            "why": "`bind a f` runs two parts one after the other. The total work is the work of both. After `spend 2 >>= fun _ => spend 3` the cost has to be `5`, not `3`.",
+            "hints": [
+              "What is the cost of `spend 2 >>= fun _ => spend 3`?",
+              "Which two numbers exist inside `bind`, and which one do you use?",
+              "Add `a.cost` and `b.cost`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "bind forgets the cost of the second part",
+      "code": "structure Costed (α : Type) where\n  cost : Nat\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Costed where\n  pure x := Costed.mk 0 x\n  bind a f :=\n    let b := f a.value\n    Costed.mk a.cost b.value\n\ndef spend (n : Nat) : Costed Unit :=\n  Costed.mk n ()\n\ndef position (target : Nat) : List Nat -> Costed (Option Nat)\n  | [] => pure none\n  | x :: rest => do\n    spend 1\n    if x == target then\n      pure (some 0)\n    else\n      let found <- position target rest\n      pure (found.map (fun i => i + 1))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "`bind` keeps only the cost of the first part, so the work done by `f` is lost.",
+            "why": "The function `f` can do work too. A search that spends `1` in every step would always report the cost of the first step only.",
+            "hints": [
+              "What is the cost of `spend 2 >>= fun _ => spend 3`?",
+              "The cost of the result of `f a.value` is in the code. Where does it end up?",
+              "The new cost is the sum of the cost of `a` and the cost of `f a.value`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "pure costs one step",
+      "code": "structure Costed (α : Type) where\n  cost : Nat\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Costed where\n  pure x := Costed.mk 1 x\n  bind a f :=\n    let b := f a.value\n    Costed.mk (a.cost + b.cost) b.value\n\ndef spend (n : Nat) : Costed Unit :=\n  Costed.mk n ()\n\ndef position (target : Nat) : List Nat -> Costed (Option Nat)\n  | [] => pure none\n  | x :: rest => do\n    spend 1\n    if x == target then\n      pure (some 0)\n    else\n      let found <- position target rest\n      pure (found.map (fun i => i + 1))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`pure` is given the cost `1`. A value that is already known needs no work, so every `pure` inflates the total.",
+            "why": "`pure x` is the neutral step. Chaining it before or after another step must not change the cost.",
+            "hints": [
+              "What is the cost of `(pure 5 : Costed Nat)`?",
+              "Does a value that you already have need any work?",
+              "The cost of `pure` is `0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "the search keeps going after the match",
+      "code": "structure Costed (α : Type) where\n  cost : Nat\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Costed where\n  pure x := Costed.mk 0 x\n  bind a f :=\n    let b := f a.value\n    Costed.mk (a.cost + b.cost) b.value\n\ndef spend (n : Nat) : Costed Unit :=\n  Costed.mk n ()\n\ndef position (target : Nat) : List Nat -> Costed (Option Nat)\n  | [] => pure none\n  | x :: rest => do\n    spend 1\n    let found <- position target rest\n    if x == target then\n      pure (some 0)\n    else\n      pure (found.map (fun i => i + 1))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "The recursive call happens before the test, so the whole rest of the list is always searched and paid for.",
+            "why": "In a `do` block every line runs, and its cost is added, even if the result is thrown away later. To stop at the match, the recursive call must be in the branch for the case that nothing was found.",
+            "hints": [
+              "What is the cost of `position 1 [1, 2, 3]`? What should it be?",
+              "On which line is the recursive call, and when does it run?",
+              "Move the call into the `else` branch."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "only elements that do not match are counted",
+      "code": "structure Costed (α : Type) where\n  cost : Nat\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Costed where\n  pure x := Costed.mk 0 x\n  bind a f :=\n    let b := f a.value\n    Costed.mk (a.cost + b.cost) b.value\n\ndef spend (n : Nat) : Costed Unit :=\n  Costed.mk n ()\n\ndef position (target : Nat) : List Nat -> Costed (Option Nat)\n  | [] => pure none\n  | x :: rest => do\n    if x == target then\n      pure (some 0)\n    else\n      spend 1\n      let found <- position target rest\n      pure (found.map (fun i => i + 1))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "The step `spend 1` is only in the `else` branch, so the comparison that finds the element is free.",
+            "why": "The task counts every element that is compared with `target`, including the one that matches. The comparison is the work, so the cost belongs before the `if`.",
+            "hints": [
+              "What is the cost of `position 3 [3]`?",
+              "Which elements are compared in this call? Where is `spend 1` run for them?",
+              "Run `spend 1` before the `if`, so it counts for the matching element as well."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Costed (α : Type) where\n  cost : Nat\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Costed where\n  pure x := Costed.mk 0 x\n  bind a f :=\n    match a with\n    | Costed.mk c v =>\n      match f v with\n      | Costed.mk d w => Costed.mk (c + d) w\n\ndef spend (n : Nat) : Costed Unit :=\n  { cost := n, value := () }\n\ndef position (target : Nat) (xs : List Nat) : Costed (Option Nat) :=\n  match xs with\n  | [] => pure none\n  | x :: rest => do\n    spend 1\n    if x == target then\n      return some 0\n    let found <- position target rest\n    return found.map (· + 1)\n",
+    "structure Costed (α : Type) where\n  cost : Nat\n  value : α\n  deriving Repr, BEq\n\ninstance : Monad Costed where\n  pure x := { cost := 0, value := x }\n  bind a f := { cost := a.cost + (f a.value).cost, value := (f a.value).value }\n\ndef spend (n : Nat) : Costed Unit :=\n  Costed.mk n ()\n\ndef position (target : Nat) : List Nat -> Costed (Option Nat)\n  | [] => Costed.mk 0 none\n  | x :: rest =>\n    spend 1 >>= fun _ =>\n    if x == target then pure (some 0)\n    else position target rest >>= fun found =>\n      pure (match found with\n        | none => none\n        | some i => some (i + 1))\n"
+  ]
+}

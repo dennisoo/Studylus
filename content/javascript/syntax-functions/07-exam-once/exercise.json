@@ -1,0 +1,66 @@
+{
+  "id": "javascript/syntax-functions/07-exam-once",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arrows & closures",
+      "title": "Once wrapper closure"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(() => { let c = 0; const f = once((x) => { c++; return x * 2; }); return [f(3), f(9), c]; })()",
+      "expected": "[6, 6, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "fn",
+      "type": "(...args: any[]) => any",
+      "example": "(x) => x * 2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting to cache when fn returns undefined or neglecting called flag",
+      "code": "function once(fn) {\n  return (...args) => fn(...args);\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This wrapper invokes `fn(...args)` every single time it is called.",
+            "why": "`once(fn)` must run `fn` only on the first call and return the saved result later.",
+            "hints": [
+              "Track whether the wrapper has already run with a `let called = false` variable in the outer scope.",
+              "Store the first return value in a `let cached` variable.",
+              "Check `if (!called)` before calling `fn(...args)` and always return `cached`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function once(fn) {\n  let done = false;\n  let value;\n  return function (...args) {\n    if (!done) {\n      value = fn(...args);\n      done = true;\n    }\n    return value;\n  };\n}",
+    "function once(fn) {\n  let runs = 0;\n  let saved;\n  return (...args) => {\n    if (runs === 0) {\n      runs = 1;\n      saved = fn(...args);\n    }\n    return saved;\n  };\n}"
+  ]
+}

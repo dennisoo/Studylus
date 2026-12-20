@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/score-behind-glass",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#abs"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "How many digits beat the tens digit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "matching_tens_count([0, 7, 12])",
+      "expected": "2"
+    },
+    {
+      "expression": "matching_tens_count([21, 111])",
+      "expected": "0"
+    },
+    {
+      "expression": "matching_tens_count([-212, 102, 100])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[0, 7, 12]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reads the units digit",
+      "code": "def matching_tens_count(numbers):\n    total = 0\n    for value in numbers:\n        magnitude = abs(value)\n        tens = magnitude % 10\n        total += sum(int(digit) > tens for digit in str(magnitude)) == tens\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A number can use the wrong digit as its target.",
+            "why": "The target is the second digit from the right, with a default of zero.",
+            "hints": [
+              "Try an integer with different tens and units digits.",
+              "Which digit is the target threshold?",
+              "Drop the units digit before extracting the target digit with a remainder."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def matching_tens_count(numbers):\n    total = 0\n    for value in numbers:\n        body = abs(value)\n        tens = body // 10 % 10\n        larger = 0\n        while body:\n            body, digit = divmod(body, 10)\n            larger += digit > tens\n        total += larger == tens\n    return total\n",
+    "def matching_tens_count(numbers):\n    from collections import Counter\n\n    score = 0\n    for value, copies in Counter(numbers).items():\n        chars = str(abs(value))\n        threshold = chars[-2] if len(chars) >= 2 else '0'\n        bins = Counter(chars)\n        above = sum(count for digit, count in bins.items() if digit > threshold)\n        if above == int(threshold):\n            score += copies\n    return score\n"
+  ]
+}

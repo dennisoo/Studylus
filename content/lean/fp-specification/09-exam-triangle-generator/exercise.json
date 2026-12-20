@@ -1,0 +1,143 @@
+{
+  "id": "lean/fp-specification/09-exam-triangle-generator",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Gen.lean",
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Sampleable.lean",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/#List"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Specification: say what a function must do, then test it",
+      "title": "Generate and shrink valid triangles"
+    }
+  },
+  "examples": [
+    {
+      "expression": "valid { a := 1, b := 1, c := 2 }",
+      "expected": "false"
+    },
+    {
+      "expression": "invalid samples among 80",
+      "expected": "0"
+    },
+    {
+      "expression": "shrinkTriangle { a := 2, b := 2, c := 3 }",
+      "expected": "[{ a := 2, b := 2, c := 2 }, { a := 1, b := 2, c := 2 }]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A flat triangle is valid",
+      "code": "import Plausible\nopen Plausible\n\n-- A triangle with sides a, b, c.\nstructure Triangle where\n  a : Nat\n  b : Nat\n  c : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Triangle.valid (t : Triangle) : Bool :=\n  1 <= t.a && t.a <= t.b && t.b <= t.c && t.c <= t.a + t.b\n\n-- Step 2\ndef genTriangle : Gen Triangle :=\n  do\n    let extra <- Gen.chooseNat\n    let a := extra + 1\n    let b <- between a (a + extra)\n    let c <- between b (a + b - 1)\n    return { a := a, b := b, c := c }\n\n-- Step 3\ndef shrinkTriangle (t : Triangle) : List Triangle :=\n  let candidates : List Triangle := [\n    { a := t.a - 1, b := t.b, c := t.c },\n    { a := t.a, b := t.b - 1, c := t.c },\n    { a := t.a, b := t.b, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c },\n    { a := t.a - 1, b := t.b, c := t.c - 1 },\n    { a := t.a, b := t.b - 1, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c - 1 } ]\n  candidates.filter (fun s => s.valid)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "`<=` lets the longest side be as long as the other two together. Such a triangle is flat, a straight line: `1, 1, 2` has no area.",
+            "why": "The longest side must be **shorter** than the sum of the other two: `c < a + b`.",
+            "hints": [
+              "Compare `valid { a := 1, b := 1, c := 2 }` with the expected answer.",
+              "Can you draw a triangle with the sides `1`, `1` and `2`?",
+              "Use `t.c < t.a + t.b`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The longest side may be too long",
+      "code": "import Plausible\nopen Plausible\n\n-- A triangle with sides a, b, c.\nstructure Triangle where\n  a : Nat\n  b : Nat\n  c : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Triangle.valid (t : Triangle) : Bool :=\n  1 <= t.a && t.a <= t.b && t.b <= t.c && t.c < t.a + t.b\n\n-- Step 2\ndef genTriangle : Gen Triangle :=\n  do\n    let extra <- Gen.chooseNat\n    let a := extra + 1\n    let b <- between a (a + extra)\n    let c <- between b (a + b)\n    return { a := a, b := b, c := c }\n\n-- Step 3\ndef shrinkTriangle (t : Triangle) : List Triangle :=\n  let candidates : List Triangle := [\n    { a := t.a - 1, b := t.b, c := t.c },\n    { a := t.a, b := t.b - 1, c := t.c },\n    { a := t.a, b := t.b, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c },\n    { a := t.a - 1, b := t.b, c := t.c - 1 },\n    { a := t.a, b := t.b - 1, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c - 1 } ]\n  candidates.filter (fun s => s.valid)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 26,
+        "i18n": {
+          "en": {
+            "what": "The side `c` goes up to `a + b`, and that value is too big: `c` must be smaller than `a + b`.",
+            "why": "The upper end of `between b (a + b - 1)` is included. If it is one more, a sample such as `1, 1, 2` is made and is not valid.",
+            "hints": [
+              "Look at the number of invalid samples. Which value of `c` makes a sample invalid?",
+              "`between lo hi` includes `hi`. What is the biggest `c` that is still valid?",
+              "Use `between b (a + b - 1)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The sides are chosen independently",
+      "code": "import Plausible\nopen Plausible\n\n-- A triangle with sides a, b, c.\nstructure Triangle where\n  a : Nat\n  b : Nat\n  c : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Triangle.valid (t : Triangle) : Bool :=\n  1 <= t.a && t.a <= t.b && t.b <= t.c && t.c < t.a + t.b\n\n-- Step 2\ndef genTriangle : Gen Triangle :=\n  do\n    let extra <- Gen.chooseNat\n    let a <- between 1 (extra + 3)\n    let b <- between 1 (extra + 3)\n    let c <- between 1 (extra + 3)\n    return { a := a, b := b, c := c }\n\n-- Step 3\ndef shrinkTriangle (t : Triangle) : List Triangle :=\n  let candidates : List Triangle := [\n    { a := t.a - 1, b := t.b, c := t.c },\n    { a := t.a, b := t.b - 1, c := t.c },\n    { a := t.a, b := t.b, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c },\n    { a := t.a - 1, b := t.b, c := t.c - 1 },\n    { a := t.a, b := t.b - 1, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c - 1 } ]\n  candidates.filter (fun s => s.valid)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "Three independent random numbers are in the right order and satisfy `c < a + b` only by chance, so many samples are invalid.",
+            "why": "The three numbers depend on each other. Build the values one after the other, and let each later value depend on the earlier ones: `b` at least `a`, `c` at least `b` and below `a + b`.",
+            "hints": [
+              "Look at the number of invalid samples.",
+              "Is `b` at least `a`, and `c` at least `b`, in every sample?",
+              "Choose `a` first, then `b` from `between a ...`, then `c` from `between b (a + b - 1)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Always an equilateral triangle",
+      "code": "import Plausible\nopen Plausible\n\n-- A triangle with sides a, b, c.\nstructure Triangle where\n  a : Nat\n  b : Nat\n  c : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Triangle.valid (t : Triangle) : Bool :=\n  1 <= t.a && t.a <= t.b && t.b <= t.c && t.c < t.a + t.b\n\n-- Step 2\ndef genTriangle : Gen Triangle :=\n  do\n    let extra <- Gen.chooseNat\n    let a := extra + 1\n    return { a := a, b := a, c := a }\n\n-- Step 3\ndef shrinkTriangle (t : Triangle) : List Triangle :=\n  let candidates : List Triangle := [\n    { a := t.a - 1, b := t.b, c := t.c },\n    { a := t.a, b := t.b - 1, c := t.c },\n    { a := t.a, b := t.b, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c },\n    { a := t.a - 1, b := t.b, c := t.c - 1 },\n    { a := t.a, b := t.b - 1, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c - 1 } ]\n  candidates.filter (fun s => s.valid)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 25,
+        "i18n": {
+          "en": {
+            "what": "All sides are equal, so the generator never makes another kind of triangle. It is valid but has no variety.",
+            "why": "A generator has to be able to reach all kinds of valid values. A test that never sees a triangle with three different sides cannot find a bug in that case.",
+            "hints": [
+              "Which tests fail although all samples are valid?",
+              "Which values can `b` and `c` have in your generator?",
+              "Choose `b` and `c` from ranges that depend on `a`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Invalid candidates are kept",
+      "code": "import Plausible\nopen Plausible\n\n-- A triangle with sides a, b, c.\nstructure Triangle where\n  a : Nat\n  b : Nat\n  c : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Triangle.valid (t : Triangle) : Bool :=\n  1 <= t.a && t.a <= t.b && t.b <= t.c && t.c < t.a + t.b\n\n-- Step 2\ndef genTriangle : Gen Triangle :=\n  do\n    let extra <- Gen.chooseNat\n    let a := extra + 1\n    let b <- between a (a + extra)\n    let c <- between b (a + b - 1)\n    return { a := a, b := b, c := c }\n\n-- Step 3\ndef shrinkTriangle (t : Triangle) : List Triangle :=\n  let candidates : List Triangle := [\n    { a := t.a - 1, b := t.b, c := t.c },\n    { a := t.a, b := t.b - 1, c := t.c },\n    { a := t.a, b := t.b, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c },\n    { a := t.a - 1, b := t.b, c := t.c - 1 },\n    { a := t.a, b := t.b - 1, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c - 1 } ]\n  candidates\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "The list is returned as it is, so the shrinker proposes triangles that are not valid, for example `1, 4, 5`.",
+            "why": "A shrunk value must obey the invariant, too. Otherwise a counterexample could be replaced by an invalid value that only fails because it is invalid.",
+            "hints": [
+              "Compare `shrinkTriangle { a := 3, b := 4, c := 5 }` with the expected list. What is extra?",
+              "Is `{ a := 2, b := 3, c := 5 }` a triangle?",
+              "Keep only the candidates with `.valid`: `candidates.filter (fun s => s.valid)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import Plausible\nopen Plausible\n\n-- A triangle with sides a, b, c.\nstructure Triangle where\n  a : Nat\n  b : Nat\n  c : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Triangle.valid (t : Triangle) : Bool :=\n  let sorted := t.a <= t.b && t.b <= t.c\n  sorted && 0 < t.a && t.c < t.a + t.b\n\n-- Step 2\ndef genTriangle : Gen Triangle :=\n  do\n    let size <- Gen.getSize\n    let a <- between 1 (size + 1)\n    let b <- between a (a + size)\n    let c <- between b (a + b - 1)\n    return { a := a, b := b, c := c }\n\n-- Step 3\ndef shrinkTriangle (t : Triangle) : List Triangle :=\n  let offsets : List (Prod Nat (Prod Nat Nat)) := [(1, (0, 0)), (0, (1, 0)), (0, (0, 1)), (1, (1, 0)), (1, (0, 1)), (0, (1, 1)), (1, (1, 1))]\n  (offsets.map (fun o => { a := t.a - o.1, b := t.b - o.2.1, c := t.c - o.2.2 : Triangle })).filter (fun s => s.valid)\n",
+    "import Plausible\nopen Plausible\n\n-- A triangle with sides a, b, c.\nstructure Triangle where\n  a : Nat\n  b : Nat\n  c : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Triangle.valid (t : Triangle) : Bool :=\n  if t.a >= 1 then\n    if t.a <= t.b then\n      if t.b <= t.c then t.c < t.a + t.b else false\n    else false\n  else false\n\n-- Step 2\ndef genTriangle : Gen Triangle :=\n  do\n    let a0 <- Gen.chooseNat\n    let b0 <- Gen.chooseNat\n    let a := a0 + 1\n    let b := a + b0\n    let c <- between b (a + b - 1)\n    return { a := a, b := b, c := c }\n\n-- Step 3\ndef shrinkTriangle (t : Triangle) : List Triangle :=\n  let candidates : List Triangle := [\n    { a := t.a - 1, b := t.b, c := t.c },\n    { a := t.a, b := t.b - 1, c := t.c },\n    { a := t.a, b := t.b, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c },\n    { a := t.a - 1, b := t.b, c := t.c - 1 },\n    { a := t.a, b := t.b - 1, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c - 1 } ]\n  List.filter Triangle.valid candidates\n",
+    "import Plausible\nopen Plausible\n\n-- A triangle with sides a, b, c.\nstructure Triangle where\n  a : Nat\n  b : Nat\n  c : Nat\n  deriving Repr, BEq\n\n-- Given: a random number from lo to hi, both included (it needs lo <= hi).\ndef between (lo hi : Nat) : Gen Nat := do\n  let k <- Gen.choose Nat 0 (hi - lo) (by omega)\n  return lo + k\n\n-- Step 1\ndef Triangle.valid (t : Triangle) : Bool :=\n  1 <= t.a && t.a <= t.b && t.b <= t.c && t.c < t.a + t.b\n\n-- Step 2\ndef genTriangle : Gen Triangle := do\n  let a <- between 1 3\n  let b <- between a 6\n  let c <- between b (a + b - 1)\n  return { a := a, b := b, c := c }\n\n-- Step 3\ndef shrinkTriangle (t : Triangle) : List Triangle :=\n  let candidates : List Triangle := [\n    { a := t.a - 1, b := t.b, c := t.c },\n    { a := t.a, b := t.b - 1, c := t.c },\n    { a := t.a, b := t.b, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c },\n    { a := t.a - 1, b := t.b, c := t.c - 1 },\n    { a := t.a, b := t.b - 1, c := t.c - 1 },\n    { a := t.a - 1, b := t.b - 1, c := t.c - 1 } ]\n  candidates.filter (fun s => s.valid)\n"
+  ]
+}

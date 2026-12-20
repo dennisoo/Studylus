@@ -1,0 +1,6 @@
+#eval Studylus.check "witnessInitials \"12ab:X,c:DEF,g:h\"" (witnessInitials "12ab:X,c:DEF,g:h") ("aD")
+#eval Studylus.check "witnessInitials \"::ABC,ab:1,# xY:Z\"" (witnessInitials "::ABC,ab:1,# xY:Z") ("x")
+#eval Studylus.check "witnessInitials \"a:B:C\"" (witnessInitials "a:B:C") ("")
+#eval Studylus.check "witnessInitials \"a:BC:DE\"" (witnessInitials "a:BC:DE") ("")
+#eval Studylus.check "witnessInitials \"a9:Bc,aa:B\"" (witnessInitials "a9:Bc,aa:B") ("Ba")
+#eval Studylus.check "witnessInitials \"\"" (witnessInitials "") ("")

@@ -1,0 +1,40 @@
+{
+  "id": "lean/fp-monad-transformers",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Combining monads",
+      "summary": "Real programs need several effects at once: a state and a failure, settings and a log. Build a monad on top of another monad, learn the library stacks StateT, ExceptT, ReaderT and OptionT, see why their order changes the result, and write functions that work in every stack."
+    }
+  },
+  "understand": [
+    "01-one-monad-on-another",
+    "02-lifting",
+    "03-library-stacks",
+    "04-order-matters",
+    "05-asking-for-abilities",
+    "06-a-program-in-layers"
+  ],
+  "predict": [
+    "07a-predict-two-orders",
+    "07b-predict-layers",
+    "07c-predict-fallback"
+  ],
+  "write": [
+    "08-write-log-over-any",
+    "08a-write-vending-machine",
+    "08b-fix-paper-counter",
+    "09-write-eval-stack",
+    "09a-write-error-tools",
+    "10-write-testable-dialog"
+  ],
+  "prove": [
+    "11-exam-error-layer",
+    "12-exam-bank",
+    "13-exam-mini-language"
+  ]
+}

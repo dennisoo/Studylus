@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/an-invite-after-a-pause",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "An invite after a pause"
+    }
+  },
+  "examples": [
+    {
+      "expression": "repeatInvite [some (\"A\",\"B\"),some (\"B\",\"C\"),none,some (\"C\",\"D\")]",
+      "expected": "[\"C\"]"
+    },
+    {
+      "expression": "repeatInvite [some (\"A\",\"B\"),some (\"X\",\"B\"),some (\"Q\",\"R\"),some (\"R\",\"S\")]",
+      "expected": "[\"B\", \"S\"]"
+    },
+    {
+      "expression": "repeatInvite [none,some (\"A\",\"B\")]",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the earlier invitation through a pause",
+      "code": "def repeatInvite (invites : List (Option (String × String))) : List String :=\n  let rec scan (remaining : List (Option (String × String))) (previous : Option String) :\n      List String :=\n    match remaining with\n    | [] => []\n    | none :: tail => scan tail previous\n    | some (a, b) :: tail =>\n      let rest := scan tail (some b)\n      if previous == some a || previous == some b then b :: rest else rest\n  scan invites none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Keeps the earlier invitation through a pause.",
+            "why": "A pause is supposed to clear the previous-name match state.",
+            "hints": [
+              "Add a pause between two otherwise matching invitations.",
+              "Does a pause count as an intervening event?",
+              "Clear the previous name at a pause."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def repeatInvite (invites : List (Option (String × String))) : List String :=\n  (invites.zip (none :: invites)).filterMap fun (current, previous) =>\n    match current, previous with\n    | some (a, b), some (_, name) => if name == a || name == b then some b else none\n    | _, _ => none\n",
+    "def repeatInvite (invites : List (Option (String × String))) : List String :=\n  let blocks := invites.foldr (fun event groups =>\n    match event, groups with\n    | none, _ => [] :: groups\n    | some pair, head :: tail => (pair :: head) :: tail\n    | some pair, [] => [[pair]]) [[]]\n  blocks.flatMap fun block =>\n    let secondNames := block.map Prod.snd\n    ((block.drop 1).zip secondNames).filterMap fun ((left, right), name) =>\n      if [left, right].contains name then some right else none\n"
+  ]
+}

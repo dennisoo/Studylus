@@ -1,0 +1,91 @@
+{
+  "id": "lean/fp-recursion/05-write-count-of",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Recursion: recursive data and recursive functions",
+      "title": "Count how often a number appears"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countOf 2 [1, 2, 2, 3]",
+      "expected": "2"
+    },
+    {
+      "expression": "countOf 5 []",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts the list length instead of the matches",
+      "code": "def countOf (target : Nat) (xs : List Nat) : Nat :=\n  match xs with\n  | [] => 0\n  | _ :: rest => 1 + countOf target rest",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This arm adds 1 for every item, whether or not it equals the target.",
+            "why": "The recursive step must decide for the first item: only if it equals `target` does the answer grow by one.",
+            "hints": [
+              "What does the arm for `x :: rest` do with `x`? Is `x` used at all?",
+              "Compare `x` with `target` using `if x == target then ... else ...`.",
+              "If they are equal the answer is `1 + countOf target rest`, otherwise it is `countOf target rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Stops at the first match",
+      "code": "def countOf (target : Nat) (xs : List Nat) : Nat :=\n  match xs with\n  | [] => 0\n  | x :: rest => if x == target then 1 else countOf target rest",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "When the first item matches, this returns 1 and ignores the rest of the list.",
+            "why": "A match in the first item does not finish the job: the rest may contain more matches, so its count must be added.",
+            "hints": [
+              "What happens to the rest of the list after a match?",
+              "Call `countOf target rest` in both branches.",
+              "In the match branch the answer is `1 + countOf target rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the empty list",
+      "code": "def countOf (target : Nat) (xs : List Nat) : Nat :=\n  match xs with\n  | x :: rest => if x == target then 1 + countOf target rest else countOf target rest",
+      "rule": "missing-cases"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def countOf : Nat -> List Nat -> Nat\n  | _, [] => 0\n  | target, x :: rest => (if x == target then 1 else 0) + countOf target rest",
+    "def countOf (target : Nat) (xs : List Nat) : Nat :=\n  match xs with\n  | [] => 0\n  | x :: rest =>\n    let others := countOf target rest\n    if x == target then others + 1 else others"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.count",
+      "List.countP"
+    ]
+  }
+}

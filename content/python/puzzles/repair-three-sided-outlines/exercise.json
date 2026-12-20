@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repair-three-sided-outlines",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#slicings"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "A four-sided slant frame"
+    }
+  },
+  "examples": [
+    {
+      "expression": "slant_frame_count('xx../.xx./..xx')",
+      "expected": "1"
+    },
+    {
+      "expression": "slant_frame_count('xx../.x../..xx')",
+      "expected": "0"
+    },
+    {
+      "expression": "slant_frame_count('xxx../.xxx./..xxx')",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'xx../.xx./..xx'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks only the left slanted side",
+      "code": "def slant_frame_count(grid):\n    if not grid:\n        return 0\n    board = grid.split('/')\n    height, width = len(board), len(board[0])\n    count = 0\n    for y, row in enumerate(board):\n        for x in range(width):\n            for span in range(2, width - x + 1):\n                if '.' in row[x:x + span]:\n                    break\n                for depth in range(2, min(height - y, width - x - span + 1)):\n                    if any(board[y + i][x + i] != 'x' for i in range(1, depth)):\n                        break\n                    count += '.' not in board[y + depth][x + depth:x + depth + span]\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Frames with a missing right-side cell can count.",
+            "why": "Both ends must be marked in every intermediate row.",
+            "hints": [
+              "Try erasing just the right endpoint of an intermediate frame row.",
+              "Are the top, bottom and left edges enough to establish a frame?",
+              "Check the right endpoint as well as the left endpoint in every intermediate row."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def slant_frame_count(grid):\n    if not grid:\n        return 0\n    rows = grid.split('/')\n    height, width = len(rows), len(rows[0])\n    sheared = ['.' * (height - y - 1) + row + '.' * y for y, row in enumerate(rows)]\n    stride = width + height - 1\n    across = [[0] * (stride + 1) for _ in rows]\n    down = [[0] * stride for _ in range(height + 1)]\n    for y in range(height - 1, -1, -1):\n        for x in range(stride - 1, -1, -1):\n            if sheared[y][x] == 'x':\n                across[y][x] = across[y][x + 1] + 1\n                down[y][x] = down[y + 1][x] + 1\n    total = 0\n    for y in range(height - 2):\n        for x in range(stride - 1):\n            for right in range(x + 1, x + across[y][x]):\n                limit = min(down[y][x], down[y][right])\n                total += sum(\n                    across[bottom][x] >= right - x + 1\n                    for bottom in range(y + 2, y + limit)\n                )\n    return total\n",
+    "def slant_frame_count(grid):\n    if not grid:\n        return 0\n    rows = grid.split('/')\n    masks = [\n        sum(1 << x for x, value in enumerate(row) if value == 'x') for row in rows\n    ]\n    width = len(rows[0])\n    total = 0\n    for first, top in enumerate(masks):\n        for span in range(2, width + 1):\n            band = (1 << span) - 1\n            endpoints = 1 | (1 << (span - 1))\n            for x in range(width - span + 1):\n                if (top >> x) & band != band:\n                    continue\n                depth = 1\n                for bottom in range(first + 1, len(rows)):\n                    portion = masks[bottom] >> (x + depth)\n                    if portion & endpoints != endpoints:\n                        break\n                    if depth >= 2 and portion & band == band:\n                        total += 1\n                    depth += 1\n    return total\n"
+  ]
+}

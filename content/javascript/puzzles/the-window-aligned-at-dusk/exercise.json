@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/the-window-aligned-at-dusk",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/entries"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "The window aligned at dusk"
+    }
+  },
+  "examples": [
+    {
+      "expression": "duskWindow([\"abb\", \"baa\"], [\"aB\"])",
+      "expected": "[0, 0]"
+    },
+    {
+      "expression": "duskWindow([\"ab\", \"ba\"], [\"AB\"])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"abb\", \"baa\"]"
+    },
+    {
+      "name": "stencil",
+      "type": "string[]",
+      "example": "[\"aB\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts too many optional matches",
+      "code": "function duskWindow(board, stencil) {\n  if (!board.length) return [];\n  let best = [];\n  for (let row = 0; row + stencil.length <= board.length; row += 1) {\n    for (let col = 0; col + stencil[0].length <= board[0].length; col += 1) {\n      let optional = 0;\n      let valid = true;\n      for (const [dr, line] of stencil.entries()) {\n        for (const [dc, label] of [...line].entries()) {\n          if (label === \".\") continue;\n          const lower = label.toLowerCase();\n          if (label === lower && board[row + dr][col + dc] !== label) valid = false;\n          if (label !== lower && board[row + dr][col + dc] === lower) optional += 1;\n        }\n      }\n      if (valid && optional >= 1 && (!best.length || row + col < best[0] + best[1])) best = [row,col];\n    }\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "A window can match multiple uppercase marks.",
+            "why": "The test only requires that there is at least one match.",
+            "hints": [
+              "Try a window where both uppercase positions match.",
+              "What upper limit applies to the uppercase matches?",
+              "Require that the match count is exactly one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function duskWindow(board, stencil) {\n  const maxRow = board.length - stencil.length;\n  const maxCol = (board[0]?.length ?? 0) - stencil[0].length;\n  if (maxRow < 0 || maxCol < 0) return [];\n  const checks = stencil.join(\"\").split(\"\");\n  for (let sum = 0; sum <= maxRow + maxCol; sum += 1) {\n    for (let row = Math.max(0, sum - maxCol); row <= Math.min(sum, maxRow); row += 1) {\n      const col = sum - row;\n      const window = board.slice(row,row + stencil.length).map((line) => line.slice(col,col + stencil[0].length)).join(\"\");\n      const required = checks.every((label, index) => !/[a-z]/.test(label) || label === window[index]);\n      if (!required) continue;\n      if (checks.filter((label, index) => /[A-Z]/.test(label) && label.toLowerCase() === window[index]).length === 1) return [row,col];\n    }\n  }\n  return [];\n}\n",
+    "function duskWindow(board, stencil) {\n  const height = board.length - stencil.length + 1;\n  const width = (board[0]?.length ?? 0) - stencil[0].length + 1;\n  if (height <= 0 || width <= 0) return [];\n  const required = Array(height * width).fill(0);\n  const optional = Array(height * width).fill(0);\n  let needed = 0;\n  for (const [dy,line] of stencil.entries()) {\n    for (const [dx,label] of [...line].entries()) {\n      if (label === \".\") continue;\n      const normalized = label.toLowerCase();\n      const votes = label === normalized ? required : optional;\n      if (label === normalized) needed += 1;\n      for (let row = 0; row < height; row += 1) {\n        for (let col = 0; col < width; col += 1) {\n          if (board[row + dy][col + dx] === normalized) votes[row * width + col] += 1;\n        }\n      }\n    }\n  }\n  let best = [];\n  for (let index = 0; index < required.length; index += 1) {\n    if (required[index] !== needed || optional[index] !== 1) continue;\n    const row = Math.floor(index / width);\n    const col = index % width;\n    if (!best.length || row + col < best[0] + best[1]) best = [row,col];\n  }\n  return best;\n}\n"
+  ]
+}

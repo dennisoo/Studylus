@@ -1,0 +1,23 @@
+{
+  "id": "maths/functions-lines/02b-predict-slope",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://openstax.org/books/college-algebra-2e/pages/4-1-linear-functions"
+  ],
+  "expectedOutput": "8 2 4.0\n3 5\n",
+  "i18n": {
+    "en": {
+      "title": "The slope of a curve",
+      "explanation": "`square(3)` is 9 and `square(1)` is 1, so the rise is 8 over a run of 2: $8 / 2 = 4$, which Python prints as `4.0`. The last line compares the rises of two neighbouring steps: $4 - 1 = 3$ and $9 - 4 = 5$. They differ, so the slope of $x^2$ changes along the curve."
+    }
+  }
+}

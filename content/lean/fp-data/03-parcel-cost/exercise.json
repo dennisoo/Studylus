@@ -1,0 +1,81 @@
+{
+  "id": "lean/fp-data/03-parcel-cost",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 2,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Modelling data: structures and inductive types",
+      "title": "Cost of a parcel",
+      "updatedNote": "The examples now use values written out in full, so they can be tried as shown."
+    }
+  },
+  "examples": [
+    {
+      "expression": "Parcel.cost { weight := 3, express := false }",
+      "expected": "6"
+    },
+    {
+      "expression": "Parcel.cost { weight := 3, express := true }",
+      "expected": "16"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the express surcharge",
+      "code": "structure Parcel where\n  weight : Nat\n  express : Bool\n  deriving Repr, BEq\n\ndef Parcel.cost (p : Parcel) : Nat :=\n  2 * p.weight",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The result only depends on the weight.",
+            "why": "The `express` field is never read, so an express parcel costs the same as a normal one.",
+            "hints": [
+              "Which field of the parcel does your code never use?",
+              "Express parcels cost 10 more. Where does that go?",
+              "Test `p.express` with `if` and add `10` in the express case."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Express replaces the price instead of adding to it",
+      "code": "structure Parcel where\n  weight : Nat\n  express : Bool\n  deriving Repr, BEq\n\ndef Parcel.cost (p : Parcel) : Nat :=\n  if p.express then 10 else 2 * p.weight",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "An express parcel always costs 10, whatever it weighs.",
+            "why": "The surcharge is added to the weight price, it does not replace it.",
+            "hints": [
+              "What does a heavy express parcel cost with this code?",
+              "The express price is the normal price plus 10.",
+              "Write `2 * p.weight + 10` in the `then` branch."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Parcel where\n  weight : Nat\n  express : Bool\n  deriving Repr, BEq\n\ndef Parcel.cost (p : Parcel) : Nat :=\n  if p.express then 2 * p.weight + 10 else 2 * p.weight",
+    "structure Parcel where\n  weight : Nat\n  express : Bool\n  deriving Repr, BEq\n\ndef Parcel.cost (p : Parcel) : Nat :=\n  match p.express with\n  | true => 2 * p.weight + 10\n  | false => 2 * p.weight"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/hashmaps/07-exam-items-on-shelf",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#dict",
+    "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Items on a shelf"
+    }
+  },
+  "examples": [
+    {
+      "expression": "items_on_shelf([(\"pen\", \"A\"), (\"cup\", \"B\"), (\"pen\", \"B\")], \"B\")",
+      "expected": "2"
+    },
+    {
+      "expression": "items_on_shelf([(\"pen\", \"A\"), (\"cup\", \"B\"), (\"pen\", \"B\")], \"A\")",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "moves",
+      "type": "list[tuple[str, str]]",
+      "example": "[(\"pen\", \"A\"), (\"cup\", \"B\"), (\"pen\", \"B\")]"
+    },
+    {
+      "name": "shelf",
+      "type": "str",
+      "example": "\"B\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counting moves instead of items",
+      "code": "def items_on_shelf(moves, shelf):\n    count = 0\n    for item, place in moves:\n        if place == shelf:\n            count += 1\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This counts every move to the shelf, including items that were moved away later and items moved there twice.",
+            "why": "Only the last move of an item counts, so each item has to be counted at most once, at its final shelf.",
+            "hints": [
+              "Look at an item that moves from shelf `A` to shelf `B`. Is it on `A` at the end?",
+              "You need to remember where each item is, and a new move replaces the old place.",
+              "Store `location[item] = place` for every move, then count the items whose place is `shelf`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Keeping the first move of each item",
+      "code": "def items_on_shelf(moves, shelf):\n    location = {}\n    for item, place in moves:\n        if item not in location:\n            location[item] = place\n    count = 0\n    for place in location.values():\n        if place == shelf:\n            count += 1\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The check `if item not in location` keeps the first move of an item and ignores later ones.",
+            "why": "Later moves replace earlier ones, so the stored place must always be overwritten.",
+            "hints": [
+              "Trace an item that moves twice. Which place do you store?",
+              "Do you need the check before storing the place?",
+              "Assign `location[item] = place` for every move, without a condition."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def items_on_shelf(moves, shelf):\n    location = {}\n    for item, place in moves:\n        location[item] = place\n    return sum(1 for place in location.values() if place == shelf)\n",
+    "def items_on_shelf(moves, shelf):\n    on_shelf = set()\n    for item, place in moves:\n        if place == shelf:\n            on_shelf.add(item)\n        else:\n            on_shelf.discard(item)\n    return len(on_shelf)\n"
+  ]
+}

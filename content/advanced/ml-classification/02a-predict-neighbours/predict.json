@@ -1,0 +1,22 @@
+{
+  "id": "advanced/ml-classification/02a-predict-neighbours",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/neighbors.html#classification"
+  ],
+  "expectedOutput": "['a', 'a', 'b']\na\n",
+  "i18n": {
+    "en": {
+      "title": "Count the votes",
+      "explanation": "The distances to 3 are 2 (a), 1 (a), 3 (b), 4 (b) and 5 (b). Sorted, the three closest are 1 (a), 2 (a) and 3 (b), so `nearest` is `['a', 'a', 'b']`. Two votes for `a` against one for `b`, so `a` wins. This is k nearest neighbours with k = 3."
+    }
+  }
+}

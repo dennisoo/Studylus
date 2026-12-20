@@ -1,0 +1,61 @@
+{
+  "id": "python/syntax-control-flow/07-exam-format-pairs",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Control flow & iteration",
+      "title": "Format paired key-values"
+    }
+  },
+  "examples": [
+    {
+      "expression": "format_pairs(['a', 'b'], [1, 2])",
+      "expected": "['a=1', 'b=2']"
+    },
+    {
+      "expression": "format_pairs(['x'], [9, 10])",
+      "expected": "['x=9']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "keys",
+      "type": "list[str]",
+      "example": "[\"a\", \"b\"]"
+    },
+    {
+      "name": "values",
+      "type": "list[int]",
+      "example": "[1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Printing instead of returning",
+      "code": "def format_pairs(keys, values):\n    for k, v in zip(keys, values):\n        print(f\"{k}={v}\")",
+      "rule": "print-instead-of-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def format_pairs(keys, values):\n    result = []\n    for k, v in zip(keys, values):\n        result.append(f\"{k}={v}\")\n    return result",
+    "def format_pairs(keys, values):\n    result = []\n    for i in range(min(len(keys), len(values))):\n        result.append(f\"{keys[i]}={values[i]}\")\n    return result"
+  ]
+}

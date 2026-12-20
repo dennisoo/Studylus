@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-lambda-calculus/05b-predict-church",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "expectedOutput": "81\n\"ababab\"\n4\n[2, 1, 0]\n",
+  "i18n": {
+    "en": {
+      "title": "Church numbers with other step functions",
+      "explanation": "1. `two` applies the step `k * k` twice to `3`: `3 * 3 = 9`, then `9 * 9 = 81`. 2. `three` appends `\"ab\"` three times to the empty text: `\"ababab\"`. 3. Here the value type is `Nat -> Nat`. The step `fun g x => g (g x)` takes a function and gives back the function that applies it twice. `two` applies this step twice to `fun x => x + 1`: first it gets a function that adds `2`, then one that adds `4`. Applied to `0`, it gives `4`. 4. The step puts the current length in front of the list. The lists are `[]`, then `[0]`, then `[1, 0]`, then `[2, 1, 0]`."
+    }
+  }
+}

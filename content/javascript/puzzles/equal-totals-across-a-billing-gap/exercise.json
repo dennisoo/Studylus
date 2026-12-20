@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/equal-totals-across-a-billing-gap",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Equal totals across a billing gap"
+    }
+  },
+  "examples": [
+    {
+      "expression": "equalBills([0, 2, 4], [0, 3, 5])",
+      "expected": "[2, 3, 4]"
+    },
+    {
+      "expression": "equalBills([0, 1, 1], [0, 1, 1])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first",
+      "type": "[number, number, number]",
+      "example": "[0, 2, 4]"
+    },
+    {
+      "name": "second",
+      "type": "[number, number, number]",
+      "example": "[0, 3, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows the two quantities to match",
+      "code": "function equalBills(first, second) {\n  const [baseA, unitA, capA] = first;\n  const [baseB, unitB, capB] = second;\n  let best = [];\n  for (let a = 1; a <= capA; a += 1) {\n    for (let b = a; b <= capB; b += 1) {\n      const gap = baseB + unitB * b - baseA - unitA * a;\n      if (gap >= 0 && gap % a === 0) {\n        const fee = gap / a;\n        if (best.length === 0 || fee < best[0]) {\n          best = [fee, a, b];\n        }\n      }\n    }\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Try two schedules whose only feasible order size is the same.",
+            "why": "Equality applies to the final bills, not the quantities.",
+            "hints": [
+              "Try two schedules whose only feasible order size is the same.",
+              "Equality applies to the final bills, not the quantities.",
+              "Only consider second quantities strictly greater than the first."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function equalBills(first, second) {\n  const [baseA, unitA, capA] = first;\n  const [baseB, unitB, capB] = second;\n  let result = [];\n  for (let a = 1; a <= capA; a += 1) {\n    const charge = baseA + unitA * a;\n    const earliest = Math.max(a + 1, Math.ceil((charge - baseB) / unitB));\n    const last = Math.min(capB, earliest + a - 1);\n    for (let b = earliest; b <= last; b += 1) {\n      const gap = baseB + unitB * b - charge;\n      if (gap % a === 0) {\n        const candidate = gap / a;\n        if (result.length === 0 || candidate < result[0]) {\n          result = [candidate, a, b];\n        }\n        break;\n      }\n    }\n  }\n  return result;\n}\n",
+    "function equalBills(first, second) {\n  let best = [];\n  const [baseA, unitA, capA] = first;\n  const [baseB, unitB, capB] = second;\n  for (let b = 1; b <= capB; b += 1) {\n    const target = baseB + b * unitB - baseA;\n    for (let factor = 1; factor * factor <= target; factor += 1) {\n      if (target % factor !== 0) {\n        continue;\n      }\n      for (const a of [factor, target / factor]) {\n        const fee = target / a - unitA;\n        if (a <= capA && a < b && fee >= 0 &&\n          (best.length === 0 || fee < best[0] || (fee === best[0] && a < best[1]))) {\n          best = [fee, a, b];\n        }\n      }\n    }\n  }\n  return best;\n}\n"
+  ]
+}

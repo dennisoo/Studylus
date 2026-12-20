@@ -1,0 +1,2 @@
+function dividePositive(a, b) {
+}

@@ -1,0 +1,18 @@
+{
+  "id": "python/kl-collections/02a-predict-counter",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/collections.html#collections.Counter"
+  ],
+  "expectedOutput": "0\nFalse\n[('red', 3), ('blue', 2)]\n",
+  "i18n": {
+    "en": {
+      "title": "Counter lookups and most_common",
+      "explanation": "Reading a missing key in a `Counter` returns `0` without inserting that key into the `Counter`."
+    }
+  }
+}

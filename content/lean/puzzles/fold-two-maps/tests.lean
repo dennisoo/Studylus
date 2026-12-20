@@ -1,0 +1,5 @@
+#eval Studylus.check "foldMaps [[some 9],[none,some 1]] [[some 2],[some 7,some 8]]" (foldMaps [[some 9],[none,some 1]] [[some 2],[some 7,some 8]]) ([[some 9, some 2], [some 8, some 1]])
+#eval Studylus.check "foldMaps [[],[]] [[some 3,none]]" (foldMaps [[],[]] [[some 3,none]]) ([[none, some 3], [none, none]])
+#eval Studylus.check "foldMaps [] []" (foldMaps [] []) ([])
+#eval Studylus.check "foldMaps [[some 4,none,some 2]] [[some 8,some 7]]" (foldMaps [[some 4,none,some 2]] [[some 8,some 7]]) ([[some 4,some 8,some 2]])
+#eval Studylus.check "foldMaps [] [[],[some 0]]" (foldMaps [] [[],[some 0]]) ([[none],[some 0]])

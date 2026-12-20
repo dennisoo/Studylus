@@ -1,0 +1,68 @@
+{
+  "id": "javascript/kl-objects-maps-sets/05-fix-prototype-lookup",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Objects, Map & Set",
+      "title": "Fix prototype key lookup"
+    }
+  },
+  "examples": [
+    {
+      "expression": "countWords(['toString', 'hi', 'toString'])",
+      "expected": "{ toString: 2, hi: 1 }"
+    },
+    {
+      "expression": "countWords([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "string[]",
+      "example": "['toString', 'hi', 'toString']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reading counts[word] without Object.hasOwn hits Object.prototype.toString",
+      "code": "function countWords(words) {\n  const counts = {};\n  for (const word of words) {\n    counts[word] = (counts[word] ? counts[word] : 0) + 1;\n  }\n  return counts;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Reading `counts[\"toString\"]` finds `Object.prototype.toString` instead of `undefined`.",
+            "why": "Concatenating `+ 1` onto a inherited function produces `\"function toString() { ... }1\"` instead of `1`.",
+            "hints": [
+              "Why does `({})[\"toString\"]` return a function?",
+              "Check whether `word` is an own property on `counts`, or count inside a `Map` first.",
+              "Use `Object.hasOwn(counts, word) ? counts[word] : 0` (or count in a `Map` and convert with `Object.fromEntries`)."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    "Object.fromEntries"
+  ],
+  "alternatives": [
+    "function countWords(words) {\n  const map = new Map();\n  for (const word of words) {\n    map.set(word, (map.get(word) ?? 0) + 1);\n  }\n  return Object.fromEntries(map);\n}",
+    "function countWords(words) {\n  const out = {};\n  for (const w of words) {\n    if (Object.hasOwn(out, w)) {\n      out[w] += 1;\n    } else {\n      out[w] = 1;\n    }\n  }\n  return out;\n}"
+  ]
+}

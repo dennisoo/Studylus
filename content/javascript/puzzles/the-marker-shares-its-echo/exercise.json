@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/the-marker-shares-its-echo",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "The marker shares its echo"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mirrorEcho([\"x..\", \"...\"], 0, 0)",
+      "expected": "[\"x.x\", \"...\"]"
+    },
+    {
+      "expression": "mirrorEcho([\"xx.\", \"...\"], 0, 1)",
+      "expected": "[\"xx.\", \".x.\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"x..\", \"...\"]"
+    },
+    {
+      "name": "r",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "c",
+      "type": "number",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Chooses the wrong reflected row",
+      "code": "function mirrorEcho(board, r, c) {\n  const cells = board.map((row) => [...row]);\n  const x = board[0].length - 1 - c;\n  const y = board.length - 1 - r;\n  const row = cells[r][x] === \".\" ? y : r;\n  if (cells[row][x] === \".\") cells[row][x] = cells[r][c];\n  return cells.map((line) => line.join(\"\"));\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The letter can appear in the wrong row.",
+            "why": "The selected row is reversed for both outcomes of the first check.",
+            "hints": [
+              "Try a two-row board whose first reflection is blank.",
+              "Which row should be kept after a horizontal reflection alone?",
+              "Only use the reflected row after the first destination was already occupied."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function mirrorEcho(board,r,c) {\n  const mirrorCol = board[0].length - c - 1;\n  const choices = [[r,mirrorCol],[board.length - r - 1,mirrorCol]];\n  const selected = choices.find(([row,col]) => board[row][col] === \".\");\n  return board.map((line, row) => {\n    if (!selected || row !== selected[0]) return line;\n    const col = selected[1];\n    return line.slice(0, col) + board[r][c] + line.slice(col + 1);\n  });\n}\n",
+    "function mirrorEcho(board, r, c) {\n  const stamp = board.map((row,y) => [...row].map((cell,x) => y === r && x === c ? cell : \".\").reverse());\n  for (const impression of [stamp,stamp.slice().reverse()]) {\n    const merged = board.map((row,y) => [...row].map((cell,x) =>\n      cell === \".\" ? impression[y][x] : cell,\n    ).join(\"\"));\n    if (merged.some((row,y) => row !== board[y])) return merged;\n  }\n  return board.slice();\n}\n"
+  ]
+}

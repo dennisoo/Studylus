@@ -1,0 +1,6 @@
+#eval Studylus.check "spoolFinish [(3,8),(2,1),(1,0)] [true,false,false,false,false,false,false]" (spoolFinish [(3,8),(2,1),(1,0)] [true,false,false,false,false,false,false]) ([2, 0, 1])
+#eval Studylus.check "spoolFinish [(2,1),(2,9)] [true,false,false,false,false]" (spoolFinish [(2,1),(2,9)] [true,false,false,false,false]) ([0, 1])
+#eval Studylus.check "spoolFinish [] [false,true]" (spoolFinish [] [false,true]) ([])
+#eval Studylus.check "spoolFinish [(4,9),(1,2),(1,5)] [false,true,false,true,false,false,false,false]" (spoolFinish [(4,9),(1,2),(1,5)] [false,true,false,true,false,false,false,false]) ([2,1,0])
+#eval Studylus.check "spoolFinish [(1,1),(1,9),(1,9)] [false,false,false]" (spoolFinish [(1,1),(1,9),(1,9)] [false,false,false]) ([0,1,2])
+#eval Studylus.check "spoolFinish [(3,0),(1,8)] [false,false]" (spoolFinish [(3,0),(1,8)] [false,false]) ([])

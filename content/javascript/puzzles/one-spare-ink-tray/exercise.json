@@ -1,0 +1,80 @@
+{
+  "id": "javascript/puzzles/one-spare-ink-tray",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "One spare ink tray"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ink(2, 4, [3, 1, -2, 4])",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "ink(1, 2, [4, 3])",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "ink(2, 2, [])",
+      "expected": "[2, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "stock",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "reserve",
+      "type": "number",
+      "example": "4"
+    },
+    {
+      "name": "events",
+      "type": "number[]",
+      "example": "[3, 1, -2, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the spare permission after overspending",
+      "code": "function ink(stock, reserve, events) {\n  let remaining = stock;\n  let usable = true;\n  let rejected = 0;\n  for (const event of events) {\n    if (event < 0) {\n      remaining -= event;\n      usable = true;\n    } else if (event <= remaining) {\n      remaining -= event;\n    } else if (usable && event - remaining <= reserve) {\n      remaining = 0;\n      usable = true;\n    } else {\n      rejected += 1;\n    }\n  }\n  return [remaining, rejected];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Keeps the spare permission after overspending.",
+            "why": "The spare tray remains usable after a successful shortfall, letting extra requests pass.",
+            "hints": [
+              "Try using the reserve and then requesting another shortfall without a refill.",
+              "What happens to the remaining reserve permission when first used?",
+              "Make the spare unavailable after any successful use."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function ink(stock, reserve, events) {\n  const groups = [{refill: 0, requests: []}];\n  for (const event of events) {\n    if (event < 0) groups.push({refill: -event, requests: []});\n    else if (event > 0) groups.at(-1).requests.push(event);\n  }\n  let remaining = stock;\n  let rejected = 0;\n  for (const {refill, requests} of groups) {\n    remaining += refill;\n    for (let i = 0; i < requests.length; i += 1) {\n      const request = requests[i];\n      if (request <= remaining) remaining -= request;\n      else if (request <= remaining + reserve) {\n        remaining = 0;\n        rejected += requests.length - i - 1;\n        break;\n      } else rejected += 1;\n    }\n  }\n  return [remaining, rejected];\n}\n",
+    "function ink(stock, reserve, events) {\n  let available = stock + reserve;\n  let ordinaryBoundary = reserve;\n  let rejected = 0;\n  for (const event of events) {\n    if (event < 0) {\n      available = available - ordinaryBoundary - event + reserve;\n      ordinaryBoundary = reserve;\n    } else if (event > available) {\n      rejected += 1;\n    } else if (event <= available - ordinaryBoundary) {\n      available -= event;\n    } else {\n      available = 0;\n      ordinaryBoundary = 0;\n    }\n  }\n  return [available - ordinaryBoundary, rejected];\n}\n"
+  ]
+}

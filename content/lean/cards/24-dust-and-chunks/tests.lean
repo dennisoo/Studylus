@@ -1,0 +1,6 @@
+#eval Studylus.check "dustAndChunks 4 []" (dustAndChunks 4 []) ((0, 0))
+#eval Studylus.check "dustAndChunks 3 [3]" (dustAndChunks 3 [3]) ((0, 3))
+#eval Studylus.check "dustAndChunks 6 [0, 2, 2]" (dustAndChunks 6 [0, 2, 2]) ((4, 0))
+#eval Studylus.check "dustAndChunks 0 [0, 1, 4]" (dustAndChunks 0 [0, 1, 4]) ((0, 5))
+#eval Studylus.check "dustAndChunks 3 [1, 5, 2, 3, 1]" (dustAndChunks 3 [1, 5, 2, 3, 1]) ((4, 8))
+#eval Studylus.check "dustAndChunks 2 (List.replicate 100000 1)" (dustAndChunks 2 (List.replicate 100000 1)) (100000, 0)

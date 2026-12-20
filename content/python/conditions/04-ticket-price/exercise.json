@@ -1,0 +1,51 @@
+{
+  "id": "python/conditions/04-ticket-price",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements",
+    "https://docs.python.org/3/library/stdtypes.html#comparisons"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Conditions",
+      "title": "Ticket price"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 5", "expected": "0" },
+    { "expression": "Input: 6", "expected": "5" },
+    { "expression": "Input: 18", "expected": "10" }
+  ],
+  "inputs": [
+    {
+      "name": "age",
+      "type": "str",
+      "example": "\"18\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using <= 6 includes age 6 in the free tier",
+      "code": "age = int(input())\nif age <= 6:\n    print(0)\nelif age < 18:\n    print(5)\nelse:\n    print(10)\n",
+      "rule": "wrong-boundary"
+    },
+    {
+      "label": "Comparing input() text with numbers",
+      "code": "age = input()\nif age < 6:\n    print(0)\nelif age < 18:\n    print(5)\nelse:\n    print(10)\n",
+      "rule": "input-not-converted"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "age = int(input())\nif age >= 18:\n    print(10)\nelif age >= 6:\n    print(5)\nelse:\n    print(0)\n",
+    "age = int(input())\nif age < 6:\n    price = 0\nelif age < 18:\n    price = 5\nelse:\n    price = 10\nprint(price)\n"
+  ]
+}

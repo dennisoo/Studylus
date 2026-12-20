@@ -1,0 +1,7 @@
+#eval Studylus.check "meterOdds 2 5" (meterOdds 2 5) (2)
+#eval Studylus.check "meterOdds 5 2" (meterOdds 5 2) (-2)
+#eval Studylus.check "meterOdds 3 9" (meterOdds 3 9) (0)
+#eval Studylus.check "meterOdds 0 1" (meterOdds 0 1) (1)
+#eval Studylus.check "meterOdds 1 0" (meterOdds 1 0) (-1)
+#eval Studylus.check "meterOdds 4 4" (meterOdds 4 4) (0)
+#eval Studylus.check "meterOdds 7 10" (meterOdds 7 10) (2)

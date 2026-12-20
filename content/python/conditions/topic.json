@@ -1,0 +1,16 @@
+{
+  "id": "python/conditions",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "i18n": {
+    "en": {
+      "title": "Conditions",
+      "summary": "Choose branches with if, elif, and else based on comparisons."
+    }
+  },
+  "understand": ["01-understand"],
+  "predict": ["02a-predict-elif", "02b-predict-two-ifs"],
+  "write": ["03-sign", "04-ticket-price", "05-fix-pass-mark"],
+  "prove": ["06-exam-water-state", "07-exam-shipping"]
+}

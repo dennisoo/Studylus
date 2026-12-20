@@ -1,0 +1,1 @@
+`count_drained_wet_cells(grid)` takes a rectangular grid written as rows separated by slashes. Its cells are W (wet), D (dry), X (drain), or dots. Count wet cells with at least one immediate dry neighbor in the same row and at least one drain anywhere in the same column. A wet cell counts once even if two neighbors are dry or there are several drains. An empty grid gives zero.

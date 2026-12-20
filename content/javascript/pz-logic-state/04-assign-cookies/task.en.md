@@ -1,0 +1,1 @@
+Write `maxFulfilled(needs, sizes)` given positive integer arrays `needs` and `sizes`. Each item of `sizes` can satisfy at most one request with `size >= need`. Return the maximum number of requests that can be satisfied without mutating either input.

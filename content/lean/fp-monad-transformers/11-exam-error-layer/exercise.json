@@ -1,0 +1,131 @@
+{
+  "id": "lean/fp-monad-transformers/11-exam-error-layer",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/A-Monad-Construction-Kit/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Combining monads",
+      "title": "An error layer built by hand"
+    }
+  },
+  "examples": [
+    {
+      "expression": "logged (do let a <- small 1; small a)",
+      "expected": "(Except.ok 4, [\"got 1\", \"got 2\"])"
+    },
+    {
+      "expression": "logged (recover (small 40) backup)",
+      "expected": "(Except.ok 0, [\"got 40\", \"handled: 40 is too big\"])"
+    },
+    {
+      "expression": "logged (always (small 40) (say \"bye\"))",
+      "expected": "(Except.error \"40 is too big\", [\"got 40\", \"bye\"])"
+    },
+    {
+      "expression": "failuresOf [3, 50, 4, 60]",
+      "expected": "([\"50 is too big\", \"60 is too big\"], [\"got 3\", \"got 50\", \"got 4\", \"got 60\"])"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "always skips the cleanup after an error",
+      "code": "structure WithError (ε : Type) (m : Type -> Type) (α : Type) where\n  run : m (Except ε α)\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : Monad (WithError ε m) where\n  pure x := WithError.mk (pure (.ok x))\n  bind a f := WithError.mk (do\n    match (<- a.run) with\n    | .error e => pure (.error e)\n    | .ok x => (f x).run)\n\ndef WithError.fail {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (e : ε) : WithError ε m α :=\n  WithError.mk (pure (.error e))\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : MonadLift m (WithError ε m) where\n  monadLift step := WithError.mk (do\n    let x <- step\n    pure (.ok x))\n\ndef recover {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (handler : ε -> WithError ε m α) : WithError ε m α :=\n  WithError.mk (do\n    match (<- step.run) with\n    | .error e => (handler e).run\n    | .ok x => pure (.ok x))\n\ndef always {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (cleanup : m Unit) : WithError ε m α :=\n  WithError.mk (do\n    match (<- step.run) with\n    | .error e => pure (.error e)\n    | .ok x => do\n      cleanup\n      pure (.ok x))\n\ndef failures {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (check : α -> WithError ε m Unit) :\n    List α -> m (List ε)\n  | [] => pure []\n  | item :: rest => do\n    let result <- (check item).run\n    let others <- failures check rest\n    match result with\n    | .error e => pure (e :: others)\n    | .ok _ => pure others\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "The cleanup is run only if the step has worked.",
+            "why": "A cleanup is needed most after an error, for example to close something that is still open. `always` has to run it in both cases.",
+            "hints": [
+              "What is the log of `logged (always (small 40) (say \"bye\"))`?",
+              "In which arm of your `match` is `cleanup`?",
+              "Keep the result of `step.run` in a name, run `cleanup`, and then give the result back."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "always runs the cleanup first",
+      "code": "structure WithError (ε : Type) (m : Type -> Type) (α : Type) where\n  run : m (Except ε α)\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : Monad (WithError ε m) where\n  pure x := WithError.mk (pure (.ok x))\n  bind a f := WithError.mk (do\n    match (<- a.run) with\n    | .error e => pure (.error e)\n    | .ok x => (f x).run)\n\ndef WithError.fail {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (e : ε) : WithError ε m α :=\n  WithError.mk (pure (.error e))\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : MonadLift m (WithError ε m) where\n  monadLift step := WithError.mk (do\n    let x <- step\n    pure (.ok x))\n\ndef recover {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (handler : ε -> WithError ε m α) : WithError ε m α :=\n  WithError.mk (do\n    match (<- step.run) with\n    | .error e => (handler e).run\n    | .ok x => pure (.ok x))\n\ndef always {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (cleanup : m Unit) : WithError ε m α :=\n  WithError.mk (do\n    cleanup\n    step.run)\n\ndef failures {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (check : α -> WithError ε m Unit) :\n    List α -> m (List ε)\n  | [] => pure []\n  | item :: rest => do\n    let result <- (check item).run\n    let others <- failures check rest\n    match result with\n    | .error e => pure (e :: others)\n    | .ok _ => pure others\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "The cleanup runs before the step.",
+            "why": "In a `do` block the lines run from top to bottom. The log shows the cleanup line first.",
+            "hints": [
+              "What is the log of `logged (always (small 4) (say \"bye\"))`?",
+              "Which line of your block runs first?",
+              "Run `step.run` first and keep its result under a name."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "failures stops at the first error",
+      "code": "structure WithError (ε : Type) (m : Type -> Type) (α : Type) where\n  run : m (Except ε α)\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : Monad (WithError ε m) where\n  pure x := WithError.mk (pure (.ok x))\n  bind a f := WithError.mk (do\n    match (<- a.run) with\n    | .error e => pure (.error e)\n    | .ok x => (f x).run)\n\ndef WithError.fail {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (e : ε) : WithError ε m α :=\n  WithError.mk (pure (.error e))\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : MonadLift m (WithError ε m) where\n  monadLift step := WithError.mk (do\n    let x <- step\n    pure (.ok x))\n\ndef recover {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (handler : ε -> WithError ε m α) : WithError ε m α :=\n  WithError.mk (do\n    match (<- step.run) with\n    | .error e => (handler e).run\n    | .ok x => pure (.ok x))\n\ndef always {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (cleanup : m Unit) : WithError ε m α :=\n  WithError.mk (do\n    let result <- step.run\n    cleanup\n    pure result)\n\ndef failures {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (check : α -> WithError ε m Unit) :\n    List α -> m (List ε)\n  | [] => pure []\n  | item :: rest => do\n    let result <- (check item).run\n    match result with\n    | .error e => pure [e]\n    | .ok _ => failures check rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "After the first error, the rest of the items is not checked.",
+            "why": "That is what `bind` does in the error layer. `failures` is a step of the inner monad, so here nothing stops by itself, and the function has to go on in both cases.",
+            "hints": [
+              "What is `failuresOf [3, 50, 4, 60]`?",
+              "What does your function do with `rest` after an error?",
+              "Check the rest first, and then add `e` in front of its errors."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "recover drops the new error of the handler",
+      "code": "structure WithError (ε : Type) (m : Type -> Type) (α : Type) where\n  run : m (Except ε α)\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : Monad (WithError ε m) where\n  pure x := WithError.mk (pure (.ok x))\n  bind a f := WithError.mk (do\n    match (<- a.run) with\n    | .error e => pure (.error e)\n    | .ok x => (f x).run)\n\ndef WithError.fail {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (e : ε) : WithError ε m α :=\n  WithError.mk (pure (.error e))\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : MonadLift m (WithError ε m) where\n  monadLift step := WithError.mk (do\n    let x <- step\n    pure (.ok x))\n\ndef recover {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (handler : ε -> WithError ε m α) : WithError ε m α :=\n  WithError.mk (do\n    match (<- step.run) with\n    | .error e => do\n      match (<- (handler e).run) with\n      | .ok x => pure (.ok x)\n      | .error _ => pure (.error e)\n    | .ok x => pure (.ok x))\n\ndef always {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (cleanup : m Unit) : WithError ε m α :=\n  WithError.mk (do\n    let result <- step.run\n    cleanup\n    pure result)\n\ndef failures {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (check : α -> WithError ε m Unit) :\n    List α -> m (List ε)\n  | [] => pure []\n  | item :: rest => do\n    let result <- (check item).run\n    let others <- failures check rest\n    match result with\n    | .error e => pure (e :: others)\n    | .ok _ => pure others\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 26,
+        "i18n": {
+          "en": {
+            "what": "If the handler fails, the first error is the result, not the error of the handler.",
+            "why": "`recover` runs the handler **instead** of the failed step. So its result counts, also when it is an error.",
+            "hints": [
+              "What is `logged (recover (small 40) (fun e => WithError.fail (e ++ \"!\")))`?",
+              "What does the task say about the result when the handler runs?",
+              "In the error case, `(handler e).run` is the whole answer."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure WithError (ε : Type) (m : Type -> Type) (α : Type) where\n  run : m (Except ε α)\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : Monad (WithError ε m) where\n  pure x := WithError.mk (pure (.ok x))\n  bind a f := WithError.mk (a.run >>= fun result =>\n    match result with\n    | .error e => pure (.error e)\n    | .ok x => (f x).run)\n\ndef WithError.fail {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (e : ε) : WithError ε m α :=\n  WithError.mk (pure (.error e))\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : MonadLift m (WithError ε m) where\n  monadLift step := WithError.mk (Except.ok <$> step)\n\ndef recover {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (handler : ε -> WithError ε m α) : WithError ε m α :=\n  WithError.mk (do\n    match (<- step.run) with\n    | .error e => (handler e).run\n    | .ok x => pure (.ok x))\n\ndef always {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (cleanup : m Unit) : WithError ε m α :=\n  WithError.mk (do\n    let result <- step.run\n    cleanup\n    pure result)\n\ndef failures {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (check : α -> WithError ε m Unit) :\n    List α -> m (List ε)\n  | [] => pure []\n  | item :: rest => do\n    let result <- (check item).run\n    let others <- failures check rest\n    match result with\n    | .error e => pure (e :: others)\n    | .ok _ => pure others\n",
+    "structure WithError (ε : Type) (m : Type -> Type) (α : Type) where\n  run : m (Except ε α)\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : Monad (WithError ε m) where\n  pure x := WithError.mk (pure (.ok x))\n  bind a f := WithError.mk (do\n    match (<- a.run) with\n    | .error e => pure (.error e)\n    | .ok x => (f x).run)\n\ndef WithError.fail {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (e : ε) : WithError ε m α :=\n  WithError.mk (pure (.error e))\n\ninstance {ε : Type} {m : Type -> Type} [Monad m] : MonadLift m (WithError ε m) where\n  monadLift step := WithError.mk (do\n    let x <- step\n    pure (.ok x))\n\ndef recover {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (handler : ε -> WithError ε m α) : WithError ε m α :=\n  WithError.mk (do\n    match (<- step.run) with\n    | .error e => (handler e).run\n    | .ok x => pure (.ok x))\n\ndef always {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (step : WithError ε m α)\n    (cleanup : m Unit) : WithError ε m α :=\n  WithError.mk (do\n    let result <- step.run\n    let _ <- cleanup\n    return result)\n\ndef failures {ε : Type} {m : Type -> Type} [Monad m] {α : Type} (check : α -> WithError ε m Unit) :\n    List α -> m (List ε)\n  | items => do\n    let results <- items.mapM (fun item => (check item).run)\n    pure (results.filterMap (fun result =>\n      match result with\n      | .error e => some e\n      | .ok _ => none))\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "ExceptT"
+    ]
+  }
+}

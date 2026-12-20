@@ -1,0 +1,8 @@
+#eval Studylus.check "lastBeacon [[2], [0, 3], [0, 0, 1]] 7" (lastBeacon [[2], [0, 3], [0, 0, 1]] 7) (2)
+#eval Studylus.check "lastBeacon [[2], [0, 3], [0, 0, 1]] 9" (lastBeacon [[2], [0, 3], [0, 0, 1]] 9) (2)
+#eval Studylus.check "lastBeacon [[2], [0, 3], [0, 0, 1]] 11" (lastBeacon [[2], [0, 3], [0, 0, 1]] 11) (3)
+#eval Studylus.check "lastBeacon [[0], [], [0, 0, 0]] 0" (lastBeacon [[0], [], [0, 0, 0]] 0) (1)
+#eval Studylus.check "lastBeacon [] 9" (lastBeacon [] 9) (0)
+#eval Studylus.check "lastBeacon [[2]] 1" (lastBeacon [[2]] 1) (0)
+#eval Studylus.check "lastBeacon [[0], [0, 0]] 0" (lastBeacon [[0], [0, 0]] 0) (2)
+#eval Studylus.check "lastBeacon [[], [0, 0]] 5" (lastBeacon [[], [0, 0]] 5) (0)

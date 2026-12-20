@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/rebuild-glaze-records",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Rebuild glaze records"
+    }
+  },
+  "examples": [
+    {
+      "expression": "glazeLog 2 [(true,0,4),(true,1,7),(false,0,0),(false,2,0)]",
+      "expected": "[[0, 1], [0, 1]]"
+    },
+    {
+      "expression": "glazeLog 1 [(true,0,1),(false,1,9),(false,99,0)]",
+      "expected": "[[], []]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops earlier saves after restoration",
+      "code": "def glazeLog (width : Nat) (events : List (Bool × Nat × Nat)) : List (List Nat) := \n  let initial := List.replicate width 0\n  let (_,_,answers) := events.foldl (fun (current,versions,out) (edit,k,v) =>\n    if edit then\n      let after := current.zipIdx.map (fun (value,i) => if i == k then v else value)\n      (after,versions++[after],out)\n    else\n      let after := versions[k]?.getD current\n      let changed := (current.zip after).zipIdx.filterMap fun ((a,b),i) =>\n        if a != b then some i else none\n      (after,versions.take (k+1) ++ [after],changed::out)) (initial,[initial],[])\n  answers.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Truncates later versions from the history when rolling back to an earlier version.",
+            "why": "Using `versions.take (k+1) ++ [after]` deletes versions after `k`, breaking any later rollback to those versions.",
+            "hints": [
+              "Restore version zero, then try restoring a later saved version.",
+              "Restoring a version does not erase any other saved states.",
+              "Append the restored state without truncating the version list."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def glazeLog (width : Nat) (events : List (Bool × Nat × Nat)) : List (List Nat) := Id.run do\n  let mut history : Array (Nat → Nat) := #[fun _ => 0]\n  let mut answer := #[]\n  for (edit,k,value) in events do\n    let before := history[history.size-1]!\n    if edit then\n      history := history.push (fun slot => if slot == k then value else before slot)\n    else\n      let next := history[k]?.getD before\n      answer := answer.push ((List.range width).filter (fun i => next i != before i))\n      history := history.push next\n  return answer.toList\n",
+    "def glazeLog (width : Nat) (events : List (Bool × Nat × Nat)) : List (List Nat) := Id.run do\n  let rec trace (links : List (Nat × Option (Nat × Nat))) (fuel id slot : Nat) : Nat :=\n    match fuel with\n    | 0 => 0\n    | n+1 =>\n      match links[id]? with\n      | none => 0\n      | some (parent, patch) =>\n        match patch with\n        | some (position,color) =>\n          if slot == position then color else trace links n parent slot\n        | none =>\n          if id == 0 then 0 else trace links n parent slot\n  let mut links : List (Nat × Option (Nat × Nat)) := [(0,none)]\n  let mut output := #[]\n  for (edit,k,color) in events do\n    let prior := links.length-1\n    if edit then links := links ++ [(prior,some (k,color))]\n    else\n      let dest := if k < links.length then k else prior\n      let changed := (List.range width).filter (fun i =>\n        trace links links.length dest i != trace links links.length prior i)\n      output := output.push changed\n      links := links ++ [(dest,none)]\n  return output.toList\n"
+  ]
+}

@@ -1,0 +1,1 @@
+`hatchColumns(board)` gets a rectangular grid of hashes and dots. Return the zero-based column numbers, in order, whose topmost hash is followed directly below by exactly two consecutive dots. The next cell after the two dots must be a hash or outside the grid. A column without a hash does not qualify.

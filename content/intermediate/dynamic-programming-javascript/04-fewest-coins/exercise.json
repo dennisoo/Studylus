@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/dynamic-programming-javascript/04-fewest-coins",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html",
+    "https://xlinux.nist.gov/dads/HTML/greedyalgo.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Pay with the fewest coins"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fewestCoins([1, 3, 4], 6)",
+      "expected": "2"
+    },
+    {
+      "expression": "fewestCoins([2], 3)",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "coins",
+      "type": "number[]",
+      "example": "[1, 3, 4]"
+    },
+    {
+      "name": "amount",
+      "type": "number",
+      "example": "6"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always takes the largest coin",
+      "code": "function fewestCoins(coins, amount) {\n  let count = 0;\n  for (const coin of coins.toSorted((a, b) => b - a)) {\n    count += Math.floor(amount / coin);\n    amount %= coin;\n  }\n  return amount === 0 ? count : null;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This takes as many of the largest coins as possible and never reconsiders that choice.",
+            "why": "The largest coin can leave a bad remainder. With 1, 3 and 4, this pays 6 as 4 + 1 + 1, although 3 + 3 needs fewer coins.",
+            "hints": [
+              "Which coins does your function use for the first example?",
+              "What would be the answer if the last coin was a 3?",
+              "Find the best answer for every smaller amount first. Then try each coin as the last one."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Returns infinity for impossible amounts",
+      "code": "function fewestCoins(coins, amount) {\n  const best = [0, ...new Array(amount).fill(Infinity)];\n  for (let total = 1; total <= amount; total++) {\n    for (const coin of coins) {\n      if (coin <= total) {\n        best[total] = Math.min(best[total], best[total - coin] + 1);\n      }\n    }\n  }\n  return best[amount];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "If no combination fits, this returns the start value of the table.",
+            "why": "Infinity is only a placeholder for \"not possible\". The task asks for a different result in this case.",
+            "hints": [
+              "What does your function return for the second example?",
+              "How can you tell from the last cell that the amount is impossible?",
+              "Return `null` if the last cell still holds `Infinity`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function fewestCoins(coins, amount) {\n  const memo = new Map([[0, 0]]);\n\n  function fewest(total) {\n    if (total < 0) {\n      return Infinity;\n    }\n    if (!memo.has(total)) {\n      memo.set(total, Math.min(...coins.map((coin) => fewest(total - coin))) + 1);\n    }\n    return memo.get(total);\n  }\n\n  const result = fewest(amount);\n  return result === Infinity ? null : result;\n}\n",
+    "function fewestCoins(coins, amount) {\n  const counts = new Map([[0, 0]]);\n  for (const [total, count] of counts) {\n    for (const coin of coins) {\n      const next = total + coin;\n      if (next <= amount && !counts.has(next)) {\n        counts.set(next, count + 1);\n      }\n    }\n  }\n  return counts.get(amount) ?? null;\n}\n"
+  ]
+}

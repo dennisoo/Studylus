@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/steps-after-a-matched-floor",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Steps after a matched floor"
+    }
+  },
+  "examples": [
+    {
+      "expression": "nextMatching([0, 1, 2], [1, 2], [1, 3], 8)",
+      "expected": "[3, 3, 4]"
+    },
+    {
+      "expression": "nextMatching([4, 5], [2, 3], [2, 3], 5)",
+      "expected": "[5, -1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "readings",
+      "type": "number[]",
+      "example": "[0, 1, 2]"
+    },
+    {
+      "name": "first",
+      "type": "[number,number]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "second",
+      "type": "[number,number]",
+      "example": "[1, 3]"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "8"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Matches absolute displays instead of increases",
+      "code": "function nextMatching(readings, first, second, limit) {\n  const [a,b] = first;\n  const [c,d] = second;\n  const { floor,ceil,min,max } = Math;\n  return readings.map((start) => {\n    const firstAt = floor(start * a / b);\n    const secondAt = floor(start * c / d);\n    let next = max(ceil((firstAt + 1) * b / a),ceil((secondAt + 1) * d / c));\n    while (next <= limit) {\n      const shownA = floor(next * a / b);\n      const shownB = floor(next * c / d);\n      if (shownA === shownB) return next;\n      next = min(ceil((shownA + 1) * b / a),ceil((shownB + 1) * d / c));\n    }\n    return -1;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "A reading can be rejected despite equal increases.",
+            "why": "The condition ignores the displays at the starting reading.",
+            "hints": [
+              "Start at a reading where the displays are already different.",
+              "What quantity should be equal at the later reading?",
+              "Subtract each starting display value before comparing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function nextMatching(readings, first, second, limit) {\n  const [a,b] = first;\n  const [c,d] = second;\n  const floor = Math.floor;\n  return readings.map((start) => {\n    const initialA = floor(start * a / b);\n    const initialB = floor(start * c / d);\n    for (let reading = start + 1; reading <= limit; reading += 1) {\n      const moveA = floor(reading * a / b) - initialA;\n      const moveB = floor(reading * c / d) - initialB;\n      if (moveA > 0 && moveA === moveB) return reading;\n    }\n    return -1;\n  });\n}\n",
+    "function nextMatching(readings, first, second, limit) {\n  const [a,b] = first;\n  const [c,d] = second;\n  const { floor,ceil,max,min,abs } = Math;\n  const skew = abs(a * d - c * b);\n  return readings.map((start) => {\n    const x = floor(start * a / b);\n    const y = floor(start * c / d);\n    if (!skew) {\n      const next = ceil((x + 1) * b / a);\n      return next <= limit ? next : -1;\n    }\n    const last = min(limit,start + ceil(2 * b * d / skew) - 1);\n    const upper = min(floor(last * a / b) - x, floor(last * c / d) - y);\n    for (let increment = 1; increment <= upper; increment += 1) {\n      const begin = max(start + 1,ceil((x + increment) * b / a),ceil((y + increment) * d / c));\n      const end = min(last,ceil((x + increment + 1) * b / a) - 1,ceil((y + increment + 1) * d / c) - 1);\n      if (begin <= end) return begin;\n    }\n    return -1;\n  });\n}\n"
+  ]
+}

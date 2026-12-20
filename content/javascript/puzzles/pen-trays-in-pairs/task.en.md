@@ -1,0 +1,1 @@
+`penScore(pens)` takes a list of nonnegative integer pen scores. Read neighboring pairs from the start without reusing pens. If a pair matches, add its score once, unless the previous pair also matched. If it does not match, add the smaller score. A leftover pen adds nothing. Return the total.

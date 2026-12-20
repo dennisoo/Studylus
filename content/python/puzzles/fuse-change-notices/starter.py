@@ -1,0 +1,2 @@
+def notices(readings):
+    pass

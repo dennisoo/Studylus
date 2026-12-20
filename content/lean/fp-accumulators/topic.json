@@ -1,0 +1,37 @@
+{
+  "id": "lean/fp-accumulators",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Accumulators: recursion that does not pile up",
+      "summary": "Count the work of a recursive function, see why some are slow or run out of stack, and carry the result along in an accumulator."
+    }
+  },
+  "understand": [
+    "01-cost-of-recursion",
+    "02-tail-calls",
+    "03-finding-the-accumulator",
+    "04-several-accumulators-and-trees"
+  ],
+  "predict": [
+    "05a-predict-accumulator-order",
+    "05b-predict-start-value"
+  ],
+  "write": [
+    "06-write-length-sum",
+    "06a-fix-digits",
+    "06b-write-fast-reverse-onto",
+    "07-write-fast-fib",
+    "07a-write-tree-to-list",
+    "07b-write-run-statistics"
+  ],
+  "prove": [
+    "08-exam-binary-digits",
+    "09-exam-split-by",
+    "10-exam-brackets"
+  ]
+}

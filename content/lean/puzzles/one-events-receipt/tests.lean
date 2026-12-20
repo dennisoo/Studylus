@@ -1,0 +1,5 @@
+#eval Studylus.check "stockReceipts 4 [(false,2),(true,5),(false,8),(false,7)]" (stockReceipts 4 [(false,2),(true,5),(false,8),(false,7)]) ([4, 7, 7])
+#eval Studylus.check "stockReceipts 0 [(false,0),(true,0)]" (stockReceipts 0 [(false,0),(true,0)]) ([0, 0])
+#eval Studylus.check "stockReceipts 7 []" (stockReceipts 7 []) ([])
+#eval Studylus.check "stockReceipts 2 [(false,3),(false,2),(true,8)]" (stockReceipts 2 [(false,3),(false,2),(true,8)]) ([2,8])
+#eval Studylus.check "stockReceipts 0 [(false,1),(true,2),(false,1)]" (stockReceipts 0 [(false,1),(true,2),(false,1)]) ([2,2])

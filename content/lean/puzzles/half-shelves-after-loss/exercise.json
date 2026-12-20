@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/half-shelves-after-loss",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Half shelves after loss"
+    }
+  },
+  "examples": [
+    {
+      "expression": "newRows 16 4 6 5 2 2",
+      "expected": "some 2"
+    },
+    {
+      "expression": "newRows 4 4 6 4 1 1",
+      "expected": "some 1"
+    },
+    {
+      "expression": "newRows 18 4 6 3 1 3",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the usual row size for the damaged first row",
+      "code": "def newRows (stock first normal total opened damaged : Nat) : Option Nat := Id.run do\n  if stock == 0 then return some 0\n  let mut available := 0\n  for row in [1:total + 1] do\n    let capacity := if row == 1 then first else normal\n    available := available + if row == damaged then normal / 2 else capacity\n    if available ≥ stock then return some (row - opened)\n  return none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Uses the usual row size for the damaged first row.",
+            "why": "The damaged capacity is computed using the ordinary size even when row one has a different size.",
+            "hints": [
+              "Try damaging the first row when its capacity differs from later rows.",
+              "Which undamaged capacity belongs to that row?",
+              "Halve the damaged row's own capacity, not automatically the normal one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def newRows (stock first normal total opened damaged : Nat) : Option Nat :=\n  let capacity := fun n =>\n    if n == 0 then 0\n    else first + (n - 1) * normal -\n      (if damaged ≤ n then\n        let full := if damaged == 1 then first else normal\n        full - full / 2\n      else 0)\n  let rec search (fuel low high : Nat) : Nat :=\n    match fuel with\n    | 0 => low\n    | fuel + 1 =>\n      if low ≥ high then low\n      else\n        let middle := (low + high) / 2\n        if capacity middle ≥ stock then search fuel low middle\n        else search fuel (middle + 1) high\n  if stock > capacity total then none else some (search 12 0 total - opened)\n",
+    "def newRows (stock first normal total opened damaged : Nat) : Option Nat := Id.run do\n  if stock == 0 then return some 0\n  let firstCapacity := if damaged == 1 then first / 2 else first\n  if stock ≤ firstCapacity then return some (1 - opened)\n  let groups := if damaged == 1 then [(total - 1, normal)]\n    else [(damaged - 2, normal), (1, normal / 2), (total - damaged, normal)]\n  let mut left := stock - firstCapacity\n  let mut used := 1\n  for (length, width) in groups do\n    if width > 0 && left ≤ length * width then\n      return some (used + (left + width - 1) / width - opened)\n    left := left - length * width\n    used := used + length\n  return none\n"
+  ]
+}

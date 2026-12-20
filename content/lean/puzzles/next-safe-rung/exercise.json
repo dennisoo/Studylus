@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/next-safe-rung",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Next safe rung"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rungProgress [3,5] [2,4,0,2,9]",
+      "expected": "[2, 3, 3, 5, 14]"
+    },
+    {
+      "expression": "rungProgress [4,8] [50,50,2]",
+      "expected": "[4, 8, 10]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Advances a threshold only on overshoot",
+      "code": "def rungProgress (thresholds increments : List Nat) : List Nat := \n  let (_,_,out) := increments.foldl (fun (height,pending,out) hop =>\n    let want := height+hop\n    match pending with\n    | goal :: rest =>\n      if want > goal then (goal,rest,goal::out) else (want,pending,want::out)\n    | [] => (want,[],want::out)) (0,thresholds,[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Only removes a threshold when the height strictly exceeds it.",
+            "why": "Using want > goal instead of want >= goal leaves the threshold active after an exact landing.",
+            "hints": [
+              "Try landing exactly on the first threshold.",
+              "That threshold is used even without excess.",
+              "Advance the threshold list as soon as the height reaches its first entry."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rungProgress (thresholds increments : List Nat) : List Nat := Id.run do\n  let gaps := (thresholds.zip (0 :: thresholds)).map (fun (a,b) => a-b)\n  let mut remaining := gaps\n  let mut height := 0\n  let mut out := #[]\n  for inc in increments do\n    match remaining with\n    | [] => height := height+inc\n    | gap :: rest =>\n      let step := min gap inc\n      height := height+step\n      remaining := if inc >= gap then rest else (gap-step)::rest\n    out := out.push height\n  return out.toList\n",
+    "def rungProgress (thresholds increments : List Nat) : List Nat := \n  let rec ordinary (todo : List Nat) (height : Nat) : List Nat :=\n    match todo with\n    | [] => []\n    | hop :: rest => (height+hop) :: ordinary rest (height+hop)\n  let rec process (goals : List Nat) (todo : List Nat) (start : Nat) : List Nat :=\n    match goals with\n    | [] => ordinary todo start\n    | target :: later =>\n      let progressive := ordinary todo start\n      let within := progressive.takeWhile (· < target)\n      if within.length == todo.length then within\n      else within ++ target :: process later (todo.drop (within.length+1)) target\n  process thresholds increments 0\n"
+  ]
+}

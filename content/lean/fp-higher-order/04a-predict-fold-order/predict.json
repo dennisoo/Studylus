@@ -1,0 +1,21 @@
+{
+  "id": "lean/fp-higher-order/04a-predict-fold-order",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "expectedOutput": "2\n-6\n\"cba\"\n\"abc\"\n",
+  "i18n": {
+    "en": {
+      "title": "Fold order",
+      "explanation": "`foldr` gives `1 - (2 - (3 - 0))`, which is `2`. `foldl` gives `((0 - 1) - 2) - 3`, which is `-6`. In the string lines, `foldr` starts with the last element: `\"c\"`, then `\"cb\"`, then `\"cba\"`. `foldl` appends from the left and gets `\"abc\"`."
+    }
+  }
+}

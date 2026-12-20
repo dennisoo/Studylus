@@ -1,0 +1,73 @@
+{
+  "id": "python/cards/37-two-sum-exists",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#sets"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Two-sum check with a set"
+    }
+  },
+  "examples": [
+    {
+      "expression": "has_pair_sum([2, 7, 11], 9)",
+      "expected": "True"
+    },
+    {
+      "expression": "has_pair_sum([5], 10)",
+      "expected": "False"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[2, 7, 11]"
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "example": "9"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adding n to seen before checking reuses the same element",
+      "code": "def has_pair_sum(numbers, target):\n    seen = set(numbers)\n    for n in numbers:\n        if target - n in seen:\n            return True\n    return False",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Pre-filling `seen = set(numbers)` allows pairing an element with itself (`5 + 5 == 10` on `[5]`).",
+            "why": "Two numbers must come from two separate positions in the list.",
+            "hints": [
+              "Trace `has_pair_sum([5], 10)`.",
+              "Only add `n` to `seen` *after* checking whether `target - n` is already there.",
+              "Start with `seen = set()` and call `seen.add(n)` after the `if`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def has_pair_sum(numbers, target):\n    for i in range(len(numbers)):\n        for j in range(i + 1, len(numbers)):\n            if numbers[i] + numbers[j] == target:\n                return True\n    return False",
+    "def has_pair_sum(numbers, target):\n    needed = set()\n    for n in numbers:\n        if n in needed:\n            return True\n        needed.add(target - n)\n    return False"
+  ]
+}

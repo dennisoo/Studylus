@@ -1,0 +1,16 @@
+{
+  "id": "python/lists",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "i18n": {
+    "en": {
+      "title": "Lists",
+      "summary": "Work with ordered collections, indices, references, and safe loops."
+    }
+  },
+  "understand": ["01-understand"],
+  "predict": ["01b-predict-index", "01c-predict-loop"],
+  "write": ["02-sum", "03-double-all", "04-fix-largest"],
+  "prove": ["02b-product", "02c-count-positive"]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/best-docking-zigzag",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Docking in alternate directions"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dock([2, 4, 3, 1, 2])",
+      "expected": "4"
+    },
+    {
+      "expression": "dock([2, 2, 5])",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "heights",
+      "type": "list[int]",
+      "example": "[2, 4, 3, 1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "One arrival can hide a useful shorter trip",
+      "code": "def dock(heights):\n    if not heights:\n        return 0\n    records = [(0, 0)] * len(heights)\n    records[0] = (1, 0)\n    for i, (length, last) in enumerate(records):\n        if not length:\n            continue\n        for step in sorted({1, heights[i]}):\n            j = i + step\n            if j >= len(heights) or heights[j] == heights[i]:\n                continue\n            sign = 1 if heights[j] > heights[i] else -1\n            if sign != last and length + 1 > records[j][0]:\n                records[j] = (length + 1, sign)\n    return max(length for length, _ in records)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "One arrival can hide a useful shorter trip.",
+            "why": "At one dock, the longest arrival need not allow the same next move as another arrival.",
+            "hints": [
+              "Can two trips arrive at the same dock from different heights?",
+              "Compare the possible next moves, not just the lengths.",
+              "Track the best length for each incoming direction separately."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from functools import cache\n\n\ndef dock(heights):\n    @cache\n    def visit(i, last):\n        best = 1\n        for j in {i + 1, i + heights[i]}:\n            if j < len(heights) and heights[i] != heights[j]:\n                sign = 1 if heights[j] > heights[i] else -1\n                if sign != last:\n                    best = max(best, 1 + visit(j, sign))\n        return best\n\n    return visit(0, 0) if heights else 0\n",
+    "def dock(heights):\n    if not heights:\n        return 0\n    rounds = {(0, 0)}\n    length = 0\n    while rounds:\n        after = set()\n        for i, last in rounds:\n            for j in {i + 1, i + heights[i]}:\n                if j >= len(heights):\n                    continue\n                delta = heights[j] - heights[i]\n                if delta and (not last or last * delta < 0):\n                    after.add((j, 1 if delta > 0 else -1))\n        rounds = after\n        length += 1\n    return length\n"
+  ]
+}

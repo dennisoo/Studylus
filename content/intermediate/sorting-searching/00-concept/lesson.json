@@ -1,0 +1,43 @@
+{
+  "id": "intermediate/sorting-searching/00-concept",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate",
+    "intermediate-javascript"
+  ],
+  "concept": true,
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearch.html",
+    "https://xlinux.nist.gov/dads/HTML/bubblesort.html",
+    "https://xlinux.nist.gov/dads/HTML/mergesort.html",
+    "https://xlinux.nist.gov/dads/HTML/bigOnotation.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Searching, sorting, and Big-O (General concept)",
+      "term": "Binary search and Big-O",
+      "termSummary": "Binary search looks at the middle of a sorted list and drops the half that cannot hold the value. Big-O describes how the number of steps grows with the input: halving gives O(log n), one pass O(n), simple sorting O(n²), and merge sort O(n log n).",
+      "tryPrompt": "Change `wanted` to `43` and click Show steps. Watch `low` and `high` under the list. How does the program notice that `43` is not there?",
+      "stepNotes": {
+        "1": "The list must be sorted. Otherwise no half could be ruled out.",
+        "2": "The value we are looking for.",
+        "3": "`low` is the first position that is still possible.",
+        "4": "`high` is the last position that is still possible.",
+        "5": "Count how many values we look at.",
+        "6": "Go on as long as at least one position is left.",
+        "7": "Pick the position in the middle. `//` rounds down.",
+        "8": "One more value is looked at.",
+        "9": "Show the value.",
+        "10": "Is it the one we want?",
+        "11": "Yes. Report the number of steps.",
+        "12": "Leave the loop.",
+        "13": "Is the middle value too small?",
+        "14": "Then everything up to `middle` is too small as well. Go on to the right of it.",
+        "16": "Otherwise everything from `middle` on is too large. Go on to the left of it."
+      }
+    }
+  }
+}

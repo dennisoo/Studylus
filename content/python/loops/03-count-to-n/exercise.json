@@ -1,0 +1,50 @@
+{
+  "id": "python/loops/03-count-to-n",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+    "https://docs.python.org/3/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Loops",
+      "title": "Count from 1 to n"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 3", "expected": "1\n2\n3" },
+    { "expression": "Input: 1", "expected": "1" }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "str",
+      "example": "\"3\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using range(1, n) stops one number early",
+      "code": "n = int(input())\nfor number in range(1, n):\n    print(number)\n",
+      "rule": "range-stop-excluded"
+    },
+    {
+      "label": "Forgetting int() around input()",
+      "code": "n = input()\nfor number in range(1, n + 1):\n    print(number)\n",
+      "rule": "input-not-converted"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "n = int(input())\ni = 1\nwhile i <= n:\n    print(i)\n    i += 1\n",
+    "n = int(input())\nfor number in range(n):\n    print(number + 1)\n"
+  ]
+}

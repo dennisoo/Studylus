@@ -1,0 +1,1 @@
+Write what each `#eval` shows, one line per `#eval`. The comment above each line is the program in plain text. Remember: a `let` only puts a pair in front of the environment for its own body, and the value of a `let` is calculated in the old environment.

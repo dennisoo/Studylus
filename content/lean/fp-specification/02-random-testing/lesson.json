@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-specification/02-random-testing",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://github.com/leanprover-community/plausible",
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Testable.lean",
+    "https://lean-lang.org/doc/reference/latest/Basic-Propositions/Quantifiers/#The-Lean-Language-Reference--Basic-Propositions--Quantifiers"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Let the computer find the counterexample",
+      "term": "Counterexample",
+      "termSummary": "A counterexample is an input for which a property is false. Plausible tries many random inputs, and when one fails it shrinks it to a smaller one and prints it. If it finds none, that is no proof: only about 100 mostly small inputs were tried.",
+      "tryPrompt": "Change `clamp` so that it is wrong only for numbers above `50`, for example `if x > 50 then 0 else x` in the last branch, and run its check several times. Then add the settings `{ maxSize := 10 }` at the end of that line and ask yourself why a counterexample can no longer be found.",
+      "stepNotes": {},
+      "simplified": "The lesson says that a number is a random value from 0 up to the size of the test. This is how `Nat` works; `Int`, lists and other types use the size in their own way. Shrinking is described by what it does to numbers and lists; the exact candidates and their order are in the source of the package. The seed fixes the random numbers for one version of the package; another version may give another report."
+    }
+  }
+}

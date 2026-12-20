@@ -1,0 +1,24 @@
+{
+  "id": "intermediate/stacks-queues/02a-predict-stack",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks"
+  ],
+  "expectedOutput": "green\ngold\nblue\n1\n",
+  "i18n": {
+    "en": {
+      "title": "Pushing between pops",
+      "explanation": "`pop()` always takes the newest plate. First that is `green`. Then `gold` goes on top, so it comes off before `blue`. Only `red` is left."
+    }
+  }
+}

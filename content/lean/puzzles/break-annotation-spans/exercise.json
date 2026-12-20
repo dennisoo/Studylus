@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/break-annotation-spans",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Cuts across notes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "noteCuts [\"a\", \"b\", \"c\"] [(0, 2)] 3 1",
+      "expected": "some 2"
+    },
+    {
+      "expression": "noteCuts [\"a\", \"b\", \"c\"] [(1, 2), (1, 2)] 2 2",
+      "expected": "some 0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The right endpoint is skipped",
+      "code": "def noteCuts (tokens : List String) (links : List (Nat × Nat)) (groups cap : Nat) : Option Nat :=\n  let n := tokens.length\n  if groups > n then none else\n    let ends := List.range (n+1)\n    let costs := ends.map fun b => (links.filter fun edge => edge.1 < b && b < edge.2).length\n    let widths := tokens.foldl (fun (ns : List Nat) w => ((ns.headD 0) + w.length) :: ns) [0]\n    let pref := widths.reverse.toArray\n    let seed : Array (Option Nat) := (ends.map fun i => if i == 0 then some 0 else none).toArray\n    let result := (List.range groups).foldl (fun prev _ =>\n      (ends.map fun j =>\n        let options := (List.range j).filterMap fun i => do\n          if pref[j]! - pref[i]! > cap then none else\n            let last ← prev[i]!\n            some (last + costs[i]?.getD 0)\n        options.min?).toArray) seed\n    result[n]!",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A link can go uncharged when its right endpoint starts a new block.",
+            "why": "The token at the cut index belongs to the right block.",
+            "hints": [
+              "Test two linked tokens that must be separate.",
+              "Which block contains the token at the cut index?",
+              "Include the right endpoint when it lies exactly at the boundary."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def noteCuts (tokens : List String) (links : List (Nat × Nat)) (groups cap : Nat) : Option Nat :=\n  let n := tokens.length\n  if groups > n then none else\n    let rec divide (start : Nat) (rest : List String) : Nat ->\n        StateM (Array (Option (Option Nat))) (Option Nat)\n      | 0 => pure (if rest.isEmpty then some 0 else none)\n      | k+1 => do\n        let key := start * (groups + 1) + k + 1\n        let cache ← get\n        if let some known := cache[key]! then return known\n        let mut best : Option Nat := none\n        let mut width := 0\n        for (word, j) in rest.zipIdx do\n          width := width + word.length\n          if width > cap then break\n          let used := j + 1\n          if rest.length - used < k then break\n          let boundary := start + used\n          if let some extra ← divide boundary (rest.drop used) k then\n            let price := (links.filter fun e => e.1 < boundary && boundary <= e.2).length\n            let cost := extra + price\n            best := some (min cost (best.getD cost))\n        modify (fun mem => mem.set! key (some best))\n        return best\n    ((divide 0 tokens groups).run (Array.replicate ((n+1)*(groups+1)) none)).1",
+    "def noteCuts (tokens : List String) (links : List (Nat × Nat)) (groups cap : Nat) : Option Nat :=\n  if tokens.isEmpty then (if groups == 0 then some 0 else none) else\n    let step := fun (states : List (Nat × Nat × Nat)) (row : String × Nat) =>\n      let price := (links.filter fun (i,j) => i < row.2 && row.2 <= j).length\n      let candidates := states.flatMap fun (count,width,cost) =>\n        let join := if width + row.1.length <= cap then [(count,width+row.1.length,cost)] else []\n        let split := if count < groups && row.1.length <= cap then [(count+1,row.1.length,cost+price)] else []\n        join ++ split\n      let cheaper := fun (a b : Nat × Nat × Nat) =>\n        a.1 == b.1 && a.2.1 <= b.2.1 && a.2.2 <= b.2.2\n      candidates.foldl (fun (kept : List (Nat × Nat × Nat)) x =>\n        if kept.any (fun y => cheaper y x) then kept else\n          x :: kept.filter (fun y => !cheaper x y)) []\n    let w := (tokens.headD \"\").length\n    if groups == 0 || w > cap then none else\n      let states := tokens.zipIdx.tail.foldl step [(1,w,0)]\n      (states.filterMap fun (count,_,cost) => if count == groups then some cost else none).min?"
+  ]
+}

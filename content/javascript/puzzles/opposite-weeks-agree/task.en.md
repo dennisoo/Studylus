@@ -1,0 +1,1 @@
+`weekSwaps(first, second)` takes two equally long arrays of nonempty assignment labels. Return all adjacent index pairs [i,i+1] where the two different labels at those positions in first appear in swapped order at the same positions in second. Do not count a pair if both labels were already identical. Pairs may overlap. Use zero-based indices and increasing order of i.

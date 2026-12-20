@@ -1,0 +1,2 @@
+function cleanSeam(cards, seams) {
+}

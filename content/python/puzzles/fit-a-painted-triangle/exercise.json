@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/fit-a-painted-triangle",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Turn the triangle stencil"
+    }
+  },
+  "examples": [
+    {
+      "expression": "smallest_triangle_leg('a.b/.m./c..')",
+      "expected": "2"
+    },
+    {
+      "expression": "smallest_triangle_leg('a.c/.m./b..')",
+      "expected": "-1"
+    },
+    {
+      "expression": "smallest_triangle_leg('')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'a.b/.m./c..'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Never turns the stencil",
+      "code": "def smallest_triangle_leg(grid):\n    if not grid:\n        return -1\n    board = grid.split('/')\n    height, width = len(board), len(board[0])\n    for step in range(2, min(height, width), 2):\n        for r in range(height - step):\n            for c in range(width - step):\n                if (board[r][c] == 'a' and board[r][c + step] == 'b'\n                        and board[r + step][c] == 'c'\n                        and board[r + step // 2][c + step // 2] == 'm'):\n                    return step\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A matching orientation can be missed.",
+            "why": "The search only tries tips pointing down and right.",
+            "hints": [
+              "Try the right-angle corner at the top right.",
+              "Which sides become vertical and horizontal after one quarter-turn?",
+              "Check all four rotations with the correct relative B, C and midpoint coordinates."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def smallest_triangle_leg(grid):\n    points = {}\n    for r, row in enumerate(grid.split('/')):\n        for c, value in enumerate(row):\n            points.setdefault(value, set()).add((r, c))\n    lengths = []\n    for r, c in points.get('a', ()):\n        for rb, cb in points.get('b', ()):\n            dr, dc = rb - r, cb - c\n            length = abs(dr) + abs(dc)\n            if (dr and dc) or length < 2 or length % 2:\n                continue\n            rc, cc = r + dc, c - dr\n            if ((rc, cc) in points.get('c', ())\n                    and ((rb + rc) // 2, (cb + cc) // 2) in points.get('m', ())):\n                lengths.append(length)\n    return min(lengths, default=-1)\n",
+    "def smallest_triangle_leg(grid):\n    if not grid:\n        return -1\n    board = grid.split('/')\n    best = None\n    for _ in range(4):\n        height, width = len(board), len(board[0])\n        for r, row in enumerate(board):\n            for c, value in enumerate(row):\n                if value == 'a':\n                    for step in range(2, min(height - r, width - c), 2):\n                        if (row[c + step] == 'b' and board[r + step][c] == 'c'\n                                and board[r + step // 2][c + step // 2] == 'm'):\n                            best = step if best is None else min(best, step)\n        board = list(zip(*board[::-1]))\n    return -1 if best is None else best\n"
+  ]
+}

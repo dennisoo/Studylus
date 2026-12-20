@@ -1,0 +1,24 @@
+{
+  "id": "advanced/ml-prepare-data/02a-predict-one-hot",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "pandas"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://pandas.pydata.org/docs/reference/api/pandas.get_dummies.html"
+  ],
+  "expectedOutput": "['L', 'M', 'S']\n[1, 0, 0]\n2\n",
+  "i18n": {
+    "en": {
+      "title": "Count the columns",
+      "explanation": "There are three different sizes, and the columns are sorted: `L`, `M`, `S`. Row 1 holds `\"L\"`, so only the `L` column is 1. The `S` column is 1 in row 0 and in row 3, so its sum is 2."
+    }
+  }
+}

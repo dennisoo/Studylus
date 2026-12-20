@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-control-flow/02a-predict-zip-enumerate",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "expectedOutput": "1:a\n2:b\n10\n22\n",
+  "i18n": {
+    "en": {
+      "title": "enumerate and zip",
+      "explanation": "`enumerate(\"ab\", start=1)` starts counting at `1`. `zip([1, 2], [9, 20, 30])` stops at the shorter list."
+    }
+  }
+}

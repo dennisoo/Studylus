@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/rotating-light-axes",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Two arms of light"
+    }
+  },
+  "examples": [
+    {
+      "expression": "elbowLights([3,4], [1,1], 0, 2)",
+      "expected": "[[0, 1], [1, 1], [1, 2], [1, 3]]"
+    },
+    {
+      "expression": "elbowLights([3,3], [1,1], 3, 1)",
+      "expected": "[[0, 1], [1, 0], [1, 1]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "shape",
+      "type": "[number, number]",
+      "example": "[3,4]"
+    },
+    {
+      "name": "cell",
+      "type": "[number, number]",
+      "example": "[1,1]"
+    },
+    {
+      "name": "turn",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "reach",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Misses arm tips",
+      "code": "function elbowLights(shape, cell, turn, reach) {\n  const moves = [[-1, 0], [0, 1], [1, 0], [0, -1]];\n  const hits = [cell.slice()];\n  for (const angle of [turn, (turn + 1) % 4]) {\n    const [dy, dx] = moves[angle];\n    for (let distance = 1; distance < reach; distance++) {\n      const r = cell[0] + dy * distance;\n      const c = cell[1] + dx * distance;\n      if (r < 0 || r >= shape[0] || c < 0 || c >= shape[1]) break;\n      hits.push([r, c]);\n    }\n  }\n  return hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The last cell at the allowed distance is skipped.",
+            "why": "The distance limit includes its endpoint.",
+            "hints": [
+              "Think about reach one.",
+              "Which distances does the arm visit?",
+              "An arm can include a cell exactly at the stated reach."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function elbowLights(shape, cell, turn, reach) {\n  const result = [];\n  for (let r = 0; r < shape[0]; r++) {\n    for (let c = 0; c < shape[1]; c++) {\n      const dy = r - cell[0];\n      const dx = c - cell[1];\n      if (Math.abs(dy) + Math.abs(dx) > reach) continue;\n      const arm = dy < 0 ? 0 : dx > 0 ? 1 : dy > 0 ? 2 : 3;\n      if ((dy === 0 || dx === 0) &&\n          ((dy === 0 && dx === 0) || arm === turn || arm === (turn + 1) % 4)) result.push([r, c]);\n    }\n  }\n  return result;\n}\n",
+    "function elbowLights(shape, cell, turn, reach) {\n  const [r, c] = cell;\n  const up = turn === 3 || turn === 0;\n  const right = turn === 0 || turn === 1;\n  const start = up ? Math.max(0, r - reach) : r;\n  const end = up ? r : Math.min(shape[0] - 1, r + reach);\n  const hits = [];\n  for (let y = start; y <= end; y++) {\n    const lo = y === r && !right ? Math.max(0, c - reach) : c;\n    const hi = y === r && right ? Math.min(shape[1] - 1, c + reach) : c;\n    for (let x = lo; x <= hi; x++) hits.push([y, x]);\n  }\n  return hits;\n}\n"
+  ]
+}

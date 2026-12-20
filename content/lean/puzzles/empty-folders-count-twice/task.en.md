@@ -1,0 +1,1 @@
+`folderReserve folders` returns the total label credit. Each nonempty folder earns its own number of labels and replaces the reserve with that number. The first empty folder after a nonempty one earns and spends the reserve. Further empty folders earn zero until a new reserve is set. Start with zero reserve.

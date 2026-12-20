@@ -1,0 +1,40 @@
+{
+  "id": "lean/fp-modularity",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Modularity: abstraction, interfaces and modules",
+      "summary": "Hide how data is stored behind a small interface and protect its rules. Use type classes with several parameters and over type constructors, build instances from instances, and split a program into modules."
+    }
+  },
+  "understand": [
+    "01-hiding-the-representation",
+    "02-type-classes",
+    "03-standard-classes",
+    "04-instances-from-instances",
+    "05-several-parameters-and-containers",
+    "06-modules"
+  ],
+  "predict": [
+    "07a-predict-which-instance",
+    "07b-predict-seats",
+    "07c-predict-feed"
+  ],
+  "write": [
+    "08-write-dimmer",
+    "08a-write-use-inventory",
+    "08b-fix-shift-order",
+    "09-write-swap-tally",
+    "09a-write-calorie-instances",
+    "09b-write-store-library"
+  ],
+  "prove": [
+    "10-exam-grid-cells",
+    "11-exam-colour-mix",
+    "12-exam-source-pipeline"
+  ]
+}

@@ -1,0 +1,3 @@
+`first_accepted_pair(first_requests, second_requests)` takes two strings of ASCII letter resource names. Compare requests at the same zero-based position, stopping when either string ends. If they differ, accept that pair. If they agree, keep the first request and try the next two positions of `second_requests`, in order, skipping missing positions. A fallback must differ from the first request and have the same letter case as the original second request. If no fallback qualifies, continue to the next position without assigning anything. Return the first accepted pair as a two-letter string, or `""`.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

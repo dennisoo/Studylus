@@ -1,0 +1,63 @@
+{
+  "id": "javascript/syntax-functions/03-join-words",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arrows & closures",
+      "title": "Rest parameters with separator"
+    }
+  },
+  "examples": [
+    {
+      "expression": "joinWith('-', 'a', 'b', 'c')",
+      "expected": "\"a-b-c\""
+    },
+    {
+      "expression": "joinWith(',')",
+      "expected": "\"\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "sep",
+      "type": "string",
+      "example": "'-'"
+    },
+    {
+      "name": "...words",
+      "type": "string[]",
+      "example": "['a', 'b', 'c']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting return statement",
+      "code": "function joinWith(sep, ...words) {\n  words.join(sep);\n}",
+      "rule": "missing-return"
+    }
+  ],
+  "idioms": [
+    ".join"
+  ],
+  "alternatives": [
+    "function joinWith(sep, ...words) {\n  if (words.length === 0) return \"\";\n  let out = words[0];\n  for (let i = 1; i < words.length; i++) {\n    out += sep + words[i];\n  }\n  return out;\n}",
+    "const joinWith = (sep, ...words) => words.join(sep);"
+  ]
+}

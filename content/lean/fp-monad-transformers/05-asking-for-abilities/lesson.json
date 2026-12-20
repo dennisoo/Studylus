@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-monad-transformers/05-asking-for-abilities",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Lifting-Monads/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Functions that work in every stack",
+      "term": "MonadStateOf and MonadExceptOf",
+      "termSummary": "A function does not have to name its stack. It can ask for what it needs: `[Monad m] [MonadStateOf σ m]` for a state, `[MonadExceptOf ε m]` for errors, `[MonadReaderOf ρ m]` for settings. Lean finds the instance for each concrete stack, through the layers. Such a function works in every stack with these abilities, and its type says which effects it can have.",
+      "tryPrompt": "In the demo, add a third `#eval` that runs `pay 4` in the stack `ReaderT Bool (StateT Nat (Except String))`. Which `.run` calls do you need, and in which order?",
+      "stepNotes": {},
+      "simplified": "How abilities are carried through the layers is told in words. In the library, `get` and `read` go through the general classes for lifting, and `throw` has its own instances per transformer."
+    }
+  }
+}

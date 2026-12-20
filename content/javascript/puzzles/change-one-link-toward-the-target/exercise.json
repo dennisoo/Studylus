@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/change-one-link-toward-the-target",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Change one link toward the target"
+    }
+  },
+  "examples": [
+    {
+      "expression": "targetLinks([1, 2, -1], 0, 2, 1)",
+      "expected": "[[0, 2]]"
+    },
+    {
+      "expression": "targetLinks([1, -1, 3, -1], 0, 3, 2)",
+      "expected": "[[0, 2], [1, 3]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "next",
+      "type": "number[]",
+      "example": "[1, 2, -1]"
+    },
+    {
+      "name": "start",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "target",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "steps",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts arrival too early",
+      "code": "function targetLinks(next, start, target, steps) {\n  const result = [];\n  for (let station = 0; station < next.length; station += 1) {\n    for (let candidate = 0; candidate < next.length; candidate += 1) {\n      if (next[station] === candidate) continue;\n      let at = start;\n      let distance = 0;\n      let changed = false;\n      const seen = new Set();\n      while (at >= 0 && at !== target && distance < steps && !seen.has(at)) {\n        seen.add(at);\n        changed ||= at === station;\n        at = at === station ? candidate : next[at];\n        distance += 1;\n      }\n      if (distance <= steps && at === target && changed) result.push([station,candidate]);\n    }\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "A shorter walk can be listed.",
+            "why": "The final check permits arrival before the required step.",
+            "hints": [
+              "Try changing the start link straight to the target.",
+              "Does reaching the target earlier count?",
+              "Require the actual first arrival distance to equal steps."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function targetLinks(next, start, target, steps) {\n  const walked = new Set();\n  const result = [];\n  let at = start;\n  while (at >= 0 && at !== target && !walked.has(at) && walked.size < steps) {\n    walked.add(at);\n    for (const candidate of next.keys()) {\n      if (candidate === next[at]) continue;\n      const seen = new Set(walked);\n      const remaining = steps - walked.size;\n      let trail = candidate;\n      let used = 0;\n      while (trail >= 0 && trail !== target && !seen.has(trail) && used < remaining) {\n        seen.add(trail);\n        trail = next[trail];\n        used += 1;\n      }\n      if (trail === target && used === remaining) result.push([at,candidate]);\n    }\n    at = next[at];\n  }\n  return result.sort((a,b) => a[0] - b[0] || a[1] - b[1]);\n}\n",
+    "function targetLinks(next, start, target, steps) {\n  const incoming = next.map(() => []);\n  for (const [from,to] of next.entries()) if (to >= 0) incoming[to].push(from);\n  const level = Array(next.length).fill(-1);\n  const masks = Array(next.length).fill(0n);\n  const bySteps = [[target]];\n  level[target] = 0;\n  masks[target] = 1n << BigInt(target);\n  for (let d = 0; d < bySteps.length; d += 1) {\n    for (const here of bySteps[d]) {\n      for (const station of incoming[here]) {\n        if (level[station] >= 0) continue;\n        level[station] = d + 1;\n        masks[station] = masks[here] | 1n << BigInt(station);\n        if (!bySteps[d + 1]) bySteps.push([]);\n        bySteps[d + 1].push(station);\n      }\n    }\n  }\n  let prefix = 0n;\n  let cursor = start;\n  const answer = [];\n  for (let used = 0; used < steps && cursor >= 0 && cursor !== target; used += 1) {\n    const bit = 1n << BigInt(cursor);\n    if ((prefix & bit) !== 0n) break;\n    prefix |= bit;\n    for (const link of bySteps[steps - used - 1] ?? []) {\n      if (link !== next[cursor] && (masks[link] & prefix) === 0n) answer.push([cursor,link]);\n    }\n    cursor = next[cursor];\n  }\n  return answer.sort((a,b) => a[0] - b[0] || a[1] - b[1]);\n}\n"
+  ]
+}

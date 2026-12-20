@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-higher-order/04c-predict-reserve",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/"
+  ],
+  "expectedOutput": "2\n3\n0\n1\n",
+  "i18n": {
+    "en": {
+      "title": "Trace a reserve",
+      "explanation": "Line 1: No event changes the starting reserve of two. Line 2: Asking for three fails, so two stay available. Adding one then succeeds. Line 3: The cap discards everything above five. The next request spends all five. Line 4: The first request leaves zero. The failed request leaves zero too. Adding four and spending three leaves one."
+    }
+  }
+}

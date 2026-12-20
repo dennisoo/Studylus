@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/return-shelf-marks",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Optional-Values/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Return shelf marks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shelfReturn 2 [some 8, none]",
+      "expected": "2"
+    },
+    {
+      "expression": "shelfReturn 0 [some 2, some 2, none]",
+      "expected": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A visit saves its destination.",
+      "code": "def shelfReturn (start : Nat) (events : List (Option Nat)) : Nat :=\n  let final := events.foldl (fun (s : Nat × Option Nat) event =>\n    match event with\n    | some next => (next, some next)\n    | none => (s.2.getD s.1, none)) (start, none)\n  final.1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "A visit saves its destination.",
+            "why": "The return ticket names the shelf you just left.",
+            "hints": [
+              "Try one visit followed by a return.",
+              "What does the saved field mean?",
+              "Distinguish the old shelf from the new shelf."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shelfReturn (start : Nat) (events : List (Option Nat)) : Nat :=\n  let rec move : Nat -> Nat -> List (Option Nat) -> Nat\n    | here, _, [] => here\n    | here, _, some next :: rest => move next here rest\n    | _, back, none :: rest => move back back rest\n  move start start events\n",
+    "def shelfReturn (start : Nat) (events : List (Option Nat)) : Nat :=\n  -- Trace just the shelf needed at the end, not the whole forward state.\n  let rec trace : Bool -> List (Option Nat) -> Nat\n    | _, [] => start\n    | _, none :: rest => trace true rest\n    | true, some _ :: rest => trace false rest\n    | false, some n :: _ => n\n  trace false events.reverse\n"
+  ]
+}

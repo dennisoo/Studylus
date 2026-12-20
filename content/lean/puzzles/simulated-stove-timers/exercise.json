@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/simulated-stove-timers",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Simulated stove timers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "timerBell 1 2 []",
+      "expected": "none"
+    },
+    {
+      "expression": "timerBell 8 1 [(0,3)]",
+      "expected": "some (1, \"right\")"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An initially empty timer rings.",
+      "code": "def timerBell (left right : Nat) (steps : List (Nat × Nat)) : Option (Nat × String) :=\n  let rec advance : Nat -> Nat -> Nat -> List (Nat × Nat) -> Option (Nat × String)\n    | _, _, _, [] => none\n    | l, r, i, (a, b) :: rest =>\n      let hitL := l <= a\n      let hitR := r != 0 && r <= b\n      if hitL || hitR then some (i, if hitL && hitR then \"both\" else if hitL then \"left\" else \"right\")\n      else advance (l - a) (r - b) (i + 1) rest\n  advance left right 1 steps\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "An initially empty timer rings.",
+            "why": "Touching zero is not the same as starting there.",
+            "hints": [
+              "Start the left timer at zero.",
+              "Would subtracting zero change that timer?",
+              "A bell needs a change from a positive value."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def timerBell (left right : Nat) (steps : List (Nat × Nat)) : Option (Nat × String) :=\n  let whenDone := fun (target : Nat) (xs : List Nat) =>\n    if target == 0 then none else\n      (xs.zipIdx.find? (fun p => (xs.take (p.2 + 1)).sum >= target)).map (fun p => p.2 + 1)\n  match whenDone left (steps.map Prod.fst), whenDone right (steps.map Prod.snd) with\n  | none, none => none\n  | some i, none => some (i, \"left\")\n  | none, some j => some (j, \"right\")\n  | some i, some j => some (min i j, if i == j then \"both\" else if i < j then \"left\" else \"right\")\n",
+    "def timerBell (left right : Nat) (steps : List (Nat × Nat)) : Option (Nat × String) :=\n  let (_, _, answer) := steps.zipIdx.foldl (fun (s : Nat × Nat × Option (Nat × String)) entry =>\n    let (l, r, bell) := s\n    let ((a, b), index) := entry\n    let ll := l - a\n    let rr := r - b\n    let side := match (l != ll && ll == 0), (r != rr && rr == 0) with\n      | true, true => some \"both\"\n      | true, false => some \"left\"\n      | false, true => some \"right\"\n      | false, false => none\n    (ll, rr, bell.orElse (fun _ => side.map (fun tag => (index + 1, tag))))) (left, right, none)\n  answer\n"
+  ]
+}

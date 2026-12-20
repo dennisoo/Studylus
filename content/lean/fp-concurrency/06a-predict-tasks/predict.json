@@ -1,0 +1,21 @@
+{
+  "id": "lean/fp-concurrency/06a-predict-tasks",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/"
+  ],
+  "expectedOutput": "[\"ok 2\", \"ok 4\", \"error three\", \"ok 8\"]\n\"sum 14\"\n\"stopped: three\"\n26\n",
+  "i18n": {
+    "en": {
+      "title": "Results, tickets and errors",
+      "explanation": "Nothing in the output depends on the timing. Line 1: the task for 1 is the slowest, but the results are collected in the order of the list, so `ok 2` comes first. The error of 3 stays inside its own `Except` and does not disturb the others. Line 2: 2 + 4 + 8 = 14. Line 3: `IO.ofExcept` throws the error of the second task again, so the sum is never finished, and the `catch` gives the text. Line 4: `(4 + 1) * (4 + 1)` is 25 and `(0 + 1) * (0 + 1)` is 1, together 26."
+    }
+  }
+}

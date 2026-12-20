@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/empty-service-pod",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#slicings"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Seats beside a blocked pod"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_pod_seat('.#.')",
+      "expected": "0"
+    },
+    {
+      "expression": "first_pod_seat('x.#.x')",
+      "expected": "-1"
+    },
+    {
+      "expression": "first_pod_seat('x.#.x.#.')",
+      "expected": "5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "seats",
+      "type": "str",
+      "example": "'.#.'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Omits the outside seats",
+      "code": "def first_pod_seat(seats):\n    return seats.find('.#.')\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "A pair between two seats under repair can be returned.",
+            "why": "Finding the middle pattern alone is not enough.",
+            "hints": [
+              "Put seats under repair just outside both ends of a matching three-seat group.",
+              "Why isn't a matching interior enough?",
+              "Check the immediately outside seats and skip a match only when both are under repair."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_pod_seat(seats):\n    import re\n\n    pattern = r'(?=(\\.#\\.))'\n    return next(\n        (match.start() for match in re.finditer(pattern, seats)\n         if not (match.start() > 0 and match.start() + 3 < len(seats)\n                 and seats[match.start() - 1] == seats[match.start() + 3] == 'x')),\n        -1,\n    )\n",
+    "def first_pod_seat(seats):\n    free = {i for i, marker in enumerate(seats) if marker == '.'}\n    occupied = {i for i, marker in enumerate(seats) if marker == '#'}\n    repairs = {i for i, marker in enumerate(seats) if marker == 'x'}\n    centers = occupied & {i + 1 for i in free} & {i - 1 for i in free}\n    excluded = {i + 2 for i in repairs} & {i - 2 for i in repairs}\n    center = min(centers - excluded, default=0)\n    return center - 1\n"
+  ]
+}

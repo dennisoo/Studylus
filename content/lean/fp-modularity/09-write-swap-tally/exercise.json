@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-modularity/09-write-swap-tally",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Class-Declarations/#class",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations",
+    "https://lean-lang.org/doc/reference/latest/Source-Files-and-Modules/#module-headers"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Modularity: abstraction, interfaces and modules",
+      "title": "A second representation behind the same class"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(Tally.ofWords [\"to\", \"be\", \"or\", \"to\"] : PairTally).pairs",
+      "expected": "[(\"to\", 2), (\"be\", 1), (\"or\", 1)]"
+    },
+    {
+      "expression": "Tally.count \"a\" (Tally.ofWords [\"b\", \"a\", \"b\", \"c\", \"a\", \"b\"] : PairTally)",
+      "expected": "2"
+    },
+    {
+      "expression": "Tally.repeats (Tally.ofWords [\"x\", \"x\", \"x\", \"y\"] : PairTally)",
+      "expected": "2"
+    },
+    {
+      "expression": "Tally.count \"a\" (Tally.empty : PairTally)",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A repeated word gets a second pair",
+      "code": "import Tally\n\nstructure PairTally where\n  pairs : List (String × Nat)\n  deriving Repr\n\ndef PairTally.bump (w : String) : List (String × Nat) -> List (String × Nat)\n  | [] => [(w, 1)]\n  | (v, n) :: rest => (v, n) :: PairTally.bump w rest\n\ndef PairTally.lookup (w : String) : List (String × Nat) -> Nat\n  | [] => 0\n  | (v, n) :: rest => if v == w then n else PairTally.lookup w rest\n\ninstance : Tally PairTally where\n  empty := PairTally.mk []\n  add w c := PairTally.mk (PairTally.bump w c.pairs)\n  count w c := PairTally.lookup w c.pairs\n  total c := c.pairs.foldl (fun acc p => acc + p.2) 0\n  distinct c := c.pairs.length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "`bump` never looks at the word, so it always appends a new pair `(w, 1)`. Then a word can have many pairs.",
+            "why": "The invariant says that every word has at most one pair. `add` has to find the pair of the word and raise its count; only a new word gets a new pair.",
+            "hints": [
+              "What are the `pairs` after the words `[\"a\", \"a\"]`? What should they be?",
+              "In `bump`, what happens when `v == w`? Is the count used?",
+              "If `v == w`, the result is `(v, n + 1) :: rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "New words go to the front",
+      "code": "import Tally\n\nstructure PairTally where\n  pairs : List (String × Nat)\n  deriving Repr\n\ndef PairTally.bump (w : String) : List (String × Nat) -> List (String × Nat)\n  | [] => [(w, 1)]\n  | (v, n) :: rest => if v == w then (v, n + 1) :: rest else (v, n) :: PairTally.bump w rest\n\ndef PairTally.lookup (w : String) : List (String × Nat) -> Nat\n  | [] => 0\n  | (v, n) :: rest => if v == w then n else PairTally.lookup w rest\n\ninstance : Tally PairTally where\n  empty := PairTally.mk []\n  add w c :=\n    PairTally.mk (if PairTally.lookup w c.pairs == 0 then (w, 1) :: c.pairs else PairTally.bump w c.pairs)\n  count w c := PairTally.lookup w c.pairs\n  total c := c.pairs.foldl (fun acc p => acc + p.2) 0\n  distinct c := c.pairs.length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "A word that is new is put in front of the list, not at the end.",
+            "why": "The task fixes the order: a new pair goes to the end, and an old pair keeps its place. Other code and the tests can see the order of `pairs`.",
+            "hints": [
+              "What are the `pairs` after `[\"a\", \"b\"]`? The task says the first word comes first.",
+              "Where does a new pair go in your code?",
+              "Put the new pair at the end, as the recursion in `bump` does."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`total` counts the pairs",
+      "code": "import Tally\n\nstructure PairTally where\n  pairs : List (String × Nat)\n  deriving Repr\n\ndef PairTally.bump (w : String) : List (String × Nat) -> List (String × Nat)\n  | [] => [(w, 1)]\n  | (v, n) :: rest => if v == w then (v, n + 1) :: rest else (v, n) :: PairTally.bump w rest\n\ndef PairTally.lookup (w : String) : List (String × Nat) -> Nat\n  | [] => 0\n  | (v, n) :: rest => if v == w then n else PairTally.lookup w rest\n\ninstance : Tally PairTally where\n  empty := PairTally.mk []\n  add w c := PairTally.mk (PairTally.bump w c.pairs)\n  count w c := PairTally.lookup w c.pairs\n  total c := c.pairs.length\n  distinct c := c.pairs.length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 19,
+        "i18n": {
+          "en": {
+            "what": "`total` gives the number of pairs, which is the number of different words, not the number of all words.",
+            "why": "`total` counts every word that was added, also the repeated ones. That is the sum of the counts. `distinct` is the number of pairs.",
+            "hints": [
+              "What is `Tally.total` for `[\"x\", \"x\", \"x\"]`? It should be 3.",
+              "Compare your `total` with your `distinct`.",
+              "Add up the second part of every pair."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`count` only tells if the word is there",
+      "code": "import Tally\n\nstructure PairTally where\n  pairs : List (String × Nat)\n  deriving Repr\n\ndef PairTally.bump (w : String) : List (String × Nat) -> List (String × Nat)\n  | [] => [(w, 1)]\n  | (v, n) :: rest => if v == w then (v, n + 1) :: rest else (v, n) :: PairTally.bump w rest\n\ndef PairTally.lookup (w : String) : List (String × Nat) -> Nat\n  | [] => 0\n  | (v, n) :: rest => if v == w then n else PairTally.lookup w rest\n\ninstance : Tally PairTally where\n  empty := PairTally.mk []\n  add w c := PairTally.mk (PairTally.bump w c.pairs)\n  count w c := if PairTally.lookup w c.pairs == 0 then 0 else 1\n  total c := c.pairs.foldl (fun acc p => acc + p.2) 0\n  distinct c := c.pairs.length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "`count` gives `1` for every word that is stored, whatever its count is.",
+            "why": "`count` has to return the count of the pair, so that a user cannot tell the representation from `ListTally`.",
+            "hints": [
+              "What is `Tally.count \"b\"` after `[\"b\", \"b\", \"b\"]`?",
+              "What does your `count` return for a stored word?",
+              "Return the count that `lookup` found."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "`distinct` adds the counts",
+      "code": "import Tally\n\nstructure PairTally where\n  pairs : List (String × Nat)\n  deriving Repr\n\ndef PairTally.bump (w : String) : List (String × Nat) -> List (String × Nat)\n  | [] => [(w, 1)]\n  | (v, n) :: rest => if v == w then (v, n + 1) :: rest else (v, n) :: PairTally.bump w rest\n\ndef PairTally.lookup (w : String) : List (String × Nat) -> Nat\n  | [] => 0\n  | (v, n) :: rest => if v == w then n else PairTally.lookup w rest\n\ninstance : Tally PairTally where\n  empty := PairTally.mk []\n  add w c := PairTally.mk (PairTally.bump w c.pairs)\n  count w c := PairTally.lookup w c.pairs\n  total c := c.pairs.foldl (fun acc p => acc + p.2) 0\n  distinct c := c.pairs.foldl (fun acc p => acc + p.2) 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "`distinct` is the sum of the counts, so it is the same as `total`.",
+            "why": "`distinct` is the number of **different** words, which is the number of pairs.",
+            "hints": [
+              "What is `Tally.distinct` for `[\"a\", \"a\"]`? It should be 1.",
+              "Which part of the data has one entry for each different word?",
+              "Use the length of the list of pairs."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import Tally\n\nstructure PairTally where\n  pairs : List (String × Nat)\n  deriving Repr\n\ndef PairTally.bump (w : String) (ps : List (String × Nat)) : List (String × Nat) :=\n  if ps.any (fun p => p.1 == w) then\n    ps.map (fun p => if p.1 == w then (p.1, p.2 + 1) else p)\n  else\n    ps ++ [(w, 1)]\n\ndef PairTally.lookup (w : String) : List (String × Nat) -> Nat\n  | [] => 0\n  | (v, n) :: rest => if v == w then n else PairTally.lookup w rest\n\ninstance : Tally PairTally where\n  empty := PairTally.mk []\n  add w c := PairTally.mk (PairTally.bump w c.pairs)\n  count w c := PairTally.lookup w c.pairs\n  total c := (c.pairs.map (fun p => p.2)).foldl (fun a b => a + b) 0\n  distinct c := c.pairs.length\n",
+    "import Tally\n\nstructure PairTally where\n  pairs : List (String × Nat)\n  deriving Repr\n\ndef PairTally.bump (w : String) : List (String × Nat) -> List (String × Nat)\n  | [] => [(w, 1)]\n  | (v, n) :: rest => if v == w then (v, n + 1) :: rest else (v, n) :: PairTally.bump w rest\n\ninstance : Tally PairTally where\n  empty := PairTally.mk []\n  add w c := PairTally.mk (PairTally.bump w c.pairs)\n  count w c := (List.lookup w c.pairs).getD 0\n  total c := (c.pairs.map (fun p => p.2)).sum\n  distinct c := c.pairs.length\n"
+  ]
+}

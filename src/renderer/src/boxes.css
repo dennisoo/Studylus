@@ -1,0 +1,1741 @@
+/* Home, Library, the end of a topic, the introduction and the windows above them. The workspace lives in style.css. */
+
+.art,
+.rank {
+  flex-shrink: 0;
+}
+
+.rank {
+  overflow: visible;
+}
+
+/* Dark in both themes: yellow and white need it. */
+.logo {
+  padding: 2px;
+  background: #1d2021;
+  border-radius: var(--radius-sm);
+}
+
+.box {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+}
+
+.meter {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  background: var(--bg-hover);
+  border-radius: 3px;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--coach-good);
+  border-radius: 3px;
+}
+
+.icon-btn {
+  appearance: none;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 7px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-big {
+  justify-content: center;
+  padding: 12px 22px 15px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* Every button of these screens: no browser look, text in the app font. */
+:where(.home .box, .library .box, .choice-list) :where(button:not(.btn)),
+:where(button.box, .level-btn) {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+:is(.home, .library, .complete, .onboarding, .modal) button:focus-visible,
+.icon-btn:focus-visible,
+.level-btn:focus-visible,
+.complete-code:focus-visible,
+.profile-name:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* Header */
+.level-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  border-radius: var(--radius);
+}
+
+.level-btn:hover {
+  background: var(--bg-hover);
+}
+
+.level-btn:hover .meter {
+  background: var(--bg-app);
+}
+
+.level-text {
+  display: block;
+}
+
+.level-text .meter {
+  width: 84px;
+  margin-top: 4px;
+}
+
+.level-btn.is-detailed {
+  gap: 14px;
+  padding: 8px 12px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.level-btn.is-detailed small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.level-btn.is-detailed .meter {
+  width: 150px;
+  height: 6px;
+  margin-top: 7px;
+}
+
+/* ---------------------------------------------------------
+   Home: fills the window, the next step is the largest box
+   --------------------------------------------------------- */
+.home,
+.library {
+  min-height: 0;
+  overflow: auto;
+}
+
+.home {
+  display: grid;
+}
+
+.home small,
+.library small,
+.option-list small,
+.choice-list small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.home-grid {
+  display: grid;
+  grid-template-rows: minmax(250px, 1fr) auto auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(280px, 24%);
+  gap: 14px;
+  width: min(1560px, 100%);
+  margin: 0 auto;
+  padding: 14px;
+}
+
+.home-continue {
+  display: grid;
+  grid-column: 1 / 4;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+  overflow: hidden;
+}
+
+.home-code {
+  display: flex;
+  gap: 20px;
+  min-height: 0;
+  padding: 24px 0 0 20px;
+  overflow: hidden;
+  font-size: clamp(15px, 1.35vw, 24px);
+  background: var(--bg-editor);
+}
+
+.home-code pre,
+.home-code code {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-code);
+  font-size: inherit;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+  line-height: 1.7;
+  background: none;
+  border: 0;
+}
+
+.home-code > pre:first-child {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  text-align: right;
+  opacity: 0.7;
+}
+
+.home-next {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  justify-content: space-between;
+  padding: 26px;
+}
+
+.home-next h2 {
+  margin: 0;
+  font-size: clamp(23px, 2.1vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.home-next p {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.home-next .btn-big {
+  padding: 15px 22px 19px;
+  font-size: 20px;
+}
+
+.home-tile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+}
+
+button.home-tile {
+  background: var(--bg-surface);
+}
+
+button.home-tile:hover {
+  background: var(--bg-hover);
+}
+
+.home-tile.has-language {
+  position: relative;
+  gap: 0;
+  padding: 0 16px 0 0;
+  container-type: inline-size;
+}
+
+.home-tile.has-language:has(> button:hover) {
+  background: var(--bg-hover);
+}
+
+.has-language > button.home-tile {
+  flex: 1;
+  min-width: 0;
+  padding-right: 6px;
+  text-align: left;
+  background: none;
+}
+
+/* The whole box opens the page, only the menu lies above it. */
+.has-language > button.home-tile::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: var(--radius-lg);
+}
+
+.home-language {
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+select.home-language {
+  z-index: 1;
+  color: var(--text);
+  background: var(--bg-app);
+  border-color: transparent;
+}
+
+/* Too narrow for both: the language takes the place of the summary. */
+@container (max-width: 340px) {
+  .has-language > button.home-tile > span {
+    padding-bottom: 32px;
+  }
+
+  .has-language > button.home-tile small {
+    display: none;
+  }
+
+  .home-language {
+    position: absolute;
+    top: 50%;
+    left: 82px;
+  }
+
+  select.home-language {
+    padding-block: 4px;
+  }
+}
+
+.home strong {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.home-profile {
+  display: flex;
+  grid-row: 1 / 3;
+  grid-column: 4;
+  flex-direction: column;
+  gap: clamp(6px, 1.4vh, 16px);
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+}
+
+.picture {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+.picture > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-profile .profile-picture {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  width: clamp(72px, 13vh, 180px);
+  border-radius: 22px;
+}
+
+.picture-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 12px;
+  margin: 20px 0 16px;
+}
+
+.modal :is(.picture-choices, .picture-colors) button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+.picture-choices .picture {
+  border-radius: 18px;
+}
+
+.modal :is(.picture-choices, .picture-colors) button[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 6px var(--accent);
+}
+
+.picture-file {
+  position: relative;
+}
+
+.picture-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.picture-file:focus-within {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.picture-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.modal .picture-colors button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.profile-picture-edit {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--bg-hover);
+  border: 3px solid var(--bg-surface);
+  border-radius: 50%;
+}
+
+.profile-picture-edit svg {
+  width: 16px;
+  height: 16px;
+}
+
+.profile-picture:hover .profile-picture-edit {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+.profile-name {
+  width: min(100%, 240px);
+  padding: 2px 8px;
+  font: 800 21px/1.3 var(--font-ui);
+  color: var(--text);
+  text-align: center;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.profile-name:hover {
+  background: var(--bg-hover);
+}
+
+.profile-name::placeholder {
+  color: var(--text-muted);
+}
+
+.home-ranks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: center;
+  max-width: 300px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.home-ranks li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.home-path {
+  grid-column: 1 / 4;
+  padding: 14px;
+}
+
+.home-path-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.home-path-head:hover strong {
+  color: var(--accent);
+}
+
+.home-path ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-path ol button {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 13px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  background: var(--bg-app);
+  border-radius: var(--radius);
+}
+
+.home-path ol button:hover {
+  background: var(--bg-hover);
+}
+
+.home-path ol button.is-current {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.home-path ol button.is-later {
+  color: var(--text-muted);
+}
+
+.home-path ol button.is-later .art {
+  opacity: 0.6;
+}
+
+.home-path-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 35px;
+}
+
+:is(.home-path-top, .library-stage li) > svg:not(.art, .rank) {
+  width: 20px;
+  height: 20px;
+  color: var(--coach-good);
+}
+
+.home-week {
+  display: flex;
+  flex-direction: column;
+  grid-column: 4;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.home-week-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+/* The profile and the week move below the path. */
+@media (max-width: 1100px) {
+  .home-grid {
+    grid-template-rows: minmax(250px, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .home-grid > * {
+    grid-column: span 2;
+  }
+
+  .home-continue,
+  .home-path {
+    grid-column: 1 / -1;
+  }
+
+  .home-profile,
+  .home-week {
+    grid-row: auto;
+    grid-column: span 3;
+  }
+
+  .home-profile {
+    order: 1;
+  }
+
+  .home-week {
+    order: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .home-grid > .box {
+    grid-column: 1 / -1;
+  }
+
+  .home-continue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-code {
+    max-height: 190px;
+    padding-bottom: 14px;
+  }
+
+  .home-path ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-path ol button {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* ---------------------------------------------------------
+   Library
+   --------------------------------------------------------- */
+.library {
+  width: min(1560px, 100%);
+  margin: 0 auto;
+  padding: 18px 14px 32px;
+}
+
+.library h2 {
+  margin: 0 0 12px 4px;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.library h3 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+}
+
+.library h3 small {
+  margin-left: auto;
+}
+
+.library-head {
+  padding: 0;
+  font-size: 19px;
+  font-weight: 800;
+  border-radius: var(--radius-sm);
+}
+
+.library-head:hover {
+  color: var(--accent);
+}
+
+.library-stage p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.library .box {
+  padding: 18px 20px;
+}
+
+.library ul {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-science {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr 1fr;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.library-stage[data-stage="intermediate"] ul {
+  grid-template-columns: 1fr 1fr;
+}
+
+.library-stage li > button,
+.library-planned {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 62px;
+  padding: 6px 13px;
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.25;
+  border-radius: var(--radius);
+}
+
+.library .library-stage li > button {
+  background: var(--bg-app);
+}
+
+.library .library-stage li > button:hover {
+  background: var(--bg-hover);
+}
+
+.library-stage li span:not(.item-tag) {
+  flex: 1;
+}
+
+.library-planned {
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.library-planned .art {
+  opacity: 0.5;
+}
+
+.library-courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.library-course ul {
+  gap: 2px;
+}
+
+.library-course li > button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  width: 100%;
+  padding: 8px;
+  font-size: 15px;
+  border-radius: var(--radius-sm);
+}
+
+.library .library-course li > button:hover {
+  background: var(--bg-hover);
+}
+
+.library-course li small {
+  margin-left: auto;
+}
+
+.library-course .meter {
+  flex-basis: 100%;
+}
+
+/* The bar starts below the text, not below the icon. */
+.library-course .art + span ~ .meter {
+  flex-basis: calc(100% - 34px);
+  margin-left: 34px;
+}
+
+.library-course li > button:hover .meter {
+  background: var(--bg-app);
+}
+
+@media (max-width: 1000px) {
+  .library-science {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------
+   Windows above the app: levels and ranks, settings
+   --------------------------------------------------------- */
+.modal {
+  width: min(680px, calc(100vw - 48px));
+  /* Centred, so it ends 52px from the top: below the system's window buttons. */
+  max-height: calc(100vh - 104px);
+  padding: 0;
+  color: var(--text);
+  background: var(--bg-surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+
+.modal::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.modal-body {
+  padding: 22px 26px 24px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.modal h3 {
+  margin: 22px 0 10px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.modal-note {
+  max-width: 62ch;
+  margin: 14px 0 0;
+  color: var(--text-muted);
+}
+
+.level-list,
+.rank-rules,
+.option-list,
+.complete-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level-list {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.level-list li {
+  display: grid;
+  justify-items: center;
+  padding: 12px 4px 10px;
+  line-height: 1.35;
+  border-radius: var(--radius);
+}
+
+.level-list strong {
+  margin-top: 8px;
+}
+
+.level-list small,
+.rank-rules small {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.level-list .is-current {
+  background: var(--bg-hover);
+}
+
+.level-list .is-later .art {
+  opacity: 0.45;
+}
+
+.rank-rules {
+  margin-top: 12px;
+}
+
+.rank-rules li {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 15px;
+}
+
+.option-list li {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  min-height: 62px;
+}
+
+.option-list li + li {
+  border-top: 1px solid var(--border-soft);
+}
+
+.option-list strong,
+.choice-list strong {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.option-list li > span {
+  flex: 1;
+}
+
+.option-list em {
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.option-list .is-ready {
+  font-weight: 650;
+  color: var(--coach-good);
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.modal .path-notice {
+  margin-top: 12px;
+}
+
+/* ---------------------------------------------------------
+   End of a topic
+   --------------------------------------------------------- */
+.complete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px;
+}
+
+.complete-code {
+  padding: 22px 26px;
+  overflow: auto;
+  background: var(--bg-editor);
+}
+
+.complete-code h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.complete-code article + article {
+  margin-top: 30px;
+}
+
+.complete-code .task-code {
+  padding: 0;
+  font-size: 15px;
+  background: none;
+  border: 0;
+}
+
+.complete-side {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.complete-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  padding: 30px 24px 20px;
+  overflow: auto;
+  text-align: center;
+}
+
+.complete h1 {
+  margin: 8px 0 0;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.complete p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.complete-list {
+  width: 100%;
+}
+
+.complete-list li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 4px 0;
+  text-align: left;
+}
+
+.complete-list li + li {
+  border-top: 1px solid var(--border-soft);
+}
+
+.complete-actions {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  background: var(--bg-margin);
+}
+
+.complete-actions .btn-big {
+  flex: 1;
+}
+
+@media (max-width: 860px) {
+  .complete {
+    grid-template-rows: minmax(120px, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+  }
+}
+
+/* Below a passed exercise: the rank and the way on stay in sight. */
+.pass-panel {
+  position: sticky;
+  bottom: -18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: auto -20px -18px;
+  padding: 14px 20px 18px;
+  background: var(--bg-margin);
+}
+
+.pass-panel .btn-primary {
+  align-self: stretch;
+  justify-content: center;
+  padding: 10px 16px 12px;
+  font-size: 15px;
+}
+
+.rank-award {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  line-height: 1.3;
+}
+
+.rank-award small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* The stage clips the flecks; the badge keeps its own room so the largest rank never touches the edge. */
+.rank-show {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: clamp(120px, 19vh, 150px);
+  overflow: hidden;
+  contain: paint;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--shine) 17%, transparent), transparent 68%);
+}
+
+.rank-prize {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  animation:
+    rank-land 275ms both,
+    rank-glow 570ms var(--stamp) both;
+}
+
+.rank-prize.is-shake {
+  animation:
+    rank-land 275ms both,
+    rank-shake 300ms var(--stamp) both;
+}
+
+/* Lines grow from the left, the other parts pop around their own centre. */
+.rank-line,
+.rank-part {
+  transform-box: fill-box;
+  animation-delay: var(--at);
+  animation-fill-mode: both;
+}
+
+.rank-line {
+  transform-origin: left center;
+  animation-name: rank-line;
+  animation-duration: 120ms;
+  animation-timing-function: ease-out;
+}
+
+.rank-part {
+  transform-origin: center;
+  animation-name: rank-part;
+  animation-duration: 355ms;
+  animation-timing-function: ease-out;
+}
+
+.rank-gleam {
+  position: absolute;
+  inset: 13% 10% 7%;
+  border-radius: 10px;
+  background: linear-gradient(110deg, transparent 42%, #fff7 50%, transparent 58%) 140% 0 / 400% 100%;
+  animation: rank-gleam 650ms calc(var(--stamp) + 235ms) both;
+}
+
+.rank-fleck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: var(--s);
+  height: 3px;
+  background: var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 0 7px color-mix(in srgb, var(--ink) 60%, transparent);
+  pointer-events: none;
+}
+
+.rank-fleck.k1 {
+  height: var(--s);
+  border-radius: 1px;
+  box-shadow: none;
+}
+
+.rank-fleck.k2 {
+  height: var(--s);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.rank-fleck.k3 {
+  width: auto;
+  height: auto;
+  font: 800 var(--s) var(--font-code);
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+  text-shadow: 0 0 8px var(--ink);
+}
+
+.rank-outcome {
+  text-align: center;
+  animation: rank-appear 380ms calc(var(--stamp) + 220ms) both;
+}
+
+.rank-outcome strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.rank-xp {
+  padding: 10px 12px;
+  background: var(--border-soft);
+  border-radius: 8px;
+}
+
+.rank-xp-head,
+.rank-xp-foot,
+.rank-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rank-xp-head,
+.rank-level b {
+  font-size: 15px;
+}
+
+.rank-level {
+  justify-content: flex-start;
+}
+
+.rank-level.is-up {
+  animation: rank-level 480ms both;
+}
+
+.rank-up,
+.rank-gained {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.rank-gained {
+  animation: rank-appear 320ms calc(var(--stamp) + 220ms) both;
+}
+
+.rank-meter {
+  height: 9px;
+  margin: 8px 0 6px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 5px;
+}
+
+.rank-meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 5px;
+}
+
+.rank-xp-foot small {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rank-land {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.79);
+  }
+}
+
+@keyframes rank-glow {
+  50% {
+    filter: drop-shadow(0 0 var(--glow) var(--shine));
+  }
+}
+
+@keyframes rank-shake {
+  25% {
+    translate: -5px 0;
+  }
+  50% {
+    translate: 4px 0;
+  }
+  75% {
+    translate: -2px 0;
+  }
+}
+
+@keyframes rank-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rank-part {
+  from {
+    opacity: 0;
+    scale: 0.42;
+  }
+  60% {
+    opacity: 1;
+    scale: var(--peak);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes rank-gleam {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+
+@keyframes rank-appear {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+
+@keyframes rank-level {
+  50% {
+    scale: 1.1;
+  }
+}
+
+.rank-star {
+  animation: rank-star 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes rank-star {
+  from {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rank-award *,
+  .rank-star {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------
+   Introduction
+   --------------------------------------------------------- */
+.onboarding {
+  display: grid;
+  min-height: 0;
+  padding: 24px;
+  overflow: auto;
+}
+
+.onboarding-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: min(880px, 100%);
+  /* The buttons stay where they are from page to page. */
+  min-height: 440px;
+  margin: auto;
+}
+
+.onboarding h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.onboarding .box {
+  padding: 8px 22px;
+}
+
+.onboarding-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.choice-list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.choice-list button {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  min-height: 67px;
+  padding: 10px 16px;
+  background: var(--bg-surface);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+}
+
+.choice-list button:hover {
+  background: var(--bg-hover);
+}
+
+.choice-list button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.onboarding .onboarding-note {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  align-self: start;
+  padding: 20px;
+}
+
+.onboarding-note p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.onboarding-actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: auto;
+}
+
+.onboarding-actions .link-btn {
+  margin-left: auto;
+}
+
+/* ---------------------------------------------------------
+   Area, path, topic and flashcards: the box on the left says where
+   you are and goes on, the list on the right has one click per line
+   --------------------------------------------------------- */
+.course {
+  min-height: 0;
+  overflow: auto;
+  /* The boxes stay where they are, whether the page scrolls or not. */
+  scrollbar-gutter: stable;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 26%) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  width: min(1560px, 100%);
+  margin: 0 auto;
+  padding: 14px;
+}
+
+.course-side {
+  position: sticky;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 26px;
+}
+
+.course-side h1 {
+  margin: 0;
+  font-size: clamp(25px, 2.2vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* The pictures have a margin of their own, the text below has none. */
+.course-side > .art {
+  margin-left: -6px;
+}
+
+.course-side .concept-badge {
+  margin-left: 0;
+}
+
+.course-side p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text-muted);
+}
+
+.course-side h1 + p {
+  margin-top: 8px;
+}
+
+.course-side p strong {
+  color: var(--text);
+}
+
+.course-progress,
+.course-next {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.course-progress .meter {
+  width: 100%;
+  height: 8px;
+}
+
+.course-next {
+  gap: 14px;
+}
+
+.course-next strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.course-side .btn-big {
+  width: 100%;
+  padding: 14px 22px 18px;
+  font-size: 19px;
+}
+
+.course-side .phase-step {
+  font-size: 13px;
+}
+
+.course-side .link-btn {
+  font-size: 14px;
+}
+
+.course-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.course-group {
+  padding: 14px;
+}
+
+.course-group-head {
+  padding: 6px 10px 14px;
+}
+
+.course-group-head.has-action {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.course-group-head h2,
+.course-phase h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.course-group-head p,
+.course-row-text p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.course-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-list.is-grid {
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+}
+
+.course-row {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 50px;
+  padding: 10px 16px;
+  background: var(--bg-app);
+  border-radius: var(--radius);
+}
+
+.course-row:not(.is-planned):hover {
+  background: var(--bg-hover);
+}
+
+.course-row:hover .meter {
+  background: var(--bg-app);
+}
+
+.course-row.is-current {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.course-row.is-planned {
+  color: var(--text-muted);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.course-row.is-planned .art {
+  opacity: 0.5;
+}
+
+.course-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.course-row .topic-title {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* The button covers its whole row. */
+.topic-title-btn {
+  appearance: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.topic-title-btn::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: var(--radius);
+}
+
+.topic-title-btn:focus-visible {
+  outline: none;
+}
+
+.topic-title-btn:focus-visible::after {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.course-row .item-tag,
+.course-row .card-status-tag {
+  margin-left: 0;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.topic-status {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.topic-status.is-due {
+  font-weight: 700;
+  color: var(--coach-inaccurate);
+}
+
+.topic-status svg {
+  width: 18px;
+  height: 18px;
+  color: var(--coach-good);
+}
+
+.item-state svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.course-row-meter {
+  flex-shrink: 0;
+  width: 130px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.course-row-meter .meter {
+  margin-top: 6px;
+}
+
+/* Keeps a line with a rank as high as the others. */
+.course-row .rank,
+.library-stage .rank {
+  margin-block: -4px;
+}
+
+/* No stars in lists, even at this size. */
+:is(.course-row, .library-stage) .rank-star {
+  display: none;
+}
+
+/* One box per phase, so its steps clearly belong to it. */
+.course-phases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.course-phases .course-row {
+  min-height: 66px;
+}
+
+.course-phase {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 10px 14px;
+}
+
+.course-phase small {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 860px) {
+  .course-grid,
+  .course-phases {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .course-side {
+    position: static;
+  }
+}
+
+/* Profile statistics and the last solved exercise. */
+.home-stats {
+  display: flex;
+  gap: 6px 16px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-stats li {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 6px;
+  align-items: center;
+  justify-items: start;
+}
+
+.home-stats svg {
+  grid-row: span 2;
+}
+
+.home-stats strong {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.home-stats small,
+.home-last small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.home-last {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  max-width: 280px;
+  margin: 0;
+  padding: 6px 10px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+button.home-last {
+  cursor: pointer;
+}
+
+.home-last span {
+  display: grid;
+  min-width: 0;
+}
+
+.home-last strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,18 @@
+{
+  "id": "python/kl-dataclasses-errors/02b-predict-try-else-finally",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/errors.html#defining-clean-up-actions"
+  ],
+  "expectedOutput": "done ok:5\ndone err\n",
+  "i18n": {
+    "en": {
+      "title": "try, except, else, and finally order",
+      "explanation": "`finally` always runs before `divide` returns to `print(...)`, so `done ` appears ahead of both `ok:5` and `err`."
+    }
+  }
+}

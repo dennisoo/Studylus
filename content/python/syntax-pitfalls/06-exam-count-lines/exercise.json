@@ -1,0 +1,70 @@
+{
+  "id": "python/syntax-pitfalls/06-exam-count-lines",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/io.html#io.StringIO"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Common Python pitfalls",
+      "title": "Count non-empty lines with a stream"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_non_empty_lines('a\\n\\n  \\nb')",
+      "expected": "2"
+    },
+    {
+      "expression": "count_non_empty_lines('')",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"a\\n\\n  \\nb\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counting lines without stripping whitespace",
+      "code": "import io\n\n\ndef count_non_empty_lines(text):\n    count = 0\n    with io.StringIO(text) as stream:\n        for line in stream:\n            if line:\n                count += 1\n    return count",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Iterating lines keeps the trailing `\"\\n\"` and spaces, so blank lines look truthy.",
+            "why": "A line `\"\\n\"` or `\"  \\n\"` is non-empty as a raw string unless you strip whitespace first.",
+            "hints": [
+              "What is `bool(\"\\n\")` in Python?",
+              "Strip leading and trailing whitespace before checking the line.",
+              "Change `if line:` to `if line.strip():`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_non_empty_lines(text):\n    return sum(1 for line in text.splitlines() if line.strip())",
+    "import io\n\n\ndef count_non_empty_lines(text):\n    with io.StringIO(text) as stream:\n        return len([line for line in stream if line.strip()])"
+  ]
+}

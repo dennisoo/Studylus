@@ -1,0 +1,141 @@
+{
+  "id": "lean/fp-specification/07c-write-unique-spec",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/#List",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/#The-Lean-Language-Reference--Basic-Types--Booleans--Booleans-and-Propositions"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Specification: say what a function must do, then test it",
+      "title": "A complete specification for unique"
+    }
+  },
+  "examples": [
+    {
+      "expression": "uniqueOk (fun xs => xs.eraseDups) [3, 1, 3, 2, 1]",
+      "expected": "true"
+    },
+    {
+      "expression": "uniqueOk (fun _ => []) [1, 2]",
+      "expected": "false"
+    },
+    {
+      "expression": "uniqueOk (fun xs => xs.eraseDups.reverse) [1, 2]",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Values may be lost",
+      "code": "def uniqueOk (f : List Nat -> List Nat) (xs : List Nat) : Bool :=\n  let r := f xs\n  r.all (fun y => r.count y == 1) && r.isSublist xs\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Nothing demands that every value of `xs` is still in the result, so `fun _ => []` passes: the empty list has no repeats and is a sublist of everything.",
+            "why": "\"No repeats\" and \"same order\" are about what the result looks like. They do not say which values must be there. A third rule is needed: every value of `xs` appears in the result.",
+            "hints": [
+              "Which test with `fun _ => []` do you get wrong?",
+              "Is there a wrong function that does not break your two rules? What does the empty list satisfy?",
+              "Add `xs.all (fun x => r.contains x)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The order is not checked",
+      "code": "def uniqueOk (f : List Nat -> List Nat) (xs : List Nat) : Bool :=\n  let r := f xs\n  r.all (fun y => r.count y == 1) && xs.all (fun x => r.contains x)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The order is not part of your property, so a function that sorts the values or turns them around is accepted.",
+            "why": "The values in the result must come in the order in which they appear in `xs`. The rule \"result is a sublist of `xs`\" says that: a sublist keeps the order.",
+            "hints": [
+              "Look at the tests with `mergeSort` or `reverse`. Which input gives the wrong answer?",
+              "Is `[1, 2, 3]` a correct answer for the input `[3, 1, 2]`? Does it keep the order of the input?",
+              "Add `r.isSublist xs`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Repeats are allowed",
+      "code": "def uniqueOk (f : List Nat -> List Nat) (xs : List Nat) : Bool :=\n  let r := f xs\n  xs.all (fun x => r.contains x) && r.isSublist xs\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Nothing forbids a value that appears twice in the result, so the function that returns `xs` unchanged passes.",
+            "why": "The whole point of `unique` is that no value is left twice. This rule has to be part of the property.",
+            "hints": [
+              "Which test with `fun xs => xs` do you get wrong?",
+              "Does `[1, 1]` satisfy your rules? Is it a correct answer for `unique [1, 1]`?",
+              "Add `r.all (fun y => r.count y == 1)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Demands the first occurrences",
+      "code": "def uniqueOk (f : List Nat -> List Nat) (xs : List Nat) : Bool :=\n  let r := f xs\n  r == xs.eraseDups\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This demands exactly the result of `eraseDups`. A function that keeps the **last** occurrence of every value is also correct, but it is rejected.",
+            "why": "The task does not say which occurrence is kept: `[2, 1]` is a fine answer for `[1, 2, 1]`. A property must not ask for more than the specification says, and it copies one implementation.",
+            "hints": [
+              "Look at the test with `reverse.eraseDups.reverse`. What should the answer be?",
+              "Is `[2, 1]` a sublist of `[1, 2, 1]` without repeats, with all values?",
+              "Check the three rules (no repeats, nothing lost, sublist) instead of comparing with one implementation."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The sublist is turned around",
+      "code": "def uniqueOk (f : List Nat -> List Nat) (xs : List Nat) : Bool :=\n  let r := f xs\n  r.all (fun y => r.count y == 1) && xs.all (fun x => r.contains x) && xs.isSublist r\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "`xs.isSublist r` asks if `xs` is a sublist of `r`. It should be the other way round: `r` is a sublist of `xs`.",
+            "why": "The result has fewer or as many values as the input. A longer list is never a sublist of a shorter one, so a correct function is rejected as soon as it removes a repeat.",
+            "hints": [
+              "Which `true` test do you answer with `false`?",
+              "`a.isSublist b` is `true` if `a` can be made from `b` by deleting values. Which list is the longer one here?",
+              "Write `r.isSublist xs`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def uniqueOk (f : List Nat -> List Nat) (xs : List Nat) : Bool :=\n  let r := f xs\n  let noRepeats := r.eraseDups == r\n  let nothingLost := xs.all (fun x => r.contains x)\n  let sameOrder := r.isSublist xs\n  noRepeats && nothingLost && sameOrder\n",
+    "def uniqueOk (f : List Nat -> List Nat) (xs : List Nat) : Bool :=\n  let r := f xs\n  r.isPerm xs.eraseDups && r.isSublist xs\n"
+  ]
+}

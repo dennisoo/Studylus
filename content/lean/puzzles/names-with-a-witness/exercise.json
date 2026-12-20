@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/names-with-a-witness",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Names with a witness"
+    }
+  },
+  "examples": [
+    {
+      "expression": "witnessInitials \"12ab:X,c:DEF,g:h\"",
+      "expected": "\"aD\""
+    },
+    {
+      "expression": "witnessInitials \"::ABC,ab:1,# xY:Z\"",
+      "expected": "\"x\""
+    },
+    {
+      "expression": "witnessInitials \"a:B:C\"",
+      "expected": "\"\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a field with several colons",
+      "code": "def witnessInitials (text : String) : String :=\n  let fields := text.toList.foldr (fun c chunks =>\n    if c == ',' then [] :: chunks\n    else match chunks with\n      | head :: tail => (c :: head) :: tail\n      | [] => [[c]]) [[]]\n  String.ofList (fields.filterMap fun field =>\n    if field.count ':' == 0 then none\n    else\n      let left := (field.takeWhile (· != ':')).filter Char.isAlpha\n      let right := ((field.dropWhile (· != ':')).drop 1).filter Char.isAlpha\n      if left.isEmpty || right.isEmpty || left.length == right.length then none\n      else if left.length > right.length then left.head? else right.head?)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Accepts a field with several colons.",
+            "why": "The initial colon test checks for absence but does not reject two or more colons.",
+            "hints": [
+              "Try a field with two colons and plenty of letters.",
+              "Which colon count is allowed?",
+              "Discard every field whose number of colons is not exactly one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def witnessInitials (text : String) : String := Id.run do\n  let mut colonCount := 0\n  let mut leftCount := 0\n  let mut rightCount := 0\n  let mut leftInitial := none\n  let mut rightInitial := none\n  let mut result := #[]\n  for c in text.toList ++ [','] do\n    if c == ',' then\n      if colonCount == 1 && leftCount > 0 && rightCount > 0 && leftCount != rightCount then\n        if let some selected := (if leftCount > rightCount then leftInitial else rightInitial) then\n          result := result.push selected\n      colonCount := 0\n      leftCount := 0\n      rightCount := 0\n      leftInitial := none\n      rightInitial := none\n    else if c == ':' then colonCount := colonCount + 1\n    else if c.isAlpha then\n      if colonCount == 0 then\n        leftCount := leftCount + 1\n        leftInitial := leftInitial.or (some c)\n      else\n        rightCount := rightCount + 1\n        rightInitial := rightInitial.or (some c)\n  return String.ofList result.toList\n",
+    "def witnessInitials (text : String) : String :=\n  let chars := (text.toList ++ [',']).toArray\n  let commas := (List.range chars.size).filter (fun i => chars[i]! == ',')\n  let starts := 0 :: commas.map (· + 1)\n  String.ofList ((starts.zip commas).filterMap fun (start, stop) =>\n    let positions := List.range' start (stop - start)\n    let letters := positions.filter (fun i => chars[i]!.isAlpha)\n    match positions.filter (fun i => chars[i]! == ':') with\n    | [separator] =>\n      let a := letters.countP (· < separator)\n      let b := letters.length - a\n      if a == 0 || b == 0 || a == b then none\n      else\n        (letters.find? (fun i => (i < separator) == (a > b))).map (fun i => chars[i]!)\n    | _ => none)\n"
+  ]
+}

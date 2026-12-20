@@ -1,0 +1,94 @@
+{
+  "id": "intermediate/strategies-javascript/04-pick-sums",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/backtrack.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "Find all sums"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pickSums([3, 4, 2, 1], 5)",
+      "expected": "[[3, 2], [4, 1]]"
+    },
+    {
+      "expression": "pickSums([5], 3)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[3, 4, 2, 1]"
+    },
+    {
+      "name": "target",
+      "type": "number",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stores the same array every time",
+      "code": "function pickSums(numbers, target) {\n  const results = [];\n  const picked = [];\n\n  function choose(position, sum) {\n    if (position === numbers.length) {\n      if (sum === target) {\n        results.push(picked);\n      }\n      return;\n    }\n    picked.push(numbers[position]);\n    choose(position + 1, sum + numbers[position]);\n    picked.pop();\n    choose(position + 1, sum);\n  }\n\n  choose(0, 0);\n  return results;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "This stores `picked` itself and not its current content.",
+            "why": "There is only one `picked`. It changes after you store it, and it is empty at the end. So all results are empty too.",
+            "hints": [
+              "What do the stored selections look like at the end?",
+              "How many different arrays do your results contain?",
+              "Store a copy: `[...picked]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Does not undo the choice",
+      "code": "function pickSums(numbers, target) {\n  const results = [];\n  const picked = [];\n\n  function choose(position, sum) {\n    if (position === numbers.length) {\n      if (sum === target) {\n        results.push([...picked]);\n      }\n      return;\n    }\n    picked.push(numbers[position]);\n    choose(position + 1, sum + numbers[position]);\n    choose(position + 1, sum);\n  }\n\n  choose(0, 0);\n  return results;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "The second call should go on without the number, but the number is still in `picked`.",
+            "why": "All calls share `picked`. After the first call, it has to look exactly as it did before the choice.",
+            "hints": [
+              "What is in `picked` when the second call starts?",
+              "Which step is missing between the two calls?",
+              "Remove the number with `picked.pop()` before the second call."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function pickSums(numbers, target) {\n  if (target < 0) {\n    return [];\n  }\n  if (numbers.length === 0) {\n    return target === 0 ? [[]] : [];\n  }\n  const [first, ...rest] = numbers;\n  const taken = pickSums(rest, target - first).map((others) => [first, ...others]);\n  return [...taken, ...pickSums(rest, target)];\n}\n",
+    "function pickSums(numbers, target) {\n  const results = [];\n\n  function choose(position, picked, missing) {\n    if (missing === 0) {\n      results.push(picked);\n      return;\n    }\n    for (const [offset, number] of numbers.slice(position).entries()) {\n      if (number <= missing) {\n        choose(position + offset + 1, [...picked, number], missing - number);\n      }\n    }\n  }\n\n  choose(0, [], target);\n  return results;\n}\n"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/graphs/03-build-graph",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/adjacencyListRep.html",
+    "https://docs.python.org/3/library/stdtypes.html#dict.setdefault"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Graphs",
+      "title": "From edges to neighbors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "build_graph([[\"a\", \"b\"], [\"a\", \"c\"]])",
+      "expected": "{'a': ['b', 'c'], 'b': ['a'], 'c': ['a']}"
+    },
+    {
+      "expression": "build_graph([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "edges",
+      "type": "list[list[str | int]]",
+      "example": "[[\"a\", \"b\"], [\"a\", \"c\"]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds only one direction",
+      "code": "def build_graph(edges):\n    graph = {}\n    for a, b in edges:\n        graph.setdefault(a, []).append(b)\n    return graph\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This only adds the second node of a pair to the neighbors of the first one, not the other way round.",
+            "why": "The connections work in both directions. From `b` you also have to find the way back to `a`.",
+            "hints": [
+              "Which entries does your result have for the single edge `a`–`b`, and which are expected?",
+              "To how many nodes does one edge give a new neighbor?",
+              "Do the same a second time with the two nodes swapped."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Overwrites earlier neighbors",
+      "code": "def build_graph(edges):\n    graph = {}\n    for a, b in edges:\n        graph[a] = [b]\n        graph[b] = [a]\n    return graph\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This stores a new list with one neighbor for every edge. Neighbors from earlier edges are lost.",
+            "why": "A node can be part of many edges. Its list has to grow instead of being replaced.",
+            "hints": [
+              "What does your function return for `a` after the edges `a`–`b` and `a`–`c`?",
+              "What has to happen if the node already has neighbors?",
+              "Store an empty list only if the node is new. Then add the neighbor to the list that is there."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from collections import defaultdict\n\n\ndef build_graph(edges):\n    graph = defaultdict(list)\n    for a, b in edges:\n        graph[a].append(b)\n        graph[b].append(a)\n    return dict(graph)\n",
+    "def build_graph(edges):\n    graph = {}\n    for a, b in edges:\n        for node in (a, b):\n            if node not in graph:\n                graph[node] = []\n        graph[a].append(b)\n        graph[b].append(a)\n    return graph\n"
+  ]
+}

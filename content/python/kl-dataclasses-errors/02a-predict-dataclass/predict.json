@@ -1,0 +1,18 @@
+{
+  "id": "python/kl-dataclasses-errors/02a-predict-dataclass",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/dataclasses.html#dataclasses.field"
+  ],
+  "expectedOutput": "False\n['core'] []\n",
+  "i18n": {
+    "en": {
+      "title": "Dataclass equality and default_factory",
+      "explanation": "`field(default_factory=list)` gives `a` and `b` separate lists, so appending to `a.tags` leaves `b.tags` empty and makes `a == b` `False`."
+    }
+  }
+}

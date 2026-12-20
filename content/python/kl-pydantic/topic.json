@@ -1,0 +1,37 @@
+{
+  "id": "python/kl-pydantic",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "pillar": "libraries",
+  "packages": [
+    "pydantic"
+  ],
+  "prerequisites": [
+    "python/kl-dataclasses-errors"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Pydantic: check data at the door",
+      "summary": "Describe your data as a model. Convert and check input, collect every error, add your own rules, and read nested JSON."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-convert",
+    "02b-predict-after-creation"
+  ],
+  "write": [
+    "03-load-book",
+    "04-wrong-fields",
+    "05-fix-validator"
+  ],
+  "prove": [
+    "06-exam-order-total",
+    "07-exam-valid-bookings"
+  ]
+}

@@ -1,0 +1,1 @@
+`inkPrefix(line, quotas)` gets a string of lowercase English letters and spaces, and quotas [letter,count] with distinct letters and nonnegative integer counts. Unlisted letters have quota zero. Return the length of the longest prefix where no letter exceeds its quota. Spaces count towards the length but use no quota. If all characters fit, return the whole length.

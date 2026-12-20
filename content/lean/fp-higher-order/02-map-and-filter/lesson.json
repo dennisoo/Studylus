@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-higher-order/02-map-and-filter",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Map and filter",
+      "term": "Higher-order function",
+      "termSummary": "A higher-order function takes a function as an argument or returns one. `map f` applies `f` to every element, `filter p` keeps the elements for which the predicate `p` is `true`.",
+      "tryPrompt": "Add a line `#eval numbers.filter (fun x => x > 2) |>.map (fun x => x * 10)` at the bottom and run it. Then swap `filter` and `map` and compare the results.",
+      "stepNotes": {},
+      "simplified": "A comparison such as `x > 3` is a proposition (`Prop`), not a `Bool`. Where a `Bool` is expected, Lean turns it into one automatically with `decide`. The lesson only says that Lean does this for you."
+    }
+  }
+}

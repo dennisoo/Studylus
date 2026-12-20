@@ -1,0 +1,1 @@
+`taggedShift target` returns the first shift where total output reaches a positive `target`, and the lowest and highest positive targets first reached during that shift. Start with zero output. Block number `b` has three shifts adding `b`, then `b + 1`, then zero pallets. Blocks and shifts start at one. For `target` zero, return `(0, 0, 0)`. The target is at most 100,000,000.

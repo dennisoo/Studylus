@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/03-taller-mark",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "basics",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Conditionals/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Taller mark"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tallerMark 2 6",
+      "expected": "6"
+    },
+    {
+      "expression": "tallerMark 9 3",
+      "expected": "9"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the lower mark",
+      "code": "def tallerMark (left right : Nat) : Nat :=\n  if left < right then left else right\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Selects the left height when it is smaller and the right height otherwise.",
+            "why": "That rule picks the lower mark, not the higher one.",
+            "hints": [
+              "Try a left mark at 2 and a right mark at 6.",
+              "Read the condition aloud before choosing a branch.",
+              "When left is smaller, return right."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tallerMark (left right : Nat) : Nat :=\n  max left right",
+    "def tallerMark (left right : Nat) : Nat :=\n  right + (left - right)"
+  ]
+}

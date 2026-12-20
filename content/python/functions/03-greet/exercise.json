@@ -1,0 +1,49 @@
+{
+  "id": "python/functions/03-greet",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions",
+      "title": "Return a greeting"
+    }
+  },
+  "examples": [
+    { "expression": "greet('Ada')", "expected": "'Hello, Ada!'" },
+    { "expression": "greet('Sam')", "expected": "'Hello, Sam!'" }
+  ],
+  "inputs": [
+    {
+      "name": "name",
+      "type": "str",
+      "example": "\"Ada\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Printing inside the function instead of returning",
+      "code": "def greet(name):\n    print(f\"Hello, {name}!\")\n",
+      "rule": "print-instead-of-return"
+    },
+    {
+      "label": "Calculating the string without returning it",
+      "code": "def greet(name):\n    message = f\"Hello, {name}!\"\n",
+      "rule": "missing-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def greet(name):\n    return \"Hello, \" + name + \"!\"\n",
+    "def greet(name):\n    message = f\"Hello, {name}!\"\n    return message\n"
+  ]
+}

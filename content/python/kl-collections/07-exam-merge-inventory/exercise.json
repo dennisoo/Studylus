@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-collections/07-exam-merge-inventory",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/collections.html#collections.Counter"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections & itertools",
+      "title": "Merge inventory deltas"
+    }
+  },
+  "examples": [
+    {
+      "expression": "merge_inventory([{'apple': 3, 'pear': 2}, {'apple': -1, 'pear': -2}])",
+      "expected": "{'apple': 2}"
+    },
+    {
+      "expression": "merge_inventory([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "batches",
+      "type": "list[dict[str, int]]",
+      "example": "[{\"apple\": 3, \"pear\": 2}, {\"apple\": -1, \"pear\": -2}]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeping items whose merged quantity is zero or negative",
+      "code": "from collections import Counter\n\ndef merge_inventory(batches):\n    totals = Counter()\n    for batch in batches:\n        totals.update(batch)\n    return dict(totals)",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`dict(totals)` keeps keys whose combined total dropped to `0` or below.",
+            "why": "Out-of-stock or negative counts should be omitted from the final inventory dictionary.",
+            "hints": [
+              "Check what happens to `'pear'` in the first example (`2 + (-2) == 0`).",
+              "Filter out entries with non-positive totals before returning.",
+              "Return `{name: qty for name, qty in totals.items() if qty > 0}`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from collections import defaultdict\n\ndef merge_inventory(batches):\n    totals = defaultdict(int)\n    for batch in batches:\n        for name, delta in batch.items():\n            totals[name] += delta\n    return {name: qty for name, qty in totals.items() if qty > 0}",
+    "def merge_inventory(batches):\n    totals = {}\n    for batch in batches:\n        for name, delta in batch.items():\n            totals[name] = totals.get(name, 0) + delta\n    return {name: qty for name, qty in totals.items() if qty > 0}"
+  ]
+}

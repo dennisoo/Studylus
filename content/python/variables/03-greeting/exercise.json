@@ -1,0 +1,64 @@
+{
+  "id": "python/variables/03-greeting",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#input",
+    "https://docs.python.org/3/library/functions.html#print"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Variables",
+      "title": "Personal greeting"
+    }
+  },
+  "examples": [
+    { "expression": "Input: Ada", "expected": "Hello, Ada!" },
+    { "expression": "Input: Sam", "expected": "Hello, Sam!" }
+  ],
+  "inputs": [
+    {
+      "name": "name",
+      "type": "str",
+      "example": "\"Ada\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reading input without printing anything",
+      "code": "name = input()\n",
+      "rule": "no-print"
+    },
+    {
+      "label": "Printing the word name instead of the variable value",
+      "code": "name = input()\nprint(\"Hello, name!\")\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This prints the literal text `name` instead of the name the user typed.",
+            "why": "Inside quotes, Python treats `name` as plain letters rather than looking up the variable.",
+            "hints": [
+              "Compare the output for `Ada` with what your program printed.",
+              "How do you place a variable's value into printed text in Python?",
+              "Use an f-string like `print(f\"Hello, {name}!\")` or join parts with `+`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "name = input()\nprint(\"Hello, \" + name + \"!\")\n",
+    "name = input()\nprint(\"Hello,\", name + \"!\")\n"
+  ]
+}

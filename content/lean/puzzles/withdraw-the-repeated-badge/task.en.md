@@ -1,0 +1,1 @@
+`badgeReceipts events` returns receipt numbers of badges still present, in issue order. `Sum.inl (label, receipt)` issues a badge. `Sum.inr label` withdraws a badge with that label. If the last two currently present badges both match, withdraw the newest of those two. Otherwise withdraw the earliest currently present matching badge. If none matches, do nothing.

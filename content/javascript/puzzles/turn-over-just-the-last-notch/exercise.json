@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/turn-over-just-the-last-notch",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Turn over just the last notch"
+    }
+  },
+  "examples": [
+    {
+      "expression": "winningNotches([[0, 3], [0, 4]], [3, 0], [3, 1])",
+      "expected": "[1, 0]"
+    },
+    {
+      "expression": "winningNotches([[2, 2]], [5, 2], [5, 3])",
+      "expected": "[1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "segments",
+      "type": "[number,number][]",
+      "example": "[[0, 3], [0, 4]]"
+    },
+    {
+      "name": "first",
+      "type": "[number,number]",
+      "example": "[3, 0]"
+    },
+    {
+      "name": "second",
+      "type": "[number,number]",
+      "example": "[3, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts the last missed tick only once",
+      "code": "function winningNotches(segments, first, second) {\n  function misses(from,to,[period,residue]) {\n    const before = Math.floor((from - 1 - residue) / period);\n    const end = Math.floor((to - residue) / period);\n    return end - before;\n  }\n  return segments.map(([from,to]) => misses(from,to,first) <= misses(from,to,second) ? 0 : 1);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The chosen schedule can be wrong when it misses the last tick.",
+            "why": "The range count includes the last tick once but adds no extra weight.",
+            "hints": [
+              "Test a short segment ending exactly on a missed tick.",
+              "How much does a miss at that endpoint cost?",
+              "Add one extra miss if the last tick belongs to the missed phase."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function winningNotches(segments, first, second) {\n  function weight(lo,hi,timing) {\n    const [period,phase] = timing;\n    const offset = (phase - (lo % period) + period) % period;\n    const first = lo + offset;\n    if (first > hi) return 0;\n    const whole = (hi - first) / period;\n    return Math.floor(whole) + 1 + Number(whole % 1 === 0);\n  }\n  return segments.map(([lo,hi]) => {\n    const difference = weight(lo,hi,first) - weight(lo,hi,second);\n    return difference > 0 ? 1 : 0;\n  });\n}\n",
+    "function winningNotches(segments, first, second) {\n  const [a,p] = first;\n  const [b,q] = second;\n  let cycle = a;\n  while (cycle % b !== 0) cycle += a;\n  const prefix = [0];\n  for (let tick = 0; tick < cycle; tick += 1) {\n    prefix.push(prefix[tick] + Number(tick % a === p) - Number(tick % b === q));\n  }\n  function before(end) {\n    return Math.floor(end / cycle) * prefix[cycle] + prefix[end % cycle];\n  }\n  return segments.map(([left,right]) => {\n    const extra = Number(right % a === p) - Number(right % b === q);\n    const difference = before(right + 1) - before(left) + extra;\n    return difference > 0 ? 1 : 0;\n  });\n}\n"
+  ]
+}

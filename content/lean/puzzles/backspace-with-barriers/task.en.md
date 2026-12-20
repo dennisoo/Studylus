@@ -1,0 +1,1 @@
+`wallErase text` returns the text after reading its characters left to right. Keep each `|` as a wall. A `~` removes the latest still-present character after the most recent wall, or anywhere if there is no wall. If there is no character to remove, do nothing. Never retain `~`. Copy all other characters.

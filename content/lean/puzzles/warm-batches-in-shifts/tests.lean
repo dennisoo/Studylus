@@ -1,0 +1,6 @@
+#eval Studylus.check "warmFinish [(6,4),(6,2)] 2 3 1" (warmFinish [(6,4),(6,2)] 2 3 1) ([6, 8])
+#eval Studylus.check "warmFinish [(0,2),(4,2),(4,2)] 1 2 1" (warmFinish [(0,2),(4,2),(4,2)] 1 2 1) ([1, 3, 5])
+#eval Studylus.check "warmFinish [] 1 1 8" (warmFinish [] 1 1 8) ([])
+#eval Studylus.check "warmFinish [(1,3),(2,2),(4,1)] 1 2 0" (warmFinish [(1,3),(2,2),(4,1)] 1 2 0) ([4,6,7])
+#eval Studylus.check "warmFinish [(1,1),(3,1)] 2 3 8" (warmFinish [(1,1),(3,1)] 2 3 8) ([1,2])
+#eval Studylus.check "warmFinish [(2,9),(1,8),(3,1)] 3 2 1" (warmFinish [(2,9),(1,8),(3,1)] 3 2 1) ([9,17,18])

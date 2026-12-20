@@ -1,0 +1,26 @@
+{
+  "id": "advanced/ml-classification/02b-predict-confusion",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html",
+    "https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-f-measure-metrics"
+  ],
+  "expectedOutput": "[[2 1]\n [2 2]]\n0.5\n",
+  "i18n": {
+    "en": {
+      "title": "Read a confusion matrix",
+      "explanation": "Rows are the actual groups, columns the predicted ones, and group 0 comes first. Actual 0 is at positions 1, 4 and 5: two are predicted 0 and one is predicted 1, so the first row is `[2 1]`. Actual 1 is at positions 0, 2, 3 and 6: two are predicted 0 and two are predicted 1, so the second row is `[2 2]`. Recall is the true positives divided by all actual 1: `2 / 4 = 0.5`."
+    }
+  }
+}

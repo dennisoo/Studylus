@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/borrow-knot-on-rail",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Missing rail arrow"
+    }
+  },
+  "examples": [
+    {
+      "expression": "missingRail([\"R?\"])",
+      "expected": "\"L\""
+    },
+    {
+      "expression": "missingRail([\".\",\"?\",\"U\"])",
+      "expected": "\"D\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "string[]",
+      "example": "[\"R?\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows two arrivals",
+      "code": "function missingRail(grid) {\n  const dirs = [[\"U\", -1, 0], [\"R\", 0, 1], [\"D\", 1, 0], [\"L\", 0, -1]];\n  const flow = grid.map(row => Array(row.length).fill(0));\n  let missing = null;\n  for (let r = 0; r < grid.length; r++) {\n    for (let c = 0; c < grid[r].length; c++) {\n      const ch = grid[r][c];\n      if (ch === \"?\") missing = [r, c];\n      if (ch === \"?\" || ch === \".\") continue;\n      const [, dy, dx] = dirs.find(([name]) => name === ch);\n      const target = grid[r + dy]?.[c + dx];\n      if (!target || target === \".\") return \"\";\n      flow[r + dy][c + dx]++;\n    }\n  }\n  if (!missing) return \"\";\n  const [y, x] = missing;\n  const move = dirs.find(([, dy, dx]) => {\n    const ch = grid[y + dy]?.[x + dx];\n    return ch && ch !== \".\" && flow[y + dy][x + dx] === 0;\n  });\n  return move?.[0] ?? \"\";\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Two known arrows can claim the same target without being rejected.",
+            "why": "A replacement cannot remove an arrival made by an existing arrow.",
+            "hints": [
+              "Can a new arrow repair two old arrows pointing to the same cell?",
+              "Check the incoming count while reading the known arrows.",
+              "Reject an already claimed destination before choosing the replacement."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function missingRail(grid) {\n  if (!grid.some(row => row.includes(\"?\"))) return \"\";\n  const delta = {U: [-1, 0], R: [0, 1], D: [1, 0], L: [0, -1]};\n  return Object.keys(delta).filter(candidate => {\n    const claimed = new Set();\n    for (const [r, row] of grid.entries()) {\n      for (const [c, ch] of [...row].entries()) {\n        if (ch === \".\") continue;\n        const [dy, dx] = delta[ch === \"?\" ? candidate : ch];\n        const y = r + dy;\n        const x = c + dx;\n        const key = y + \":\" + x;\n        if (!grid[y]?.[x] || grid[y][x] === \".\" || claimed.has(key)) return false;\n        claimed.add(key);\n      }\n    }\n    return true;\n  }).join(\"\");\n}\n",
+    "function missingRail(grid) {\n  if (!grid.some(row => row.includes(\"?\"))) return \"\";\n  return [...\"URDL\"].filter(candidate => {\n    const read = (r, c) => grid[r]?.[c] === \"?\" ? candidate : grid[r]?.[c];\n    return grid.every((row, r) => [...row].every((ch, c) => {\n      if (ch === \".\") return true;\n      const inputs = [read(r - 1, c) === \"D\", read(r, c - 1) === \"R\",\n        read(r + 1, c) === \"U\", read(r, c + 1) === \"L\"];\n      return inputs.filter(Boolean).length === 1;\n    }));\n  }).join(\"\");\n}\n"
+  ]
+}

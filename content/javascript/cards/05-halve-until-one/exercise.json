@@ -1,0 +1,53 @@
+{
+  "id": "javascript/cards/05-halve-until-one",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/while"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Halving steps"
+    }
+  },
+  "examples": [
+    {
+      "expression": "halveSteps(8)",
+      "expected": "3"
+    },
+    {
+      "expression": "halveSteps(1)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "number",
+      "example": "8"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using >= 1 enters extra iteration at 1",
+      "code": "function halveSteps(n) {\n  let steps = 0;\n  let current = n;\n  while (current >= 1) {\n    current = Math.trunc(current / 2);\n    steps += 1;\n  }\n  return steps;\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function halveSteps(n) {\n  let count = 0;\n  for (let val = n; val > 1; val = Math.floor(val / 2)) {\n    count += 1;\n  }\n  return count;\n}",
+    "function halveSteps(n) {\n  let k = 0;\n  let v = n;\n  while (v > 1) {\n    v = (v - (v % 2)) / 2;\n    k++;\n  }\n  return k;\n}"
+  ]
+}

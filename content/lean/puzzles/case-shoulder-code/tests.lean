@@ -1,0 +1,8 @@
+#eval Studylus.check "shoulders \"\" 0" (shoulders "" 0) (0)
+#eval Studylus.check "shoulders \"A\" 0" (shoulders "A" 0) (0)
+#eval Studylus.check "shoulders \"Ab\" 0" (shoulders "Ab" 0) (1)
+#eval Studylus.check "shoulders \"Ab\" 1" (shoulders "Ab" 1) (20)
+#eval Studylus.check "shoulders \"a猫Y\" 1" (shoulders "a猫Y" 1) (12)
+#eval Studylus.check "shoulders \"1.Ä\" 1" (shoulders "1.Ä" 1) (0)
+#eval Studylus.check "shoulders \"abc\" 3" (shoulders "abc" 3) (0)
+#eval Studylus.check "shoulders \"AAa\" 1" (shoulders "AAa" 1) (21)

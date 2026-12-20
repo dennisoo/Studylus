@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/daisy-wheel-panels",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/collections.html#collections.Counter"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Marker sets that turn"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_rotated_panel_pairs('ab')",
+      "expected": "1"
+    },
+    {
+      "expression": "count_rotated_panel_pairs('aabb')",
+      "expected": "0"
+    },
+    {
+      "expression": "count_rotated_panel_pairs('aab/..b')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'ab'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only compares the original directions",
+      "code": "def count_rotated_panel_pairs(grid):\n    from itertools import combinations\n\n    groups = {}\n    for y, row in enumerate(grid.split('/')):\n        for x, value in enumerate(row):\n            if value != '.':\n                groups.setdefault(value, []).append((x, y))\n    result = 0\n    for first, second in combinations(groups.values(), 2):\n        left = {(x - first[0][0], y - first[0][1]) for x, y in first}\n        right = {(x - second[0][0], y - second[0][1]) for x, y in second}\n        result += left == right\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Matches in the same orientation can count when no quarter-turn works.",
+            "why": "Translation alone is not an allowed transform.",
+            "hints": [
+              "Try two identical horizontal bars and one vertical bar.",
+              "Does translation alone ever qualify?",
+              "Compare after rotating exactly one quarter-turn in either direction."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_rotated_panel_pairs(grid):\n    from itertools import combinations\n\n    groups = {}\n    for y, row in enumerate(grid.split('/')):\n        for x, value in enumerate(row):\n            if value != '.':\n                groups.setdefault(value, []).append((x, y))\n    result = 0\n    for first, second in combinations(groups.values(), 2):\n        if len(first) != len(second):\n            continue\n        base_x, base_y = second[0]\n        target = {(x - base_x, y - base_y) for x, y in second}\n        for sign in (-1, 1):\n            anchor_x, anchor_y = min(\n                first, key=lambda point: (sign * point[0], -sign * point[1])\n            )\n            turned = {(-sign * (y - anchor_y), sign * (x - anchor_x)) for x, y in first}\n            if turned == target:\n                result += 1\n                break\n    return result\n",
+    "def count_rotated_panel_pairs(grid):\n    from itertools import combinations\n\n    rows = grid.split('/')\n    cropped = []\n    letters = set(''.join(rows)) - {'.'}\n    for letter in letters:\n        cells = [[value == letter for value in row] for row in rows]\n        occupied = [row for row in cells if any(row)]\n        columns = list(zip(*occupied))\n        left = next(i for i, col in enumerate(columns) if any(col))\n        right = len(columns) - next(i for i, col in enumerate(reversed(columns))\n                                    if any(col))\n        top = next(i for i, row in enumerate(cells) if any(row))\n        bottom = len(cells) - next(\n            i for i, row in enumerate(reversed(cells)) if any(row)\n        )\n        cropped.append(tuple(tuple(row[left:right]) for row in cells[top:bottom]))\n    count = 0\n    for first, second in combinations(cropped, 2):\n        clockwise = tuple(zip(*first[::-1]))\n        leftward = tuple(zip(*(row[::-1] for row in first)))\n        count += second in (clockwise, leftward)\n    return count\n"
+  ]
+}

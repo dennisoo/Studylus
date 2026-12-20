@@ -1,0 +1,18 @@
+{
+  "id": "python/kl-collections/02b-predict-defaultdict-deque",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/collections.html#collections.deque"
+  ],
+  "expectedOutput": "{'A': ['Ada', 'Al'], 'B': ['Bob', 'Bea']}\n[20, 30]\n",
+  "i18n": {
+    "en": {
+      "title": "defaultdict grouping and bounded deque",
+      "explanation": "`defaultdict(list)` appends each name under its initial letter, and `deque(maxlen=2)` keeps only the last two pushed items (`20` and `30`)."
+    }
+  }
+}

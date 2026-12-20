@@ -1,0 +1,148 @@
+{
+  "id": "lean/fp-higher-order/07b-write-fold-plan",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "foldOnly": [
+      "Plan.duration",
+      "Plan.workload",
+      "Plan.taskCount"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions: map, filter and fold",
+      "title": "Write the fold of your own type and use it"
+    }
+  },
+  "examples": [
+    {
+      "expression": "p3.duration",
+      "expected": "7"
+    },
+    {
+      "expression": "p3.workload",
+      "expected": "13"
+    },
+    {
+      "expression": "p3.taskCount",
+      "expected": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counting parallel tasks one after the other",
+      "code": "\ninductive Plan where\n  | task (hours : Nat)\n  | seq (first second : Plan)\n  | par (left right : Plan)\n\ndef Plan.fold {β : Type} (task : Nat -> β) (seq : β -> β -> β) (par : β -> β -> β) : Plan -> β\n  | .task h => task h\n  | .seq a b => seq (a.fold task seq par) (b.fold task seq par)\n  | .par a b => par (a.fold task seq par) (b.fold task seq par)\n\ndef Plan.duration (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => a + b)\n\ndef Plan.workload (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => a + b)\n\ndef Plan.taskCount (p : Plan) : Nat :=\n  p.fold (fun _ => 1) (fun a b => a + b) (fun a b => a + b)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This adds the hours of two parallel branches, as if they ran one after the other.",
+            "why": "Tasks that run at the same time are finished when the slower one is finished, so `par` has to give the larger of the two results, not the sum.",
+            "hints": [
+              "Compare `p2.duration` with `6`.",
+              "Which constructor means \"at the same time\"?",
+              "Use `max a b` for `par`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Taking the shorter branch",
+      "code": "\ninductive Plan where\n  | task (hours : Nat)\n  | seq (first second : Plan)\n  | par (left right : Plan)\n\ndef Plan.fold {β : Type} (task : Nat -> β) (seq : β -> β -> β) (par : β -> β -> β) : Plan -> β\n  | .task h => task h\n  | .seq a b => seq (a.fold task seq par) (b.fold task seq par)\n  | .par a b => par (a.fold task seq par) (b.fold task seq par)\n\ndef Plan.duration (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => min a b)\n\ndef Plan.workload (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => a + b)\n\ndef Plan.taskCount (p : Plan) : Nat :=\n  p.fold (fun _ => 1) (fun a b => a + b) (fun a b => a + b)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This takes the shorter of two parallel branches.",
+            "why": "A plan with parallel branches is only done when the longer branch is done.",
+            "hints": [
+              "What does `p2.duration` give? It should be `6`.",
+              "Is the plan finished when the faster branch is finished?",
+              "Use `max`, not `min`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Folding the same subplan twice",
+      "code": "\ninductive Plan where\n  | task (hours : Nat)\n  | seq (first second : Plan)\n  | par (left right : Plan)\n\ndef Plan.fold {β : Type} (task : Nat -> β) (seq : β -> β -> β) (par : β -> β -> β) : Plan -> β\n  | .task h => task h\n  | .seq a b => seq (a.fold task seq par) (b.fold task seq par)\n  | .par a _ => par (a.fold task seq par) (a.fold task seq par)\n\ndef Plan.duration (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => max a b)\n\ndef Plan.workload (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => a + b)\n\ndef Plan.taskCount (p : Plan) : Nat :=\n  p.fold (fun _ => 1) (fun a b => a + b) (fun a b => a + b)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "In the case for `par` the right plan is never visited: the left result is used twice.",
+            "why": "The fold has to fold both parts. The second argument of `par` has to be the result for `b`.",
+            "hints": [
+              "Which results change if the right branch of a `par` is a different task?",
+              "Look at the two arguments of `par` in the fold: do they come from different plans?",
+              "Pass `b.fold task seq par` as the second argument."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Mixing up the order in seq",
+      "code": "\ninductive Plan where\n  | task (hours : Nat)\n  | seq (first second : Plan)\n  | par (left right : Plan)\n\ndef Plan.fold {β : Type} (task : Nat -> β) (seq : β -> β -> β) (par : β -> β -> β) : Plan -> β\n  | .task h => task h\n  | .seq a b => seq (b.fold task seq par) (a.fold task seq par)\n  | .par a b => par (a.fold task seq par) (b.fold task seq par)\n\ndef Plan.duration (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => max a b)\n\ndef Plan.workload (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => a + b)\n\ndef Plan.taskCount (p : Plan) : Nat :=\n  p.fold (fun _ => 1) (fun a b => a + b) (fun a b => a + b)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "This gives the results of the two plans of `seq` in the wrong order.",
+            "why": "A fold must keep the order of the parts: the first argument of `seq` is the result for the first plan. A sum does not notice the swap, but a function that is not symmetric (like building text) does.",
+            "hints": [
+              "Fold `p2` with a function that builds text: does `2>(4|1)` come out?",
+              "Which plan does the first argument stand for?",
+              "Keep the order: `seq (a.fold ...) (b.fold ...)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Every task counts the hours",
+      "code": "\ninductive Plan where\n  | task (hours : Nat)\n  | seq (first second : Plan)\n  | par (left right : Plan)\n\ndef Plan.fold {β : Type} (task : Nat -> β) (seq : β -> β -> β) (par : β -> β -> β) : Plan -> β\n  | .task h => task h\n  | .seq a b => seq (a.fold task seq par) (b.fold task seq par)\n  | .par a b => par (a.fold task seq par) (b.fold task seq par)\n\ndef Plan.duration (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => max a b)\n\ndef Plan.workload (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => a + b)\n\ndef Plan.taskCount (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => a + b)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This adds the hours instead of counting the tasks.",
+            "why": "Each task counts as `1`, whatever its hours.",
+            "hints": [
+              "What does `p3.taskCount` give? It should be `5`.",
+              "What should a single task contribute to the count?",
+              "Use `fun _ => 1` for `task`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "\ninductive Plan where\n  | task (hours : Nat)\n  | seq (first second : Plan)\n  | par (left right : Plan)\n\ndef Plan.fold {β : Type} (task : Nat -> β) (seq : β -> β -> β) (par : β -> β -> β) (p : Plan) : β :=\n  match p with\n  | .task h => task h\n  | .seq a b => seq (Plan.fold task seq par a) (Plan.fold task seq par b)\n  | .par a b => par (Plan.fold task seq par a) (Plan.fold task seq par b)\n\ndef Plan.duration (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => max a b)\n\ndef Plan.workload (p : Plan) : Nat :=\n  p.fold (fun h => h) (fun a b => a + b) (fun a b => a + b)\n\ndef Plan.taskCount (p : Plan) : Nat :=\n  p.fold (fun _ => 1) (· + ·) (· + ·)\n",
+    "inductive Plan where\n  | task (hours : Nat)\n  | seq (first second : Plan)\n  | par (left right : Plan)\n\ndef Plan.fold {β : Type} (task : Nat -> β) (seq : β -> β -> β) (par : β -> β -> β) (p : Plan) : β :=\n  match p with\n  | .task h => task h\n  | .seq a b => seq (a.fold task seq par) (b.fold task seq par)\n  | .par a b => par (a.fold task seq par) (b.fold task seq par)\n\ndef Plan.duration (p : Plan) : Nat :=\n  p.fold id Nat.add Nat.max\n\ndef Plan.workload (p : Plan) : Nat :=\n  p.fold id Nat.add Nat.add\n\ndef Plan.taskCount (p : Plan) : Nat :=\n  p.fold (fun _ => 1) Nat.add Nat.add\n"
+  ]
+}

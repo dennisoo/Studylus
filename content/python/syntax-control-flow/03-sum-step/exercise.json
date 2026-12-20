@@ -1,0 +1,66 @@
+{
+  "id": "python/syntax-control-flow/03-sum-step",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#the-range-function"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Control flow & iteration",
+      "title": "Inclusive stepped range sum"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sum_step(2, 6, 2)",
+      "expected": "12"
+    },
+    {
+      "expression": "sum_step(1, 5, 2)",
+      "expected": "9"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "start",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "stop",
+      "type": "int",
+      "example": "6"
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting stop + 1 excludes stop",
+      "code": "def sum_step(start, stop, step):\n    total = 0\n    for value in range(start, stop, step):\n        total += value\n    return total",
+      "rule": "range-stop-excluded"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sum_step(start, stop, step):\n    return sum(range(start, stop + 1, step))",
+    "def sum_step(start, stop, step):\n    total = 0\n    current = start\n    while current <= stop:\n        total += current\n        current += step\n    return total"
+  ]
+}

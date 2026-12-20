@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/reversed-proof-mark",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#str.startswith"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Reverse after an escape"
+    }
+  },
+  "examples": [
+    {
+      "expression": "decode_proof_marks('x~ab')",
+      "expected": "'xba'"
+    },
+    {
+      "expression": "decode_proof_marks('~~~ab')",
+      "expected": "'~ba'"
+    },
+    {
+      "expression": "decode_proof_marks('~a~')",
+      "expected": "'~a~'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'x~ab'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Consumes a literal tilde in a reversal",
+      "code": "def decode_proof_marks(text):\n    import re\n\n    def decode(match):\n        return match[0][:0:-1]\n\n    return re.sub(r'~..', decode, text)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A tilde can get consumed as one of the two characters to reverse.",
+            "why": "A reversal accepts only two non-tilde characters.",
+            "hints": [
+              "Try two tildes followed by ordinary characters.",
+              "Is the second tilde a character to reverse?",
+              "Handle a pair of tildes separately and reverse only non-tilde characters."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def decode_proof_marks(text):\n    import re\n\n    def decode(match):\n        token = match[0]\n        if token == '~~':\n            return '~'\n        return token[:0:-1]\n\n    return re.sub(r'~~|~[^~][^~]', decode, text)\n",
+    "def decode_proof_marks(text):\n    from collections import deque\n\n    pending = deque()\n    result = []\n    for value in text:\n        pending.append(value)\n        while pending:\n            if pending[0] != '~':\n                result.append(pending.popleft())\n            elif len(pending) >= 2 and pending[1] == '~':\n                result.append(pending.popleft())\n                pending.popleft()\n            elif len(pending) < 3:\n                break\n            elif pending[2] == '~':\n                result.append(pending.popleft())\n            else:\n                pending.popleft()\n                first = pending.popleft()\n                result.extend((pending.popleft(), first))\n    return ''.join(result) + ''.join(pending)\n"
+  ]
+}

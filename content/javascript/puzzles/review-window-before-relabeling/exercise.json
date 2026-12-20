@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/review-window-before-relabeling",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Review window before relabeling"
+    }
+  },
+  "examples": [
+    {
+      "expression": "relabelRecords([\"a\", \"b\", \"a\"], [[1, \"a\"], [2, \"b\"]])",
+      "expected": "[[\"b\", 1], [\"a\", 0]]"
+    },
+    {
+      "expression": "relabelRecords([\"a\", \"a\"], [[1, \"a\"], [0, \"a\"]])",
+      "expected": "[[\"a\", 1], [\"a\", 0]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "string[]",
+      "example": "[\"a\", \"b\", \"a\"]"
+    },
+    {
+      "name": "edits",
+      "type": "[number,string][]",
+      "example": "[[1, \"a\"], [2, \"b\"]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Includes the edited position itself",
+      "code": "function relabelRecords(labels, edits) {\n  const list = labels.slice();\n  return edits.map(([index,label]) => {\n    const old = list[index];\n    const count = list.slice(0,index + 1).filter((entry) => entry === label).length;\n    list[index] = label;\n    return [old,count];\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The record can overcount matches.",
+            "why": "The slice includes the position being edited.",
+            "hints": [
+              "Try setting a label to its current value.",
+              "Does that label belong strictly before the edit?",
+              "Stop the slice at the edited index without including it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function relabelRecords(labels, edits) {\n  const values = labels.slice();\n  const byLabel = new Map();\n  function add(label,index,change) {\n    if (!byLabel.has(label)) byLabel.set(label,new Map());\n    const tree = byLabel.get(label);\n    for (let i = index + 1; i <= labels.length; i += i & -i) tree.set(i,(tree.get(i) ?? 0) + change);\n  }\n  function count(label,index) {\n    const tree = byLabel.get(label);\n    if (!tree) return 0;\n    let result = 0;\n    for (let i = index; i > 0; i -= i & -i) result += tree.get(i) ?? 0;\n    return result;\n  }\n  for (const [index,label] of labels.entries()) add(label,index,1);\n  return edits.map(([index,label]) => {\n    const old = values[index];\n    const hits = count(label,index);\n    add(old,index,-1);\n    add(label,index,1);\n    values[index] = label;\n    return [old,hits];\n  });\n}\n",
+    "function relabelRecords(labels, edits) {\n  const values = labels.slice();\n  const locations = new Map();\n  for (const [index,label] of labels.entries()) {\n    if (!locations.has(label)) locations.set(label,[]);\n    locations.get(label).push(index);\n  }\n  function lower(items,index) {\n    let lo = 0;\n    let hi = items.length;\n    while (lo < hi) {\n      const mid = (lo + hi) >>> 1;\n      if (items[mid] < index) lo = mid + 1;\n      else hi = mid;\n    }\n    return lo;\n  }\n  return edits.map(([index,label]) => {\n    if (!locations.has(label)) locations.set(label,[]);\n    const old = values[index];\n    const present = locations.get(label);\n    const before = lower(present,index);\n    if (old !== label) {\n      const stale = locations.get(old);\n      stale.splice(lower(stale,index),1);\n      present.splice(before,0,index);\n      values[index] = label;\n    }\n    return [old,before];\n  });\n}\n"
+  ]
+}

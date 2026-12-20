@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/sloped-stair-load",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Sloped stair load"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stairs [[2,9,4],[1,3,7]] [(1,0),(0,1)] 6",
+      "expected": "[some (0, 2, 4), none]"
+    },
+    {
+      "expression": "stairs [[3]] [(0,0)] 3",
+      "expected": "[some (0, 0, 3)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects a tile at the limit",
+      "code": "def stairs (board : List (List Nat)) (starts : List (Nat \u00d7 Nat)) (limit : Nat) : List (Option (Nat \u00d7 Nat \u00d7 Nat)) := \n  let width := board.foldl (fun w line => max w line.length) 0\n  starts.map fun (r,c) =>\n    let steps := (List.range (width + 1)).takeWhile (fun n => n / 2 <= r)\n    let coords := steps.map (fun n => (r - n / 2, c + n))\n    let vals := coords.map (fun (a,b) =>\n      (board[a]?.bind (fun row => row[b]?)).filter (\u00b7 < limit)\n        |>.map (fun h => (a,b,h)))\n    (vals.takeWhile Option.isSome).getLast?.join\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Tiles whose height equals `limit` are treated as too high and stop the walk.",
+            "why": "Filtering with `· < limit` instead of `· <= limit` rejects tiles at the exact allowed limit.",
+            "hints": [
+              "Try a starting tile exactly at the limit.",
+              "A tile at the limit is not higher than the limit.",
+              "Use an inclusive comparison when deciding whether to enter."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stairs (board : List (List Nat)) (starts : List (Nat \u00d7 Nat)) (limit : Nat) : List (Option (Nat \u00d7 Nat \u00d7 Nat)) := \n  let width := board.foldl (fun w line => max w line.length) 0\n  starts.map fun (r,c) =>\n    let steps := (List.range (width + 1)).takeWhile (fun n => n / 2 <= r)\n    let coords := steps.map (fun n => (r - n / 2, c + n))\n    let vals := coords.map (fun (a,b) =>\n      (board[a]?.bind (fun row => row[b]?)).filter (\u00b7 <= limit)\n        |>.map (fun h => (a,b,h)))\n    (vals.takeWhile Option.isSome).getLast?.join\n",
+    "def stairs (board : List (List Nat)) (starts : List (Nat \u00d7 Nat)) (limit : Nat) : List (Option (Nat \u00d7 Nat \u00d7 Nat)) := \n  let indexed := (board.zipIdx.flatMap fun (line,r) =>\n    line.zipIdx.map fun (height,c) => (r,c,height))\n  starts.map fun (r,c) =>\n    let along := indexed.filterMap fun (row,col,h) =>\n      if c <= col && row <= r && r-row == (col-c)/2 && h <= limit\n      then some (col-c,row,col,h) else none\n    let sorted := along.mergeSort (fun a b => a.1 <= b.1)\n    let validPrefix := sorted.zipIdx.takeWhile fun ((distance,_,_,_),index) => distance == index\n    validPrefix.getLast?.map (fun ((_,row,col,h),_) => (row,col,h))\n"
+  ]
+}

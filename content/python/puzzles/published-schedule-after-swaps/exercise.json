@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/published-schedule-after-swaps",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#int.bit_length"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Seat swaps with retrospective toggles"
+    }
+  },
+  "examples": [
+    {
+      "expression": "seat_zero_history([1, 12, -1])",
+      "expected": "'110'"
+    },
+    {
+      "expression": "seat_zero_history([1, -1, -1])",
+      "expected": "'101'"
+    },
+    {
+      "expression": "seat_zero_history([-1, 0])",
+      "expected": "'00'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "list[int]",
+      "example": "[1, 12, -1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Repeats a swap on the current seating",
+      "code": "def seat_zero_history(commands):\n    seats = list(range(6))\n    output = []\n    for i, command in enumerate(commands):\n        target = i if command >= 0 else -command - 1\n        if 0 <= target <= i and commands[target] >= 0:\n            left_seat, right_seat = divmod(commands[target], 10)\n            seats[left_seat], seats[right_seat] = seats[right_seat], seats[left_seat]\n        output.append(str(seats[0]))\n    return ''.join(output)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Cancelling an old swap can produce the wrong overall seating.",
+            "why": "The change has to take effect at the old position in the command history.",
+            "hints": [
+              "Try toggling the first of two overlapping swaps.",
+              "Does repeating the old swap now undo its old effect?",
+              "Compose every currently included operation in its original command order."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def seat_zero_history(commands):\n    from math import isqrt\n\n    width = max(1, isqrt(len(commands)))\n    enabled = [False] * len(commands)\n    maps = [list(range(6)) for _ in range((len(commands) + width - 1) // width)]\n    output = []\n    for i, command in enumerate(commands):\n        target = i if command >= 0 else -command - 1\n        if 0 <= target <= i and commands[target] >= 0:\n            enabled[target] = not enabled[target]\n            block = target // width\n            order = list(range(6))\n            for idx in range(block * width, min((block + 1) * width, len(commands))):\n                if enabled[idx]:\n                    left_seat, right_seat = divmod(commands[idx], 10)\n                    order[left_seat], order[right_seat] = (\n                        order[right_seat], order[left_seat])\n            maps[block] = order\n        seat = 0\n        for order in reversed(maps[:i // width + 1]):\n            seat = order[seat]\n        output.append(str(seat))\n    return ''.join(output)\n",
+    "def seat_zero_history(commands):\n    from math import isqrt\n\n    size = max(1, isqrt(len(commands)))\n    blocks = [list(range(6)) for _ in range((len(commands) + size - 1) // size)]\n    active = [False] * len(commands)\n    seats = list(range(6))\n    answer = []\n\n    def step_back(index, first_seat, second_seat):\n        block, inside = divmod(index, size)\n        first = block * size\n        for i in range(first + inside - 1, first - 1, -1):\n            if active[i]:\n                left, right = divmod(commands[i], 10)\n                if first_seat == left:\n                    first_seat = right\n                elif first_seat == right:\n                    first_seat = left\n                if second_seat == left:\n                    second_seat = right\n                elif second_seat == right:\n                    second_seat = left\n        for order in reversed(blocks[:block]):\n            first_seat, second_seat = order[first_seat], order[second_seat]\n        return first_seat, second_seat\n\n    for i, command in enumerate(commands):\n        target = i if command >= 0 else -command - 1\n        if 0 <= target <= i and commands[target] >= 0:\n            first_seat, second_seat = divmod(commands[target], 10)\n            if target != i:\n                first_seat, second_seat = step_back(target, first_seat, second_seat)\n                first_seat = seats.index(first_seat)\n                second_seat = seats.index(second_seat)\n            seats[first_seat], seats[second_seat] = (\n                seats[second_seat], seats[first_seat])\n            active[target] = not active[target]\n            block = target // size\n            permutation = list(range(6))\n            for idx in range(block * size, min(len(commands), (block + 1) * size)):\n                if active[idx]:\n                    left, right = divmod(commands[idx], 10)\n                    permutation[left], permutation[right] = (\n                        permutation[right], permutation[left])\n            blocks[block] = permutation\n        answer.append(str(seats[0]))\n    return ''.join(answer)\n"
+  ]
+}

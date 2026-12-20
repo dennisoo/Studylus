@@ -1,0 +1,23 @@
+{
+  "id": "maths/distance-similarity/02b-predict-cosine",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html",
+    "https://docs.python.org/3/library/math.html"
+  ],
+  "expectedOutput": "[3, 6] 1.0\n[-2, 1] 0.0\n[-1, -2] -1.0\n[2, 1] 0.8\n",
+  "i18n": {
+    "en": {
+      "title": "Direction, not size",
+      "explanation": "`[3, 6]` points in the same direction as `[1, 2]`, so the cosine is 1.0, although it is three times as long. For `[-2, 1]` the dot product is $-2 + 2 = 0$: a right angle, so 0.0. `[-1, -2]` points the opposite way: -1.0. For `[2, 1]` the dot product is 4 and both lengths are $\\sqrt{5}$, so the cosine is $\\frac{4}{\\sqrt{5} \\cdot \\sqrt{5}} = \\frac{4}{5} = 0.8$."
+    }
+  }
+}

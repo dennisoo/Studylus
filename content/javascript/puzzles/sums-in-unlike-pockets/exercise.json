@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/sums-in-unlike-pockets",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/sign"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Sums in unlike pockets"
+    }
+  },
+  "examples": [
+    {
+      "expression": "unlikeSeam([1, 2, 3, 4])",
+      "expected": "[2, -1]"
+    },
+    {
+      "expression": "unlikeSeam([8, 1, 1, 2, 0])",
+      "expected": "[3, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "number[]",
+      "example": "[1, 2, 3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks seams only when the inner values match",
+      "code": "function unlikeSeam(values) {\n  for (let seam = 2; seam + 1 < values.length; seam += 1) {\n    if (values[seam - 1] !== values[seam]) continue;\n    const difference = values[seam - 2] + values[seam - 1] - values[seam] - values[seam + 1];\n    return [seam,Math.sign(difference)];\n  }\n  return [];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A valid seam can be skipped.",
+            "why": "The inner-value skip test is inverted.",
+            "hints": [
+              "Compare two seams with the same sums but different middle values.",
+              "Which relationship makes a seam ineligible?",
+              "Skip a candidate only if its two closest values are equal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function unlikeSeam(values) {\n  const sums = values.slice(1).map((value,index) => value + values[index]);\n  const joins = values.slice(2,-1).flatMap((right,index) => right !== values[index + 1] ? [index + 2] : []);\n  if (!joins.length) return [];\n  const seam = joins[0];\n  return [seam,Math.sign(sums[seam - 2] - sums[seam])];\n}\n",
+    "function unlikeSeam(values) {\n  const sides = [values,values.slice(1),values.slice(2),values.slice(3)];\n  const winner = sides[3].findIndex((last,i) => sides[1][i] !== sides[2][i] && last !== undefined);\n  if (winner < 0) return [];\n  const left = sides[0][winner] + sides[1][winner];\n  const right = sides[2][winner] + sides[3][winner];\n  const direction = left === right ? 0 : left < right ? -1 : 1;\n  return [winner + 2,direction];\n}\n"
+  ]
+}

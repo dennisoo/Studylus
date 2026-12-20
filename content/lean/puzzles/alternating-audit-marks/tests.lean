@@ -1,0 +1,5 @@
+#eval Studylus.check "auditMarks 4 2 [(3,5),(8,7),(2,3)]" (auditMarks 4 2 [(3,5),(8,7),(2,3)]) ((4, 5, false))
+#eval Studylus.check "auditMarks 0 2 [(0,0)]" (auditMarks 0 2 [(0,0)]) ((0, 2, true))
+#eval Studylus.check "auditMarks 1 5 []" (auditMarks 1 5 []) ((1,5,false))
+#eval Studylus.check "auditMarks 0 5 [(1,2),(4,1)]" (auditMarks 0 5 [(1,2),(4,1)]) ((0,5,false))
+#eval Studylus.check "auditMarks 5 0 [(5,0),(0,3)]" (auditMarks 5 0 [(5,0),(0,3)]) ((3,0,false))

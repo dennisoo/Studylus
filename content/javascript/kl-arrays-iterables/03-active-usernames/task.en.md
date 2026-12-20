@@ -1,0 +1,1 @@
+Write `activeHandles(users)` given objects `{ handle, active }` returning lowercased `handle` strings for users with `active === true`, sorted alphabetically (`localeCompare` or standard string order).

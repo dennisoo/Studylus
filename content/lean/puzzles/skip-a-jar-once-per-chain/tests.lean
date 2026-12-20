@@ -1,0 +1,6 @@
+#eval Studylus.check "bestJarChain [(0,1),(4,5),(1,2),(9,3),(3,4)]" (bestJarChain [(0,1),(4,5),(1,2),(9,3),(3,4)]) (some (4, 4))
+#eval Studylus.check "bestJarChain [(1,2),(8,9),(3,4)]" (bestJarChain [(1,2),(8,9),(3,4)]) (some (2, 1))
+#eval Studylus.check "bestJarChain []" (bestJarChain []) (none)
+#eval Studylus.check "bestJarChain [(9,3)]" (bestJarChain [(9,3)]) (some (1, 0))
+#eval Studylus.check "bestJarChain [(0,1),(1,2),(2,0)]" (bestJarChain [(0,1),(1,2),(2,0)]) (some (3, 2))
+#eval Studylus.check "bestJarChain [(0,0),(1,1),(2,2),(0,0)]" (bestJarChain [(0,0),(1,1),(2,2),(0,0)]) (some (2, 1))

@@ -1,0 +1,126 @@
+{
+  "id": "lean/fp-monad-transformers/12-exam-bank",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/Ordering-Monad-Transformers/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Combining monads",
+      "title": "A bank that keeps its journal"
+    }
+  },
+  "examples": [
+    {
+      "expression": "runBank 2 start (transfer \"ada\" \"bob\" 30)",
+      "expected": "(Except.ok ((), [(\"ada\", 68), (\"bob\", 50), (\"cy\", 0)]), [\"ada -> bob: 30\"])"
+    },
+    {
+      "expression": "runBank 1 start (transfer \"bob\" \"cy\" 20)",
+      "expected": "(Except.error \"bob has only 20\", [\"bob -> cy: 20\"])"
+    },
+    {
+      "expression": "runBank 5 start (transfer \"ada\" \"ada\" 10)",
+      "expected": "(Except.ok ((), [(\"ada\", 95), (\"bob\", 20), (\"cy\", 0)]), [\"ada -> ada: 10\"])"
+    },
+    {
+      "expression": "runBank 1 start (transferAll [(\"ada\", \"eve\", 10), (\"bob\", \"cy\", 4)])",
+      "expected": "(Except.ok (1, [(\"ada\", 100), (\"bob\", 15), (\"cy\", 4)]), [\"ada -> eve: 10\", \"failed: no account eve\", \"bob -> cy: 4\"])"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Both balances are read before the transfer",
+      "code": "abbrev Accounts := List (String × Nat)\n\nabbrev Bank := ReaderT Nat (StateT Accounts (ExceptT String (StateM (List String))))\n\ndef journal (line : String) : Bank Unit :=\n  modifyThe (List String) (fun lines => lines ++ [line])\n\ndef balance (name : String) : Bank Nat := do\n  let some amount := (<- get).lookup name | throw s!\"no account {name}\"\n  return amount\n\ndef setBalance (name : String) (amount : Nat) : Bank Unit :=\n  modify (fun accounts => accounts.map (fun (n, old) => if n == name then (n, amount) else (n, old)))\n\ndef transfer (source target : String) (amount : Nat) : Bank Unit := do\n  journal s!\"{source} -> {target}: {amount}\"\n  let cost := amount + (<- read)\n  let available <- balance source\n  if available < cost then throw s!\"{source} has only {available}\"\n  let before <- balance target\n  setBalance source (available - cost)\n  setBalance target (before + amount)\n\ndef transferAll : List (String × String × Nat) -> Bank Nat\n  | [] => pure 0\n  | (source, target, amount) :: rest => do\n    let worked <-\n      try\n        transfer source target amount\n        pure 1\n      catch e =>\n        journal s!\"failed: {e}\"\n        pure 0\n    let others <- transferAll rest\n    pure (worked + others)\n\ndef runBank {α : Type} (fee : Nat) (accounts : Accounts) (job : Bank α) :\n    Except String (α × Accounts) × List String :=\n  (((job.run fee).run accounts).run).run []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "The balance of `target` is read before the money is taken from `source`. If both are the same account, the money is created from nothing.",
+            "why": "The second `setBalance` writes a number that was calculated from an old state. It overwrites what the first one has done.",
+            "hints": [
+              "What is `runBank 5 start (transfer \"ada\" \"ada\" 10)`?",
+              "When is the balance of `target` read, and which changes does it miss?",
+              "Read the balance of `target` after `setBalance source ...`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "transferAll stops at the first error",
+      "code": "abbrev Accounts := List (String × Nat)\n\nabbrev Bank := ReaderT Nat (StateT Accounts (ExceptT String (StateM (List String))))\n\ndef journal (line : String) : Bank Unit :=\n  modifyThe (List String) (fun lines => lines ++ [line])\n\ndef balance (name : String) : Bank Nat := do\n  let some amount := (<- get).lookup name | throw s!\"no account {name}\"\n  return amount\n\ndef setBalance (name : String) (amount : Nat) : Bank Unit :=\n  modify (fun accounts => accounts.map (fun (n, old) => if n == name then (n, amount) else (n, old)))\n\ndef transfer (source target : String) (amount : Nat) : Bank Unit := do\n  journal s!\"{source} -> {target}: {amount}\"\n  let cost := amount + (<- read)\n  let available <- balance source\n  if available < cost then throw s!\"{source} has only {available}\"\n  setBalance source (available - cost)\n  setBalance target ((<- balance target) + amount)\n\ndef transferAll : List (String × String × Nat) -> Bank Nat\n  | [] => pure 0\n  | (source, target, amount) :: rest => do\n    try\n      transfer source target amount\n      let others <- transferAll rest\n      pure (1 + others)\n    catch e =>\n      journal s!\"failed: {e}\"\n      pure 0\n\ndef runBank {α : Type} (fee : Nat) (accounts : Accounts) (job : Bank α) :\n    Except String (α × Accounts) × List String :=\n  (((job.run fee).run accounts).run).run []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 28,
+        "i18n": {
+          "en": {
+            "what": "After a failed transfer, the rest of the list is not run.",
+            "why": "The recursive call is inside the `try` block. An error ends the block, and the `catch` block gives only `0`.",
+            "hints": [
+              "How many lines does the journal have for two orders, if the first one fails?",
+              "Which lines belong into the `try` block?",
+              "Keep only the one transfer in the `try` block, give its outcome a name, and go on after it."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The fee is not taken",
+      "code": "abbrev Accounts := List (String × Nat)\n\nabbrev Bank := ReaderT Nat (StateT Accounts (ExceptT String (StateM (List String))))\n\ndef journal (line : String) : Bank Unit :=\n  modifyThe (List String) (fun lines => lines ++ [line])\n\ndef balance (name : String) : Bank Nat := do\n  let some amount := (<- get).lookup name | throw s!\"no account {name}\"\n  return amount\n\ndef setBalance (name : String) (amount : Nat) : Bank Unit :=\n  modify (fun accounts => accounts.map (fun (n, old) => if n == name then (n, amount) else (n, old)))\n\ndef transfer (source target : String) (amount : Nat) : Bank Unit := do\n  journal s!\"{source} -> {target}: {amount}\"\n  let cost := amount\n  let available <- balance source\n  if available < cost then throw s!\"{source} has only {available}\"\n  setBalance source (available - cost)\n  setBalance target ((<- balance target) + amount)\n\ndef transferAll : List (String × String × Nat) -> Bank Nat\n  | [] => pure 0\n  | (source, target, amount) :: rest => do\n    let worked <-\n      try\n        transfer source target amount\n        pure 1\n      catch e =>\n        journal s!\"failed: {e}\"\n        pure 0\n    let others <- transferAll rest\n    pure (worked + others)\n\ndef runBank {α : Type} (fee : Nat) (accounts : Accounts) (job : Bank α) :\n    Except String (α × Accounts) × List String :=\n  (((job.run fee).run accounts).run).run []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The transfer costs only the amount, the fee from the settings is never read.",
+            "why": "The task says that `source` pays the amount plus the fee. The fee is in the settings layer.",
+            "hints": [
+              "What does `ada` have after `runBank 2 start (transfer \"ada\" \"bob\" 30)`?",
+              "Which operation reads the settings?",
+              "The cost is `amount + (<- read)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The journal line is written only after success",
+      "code": "abbrev Accounts := List (String × Nat)\n\nabbrev Bank := ReaderT Nat (StateT Accounts (ExceptT String (StateM (List String))))\n\ndef journal (line : String) : Bank Unit :=\n  modifyThe (List String) (fun lines => lines ++ [line])\n\ndef balance (name : String) : Bank Nat := do\n  let some amount := (<- get).lookup name | throw s!\"no account {name}\"\n  return amount\n\ndef setBalance (name : String) (amount : Nat) : Bank Unit :=\n  modify (fun accounts => accounts.map (fun (n, old) => if n == name then (n, amount) else (n, old)))\n\ndef transfer (source target : String) (amount : Nat) : Bank Unit := do\n  let cost := amount + (<- read)\n  let available <- balance source\n  if available < cost then throw s!\"{source} has only {available}\"\n  setBalance source (available - cost)\n  setBalance target ((<- balance target) + amount)\n  journal s!\"{source} -> {target}: {amount}\"\n\ndef transferAll : List (String × String × Nat) -> Bank Nat\n  | [] => pure 0\n  | (source, target, amount) :: rest => do\n    let worked <-\n      try\n        transfer source target amount\n        pure 1\n      catch e =>\n        journal s!\"failed: {e}\"\n        pure 0\n    let others <- transferAll rest\n    pure (worked + others)\n\ndef runBank {α : Type} (fee : Nat) (accounts : Accounts) (job : Bank α) :\n    Except String (α × Accounts) × List String :=\n  (((job.run fee).run accounts).run).run []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "A transfer that fails is missing in the journal.",
+            "why": "The journal should show everything that was **tried**. An error ends the block, so the line has to be written before something can fail.",
+            "hints": [
+              "What is the journal of `runBank 1 start (transfer \"bob\" \"cy\" 20)`?",
+              "Which lines of `transfer` are run when the balance is too small?",
+              "Make the journal line the first step."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "abbrev Accounts := List (String × Nat)\n\nabbrev Bank := ReaderT Nat (StateT Accounts (ExceptT String (StateM (List String))))\n\ndef journal (line : String) : Bank Unit :=\n  modifyThe (List String) (fun lines => lines ++ [line])\n\ndef balance (name : String) : Bank Nat := do\n  match (<- get).lookup name with\n  | some amount => return amount\n  | none => throw (\"no account \" ++ name)\n\ndef setBalance (name : String) (amount : Nat) : Bank Unit :=\n  do\n    let accounts <- get\n    set (accounts.map (fun p => if p.1 == name then (name, amount) else p))\n\ndef transfer (source target : String) (amount : Nat) : Bank Unit := do\n  journal s!\"{source} -> {target}: {amount}\"\n  let cost := amount + (<- read)\n  let available <- balance source\n  if available < cost then throw s!\"{source} has only {available}\"\n  setBalance source (available - cost)\n  setBalance target ((<- balance target) + amount)\n\ndef transferAll : List (String × String × Nat) -> Bank Nat\n  | [] => pure 0\n  | (source, target, amount) :: rest => do\n    let worked <-\n      try\n        transfer source target amount\n        pure 1\n      catch e =>\n        journal s!\"failed: {e}\"\n        pure 0\n    let others <- transferAll rest\n    pure (worked + others)\n\ndef runBank {α : Type} (fee : Nat) (accounts : Accounts) (job : Bank α) :\n    Except String (α × Accounts) × List String :=\n  (((job.run fee).run accounts).run).run []\n",
+    "abbrev Accounts := List (String × Nat)\n\nabbrev Bank := ReaderT Nat (StateT Accounts (ExceptT String (StateM (List String))))\n\ndef journal (line : String) : Bank Unit :=\n  modifyThe (List String) (fun lines => lines ++ [line])\n\ndef balance (name : String) : Bank Nat := do\n  let some amount := (<- get).lookup name | throw s!\"no account {name}\"\n  return amount\n\ndef setBalance (name : String) (amount : Nat) : Bank Unit :=\n  modify (fun accounts => accounts.map (fun (n, old) => if n == name then (n, amount) else (n, old)))\n\ndef transfer (source target : String) (amount : Nat) : Bank Unit := do\n  journal s!\"{source} -> {target}: {amount}\"\n  let cost := amount + (<- read)\n  let available <- balance source\n  if available < cost then throw s!\"{source} has only {available}\"\n  setBalance source (available - cost)\n  setBalance target ((<- balance target) + amount)\n\ndef transferAll : List (String × String × Nat) -> Bank Nat\n  | orders => do\n    let mut count := 0\n    for (source, target, amount) in orders do\n      try\n        transfer source target amount\n        count := count + 1\n      catch e =>\n        journal s!\"failed: {e}\"\n    return count\n\ndef runBank {α : Type} (fee : Nat) (accounts : Accounts) (job : Bank α) :\n    Except String (α × Accounts) × List String :=\n  (((job.run fee).run accounts).run).run []\n"
+  ]
+}

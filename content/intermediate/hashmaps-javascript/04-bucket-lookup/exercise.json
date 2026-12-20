@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/hashmaps-javascript/04-bucket-lookup",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Look in one bucket"
+    }
+  },
+  "examples": [
+    {
+      "expression": "findValue([[[\"kiwi\", 4], [\"plum\", 9]], [], [], [[\"fig\", 3]]], \"plum\")",
+      "expected": "9"
+    },
+    {
+      "expression": "findValue([[[\"kiwi\", 4], [\"plum\", 9]], [], [], [[\"fig\", 3]]], \"pear\")",
+      "expected": "undefined"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "buckets",
+      "type": "[string, number][][]",
+      "example": "[[[\"kiwi\", 4], [\"plum\", 9]], [], [], [[\"fig\", 3]]]"
+    },
+    {
+      "name": "key",
+      "type": "string",
+      "example": "\"plum\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returns the first pair of the bucket without comparing keys",
+      "code": "function findValue(buckets, key) {\n  const bucket = buckets[key.length % buckets.length];\n  if (bucket.length === 0) {\n    return undefined;\n  }\n  return bucket[0][1];\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`bucket[0][1]` is the value of the first pair, whatever its key is.",
+            "why": "Different keys can share a bucket (a collision), so the first pair is not always the one you want.",
+            "hints": [
+              "Look up `\"plum\"` in the bucket `[[\"kiwi\", 4], [\"plum\", 9]]`. Which value do you get?",
+              "Go through the pairs of the bucket and compare each stored key with `key`.",
+              "Loop with `for (const [storedKey, value] of bucket)` and return `value` when `storedKey === key`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Uses a fixed bucket count of 4",
+      "code": "function findValue(buckets, key) {\n  const bucket = buckets[key.length % 4];\n  for (const [storedKey, value] of bucket) {\n    if (storedKey === key) {\n      return value;\n    }\n  }\n  return undefined;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`key.length % 4` assumes there are always four buckets.",
+            "why": "The rule uses the real number of buckets, `buckets.length`, which can be any size.",
+            "hints": [
+              "What if `buckets` holds only three buckets?",
+              "Which value tells you how many buckets there are?",
+              "Use `key.length % buckets.length`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function findValue(buckets, key) {\n  const bucket = buckets[key.length % buckets.length];\n  const pair = bucket.find(([storedKey]) => storedKey === key);\n  return pair === undefined ? undefined : pair[1];\n}",
+    "function findValue(buckets, key) {\n  const bucket = buckets[key.length % buckets.length];\n  return new Map(bucket).get(key);\n}"
+  ]
+}

@@ -1,0 +1,8 @@
+#eval Studylus.check "fenceFit 20 4 2" (fenceFit 20 4 2) (some (3, 2))
+#eval Studylus.check "fenceFit 21 4 2" (fenceFit 21 4 2) (none)
+#eval Studylus.check "fenceFit 5 0 9" (fenceFit 5 0 9) (none)
+#eval Studylus.check "fenceFit 0 1 6" (fenceFit 0 1 6) (none)
+#eval Studylus.check "fenceFit 7 1 99" (fenceFit 7 1 99) (some (7, 0))
+#eval Studylus.check "fenceFit 11 3 2" (fenceFit 11 3 2) (some (2, 1))
+#eval Studylus.check "fenceFit 5 3 4" (fenceFit 5 3 4) (none)
+#eval Studylus.check "fenceFit 398 200 0" (fenceFit 398 200 0) (none)

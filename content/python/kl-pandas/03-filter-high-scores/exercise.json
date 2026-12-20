@@ -1,0 +1,71 @@
+{
+  "id": "python/kl-pandas/03-filter-high-scores",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "packages": ["pandas"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://pandas.pydata.org/docs/user_guide/indexing.html#boolean-indexing",
+    "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "pandas DataFrames & grouping",
+      "title": "Top scorers from DataFrame"
+    }
+  },
+  "examples": [
+    {
+      "expression": "top_scorers([{'name': 'Zoe', 'score': 80}, {'name': 'Ada', 'score': 95}, {'name': 'Ben', 'score': 70}, {'name': 'Bea', 'score': 80}], 80)",
+      "expected": "['Ada', 'Bea', 'Zoe']"
+    },
+    {
+      "expression": "top_scorers([], 80)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[dict[str, str | int]]",
+      "example": "[{\"name\": \"Zoe\", \"score\": 80}, {\"name\": \"Ada\", \"score\": 95}, {\"name\": \"Ben\", \"score\": 70}, {\"name\": \"Bea\", \"score\": 80}]"
+    },
+    {
+      "name": "threshold",
+      "type": "int",
+      "example": "80"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Using > instead of >= for the score threshold",
+      "code": "import pandas as pd\n\ndef top_scorers(rows, threshold):\n    if not rows:\n        return []\n    df = pd.DataFrame(rows)\n    filtered = df[df[\"score\"] > threshold]\n    ordered = filtered.sort_values(by=[\"score\", \"name\"], ascending=[False, True])\n    return ordered[\"name\"].tolist()",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`df[\"score\"] > threshold` excludes scores equal to `threshold`.",
+            "why": "Rows meeting the threshold exactly should be included.",
+            "hints": [
+              "Check what happens when a student scores exactly `80` with `threshold = 80`.",
+              "Include scores equal to `threshold`.",
+              "Change `>` to `>=` in the filter condition."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import pandas as pd\n\ndef top_scorers(rows, threshold):\n    if not rows:\n        return []\n    df = pd.DataFrame(rows)\n    kept = df.loc[df[\"score\"] >= threshold].sort_values([\"score\", \"name\"], ascending=[False, True])\n    return [str(name) for name in kept[\"name\"]]",
+    "def top_scorers(rows, threshold):\n    kept = [row for row in rows if row[\"score\"] >= threshold]\n    kept.sort(key=lambda row: (-row[\"score\"], row[\"name\"]))\n    return [row[\"name\"] for row in kept]"
+  ]
+}

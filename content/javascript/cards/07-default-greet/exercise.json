@@ -1,0 +1,53 @@
+{
+  "id": "javascript/cards/07-default-greet",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Default_parameters"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Default greeting"
+    }
+  },
+  "examples": [
+    {
+      "expression": "greet('Ada')",
+      "expected": "\"Hello, Ada!\""
+    },
+    {
+      "expression": "greet()",
+      "expected": "\"Hello, friend!\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "name",
+      "type": "string | undefined",
+      "example": "\"Ada\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Logging instead of returning",
+      "code": "function greet(name = \"friend\") {\n  console.log(`Hello, ${name}!`);\n}",
+      "rule": "log-instead-of-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function greet(name = \"friend\") {\n  return \"Hello, \" + name + \"!\";\n}",
+    "const greet = (name = \"friend\") => `Hello, ${name}!`;"
+  ]
+}

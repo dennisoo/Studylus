@@ -1,0 +1,1 @@
+`headerMismatch left right` returns the first corresponding position where the original fields differ but become equal after replacing every ASCII digit by `0`. Replace digits one by one, without changing length. Ignore unmatched trailing fields in either list. Indices start at zero. Return `none` if no position qualifies.

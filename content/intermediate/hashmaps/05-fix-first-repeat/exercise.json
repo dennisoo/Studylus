@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/hashmaps/05-fix-first-repeat",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset",
+    "https://docs.python.org/3/tutorial/datastructures.html#sets"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Fix the first repeat"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_repeat([\"a\", \"b\", \"a\", \"b\"])",
+      "expected": "'a'"
+    },
+    {
+      "expression": "first_repeat([\"a\", \"b\", \"c\"])",
+      "expected": "None"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "codes",
+      "type": "list[str]",
+      "example": "[\"a\", \"b\", \"a\", \"b\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adding to the set before checking",
+      "code": "def first_repeat(codes):\n    seen = set()\n    for code in codes:\n        seen.add(code)\n        if code in seen:\n            return code\n    return None\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The code is added to `seen` first, so the check `code in seen` is always true.",
+            "why": "A code must be checked against the codes seen **before** it. After `seen.add(code)`, it is always in the set, so the first code is returned.",
+            "hints": [
+              "What does `code in seen` return right after `seen.add(code)`?",
+              "Which of the two lines has to come first?",
+              "Check `if code in seen:` and return, and only after that call `seen.add(code)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Returning the first code that occurs more than once",
+      "code": "def first_repeat(codes):\n    for code in codes:\n        if codes.count(code) > 1:\n            return code\n    return None\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This returns the first code in the list that appears again later, not the code whose second appearance comes first.",
+            "why": "For `[\"a\", \"b\", \"b\", \"a\"]` the code `a` is first in the list, but the second `b` appears before the second `a`.",
+            "hints": [
+              "Trace `[\"a\", \"b\", \"b\", \"a\"]` and note the position of each second appearance.",
+              "You need to stop as soon as you meet a code you have already seen.",
+              "Keep a `seen` set while looping. If the code is in it, return it. Otherwise add it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_repeat(codes):\n    seen = {}\n    for code in codes:\n        if code in seen:\n            return code\n        seen[code] = True\n    return None\n",
+    "def first_repeat(codes):\n    seen = set()\n    for code in codes:\n        if code not in seen:\n            seen.add(code)\n        else:\n            return code\n    return None\n"
+  ]
+}

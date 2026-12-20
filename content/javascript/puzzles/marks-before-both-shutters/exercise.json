@@ -1,0 +1,80 @@
+{
+  "id": "javascript/puzzles/marks-before-both-shutters",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Marks before both shutters"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sharedOpens(15, [4, 3, 2], [6, 0, 3])",
+      "expected": "3"
+    },
+    {
+      "expression": "sharedOpens(4, [2, 0, 1], [2, 0, 1])",
+      "expected": "0"
+    },
+    {
+      "expression": "sharedOpens(1, [4, 0, 2], [4, 3, 2])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "15"
+    },
+    {
+      "name": "first",
+      "type": "[number,number,number]",
+      "example": "[4, 3, 2]"
+    },
+    {
+      "name": "second",
+      "type": "[number,number,number]",
+      "example": "[6, 0, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts simultaneous opening",
+      "code": "function sharedOpens(limit, first, second) {\n  function open(tick, shutter) {\n    const [period,start,width] = shutter;\n    return (tick + period + period - start) % period < width;\n  }\n  const cycle = first[0] * second[0];\n  const tail = limit % cycle;\n  let each = 0;\n  let leftover = 0;\n  for (let tick = 0; tick < cycle && tick < limit; tick += 1) {\n    if (!open(tick,first) || !open(tick,second)) continue;\n    if (!open(tick - 1,first) || !open(tick - 1,second)) {\n      each += 1;\n      if (tick < tail) leftover += 1;\n    }\n  }\n  return Math.floor(limit / cycle) * each + leftover;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "The count can include openings where both shutters were closed before.",
+            "why": "The condition allows either shutter to have been closed without excluding cases where both were.",
+            "hints": [
+              "Try two shutters that start together after a closed tick.",
+              "Which combinations of previous open states should qualify?",
+              "Require the previous open states to be different."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sharedOpens(limit, first, second) {\n  let cycle = first[0];\n  while (cycle % second[0] !== 0) cycle += first[0];\n  function count(opening, holding) {\n    const [step,offset,length] = opening;\n    const [period,start,width] = holding;\n    if (length === 0 || length === step || width === 0) return 0;\n    let hits = 0;\n    for (let tick = offset; tick < cycle && tick < limit; tick += step) {\n      const phase = (tick + period - start) % period;\n      if (width === period || (phase > 0 && phase < width)) {\n        hits += 1 + Math.floor((limit - 1 - tick) / cycle);\n      }\n    }\n    return hits;\n  }\n  return count(first,second) + count(second,first);\n}\n",
+    "function sharedOpens(limit, first, second) {\n  const product = first[0] * second[0];\n  const floor = Math.floor;\n  function startsIn(opening, holding, horizon) {\n    const [step,offset,length] = opening;\n    const [period,start,width] = holding;\n    if (!length || length === step || !width) return 0;\n    if (width === period) return floor((horizon - 1 - offset) / step) + 1;\n    let hits = 0;\n    for (let left = start + 1 - period; left < horizon; left += period) {\n      const a = left < 0 ? 0 : left;\n      const right = left + width - 2;\n      const b = right >= horizon ? horizon - 1 : right;\n      if (a <= b) hits += floor((b - offset) / step) - floor((a - 1 - offset) / step);\n    }\n    return hits;\n  }\n  const full = floor(limit / product);\n  const rest = limit % product;\n  return full * (startsIn(first,second,product) + startsIn(second,first,product)) +\n    startsIn(first,second,rest) + startsIn(second,first,rest);\n}\n"
+  ]
+}

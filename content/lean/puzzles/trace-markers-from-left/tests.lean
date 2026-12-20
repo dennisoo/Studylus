@@ -1,0 +1,7 @@
+#eval Studylus.check "maskLabel [] [] []" (maskLabel [] [] []) (none)
+#eval Studylus.check "maskLabel [] [] [[1],[],[]]" (maskLabel [] [] [[1],[],[]]) (some [])
+#eval Studylus.check "maskLabel [some 1] [some 2] [[1],[2]]" (maskLabel [some 1] [some 2] [[1],[2]]) (none)
+#eval Studylus.check "maskLabel [none,some 0] [some 2,none] [[2],[1,0],[2,0],[2,0]]" (maskLabel [none,some 0] [some 2,none] [[2],[1,0],[2,0],[2,0]]) (some [2, 0])
+#eval Studylus.check "maskLabel [none] [] [[3],[]]" (maskLabel [none] [] [[3],[]]) (none)
+#eval Studylus.check "maskLabel [none] [none] [[9],[2],[9]]" (maskLabel [none] [none] [[9],[2],[9]]) (some [9])
+#eval Studylus.check "maskLabel [some 4] [none] [[4,7],[4]]" (maskLabel [some 4] [none] [[4,7],[4]]) (some [4])

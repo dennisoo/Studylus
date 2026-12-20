@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/invisible-vertical-hatch",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Invisible vertical hatch"
+    }
+  },
+  "examples": [
+    {
+      "expression": "hatchColumns([\"##\", \"..\", \"..\", \"#.\"])",
+      "expected": "[0]"
+    },
+    {
+      "expression": "hatchColumns([\"#\", \".\", \".\"])",
+      "expected": "[0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"##\", \"..\", \"..\", \"#.\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a third blank",
+      "code": "function hatchColumns(board) {\n  const result = [];\n  for (let col = 0; col < (board[0]?.length ?? 0); col += 1) {\n    const row = board.findIndex((line) => line[col] === \"#\");\n    if (row >= 0 && board[row + 1]?.[col] === \".\" && board[row + 2]?.[col] === \".\") result.push(col);\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A long blank stretch can qualify.",
+            "why": "The check only requires the first two blanks.",
+            "hints": [
+              "Try three dots under the top hash.",
+              "What should happen directly after the second dot?",
+              "Verify that the next cell is not another dot."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function hatchColumns(board) {\n  const width = board[0]?.length ?? 0;\n  const states = Array(width).fill(-1);\n  for (const line of [...board,\"#\".repeat(width)]) {\n    for (let col = 0; col < width; col += 1) {\n      const count = states[col];\n      if (count === -1 && line[col] === \"#\") states[col] = 0;\n      else if (count >= 0 && count <= 2) {\n        if (line[col] === \"#\") states[col] = count === 2 ? 3 : 4;\n        else states[col] = count === 2 ? 4 : count + 1;\n      }\n    }\n  }\n  return states.flatMap((count,col) => count === 3 ? [col] : []);\n}\n",
+    "function hatchColumns(board) {\n  return [...(board[0] ?? \"\")].flatMap((letter,col) => {\n    const column = letter + board.slice(1).map((line) => line[col]).join(\"\");\n    return /^\\.*#\\.\\.(#|$)/.test(column) ? [col] : [];\n  });\n}\n"
+  ]
+}

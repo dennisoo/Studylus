@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/borrowed-corners",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Borrowed corners"
+    }
+  },
+  "examples": [
+    {
+      "expression": "borrowedEdges [[1,2],[],[3,4],[5,6]]",
+      "expected": "[some 2, none, some 4, some 5]"
+    },
+    {
+      "expression": "borrowedEdges [[]]",
+      "expected": "[none]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Skips the empty row when alternating",
+      "code": "def borrowedEdges (board : List (List Nat)) : List (Option Nat) := \n  let (_,answer) := board.foldl (fun (right,answer) line =>\n    if line.isEmpty then (right,none::answer)\n    else (!right,(if right then line.getLast? else line.head?)::answer)) (true,[])\n  answer.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Place an empty row between two rows with different ends.",
+            "why": "The side depends on the original row index.",
+            "hints": [
+              "Place an empty row between two rows with different ends.",
+              "The side depends on the original row index.",
+              "Switch the side even when reporting no tile."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def borrowedEdges (board : List (List Nat)) : List (Option Nat) := \n  let rec pairs (todo : List (List Nat)) : List (Option Nat) :=\n    match todo with\n    | [] => []\n    | [line] => [line.reverse.head?]\n    | a :: b :: rest => a.reverse.head? :: b.head? :: pairs rest\n  pairs board\n",
+    "def borrowedEdges (board : List (List Nat)) : List (Option Nat) := \n  let first := board.map List.head?\n  let endings := board.map (fun line => line.foldl (fun _ x => some x) none)\n  let plucked := first.zip endings\n  let (_,answer) := plucked.foldl (fun (right,answer) (a,b) =>\n    (!right,(if right then b else a)::answer)) (true,[])\n  answer.reverse\n"
+  ]
+}

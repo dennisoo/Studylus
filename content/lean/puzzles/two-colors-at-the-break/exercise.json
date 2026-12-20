@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/two-colors-at-the-break",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Two colors at the break"
+    }
+  },
+  "examples": [
+    {
+      "expression": "firstColorBreak \"ab||zz|c|ab|x\" 'a' 'b'",
+      "expected": "some 11"
+    },
+    {
+      "expression": "firstColorBreak \"ab|x|ab\" 'a' 'b'",
+      "expected": "some 2"
+    },
+    {
+      "expression": "firstColorBreak \"zz|q\" 'a' 'b'",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts a separator followed by an empty field",
+      "code": "def firstColorBreak (text : String) (first second : Char) : Option Nat := Id.run do\n  let chars := text.toList.toArray\n  let mut a := 0\n  let mut b := 0\n  for i in [:chars.size] do\n    let c := chars[i]!\n    if c == '|' then\n      let next := chars[i + 1]?\n      if a > 0 && a == b && next.isSome then return some i\n      a := 0\n      b := 0\n    else if c == first then a := a + 1\n    else if c == second then b := b + 1\n  return none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Accepts a separator followed by an empty field.",
+            "why": "The next character is checked only for existence, so another separator is incorrectly treated as a nonempty field.",
+            "hints": [
+              "Try a balanced field followed by two pipes.",
+              "What is the field between adjacent separators?",
+              "The character immediately after a valid separator must not be another pipe."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def firstColorBreak (text : String) (first second : Char) : Option Nat :=\n  let fields := text.toList.foldr (fun c blocks =>\n    if c == '|' then [] :: blocks\n    else match blocks with\n      | head :: tail => (c :: head) :: tail\n      | [] => [[c]]) [[]]\n  let (_, answer) := (fields.zip (fields.drop 1)).foldl (fun (index, answer) (a, b) =>\n    let n := a.count first\n    let qualifies := n > 0 && n == a.count second && !b.isEmpty\n    let stop := if qualifies && answer.isNone then some (index + a.length) else answer\n    (index + a.length + 1, stop)) ((0, none) : Nat × Option Nat)\n  answer\n",
+    "def firstColorBreak (text : String) (first second : Char) : Option Nat :=\n  let chars := text.toList\n  (chars.zipIdx).findSome? fun (c, i) =>\n    if c != '|' then none\n    else\n      let next := (chars.drop (i + 1)).head?\n      let preceding := ((chars.take i).reverse).takeWhile (· != '|')\n      let aa := preceding.count first\n      if aa > 0 && aa == preceding.count second && next.isSome && next != some '|' then\n        some i\n      else none\n"
+  ]
+}

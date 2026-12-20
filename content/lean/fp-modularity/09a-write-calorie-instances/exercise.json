@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-modularity/09a-write-calorie-instances",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Class-Declarations/#class",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Synthesis/#instance-synth"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Modularity: abstraction, interfaces and modules",
+      "title": "Calorie counts for lists, options, pairs and trees"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Calories.kcal [apple, bread, apple]",
+      "expected": "440"
+    },
+    {
+      "expression": "Calories.kcal (apple, bread)",
+      "expected": "345"
+    },
+    {
+      "expression": "Calories.isLight [apple, apple, apple]",
+      "expected": "false"
+    },
+    {
+      "expression": "Calories.isLight cola",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A list counts only its first item",
+      "code": "class Calories (α : Type) where\n  kcal : α -> Nat\n  isLight : α -> Bool := fun x => kcal x < 200\n\nstructure Food where\n  name : String\n  energy : Nat\n\nstructure Drink where\n  ml : Nat\n  sugar : Nat\n\ninductive Meal (α : Type) where\n  | nothing\n  | dish (x : α)\n  | combo (a b : Meal α)\n\nstructure Twice (α : Type) where\n  item : α\n\ninstance : Calories Food where\n  kcal f := f.energy\n\ndef sumKcal {α : Type} [Calories α] : List α -> Nat\n  | [] => 0\n  | x :: _ => Calories.kcal x\n\ninstance {α : Type} [Calories α] : Calories (List α) where\n  kcal xs := sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (Option α) where\n  kcal\n    | none => 0\n    | some x => Calories.kcal x\n\ninstance {α β : Type} [Calories α] [Calories β] : Calories (α × β) where\n  kcal p := Calories.kcal p.1 + Calories.kcal p.2\n\ndef mealKcal {α : Type} [Calories α] : Meal α -> Nat\n  | .nothing => 0\n  | .dish x => Calories.kcal x\n  | .combo a b => mealKcal a + mealKcal b\n\ninstance {α : Type} [Calories α] : Calories (Meal α) where\n  kcal m := mealKcal m\n\ninstance {α : Type} [Calories α] : Calories (Twice α) where\n  kcal t := 2 * Calories.kcal t.item\n\ninstance : Calories Drink where\n  kcal d := d.ml * d.sugar * 4 / 100\n  isLight d := d.sugar == 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 26,
+        "i18n": {
+          "en": {
+            "what": "The helper stops after the first item of the list. The rest of the list is ignored.",
+            "why": "The energy of a list is the sum of **all** its items. The recursive call on the rest is what adds the other items.",
+            "hints": [
+              "What is `Calories.kcal [apple, bread, apple]`? It should be 440.",
+              "Which part of the list does the second arm use?",
+              "Add `sumKcal xs` to the energy of `x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A pair counts only its first part",
+      "code": "class Calories (α : Type) where\n  kcal : α -> Nat\n  isLight : α -> Bool := fun x => kcal x < 200\n\nstructure Food where\n  name : String\n  energy : Nat\n\nstructure Drink where\n  ml : Nat\n  sugar : Nat\n\ninductive Meal (α : Type) where\n  | nothing\n  | dish (x : α)\n  | combo (a b : Meal α)\n\nstructure Twice (α : Type) where\n  item : α\n\ninstance : Calories Food where\n  kcal f := f.energy\n\ndef sumKcal {α : Type} [Calories α] : List α -> Nat\n  | [] => 0\n  | x :: xs => Calories.kcal x + sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (List α) where\n  kcal xs := sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (Option α) where\n  kcal\n    | none => 0\n    | some x => Calories.kcal x\n\ninstance {α β : Type} [Calories α] [Calories β] : Calories (α × β) where\n  kcal p := Calories.kcal p.1\n\ndef mealKcal {α : Type} [Calories α] : Meal α -> Nat\n  | .nothing => 0\n  | .dish x => Calories.kcal x\n  | .combo a b => mealKcal a + mealKcal b\n\ninstance {α : Type} [Calories α] : Calories (Meal α) where\n  kcal m := mealKcal m\n\ninstance {α : Type} [Calories α] : Calories (Twice α) where\n  kcal t := 2 * Calories.kcal t.item\n\ninstance : Calories Drink where\n  kcal d := d.ml * d.sugar * 4 / 100\n  isLight d := d.sugar == 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 37,
+        "i18n": {
+          "en": {
+            "what": "The instance for pairs does not use the second part.",
+            "why": "A pair needs both constraints for a reason: `[Calories α] [Calories β]`. Both parts are food, and both count.",
+            "hints": [
+              "What is `Calories.kcal (apple, bread)`?",
+              "Which of `p.1` and `p.2` is used?",
+              "Add the energy of `p.2`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A combined meal counts only its left side",
+      "code": "class Calories (α : Type) where\n  kcal : α -> Nat\n  isLight : α -> Bool := fun x => kcal x < 200\n\nstructure Food where\n  name : String\n  energy : Nat\n\nstructure Drink where\n  ml : Nat\n  sugar : Nat\n\ninductive Meal (α : Type) where\n  | nothing\n  | dish (x : α)\n  | combo (a b : Meal α)\n\nstructure Twice (α : Type) where\n  item : α\n\ninstance : Calories Food where\n  kcal f := f.energy\n\ndef sumKcal {α : Type} [Calories α] : List α -> Nat\n  | [] => 0\n  | x :: xs => Calories.kcal x + sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (List α) where\n  kcal xs := sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (Option α) where\n  kcal\n    | none => 0\n    | some x => Calories.kcal x\n\ninstance {α β : Type} [Calories α] [Calories β] : Calories (α × β) where\n  kcal p := Calories.kcal p.1 + Calories.kcal p.2\n\ndef mealKcal {α : Type} [Calories α] : Meal α -> Nat\n  | .nothing => 0\n  | .dish x => Calories.kcal x\n  | .combo a _ => mealKcal a\n\ninstance {α : Type} [Calories α] : Calories (Meal α) where\n  kcal m := mealKcal m\n\ninstance {α : Type} [Calories α] : Calories (Twice α) where\n  kcal t := 2 * Calories.kcal t.item\n\ninstance : Calories Drink where\n  kcal d := d.ml * d.sugar * 4 / 100\n  isLight d := d.sugar == 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 42,
+        "i18n": {
+          "en": {
+            "what": "For `combo a b` the helper only looks at `a`.",
+            "why": "A meal with two parts has the energy of both. The tree has two recursive calls, one for each part.",
+            "hints": [
+              "Try `Calories.kcal (Meal.combo (Meal.dish bread) (Meal.dish apple))`.",
+              "How many recursive calls does the `combo` arm make?",
+              "Add `mealKcal b`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A double portion counts once",
+      "code": "class Calories (α : Type) where\n  kcal : α -> Nat\n  isLight : α -> Bool := fun x => kcal x < 200\n\nstructure Food where\n  name : String\n  energy : Nat\n\nstructure Drink where\n  ml : Nat\n  sugar : Nat\n\ninductive Meal (α : Type) where\n  | nothing\n  | dish (x : α)\n  | combo (a b : Meal α)\n\nstructure Twice (α : Type) where\n  item : α\n\ninstance : Calories Food where\n  kcal f := f.energy\n\ndef sumKcal {α : Type} [Calories α] : List α -> Nat\n  | [] => 0\n  | x :: xs => Calories.kcal x + sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (List α) where\n  kcal xs := sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (Option α) where\n  kcal\n    | none => 0\n    | some x => Calories.kcal x\n\ninstance {α β : Type} [Calories α] [Calories β] : Calories (α × β) where\n  kcal p := Calories.kcal p.1 + Calories.kcal p.2\n\ndef mealKcal {α : Type} [Calories α] : Meal α -> Nat\n  | .nothing => 0\n  | .dish x => Calories.kcal x\n  | .combo a b => mealKcal a + mealKcal b\n\ninstance {α : Type} [Calories α] : Calories (Meal α) where\n  kcal m := mealKcal m\n\ninstance {α : Type} [Calories α] : Calories (Twice α) where\n  kcal t := Calories.kcal t.item\n\ninstance : Calories Drink where\n  kcal d := d.ml * d.sugar * 4 / 100\n  isLight d := d.sugar == 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 48,
+        "i18n": {
+          "en": {
+            "what": "`Twice` gives the energy of the item, without the factor 2.",
+            "why": "The task says that a double portion has two times the energy.",
+            "hints": [
+              "What is `Calories.kcal (Twice.mk apple)`?",
+              "Which number is missing?",
+              "Multiply by `2`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A drink uses the default for `isLight`",
+      "code": "class Calories (α : Type) where\n  kcal : α -> Nat\n  isLight : α -> Bool := fun x => kcal x < 200\n\nstructure Food where\n  name : String\n  energy : Nat\n\nstructure Drink where\n  ml : Nat\n  sugar : Nat\n\ninductive Meal (α : Type) where\n  | nothing\n  | dish (x : α)\n  | combo (a b : Meal α)\n\nstructure Twice (α : Type) where\n  item : α\n\ninstance : Calories Food where\n  kcal f := f.energy\n\ndef sumKcal {α : Type} [Calories α] : List α -> Nat\n  | [] => 0\n  | x :: xs => Calories.kcal x + sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (List α) where\n  kcal xs := sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (Option α) where\n  kcal\n    | none => 0\n    | some x => Calories.kcal x\n\ninstance {α β : Type} [Calories α] [Calories β] : Calories (α × β) where\n  kcal p := Calories.kcal p.1 + Calories.kcal p.2\n\ndef mealKcal {α : Type} [Calories α] : Meal α -> Nat\n  | .nothing => 0\n  | .dish x => Calories.kcal x\n  | .combo a b => mealKcal a + mealKcal b\n\ninstance {α : Type} [Calories α] : Calories (Meal α) where\n  kcal m := mealKcal m\n\ninstance {α : Type} [Calories α] : Calories (Twice α) where\n  kcal t := 2 * Calories.kcal t.item\n\ninstance : Calories Drink where\n  kcal d := d.ml * d.sugar * 4 / 100\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 51,
+        "i18n": {
+          "en": {
+            "what": "The instance for `Drink` only gives `kcal`, so `isLight` is the default: energy below 200.",
+            "why": "A drink with sugar is not light, even if its energy is below 200. The instance has to replace `isLight`.",
+            "hints": [
+              "What is `Calories.isLight cola`? The task says a drink with sugar is not light.",
+              "Which function of the class does the instance for `Drink` leave out?",
+              "Add the line `isLight d := d.sugar == 0` after `kcal`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "class Calories (α : Type) where\n  kcal : α -> Nat\n  isLight : α -> Bool := fun x => kcal x < 200\n\nstructure Food where\n  name : String\n  energy : Nat\n\nstructure Drink where\n  ml : Nat\n  sugar : Nat\n\ninductive Meal (α : Type) where\n  | nothing\n  | dish (x : α)\n  | combo (a b : Meal α)\n\nstructure Twice (α : Type) where\n  item : α\n\ninstance : Calories Food where\n  kcal f := f.energy\n\ndef sumKcal {α : Type} [Calories α] (xs : List α) : Nat :=\n  xs.foldl (fun acc x => acc + Calories.kcal x) 0\n\ninstance {α : Type} [Calories α] : Calories (List α) where\n  kcal xs := sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (Option α) where\n  kcal\n    | none => 0\n    | some x => Calories.kcal x\n\ninstance {α β : Type} [Calories α] [Calories β] : Calories (α × β) where\n  kcal p := Calories.kcal p.1 + Calories.kcal p.2\n\ndef mealKcal {α : Type} [Calories α] (m : Meal α) : Nat :=\n  match m with\n  | Meal.nothing => 0\n  | Meal.dish x => Calories.kcal x\n  | Meal.combo a b => mealKcal a + mealKcal b\n\ninstance {α : Type} [Calories α] : Calories (Meal α) where\n  kcal m := mealKcal m\n\ninstance {α : Type} [Calories α] : Calories (Twice α) where\n  kcal t := 2 * Calories.kcal t.item\n\ninstance : Calories Drink where\n  kcal d := d.ml * d.sugar * 4 / 100\n  isLight d := d.sugar == 0\n",
+    "class Calories (α : Type) where\n  kcal : α -> Nat\n  isLight : α -> Bool := fun x => kcal x < 200\n\nstructure Food where\n  name : String\n  energy : Nat\n\nstructure Drink where\n  ml : Nat\n  sugar : Nat\n\ninductive Meal (α : Type) where\n  | nothing\n  | dish (x : α)\n  | combo (a b : Meal α)\n\nstructure Twice (α : Type) where\n  item : α\n\ninstance : Calories Food where\n  kcal f := f.energy\n\ndef sumKcal {α : Type} [Calories α] : List α -> Nat\n  | [] => 0\n  | x :: xs => Calories.kcal x + sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (List α) where\n  kcal xs := sumKcal xs\n\ninstance {α : Type} [Calories α] : Calories (Option α) where\n  kcal o := match o with\n    | some x => Calories.kcal x\n    | none => 0\n\ninstance {α β : Type} [Calories α] [Calories β] : Calories (α × β) where\n  kcal p := match p with | (a, b) => Calories.kcal a + Calories.kcal b\n\ndef mealKcal {α : Type} [Calories α] : Meal α -> Nat\n  | .nothing => 0\n  | .dish x => Calories.kcal x\n  | .combo a b => mealKcal a + mealKcal b\n\ninstance {α : Type} [Calories α] : Calories (Meal α) where\n  kcal m := mealKcal m\n\ninstance {α : Type} [Calories α] : Calories (Twice α) where\n  kcal t := Calories.kcal t.item + Calories.kcal t.item\n\ninstance : Calories Drink where\n  kcal d := d.ml * d.sugar * 4 / 100\n  isLight d := d.sugar == 0\n"
+  ]
+}

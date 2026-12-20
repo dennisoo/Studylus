@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/restore-a-blank-seat",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Restore a blank seat"
+    }
+  },
+  "examples": [
+    {
+      "expression": "restoreSeats [some 7,none,some 2,none] 1",
+      "expected": "[some 7, none, some 2, some 2]"
+    },
+    {
+      "expression": "restoreSeats [some 5,none,none] 0",
+      "expected": "[some 5, some 5, some 5]"
+    },
+    {
+      "expression": "restoreSeats [some 4,none] 3",
+      "expected": "[some 4, none]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses occupied seats from before the cutoff",
+      "code": "def restoreSeats (seats : List (Option Nat)) (cutoff : Nat) : List (Option Nat) :=\n  let (_, output) := seats.zipIdx.foldl (fun (last, row) (seat, i) =>\n    if i < cutoff then (seat.or last, seat :: row)\n    else\n      let filled := seat.or last\n      (filled, filled :: row)) ((none, []) : Option Nat × List (Option Nat))\n  output.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Uses occupied seats from before the cutoff.",
+            "why": "The value from a seat before cutoff is kept as a possible source.",
+            "hints": [
+              "Try a blank exactly at the cutoff with an occupied seat just before it.",
+              "Does the earlier value belong to the allowed range?",
+              "Start the match state empty at the cutoff."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def restoreSeats (seats : List (Option Nat)) (cutoff : Nat) : List (Option Nat) :=\n  let suffix := seats.drop cutoff\n  seats.take cutoff ++ (suffix.zipIdx).map (fun (seat, i) =>\n    match seat with\n    | some _ => seat\n    | none => ((suffix.take i).filterMap id).getLast?)\n",
+    "def restoreSeats (seats : List (Option Nat)) (cutoff : Nat) : List (Option Nat) := Id.run do\n  let mut result := seats.toArray\n  let anchors := (seats.zipIdx).filterMap fun (seat, i) =>\n    if i < cutoff then none else (seat.map (fun n => (i, n)))\n  for ((start, label), next) in anchors.zip ((anchors.map (some ∘ Prod.fst)).drop 1 ++ [none]) do\n    for i in [start:next.getD seats.length] do\n      result := result.set! i (some label)\n  return result.toList\n"
+  ]
+}

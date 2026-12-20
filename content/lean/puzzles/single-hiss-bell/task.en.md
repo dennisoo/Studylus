@@ -1,0 +1,1 @@
+`quietHisses text` counts qualifying occurrences of lowercase `s` in words separated by ordinary spaces. The preceding character in its word must be `a`, `e`, `i`, `o` or `u`, and the following character must not be `s` (or may be absent). Ignore every `s` in any word containing an uppercase ASCII letter.

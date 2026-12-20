@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/top-label-in-each-stripe",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Top label in each stripe"
+    }
+  },
+  "examples": [
+    {
+      "expression": "topStripe([\"ab.\", \"a.c\", \"bdc\"])",
+      "expected": "[\"a\", \"b\", \"-\"]"
+    },
+    {
+      "expression": "topStripe([\"a\", \".\", \"a\"])",
+      "expected": "[\"-\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"ab.\", \"a.c\", \"bdc\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Looks for another copy of the same letter",
+      "code": "function topStripe(board) {\n  const result = [];\n  for (let col = 0; col < (board[0]?.length ?? 0); col += 1) {\n    let first = \".\";\n    let recorded = \"-\";\n    for (const row of board) {\n      const letter = row[col];\n      if (letter === \".\") continue;\n      if (first === \".\") first = letter;\n      else if (first === letter) {\n        recorded = first;\n        break;\n      }\n    }\n    result.push(recorded);\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A single repeated label can be returned.",
+            "why": "The second witness check tests equality rather than difference.",
+            "hints": [
+              "Try a column with just repeated copies of one letter.",
+              "What relationship must a later letter have to the topmost one?",
+              "Return the topmost letter only when a later letter differs."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function topStripe(board) {\n  return [...Array(board[0]?.length ?? 0).keys()].map((col) => {\n    const letters = new Set(board.map((row) => row[col]).filter((letter) => letter !== \".\"));\n    return letters.size > 1 ? letters.values().next().value : \"-\";\n  });\n}\n",
+    "function topStripe(board) {\n  const first = Array(board[0]?.length ?? 0).fill(\"-\");\n  const distinct = first.map(() => false);\n  for (let row = board.length - 1; row >= 0; row -= 1) {\n    for (const [index,letter] of [...board[row]].entries()) {\n      if (letter === \".\") continue;\n      if (first[index] !== \"-\" && first[index] !== letter) distinct[index] = true;\n      first[index] = letter;\n    }\n  }\n  return first.map((letter,index) => distinct[index] ? letter : \"-\");\n}\n"
+  ]
+}

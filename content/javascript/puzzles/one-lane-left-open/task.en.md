@@ -1,0 +1,1 @@
+`newLane(board)` gets a rectangular grid of dots and hash marks. Find the first row with at least two hashes and exactly one hash in a column that had no hash in any earlier row. Return the zero-based row and that column as a two-number array, or an empty array if no row qualifies. All earlier rows count, even rows that do not qualify.

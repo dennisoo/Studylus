@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/set-a-stop-by-both-gauges",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Set a stop by both gauges"
+    }
+  },
+  "examples": [
+    {
+      "expression": "gaugeStop([[5, \"a\"], [-4, \"b\"], [2, \"a\"], [0, \"c\"]], 2, 0, 2)",
+      "expected": "2"
+    },
+    {
+      "expression": "gaugeStop([[0, \"a\"], [3, \"b\"], [-3, \"a\"], [0, \"b\"]], 2, 2, 1)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "entries",
+      "type": "[number, string][]",
+      "example": "[[5, \"a\"], [-4, \"b\"], [2, \"a\"], [0, \"c\"]]"
+    },
+    {
+      "name": "origin",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "0"
+    },
+    {
+      "name": "required",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stops at the first weight overrun",
+      "code": "function gaugeStop(entries, origin, limit, required) {\n  const counts = new Map();\n  for (const [, name] of entries) {\n    counts.set(name, (counts.get(name) ?? 0) + 1);\n  }\n  let mass = 0;\n  let choice = -1;\n  let distance = Infinity;\n  for (let cut = 0; cut <= entries.length; cut += 1) {\n    if (mass > limit) {\n      break;\n    }\n    const difference = Math.abs(origin - cut);\n    if (counts.size >= required && difference < distance) {\n      choice = cut;\n      distance = difference;\n    }\n    if (cut < entries.length) {\n      const [weight, label] = entries[cut];\n      mass += (cut + 1) * weight;\n      const left = counts.get(label) - 1;\n      if (left === 0) {\n        counts.delete(label);\n      } else {\n        counts.set(label, left);\n      }\n    }\n  }\n  return choice;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Valid cuts after a temporary mass overrun are never checked.",
+            "why": "The loop breaks as soon as mass exceeds limit, ignoring later negative masses that lower it.",
+            "hints": [
+              "Place a negative mass after a positive one.",
+              "Every later cut is not necessarily heavier.",
+              "Continue checking even after one cut exceeds the limit."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function gaugeStop(entries, origin, limit, required) {\n  const mass = [0];\n  const diversity = Array(entries.length + 1).fill(0);\n  entries.forEach(([weight], i) => mass.push(mass[i] + weight * (i + 1)));\n  const suffix = new Set();\n  for (let i = entries.length - 1; i >= 0; i -= 1) {\n    suffix.add(entries[i][1]);\n    diversity[i] = suffix.size;\n  }\n  const center = Math.min(origin, entries.length);\n  for (let step = 0; step <= entries.length; step += 1) {\n    for (const cut of [center - step, center + step]) {\n      if (cut >= 0 && cut <= entries.length && mass[cut] <= limit && diversity[cut] >= required) {\n        return cut;\n      }\n    }\n  }\n  return -1;\n}\n",
+    "function gaugeStop(entries, origin, limit, required) {\n  const ranks = [];\n  for (let cut = 0; cut <= entries.length; cut += 1) {\n    ranks.push(cut);\n  }\n  ranks.sort((a, b) => Math.abs(a - origin) - Math.abs(b - origin) || a - b);\n  return ranks.find(cut => {\n    const work = entries.slice(0, cut).reduce((sum, [value], i) => sum + value * (i + 1), 0);\n    const rest = new Set(entries.slice(cut).map(entry => entry[1]));\n    return work <= limit && rest.size >= required;\n  }) ?? -1;\n}\n"
+  ]
+}

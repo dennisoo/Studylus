@@ -1,0 +1,24 @@
+{
+  "id": "lean/fp-monad-transformers/01-one-monad-on-another",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/",
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/A-Monad-Construction-Kit/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "A state on top of any monad",
+      "term": "monad transformer",
+      "termSummary": "A monad transformer takes a monad `m` and gives a new monad that has the effects of `m` plus one more. `WithState σ m α` is a function `σ -> m (α × σ)`: it passes a state on, and it uses the `pure` and `bind` of `m` for everything else. With `m := Except String` it is a state that can fail, with `m := List` a state with several possible results. In the library it is called `StateT σ m`.",
+      "tryPrompt": "In the demo, change the start state of the first line from 2 to 0 and predict the result. Then write `takeThree` and find the smallest start state that works.",
+      "stepNotes": {}
+    }
+  }
+}

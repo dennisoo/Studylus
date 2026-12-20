@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/two-reversals-cancel-here",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Two reversals cancel here"
+    }
+  },
+  "examples": [
+    {
+      "expression": "markerNeighbors([\"a\", \"b\", \"a\", \"c\"], [[0, 2], [1, 3]], 0)",
+      "expected": "[2, \"c\", \"b\"]"
+    },
+    {
+      "expression": "markerNeighbors([\"a\"], [[0, 0]], 0)",
+      "expected": "[0, null, null]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "string[]",
+      "example": "[\"a\", \"b\", \"a\", \"c\"]"
+    },
+    {
+      "name": "changes",
+      "type": "[number,number][]",
+      "example": "[[0, 2], [1, 3]]"
+    },
+    {
+      "name": "marked",
+      "type": "number",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Finds an equal label instead of the original item",
+      "code": "function markerNeighbors(labels, changes, marked) {\n  const pieces = labels.map((label,id) => [label,id]);\n  for (const [left,right] of changes) {\n    for (let a = left,b = right; a < b; a += 1,b -= 1) [pieces[a],pieces[b]] = [pieces[b],pieces[a]];\n  }\n  const pos = pieces.findIndex(([label]) => label === labels[marked]);\n  return [pos,pieces[pos - 1]?.[0] ?? null,pieces[pos + 1]?.[0] ?? null];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A different item with the same label can be reported.",
+            "why": "The lookup compares text instead of identity.",
+            "hints": [
+              "Use two identical labels on opposite ends of a reversal.",
+              "What distinguishes two physical items with equal text?",
+              "Locate the stored original index of the marked item after all reversals."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function markerNeighbors(labels, changes, marked) {\n  function position(start, edits) {\n    let pos = start;\n    for (const [left,right] of edits) if (left <= pos && pos <= right) pos = left + right - pos;\n    return pos;\n  }\n  const shifted = position(marked,changes);\n  const undo = changes.slice().reverse();\n  return [shifted,labels[position(shifted - 1,undo)] ?? null,labels[position(shifted + 1,undo)] ?? null];\n}\n",
+    "function markerNeighbors(labels, changes, marked) {\n  const parts = [[0,labels.length,1]];\n  function boundary(pos) {\n    let from = 0;\n    for (let index = 0; index < parts.length; index += 1) {\n      const [start,count,step] = parts[index];\n      if (from === pos) return index;\n      if (from + count > pos) {\n        const first = pos - from;\n        parts.splice(index,1,[start,first,step],[start + step * first,count - first,step]);\n        return index + 1;\n      }\n      from += count;\n    }\n    return parts.length;\n  }\n  for (const [left,right] of changes) {\n    const from = boundary(left);\n    const end = boundary(right + 1);\n    const reversed = parts.slice(from,end).reverse().map(([start,count,step]) => [start + (count - 1) * step,count,-step]);\n    parts.splice(from,end - from,...reversed);\n  }\n  const indexList = [];\n  for (const [start,count,step] of parts) {\n    for (let offset = 0; offset < count; offset += 1) indexList.push(start + offset * step);\n  }\n  const final = indexList.indexOf(marked);\n  return [final,labels[indexList[final - 1]] ?? null,labels[indexList[final + 1]] ?? null];\n}\n"
+  ]
+}

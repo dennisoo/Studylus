@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/the-cart-with-most-rebate",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "The cart with most rebate"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cartRebates([[0, 6, 3], [0, 3, 1], [1, 3, 4]], 3, [8, 2])",
+      "expected": "[33, 28]"
+    },
+    {
+      "expression": "cartRebates([[0, 2, 9], [0, 2, 1]], 3, [20])",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "lots",
+      "type": "[number, number, number][]",
+      "example": "[[0, 6, 3], [0, 3, 1], [1, 3, 4]]"
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "rebates",
+      "type": "number[]",
+      "example": "[8, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Applies the rebate to the supplier’s most expensive bundle",
+      "code": "function cartRebates(lots, size, rebates) {\n  const cheapest = new Map();\n  let total = 0;\n  for (const [supplier, count, rate] of lots) {\n    const bundles = Math.floor(count / size);\n    if (bundles === 0) {\n      continue;\n    }\n    const price = rate * size;\n    total += bundles * price;\n    cheapest.set(supplier, Math.max(cheapest.get(supplier) ?? 0, price));\n  }\n  let paid = total;\n  for (const [supplier, price] of cheapest) {\n    paid -= Math.min(price, rebates[supplier] ?? 0);\n  }\n  return [total, paid];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A supplier's rebate can be capped using its priciest bundle instead of its cheapest.",
+            "why": "Math.max tracks the highest full-bundle price rather than the lowest.",
+            "hints": [
+              "Choose one supplier with cheap and expensive full bundles.",
+              "The eligible credit uses its cheapest full bundle.",
+              "Keep the lowest full-bundle price for each supplier."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function cartRebates(lots, size, rebates) {\n  const lines = lots.map(([supplier, units, rate]) =>\n    [supplier, units - units % size, size * rate, rate],\n  ).filter(([, units]) => units !== 0);\n  lines.sort(([a, , p], [b, , q]) => a - b || p - q);\n  let total = 0;\n  let credits = 0;\n  let last = -1;\n  for (const [supplier, units, bundle, rate] of lines) {\n    total += units * rate;\n    if (supplier !== last) {\n      credits += Math.min(bundle, rebates[supplier] ?? 0);\n      last = supplier;\n    }\n  }\n  return [total, total - credits];\n}\n",
+    "function cartRebates(lots, size, rebates) {\n  let before = 0;\n  let after = 0;\n  const applied = Object.create(null);\n  for (const [id, units, rate] of lots) {\n    if (units < size) {\n      continue;\n    }\n    const charge = (units - units % size) * rate;\n    const pending = Math.min(size * rate, rebates[id] ?? 0);\n    const previous = applied[id];\n    before += charge;\n    if (previous === undefined) {\n      applied[id] = pending;\n      after += charge - pending;\n    } else {\n      const current = Math.min(previous, pending);\n      applied[id] = current;\n      after += charge + previous - current;\n    }\n  }\n  return [before, after];\n}\n"
+  ]
+}

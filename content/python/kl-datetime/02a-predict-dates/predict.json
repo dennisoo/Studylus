@@ -1,0 +1,22 @@
+{
+  "id": "python/kl-datetime/02a-predict-dates",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/datetime.html#date-objects",
+    "https://docs.python.org/3/library/datetime.html#timedelta-objects"
+  ],
+  "expectedOutput": "2024-03-01\n29\nTrue\nTrue\n",
+  "i18n": {
+    "en": {
+      "title": "Around the end of February",
+      "explanation": "One day after February 28 is February 29, and the second day is March 1. From February 1 to March 1 it takes 29 steps. Earlier dates are smaller, so the comparison is `True`. The difference between equal dates is a `timedelta` of zero, not the number `0`."
+    }
+  }
+}

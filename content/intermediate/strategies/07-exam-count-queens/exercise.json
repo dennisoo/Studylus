@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/strategies/07-exam-count-queens",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/strategies/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/eightQueens.html",
+    "https://xlinux.nist.gov/dads/HTML/backtrack.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Algorithm strategies",
+      "title": "Queens on a board"
+    }
+  },
+  "examples": [
+    {
+      "expression": "count_queens(4)",
+      "expected": "2"
+    },
+    {
+      "expression": "count_queens(1)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "int",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the diagonals",
+      "code": "def count_queens(n):\n    columns = []\n\n    def safe(column):\n        row = len(columns)\n        for other_row, other in enumerate(columns):\n            if other == column:\n                return False\n        return True\n\n    def place():\n        if len(columns) == n:\n            return 1\n        count = 0\n        for column in range(n):\n            if safe(column):\n                columns.append(column)\n                count += place()\n                columns.pop()\n        return count\n\n    return place()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This only checks whether two queens are in the same column.",
+            "why": "Queens also attack along the diagonals. On a board with 2 rows, two queens always attack each other.",
+            "hints": [
+              "Where are the two queens in your solution for `n = 2`?",
+              "On a diagonal, how do the row and the column change from square to square?",
+              "Two queens are on the same diagonal if they are as many rows apart as columns."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only checks the next row",
+      "code": "def count_queens(n):\n    columns = []\n\n    def safe(column):\n        row = len(columns)\n        for other_row, other in enumerate(columns):\n            if other == column or (row - other_row == 1 and abs(other - column) == 1):\n                return False\n        return True\n\n    def place():\n        if len(columns) == n:\n            return 1\n        count = 0\n        for column in range(n):\n            if safe(column):\n                columns.append(column)\n                count += place()\n                columns.pop()\n        return count\n\n    return place()\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "This only finds diagonal attacks between neighboring rows.",
+            "why": "A queen attacks along the whole diagonal, no matter how far away the other queen is.",
+            "hints": [
+              "Can a queen in row 0 and column 0 attack a queen in row 2 and column 2?",
+              "How many columns apart are two queens on the same diagonal that are 3 rows apart?",
+              "Compare the distance of the rows with the distance of the columns."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def count_queens(n):\n    def place(row, columns, falling, rising):\n        if row == n:\n            return 1\n        return sum(\n            place(row + 1, columns | {column}, falling | {row - column}, rising | {row + column})\n            for column in range(n)\n            if column not in columns and row - column not in falling and row + column not in rising\n        )\n\n    return place(0, set(), set(), set())\n",
+    "from itertools import permutations\n\n\ndef count_queens(n):\n    count = 0\n    for columns in permutations(range(n)):\n        falling = {row - column for row, column in enumerate(columns)}\n        rising = {row + column for row, column in enumerate(columns)}\n        count += len(falling) == len(rising) == n\n    return count\n"
+  ]
+}

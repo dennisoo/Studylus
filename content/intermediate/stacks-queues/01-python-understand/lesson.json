@@ -1,0 +1,39 @@
+{
+  "id": "intermediate/stacks-queues/01-python-understand",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks",
+    "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues",
+    "https://docs.python.org/3/library/collections.html#collections.deque"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Stacks and queues in Python",
+      "term": "list and deque",
+      "termSummary": "In Python, a `list` with `append` and `pop` is a stack. A `deque` from `collections` with `append` and `popleft` is a queue. Taking from an empty one raises `IndexError`.",
+      "tryPrompt": "Change `line.popleft()` to `line.pop()` and click Show steps. The queue now behaves like a stack: who is served first?",
+      "stepNotes": {
+        "1": "Load `deque` from the standard library.",
+        "3": "Two people are waiting. `ana` is at the front.",
+        "4": "`cy` joins at the back.",
+        "5": "An empty list for the people who were served.",
+        "6": "A deque counts as true while someone is waiting.",
+        "7": "Take the person at the front.",
+        "8": "Put the name at the end of the list.",
+        "10": "The names are in order of arrival.",
+        "11": "Used as a stack, the list gives back the newest name, `cy`.",
+        "12": "`served[-1]` only looks at the last name, now `ben`. It stays in the list."
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "python/puzzles/repair-the-counter-schedule",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-arithmetic-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Clipped readings with alternating bounds"
+    }
+  },
+  "examples": [
+    {
+      "expression": "clipped_schedule_sum(-3, 2, 5)",
+      "expected": "10"
+    },
+    {
+      "expression": "clipped_schedule_sum(10, -2, 4)",
+      "expected": "20"
+    },
+    {
+      "expression": "clipped_schedule_sum(3, 0, 3)",
+      "expected": "9"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "start",
+      "type": "int",
+      "example": "-3"
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "example": "2"
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Shifts a decreasing lane one term too far",
+      "code": "def clipped_schedule_sum(start, step, count):\n    def lane(first, stride, length, lower, upper):\n        if not length:\n            return 0\n        if stride < 0:\n            first += length * stride\n            stride = -stride\n        if stride == 0:\n            return length * min(upper, max(lower, first))\n\n        def threshold(value):\n            return min(length, max(0, (value - first + stride - 1) // stride))\n\n        lo, hi = threshold(lower), threshold(upper)\n        middle = (hi - lo) * (2 * first + (lo + hi - 1) * stride) // 2\n        return lo * lower + middle + (length - hi) * upper\n\n    return lane(start, 2 * step, (count + 1) // 2, 0, 4) + lane(\n        start + step, 2 * step, count // 2, 2, 9\n    )\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Some decreasing readings are summed one step early or late.",
+            "why": "Reversing a lane must start on its last existing term.",
+            "hints": [
+              "Try one decreasing measurement in a parity lane.",
+              "Which term should become first when reversing that lane?",
+              "The last measurement is reached after count minus one steps, not after count steps."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def clipped_schedule_sum(start, step, count):\n    def positive(first, stride, length):\n        if not length:\n            return 0\n        if stride == 0:\n            return length * max(first, 0)\n        if stride > 0:\n            begin = min(length, max(0, (1 - first + stride - 1) // stride))\n            number = length - begin\n            return number * (2 * first + (begin + length - 1) * stride) // 2\n        number = min(length, max(0, (first - 1) // -stride + 1))\n        return number * (2 * first + (number - 1) * stride) // 2\n\n    total = 0\n    for parity, (lower, upper) in enumerate(((0, 4), (2, 9))):\n        length = (count + 1 - parity) // 2\n        first = start + parity * step\n        total += lower * length\n        total += positive(first - lower, 2 * step, length)\n        total -= positive(first - upper, 2 * step, length)\n    return total\n",
+    "def clipped_schedule_sum(start, step, count):\n    def above(first, stride, length, threshold):\n        if stride == 0:\n            return length if first >= threshold else 0\n        if stride < 0:\n            return max(0, min(length, (first - threshold) // -stride + 1))\n        skip = (threshold - first + stride - 1) // stride\n        return length - max(0, min(length, skip))\n\n    result = 0\n    for parity, (bottom, top) in enumerate(((0, 4), (2, 9))):\n        length = (count + 1 - parity) // 2\n        result += length * bottom\n        result += sum(\n            above(start + parity * step, step * 2, length, level)\n            for level in range(bottom + 1, top + 1)\n        )\n    return result\n"
+  ]
+}

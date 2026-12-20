@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/two-windows-cover-a-mark",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Two windows cover a mark"
+    }
+  },
+  "examples": [
+    {
+      "expression": "windowMarks([\"###\", \"###\", \"###\"], [\"#.\", \"..\"])",
+      "expected": "[]"
+    },
+    {
+      "expression": "windowMarks([\"###\", \"###\", \"###\"], [\"##\", \"..\"])",
+      "expected": "[[0, 1], [1, 1]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"###\", \"###\", \"###\"]"
+    },
+    {
+      "name": "mask",
+      "type": "string[]",
+      "example": "[\"#.\", \"..\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts three or four covers",
+      "code": "function windowMarks(board, mask) {\n  const votes = Array.from({ length: 3 }, () => [0,0,0]);\n  for (let top = 0; top < 2; top += 1) {\n    for (let left = 0; left < 2; left += 1) {\n      for (let dy = 0; dy < 2; dy += 1) {\n        for (let dx = 0; dx < 2; dx += 1) {\n          if (mask[dy][dx] === \"#\") votes[top + dy][left + dx] += 1;\n        }\n      }\n    }\n  }\n  return votes.flatMap((line,row) => line.flatMap((count,col) =>\n    count >= 2 && board[row][col] === \"#\" ? [[row,col]] : [],\n  ));\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "A cell with too many marks can be returned.",
+            "why": "The minimum admits every count beyond the exact target.",
+            "hints": [
+              "Try an all-hash mask over an all-hash board.",
+              "How many placements cover the board center?",
+              "Accept exactly the requested count rather than using a lower bound."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function windowMarks(board, mask) {\n  const result = [];\n  for (let row = 0; row < 3; row += 1) {\n    for (let col = 0; col < 3; col += 1) {\n      if (board[row][col] !== \"#\") continue;\n      let count = 0;\n      for (const [dy,line] of mask.entries()) {\n        for (const [dx,mark] of [...line].entries()) {\n          if (mark === \"#\" && row - dy >= 0 && row - dy < 2 && col - dx >= 0 && col - dx < 2) count += 1;\n        }\n      }\n      if (count === 2) result.push([row,col]);\n    }\n  }\n  return result;\n}\n",
+    "function windowMarks(board, mask) {\n  const top = [...mask[0]].map((cell) => Number(cell === \"#\"));\n  const bottom = [...mask[1]].map((cell) => Number(cell === \"#\"));\n  const rows = [top,top.map((count,col) => count + bottom[col]),bottom];\n  const result = [];\n  for (const [row,[left,right]] of rows.entries()) {\n    for (const [col,count] of [left,left + right,right].entries()) {\n      if (count === 2 && board[row][col] === \"#\") result.push([row,col]);\n    }\n  }\n  return result;\n}\n"
+  ]
+}

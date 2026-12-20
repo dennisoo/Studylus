@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("ways([1], [2])", lambda: mod.ways([1], [2]), 2)
+    case("ways([], [])", lambda: mod.ways([], []), 1)
+    case("ways([-1], [])", lambda: mod.ways([-1], []), 1)
+    case("ways([], [2, 2])", lambda: mod.ways([], [2, 2]), 0)
+    case("ways([1], [1])", lambda: mod.ways([1], [1]), 0)
+    case("ways([1, 1], [2])", lambda: mod.ways([1, 1], [2]), 1)
+    case("ways([0], [1, 0])", lambda: mod.ways([0], [1, 0]), 1)
+    case("ways([1, 2], [1, 2])", lambda: mod.ways([1, 2], [1, 2]), 2)
+    case("ways([1, 1], [2, 2])", lambda: mod.ways([1, 1], [2, 2]), 2)

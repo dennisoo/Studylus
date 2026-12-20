@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/parcel-strip-alignment",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Parcel strip alignment"
+    }
+  },
+  "examples": [
+    {
+      "expression": "align([0, 1, 3], [1, 2])",
+      "expected": "[2, 1]"
+    },
+    {
+      "expression": "align([1, 0], [1, 2])",
+      "expected": "[2, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "list[int]",
+      "example": "[0,1,3]"
+    },
+    {
+      "name": "right",
+      "type": "list[int]",
+      "example": "[1,2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reports the filtered rank rather than the original left index",
+      "code": "def align(left, right):\n    from itertools import zip_longest\n\n    scanned = ((i, value) for i, value in enumerate(left) if value != 0)\n    for a, b in zip_longest(scanned, enumerate(right)):\n        if a is None:\n            return [len(left), b[0]]\n        if b is None:\n            return [a[0], len(right)]\n        if a[1] != b[1]:\n            return [b[0], b[0]]\n    return []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Reports the filtered rank rather than the original left index.",
+            "why": "The retained entries have original indices that can differ from their aligned positions.",
+            "hints": [
+              "Try a skipped placeholder before the first unequal value.",
+              "Does a matching rank equal the raw left index?",
+              "Keep the original index of each retained left item."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def align(left, right):\n    i = j = 0\n    while i < len(left):\n        if left[i] == 0:\n            i += 1\n            continue\n        if j == len(right) or left[i] != right[j]:\n            return [i, j]\n        i += 1\n        j += 1\n    return [] if j == len(right) else [i, j]\n",
+    "def align(left, right):\n    retained = [i for i, value in enumerate(left) if value]\n    aligned = [left[i] for i in retained]\n    count = min(len(aligned), len(right))\n    mismatches = [i for i in range(count) if aligned[i] != right[i]]\n    if mismatches:\n        j = mismatches[0]\n        return [retained[j], j]\n    if len(aligned) > count:\n        return [retained[count], len(right)]\n    if len(right) > count:\n        return [len(left), count]\n    return []\n"
+  ]
+}

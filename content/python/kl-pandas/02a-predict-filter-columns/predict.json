@@ -1,0 +1,19 @@
+{
+  "id": "python/kl-pandas/02a-predict-filter-columns",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "packages": ["pandas"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://pandas.pydata.org/docs/user_guide/indexing.html#boolean-indexing"
+  ],
+  "expectedOutput": "['a', 'b']\n",
+  "i18n": {
+    "en": {
+      "title": "Boolean row filtering in a DataFrame",
+      "explanation": "`df['qty'] >= 2` matches rows `'a'` (`2`) and `'b'` (`5`) while filtering out `'c'` (`1`)."
+    }
+  }
+}

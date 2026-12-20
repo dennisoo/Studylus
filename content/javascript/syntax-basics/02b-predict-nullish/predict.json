@@ -1,0 +1,24 @@
+{
+  "id": "javascript/syntax-basics/02b-predict-nullish",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing"
+  ],
+  "expectedOutput": "0\n10\n10\n",
+  "i18n": {
+    "en": {
+      "title": "Nullish coalescing (??) vs. logical OR (||)",
+      "explanation": "`??` only falls back for `null` and `undefined`, so `0` is preserved. `||` treats all falsy values (`0`, `\"\"`, `false`, `NaN`, `null`, `undefined`) as missing."
+    }
+  }
+}

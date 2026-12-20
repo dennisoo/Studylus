@@ -1,0 +1,141 @@
+{
+  "id": "maths/change-gradient/04-descend",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://openstax.org/books/calculus-volume-3/pages/4-6-directional-derivatives-and-the-gradient",
+    "https://scikit-learn.org/stable/modules/sgd.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Change and gradient: how a model learns",
+      "title": "Walk downhill"
+    }
+  },
+  "examples": [
+    {
+      "expression": "descend(lambda w: 2 * (w - 3), 0, 0.25, 3)",
+      "expected": "[0, 1.5, 2.25, 2.625]"
+    },
+    {
+      "expression": "descend(lambda w: 2 * (w - 3), 4, 1.5, 3)",
+      "expected": "[4, 1.0, 7.0, -5.0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "slope",
+      "type": "Callable[[float], float]",
+      "example": "lambda w: 2 * (w - 3)"
+    },
+    {
+      "name": "start",
+      "type": "float",
+      "example": "0"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "example": "0.25"
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Plus instead of minus",
+      "code": "def descend(slope, start, rate, steps):\n    w = start\n    visited = [w]\n    for _ in range(steps):\n        w = w + rate * slope(w)\n        visited.append(w)\n    return [round(v, 3) for v in visited]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The weight moves with the slope, which is uphill.",
+            "why": "A positive slope means that the curve rises to the right. To lower the error, `w` must go to the left, so the step is `-rate * slope`.",
+            "hints": [
+              "Does the error get smaller in your list? Try `descend(lambda w: 2 * (w - 3), 0, 0.25, 3)`.",
+              "The step is the negative of rate times slope.",
+              "Use `w = w - rate * slope(w)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Start value missing",
+      "code": "def descend(slope, start, rate, steps):\n    w = start\n    visited = []\n    for _ in range(steps):\n        w = w - rate * slope(w)\n        visited.append(w)\n    return [round(v, 3) for v in visited]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The list starts with the first step, not with `start`.",
+            "why": "The task wants every visited value, including where you began. With `steps = 0` your list is empty, and every other list is one value too short.",
+            "hints": [
+              "How long is the list for `steps = 0`? It should have one value.",
+              "The list has `steps + 1` values.",
+              "Create it as `[start]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "One step too few",
+      "code": "def descend(slope, start, rate, steps):\n    w = start\n    visited = [w]\n    for _ in range(steps - 1):\n        w = w - rate * slope(w)\n        visited.append(w)\n    return [round(v, 3) for v in visited]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The loop runs one time too few.",
+            "why": "`range(steps - 1)` gives `steps - 1` steps, so the list is one value too short.",
+            "hints": [
+              "Count the values for `steps = 3`.",
+              "`range(steps)` runs exactly `steps` times.",
+              "Use `for _ in range(steps):`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Rounds while calculating",
+      "code": "def descend(slope, start, rate, steps):\n    w = start\n    visited = [round(w, 3)]\n    for _ in range(steps):\n        w = round(w - rate * slope(w), 3)\n        visited.append(w)\n    return visited\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The next step starts from the rounded weight.",
+            "why": "Each rounding adds a small error, and over many steps they add up, so the path drifts away from the real one.",
+            "hints": [
+              "Compare your list with the expected one for `rate = 0.1` and 10 steps.",
+              "Which value do you keep calculating with?",
+              "Keep `w` unrounded and round only when you add it to the list."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def descend(slope, start, rate, steps):\n    path = [start]\n    for _ in range(steps):\n        path.append(path[-1] - rate * slope(path[-1]))\n    return [round(w, 3) for w in path]\n",
+    "def descend(slope, start, rate, steps):\n    w = start\n    visited = [round(w, 3)]\n    for _ in range(steps):\n        w = w - rate * slope(w)\n        visited.append(round(w, 3))\n    return visited\n"
+  ]
+}

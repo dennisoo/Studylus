@@ -1,0 +1,6 @@
+#eval Studylus.check "thirdRack 3 4 (-2)" (thirdRack 3 4 (-2)) (some 1)
+#eval Studylus.check "thirdRack 8 2 3" (thirdRack 8 2 3) (some 3)
+#eval Studylus.check "thirdRack 2 5 (-2)" (thirdRack 2 5 (-2)) (some (-1))
+#eval Studylus.check "thirdRack 1 2 3" (thirdRack 1 2 3) (none)
+#eval Studylus.check "thirdRack (-6) (-2) (-2)" (thirdRack (-6) (-2) (-2)) (some (-2))
+#eval Studylus.check "thirdRack 0 0 0" (thirdRack 0 0 0) (some 0)

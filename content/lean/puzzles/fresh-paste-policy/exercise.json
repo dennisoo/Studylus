@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/fresh-paste-policy",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Fresh paste policy"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pasteTools 0 2 [(1,0,0),(3,0,2),(1,0,0),(2,0,0),(0,0,4),(1,0,0)]",
+      "expected": "[true, false, true, true]"
+    },
+    {
+      "expression": "pasteTools 1 0 [(2,0,0),(1,0,0),(1,0,0)]",
+      "expected": "[false, true, false]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Restores the borrowing permission on a top-up",
+      "code": "def pasteTools (first second : Nat) (events : List (Nat × Nat × Nat)) : List Bool := \n  let (_,_,_,out) := events.foldl (fun (a,b,used,results) (code,x,y) =>\n    if code == 0 then (x,y,false,results)\n    else if code == 3 then (a+x,b+y,false,results)\n    else if code == 1 then\n      if a > 0 then (a-1,b,used,true::results)\n      else if b > 0 && !used then (a,b-1,true,true::results)\n      else (a,b,used,false::results)\n    else if code == 2 then\n      (a,b-1,used,(b > 0)::results)\n    else (a,b,used,results)) (first,second,false,[])\n  out.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Resets the borrowing flag when topping up with code 3.",
+            "why": "Setting used to false on code 3 allows another borrow without a code 0 reset.",
+            "hints": [
+              "Borrow, then add units without resetting the tools.",
+              "Adding material is not a new cycle.",
+              "Only a reset should restore the one-time borrowing permission."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pasteTools (first second : Nat) (events : List (Nat × Nat × Nat)) : List Bool := Id.run do\n  let (supplied,pending,finished) := events.foldl (fun ((stock,pending,finished) : (Nat × Nat) × List (Nat × Nat × Nat) × List ((Nat × Nat) × List (Nat × Nat × Nat))) (c,a,b) =>\n    if c == 0 then ((a,b),[],(stock,pending.reverse)::finished)\n    else (stock,(c,a,b)::pending,finished)) ((first,second),[],[])\n  let sessions := finished.reverse ++ [(supplied,pending.reverse)]\n  sessions.flatMap fun ((startA,startB),commands) => Id.run do\n    let mut a := startA\n    let mut b := startB\n    let mut pass := 1\n    let mut output := #[]\n    for (op,x,y) in commands do\n      if op == 3 then\n        a := a+x\n        b := b+y\n      else if op == 1 || op == 2 then\n        let wantsA := op == 1\n        let takeFirst := wantsA && a != 0\n        let takeSecond := b != 0 && (!wantsA || (!takeFirst && pass != 0))\n        if takeFirst then a := a-1\n        if takeSecond then\n          b := b-1\n          if wantsA then pass := 0\n        output := output.push (takeFirst || takeSecond)\n    return output.toList\n",
+    "def pasteTools (first second : Nat) (events : List (Nat × Nat × Nat)) : List Bool := Id.run do\n  let mut loadedA := first\n  let mut loadedB := second\n  let mut usedA := 0\n  let mut usedB := 0\n  let mut borrowed := 0\n  let mut answered := #[]\n  for (op,x,y) in events do\n    if op == 0 then\n      loadedA := x\n      loadedB := y\n      usedA := 0\n      usedB := 0\n      borrowed := 0\n    else if op == 3 then\n      loadedA := loadedA+x\n      loadedB := loadedB+y\n    else if op == 1 || op == 2 then\n      let sources : List (Nat × Bool) := if op == 1 then [(0,loadedA>usedA),(1,loadedB>usedB && borrowed==0)]\n        else [(1,loadedB>usedB)]\n      let chance := sources.find? Prod.snd\n      if let some (which,_) := chance then\n        if which == (0 : Nat) then usedA := usedA+1\n        else\n          usedB := usedB+1\n          if op == 1 then borrowed := borrowed+1\n      answered := answered.push chance.isSome\n  return answered.toList\n"
+  ]
+}

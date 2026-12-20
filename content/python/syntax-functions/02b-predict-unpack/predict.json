@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-functions/02b-predict-unpack",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences"
+  ],
+  "expectedOutput": "3 1\n10 5\n",
+  "i18n": {
+    "en": {
+      "title": "Tuple return and unpacking",
+      "explanation": "`divide(7, 2)` returns the tuple `(3, 1)`, unpacked into `q, r`. Keyword arguments override defaults in any order."
+    }
+  }
+}

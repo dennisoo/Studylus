@@ -1,0 +1,34 @@
+{
+  "id": "maths/matrices",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "prerequisites": [
+    "maths/vectors"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Matrices: tables of numbers",
+      "summary": "Read a matrix as a table, flip it, multiply it with a vector and with another matrix. This is how a data table meets a set of weights."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-entries",
+    "02b-predict-identity"
+  ],
+  "write": [
+    "03-shape",
+    "04-times-vector",
+    "05-fix-transpose"
+  ],
+  "prove": [
+    "06-exam-multiply",
+    "07-exam-is-symmetric"
+  ]
+}

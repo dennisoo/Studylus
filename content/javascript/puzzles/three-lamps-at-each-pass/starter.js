@@ -1,0 +1,2 @@
+function lampPasses(count, passes) {
+}

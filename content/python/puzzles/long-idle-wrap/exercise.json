@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/long-idle-wrap",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-arithmetic-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Service after an idle spell"
+    }
+  },
+  "examples": [
+    {
+      "expression": "finish_ticks([0, 0])",
+      "expected": "[5, 6]"
+    },
+    {
+      "expression": "finish_ticks([4, 5])",
+      "expected": "[6, 10]"
+    },
+    {
+      "expression": "finish_ticks([0, 6])",
+      "expected": "[5, 10]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "arrivals",
+      "type": "list[int]",
+      "example": "[0, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets warm-up after idle",
+      "code": "def finish_ticks(arrivals):\n    result = []\n    previous = -1\n    for arrival in arrivals:\n        earliest = max(arrival, previous + 1)\n        while earliest % 5 > 1:\n            earliest += 1\n        previous = earliest\n        result.append(previous)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A job can be served immediately after an idle spell.",
+            "why": "An idle job needs two ticks after its arrival before it is eligible.",
+            "hints": [
+              "Try an arrival at an otherwise open service tick after a long gap.",
+              "Is the queue still busy when that job arrives?",
+              "When idle, begin searching from arrival plus two, then apply the calendar."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def finish_ticks(arrivals):\n    result = []\n    last_slot = -1\n    for arrival in arrivals:\n        week, position = divmod(last_slot, 2)\n        last_time = 5 * week + position\n        if not result or arrival > last_time:\n            pair, day = divmod(arrival + 2, 5)\n            last_slot = 2 * pair + min(day, 2)\n        else:\n            last_slot += 1\n        pair, day = divmod(last_slot, 2)\n        result.append(5 * pair + day)\n    return result\n",
+    "def finish_ticks(arrivals):\n    result = []\n    i = 0\n    while i < len(arrivals):\n        tick = arrivals[i] + 2\n        while tick % 5 > 1:\n            tick += 1\n        result.append(tick)\n        i += 1\n        while i < len(arrivals) and arrivals[i] <= tick:\n            if tick % 5 == 0:\n                tick += 1\n            else:\n                tick += 4\n            result.append(tick)\n            i += 1\n    return result\n"
+  ]
+}

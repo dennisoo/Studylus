@@ -1,0 +1,25 @@
+{
+  "id": "intermediate/hashmaps/02a-predict-same-key",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#dict",
+    "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
+  ],
+  "expectedOutput": "3\n8\n{'fig': 8, 'kiwi': 5, 'plum': 1}\n",
+  "i18n": {
+    "en": {
+      "title": "Assigning to the same key twice",
+      "explanation": "A key exists only once. Assigning to an existing key replaces its value, so the length does not grow and the key keeps its place. Only the new key `\"plum\"` adds an entry, and it comes last."
+    }
+  }
+}

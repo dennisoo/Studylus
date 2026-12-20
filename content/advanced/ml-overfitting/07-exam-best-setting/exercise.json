@@ -1,0 +1,96 @@
+{
+  "id": "advanced/ml-overfitting/07-exam-best-setting",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "sklearn",
+      "numpy",
+      "pandas",
+      "scipy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/cross_validation.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_score.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Overfitting: learned or memorized?",
+      "title": "Pick the best setting"
+    }
+  },
+  "examples": [
+    {
+      "expression": "best_setting({1: [70, 80, 90], 3: [85, 85, 85], 5: [60, 70, 80]})",
+      "expected": "3"
+    },
+    {
+      "expression": "best_setting({5: [80, 80], 3: [80, 80], 7: [70, 90]})",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "scores",
+      "type": "dict[int, list[int]]",
+      "example": "{1: [70, 80, 90], 3: [85, 85, 85], 5: [60, 70, 80]}"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Best single fold",
+      "code": "def best_setting(scores):\n    return max(scores, key=lambda setting: max(scores[setting]))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This compares the best single score of each setting, not the average.",
+            "why": "One lucky fold can hide that a setting is bad in the other folds. Cross-validation is about the average.",
+            "hints": [
+              "Take `{2: [70, 70, 70], 6: [100, 50, 50]}` and work out which one is better on average.",
+              "The task asks for the highest **average**.",
+              "The key has to be `sum(scores[setting]) / len(scores[setting])`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Ties go to the first one",
+      "code": "def best_setting(scores):\n    return max(scores, key=lambda setting: sum(scores[setting]) / len(scores[setting]))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "With a tie, `max` returns the setting that comes first in the dictionary, not the smaller one.",
+            "why": "The task wants the smaller, simpler setting. In `{5: [80, 80], 3: [80, 80]}` the setting 5 comes first, but 3 must win.",
+            "hints": [
+              "Try a dictionary where two settings have the same average and the larger one is listed first.",
+              "The order of a dictionary is the order in which keys were added. The task asks for the smaller key.",
+              "Go through `sorted(scores)`, or make the key a pair like `(mean, -setting)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def best_setting(scores):\n    def mean(setting):\n        return sum(scores[setting]) / len(scores[setting])\n\n    return min(scores, key=lambda setting: (-mean(setting), setting))\n",
+    "def best_setting(scores):\n    means = {setting: sum(values) / len(values) for setting, values in scores.items()}\n    highest = max(means.values())\n    return min(setting for setting, mean in means.items() if mean == highest)\n"
+  ]
+}

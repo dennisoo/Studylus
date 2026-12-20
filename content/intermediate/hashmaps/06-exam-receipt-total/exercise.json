@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/hashmaps/06-exam-receipt-total",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#dict",
+    "https://docs.python.org/3/library/functions.html#sum"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Receipt total"
+    }
+  },
+  "examples": [
+    {
+      "expression": "receipt_total({\"tea\": 250, \"cake\": 400}, [\"tea\", \"cake\", \"tea\"])",
+      "expected": "900"
+    },
+    {
+      "expression": "receipt_total({\"tea\": 250}, [])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "prices",
+      "type": "dict[str, int]",
+      "example": "{\"tea\": 250, \"cake\": 400}"
+    },
+    {
+      "name": "basket",
+      "type": "list[str]",
+      "example": "[\"tea\", \"cake\", \"tea\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reading prices with [] for unknown names",
+      "code": "def receipt_total(prices, basket):\n    total = 0\n    for name in basket:\n        total += prices[name]\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`prices[name]` raises a `KeyError` when the name is not in `prices`.",
+            "why": "The task says an unknown name counts as `0`, so the lookup needs a default.",
+            "hints": [
+              "What happens for a name that is not in the dict?",
+              "A dict method can give a default value instead of an error.",
+              "Use `prices.get(name, 0)` in the loop."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Counting each price only once",
+      "code": "def receipt_total(prices, basket):\n    total = 0\n    for name in prices:\n        if name in basket:\n            total += prices[name]\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Looping over `prices` adds each price once, even if the name is in the basket several times.",
+            "why": "Every entry of the basket counts, so two cups of tea cost twice the price.",
+            "hints": [
+              "Look at a basket with the same name twice.",
+              "Which collection decides how often a price is added: the dict or the basket?",
+              "Loop over `basket` and look up each name in `prices`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def receipt_total(prices, basket):\n    return sum(prices.get(name, 0) for name in basket)\n",
+    "def receipt_total(prices, basket):\n    counts = {}\n    for name in basket:\n        counts[name] = counts.get(name, 0) + 1\n    total = 0\n    for name, count in counts.items():\n        total += prices.get(name, 0) * count\n    return total\n"
+  ]
+}

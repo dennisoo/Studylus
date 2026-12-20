@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/repaint-only-exposed-marks",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Repaint only exposed marks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "repaint [[1,2,1,1],[1],[],[1,0,1]] 1 4",
+      "expected": "[[4, 2, 1, 1], [4], [], [4, 0, 4]]"
+    },
+    {
+      "expression": "repaint [[0,0,1,0]] 0 0",
+      "expected": "[[0, 0, 1, 0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks only the right neighbor",
+      "code": "def repaint (board : List (List Nat)) (old fresh : Nat) : List (List Nat) := \n  board.map fun line =>\n    line.zipIdx.map fun (v,c) =>\n      if v == old && line[c+1]? != some old then fresh else v\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Checks only the right neighbor and ignores whether the left neighbor has color `old`.",
+            "why": "Omitting the left-neighbor check repaints the last cell of any consecutive run of `old` tiles.",
+            "hints": [
+              "Try two old-color tiles next to each other.",
+              "The last tile of the pair still has an old-color neighbor.",
+              "Check both sides against the original row."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def repaint (board : List (List Nat)) (old fresh : Nat) : List (List Nat) := \n  let rec paint (line : List Nat) (left : Option Nat) : List Nat :=\n    match line with\n    | [] => []\n    | value :: rest =>\n      let output := if value == old && left != some old && rest.head? != some old then fresh else value\n      output :: paint rest (some value)\n  board.map (fun line => paint line none)\n",
+    "def repaint (board : List (List Nat)) (old fresh : Nat) : List (List Nat) := \n  let rowPaint := fun (line : List Nat) =>\n    let (_,groups) := line.foldl (fun (previous,groups) v =>\n      match groups with\n      | (color,count) :: rest =>\n        if previous == some v then (some v,(color,count+1)::rest)\n        else (some v,(v,1)::groups)\n      | [] => (some v,[(v,1)])) ((none : Option Nat),([] : List (Nat × Nat)))\n    groups.reverse.flatMap (fun (color,count) =>\n      List.replicate count (if count == 1 && color == old then fresh else color))\n  board.map rowPaint\n"
+  ]
+}

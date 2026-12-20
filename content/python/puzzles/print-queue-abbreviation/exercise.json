@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/print-queue-abbreviation",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/re.html#re.sub"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Shorten gaps on capital lines"
+    }
+  },
+  "examples": [
+    {
+      "expression": "collapse_capital_lines(' A  b ')",
+      "expected": "' A b '"
+    },
+    {
+      "expression": "collapse_capital_lines('a  B/A  b')",
+      "expected": "'a  B/A b'"
+    },
+    {
+      "expression": "collapse_capital_lines('  /')",
+      "expected": "'  /'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "' A  b '"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Drops the edge spaces",
+      "code": "def collapse_capital_lines(text):\n    return '/'.join(' '.join(row.split()) if row.lstrip()[:1].isupper()\n                    else row for row in text.split('/'))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "A capital line can lose its indentation or final spaces.",
+            "why": "Splitting and joining only preserves the words.",
+            "hints": [
+              "Try a capital line with leading spaces but no internal gap.",
+              "Which spaces can be shortened?",
+              "Preserve the edge spaces while compacting only the space between letters."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def collapse_capital_lines(text):\n    output = []\n    for row in text.split('/'):\n        core = row.strip(' ')\n        if core and core[0].isupper():\n            left = len(row) - len(row.lstrip(' '))\n            right = len(row) - len(row.rstrip(' '))\n            row = ' ' * left + ' '.join(core.split()) + ' ' * right\n        output.append(row)\n    return '/'.join(output)\n",
+    "def collapse_capital_lines(text):\n    from itertools import groupby\n\n    result = []\n    for row in text.split('/'):\n        if not row.lstrip(' ')[:1].isupper():\n            result.append(row)\n            continue\n        chunks = [''.join(group) for _, group in groupby(row, key=lambda ch: ch == ' ')]\n        for i in range(1, len(chunks) - 1):\n            if chunks[i][0] == ' ':\n                chunks[i] = ' '\n        result.append(''.join(chunks))\n    return '/'.join(result)\n"
+  ]
+}

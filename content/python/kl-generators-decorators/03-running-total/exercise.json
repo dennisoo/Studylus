@@ -1,0 +1,89 @@
+{
+  "id": "python/kl-generators-decorators/03-running-total",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/reference/expressions.html#yield-expressions",
+    "https://docs.python.org/3/howto/functional.html#generators"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Generators & decorators",
+      "title": "Running total"
+    }
+  },
+  "examples": [
+    {
+      "expression": "list(running_total([1, 2, 3]))",
+      "expected": "[1, 3, 6]"
+    },
+    {
+      "expression": "list(running_total([]))",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "Iterable[int]",
+      "example": "[1, 2, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "All sums are collected in a list first",
+      "code": "def running_total(numbers):\n    sums = []\n    total = 0\n    for number in numbers:\n        total += number\n        sums.append(total)\n    return sums\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The sums are stored here and handed over only at the end.",
+            "why": "With an endless stream, the loop never ends and nobody ever gets a sum.",
+            "hints": [
+              "When does the caller get the first sum?",
+              "A generator hands over each value as soon as it is ready.",
+              "Replace `sums.append(total)` with `yield total`, and remove the list."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "yield is after the loop",
+      "code": "def running_total(numbers):\n    total = 0\n    for number in numbers:\n        total += number\n    yield total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This line runs once, after the loop. So there is only one value: the sum of everything.",
+            "why": "The task asks for one sum per number.",
+            "hints": [
+              "How many values does your generator hand over for `[1, 2, 3]`?",
+              "The `yield` has to run in every round.",
+              "Indent `yield total` so that it belongs to the loop."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    "accumulate"
+  ],
+  "alternatives": [
+    "from itertools import accumulate\n\n\ndef running_total(numbers):\n    return accumulate(numbers)\n",
+    "from itertools import accumulate\n\n\ndef running_total(numbers):\n    yield from accumulate(numbers)\n"
+  ]
+}

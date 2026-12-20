@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-interpreter/04-statements-and-state",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Statements and state",
+      "term": "State passing",
+      "termSummary": "A statement is a function from a state to a new state. A sequence runs the first statement and passes the new state to the second. A while loop runs the body and then calls itself on the new state, so it needs fuel. Nothing is changed in place.",
+      "tryPrompt": "At the bottom of the editor, add `#eval exec 6 sumProgram []` and try fuel values from 3 up to 20: find the smallest fuel that gives `some`. Then change `sumProgram` so that it starts with `x := 5` and find the new smallest fuel.",
+      "stepNotes": {},
+      "simplified": "Unset variables count as `0` and conditions are numbers, so expressions cannot fail and `none` means only out of fuel. Real languages need more care here."
+    }
+  }
+}

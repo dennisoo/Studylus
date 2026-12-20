@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/bench-score-correction",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Bench score correction"
+    }
+  },
+  "examples": [
+    {
+      "expression": "correct_scores([5, 1, 3, 5])",
+      "expected": "[5, 5, 3, 5]"
+    },
+    {
+      "expression": "correct_scores([2, 0, 3])",
+      "expected": "[2, 3, 3]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[int]",
+      "example": "[5, 1, 3, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets an earlier fill create a new valley",
+      "code": "def correct_scores(values):\n    out = values.copy()\n    for i in range(1, len(values) - 1):\n        if out[i] < min(out[i - 1], out[i + 1]):\n            out[i] = max(values[i - 1], values[i + 1])\n    return out\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Lets an earlier fill create a new valley.",
+            "why": "Once an earlier value is changed, using it for a neighbor test can invent a second valley.",
+            "hints": [
+              "Try two interior neighbors where filling the first raises it past the second.",
+              "Which list determines whether the second is a valley?",
+              "Read both neighbors and the examined value from the unchanged input."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def correct_scores(values):\n    from itertools import groupby\n\n    greater = set(range(len(values)))\n    result = values.copy()\n    order = sorted(range(len(values)), key=values.__getitem__)\n    for _, equal_iter in groupby(order, key=values.__getitem__):\n        equal = list(equal_iter)\n        greater.difference_update(equal)\n        for i in equal:\n            if i - 1 in greater and i + 1 in greater:\n                result[i] = max(values[i - 1], values[i + 1])\n    return result\n",
+    "def correct_scores(values):\n    descents = {i + 1 for i in range(len(values) - 1) if values[i] > values[i + 1]}\n    ascents = {i for i in range(len(values) - 1) if values[i] < values[i + 1]}\n    fill = descents & ascents\n    return [\n        max(values[i - 1], values[i + 1]) if i in fill else value\n        for i, value in enumerate(values)\n    ]\n"
+  ]
+}

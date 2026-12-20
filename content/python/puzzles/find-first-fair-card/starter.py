@@ -1,0 +1,2 @@
+def fair(cards):
+    pass

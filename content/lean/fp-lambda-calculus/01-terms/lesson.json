@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-lambda-calculus/01-terms",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://plato.stanford.edu/entries/lambda-calculus/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Terms: three building blocks",
+      "term": "Lambda term",
+      "termSummary": "A term of the lambda calculus is a variable `x`, a function `λx. t` or an application `f a`. Application groups to the left, and a function body reaches as far right as possible. In Lean, `Term` has one constructor for each form.",
+      "tryPrompt": "Add `#eval (app (var \"f\") (app (var \"x\") (var \"y\"))).render` and `#eval (app (app (var \"f\") (var \"x\")) (var \"y\")).render` below the demo. Compare the brackets: they are two different terms.",
+      "stepNotes": {},
+      "simplified": "The lesson writes `λx. t` and Lean's `fun x => t` as the same thing. In Lean, `fun` also has types and implicit arguments; here only the untyped idea is meant. The tree of a term is a picture, not a Lean value."
+    }
+  }
+}

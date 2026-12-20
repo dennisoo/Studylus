@@ -1,0 +1,105 @@
+{
+  "id": "maths/change-gradient/05-fix-uphill",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://openstax.org/books/calculus-volume-3/pages/4-6-directional-derivatives-and-the-gradient",
+    "https://scikit-learn.org/stable/modules/sgd.html",
+    "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative",
+    "https://numpy.org/doc/stable/reference/generated/numpy.gradient.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Change and gradient: how a model learns",
+      "title": "Fix the step that goes uphill"
+    }
+  },
+  "examples": [
+    {
+      "expression": "find_low(lambda w: (w - 3) ** 2, 0, 0.1, 100)",
+      "expected": "3.0"
+    },
+    {
+      "expression": "find_low(lambda w: (w - 3) ** 2, 4, 0.1, 0)",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "f",
+      "type": "Callable[[float], float]",
+      "example": "lambda w: (w - 3) ** 2"
+    },
+    {
+      "name": "start",
+      "type": "float",
+      "example": "0"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "example": "0.1"
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "example": "100"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Still uphill",
+      "code": "def find_low(f, start, rate, steps):\n    w = start\n    for _ in range(steps):\n        slope = (f(w + 0.001) - f(w - 0.001)) / 0.002\n        w = w + rate * slope\n    return round(w, 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The weight moves with the slope instead of against it.",
+            "why": "The slope points uphill. Adding it makes the error larger, so the weight runs away from the lowest point.",
+            "hints": [
+              "Print `w` after each step. Does it come closer to 3?",
+              "Downhill is the opposite direction of the slope.",
+              "Change `+` to `-` in the line that updates `w`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the rate",
+      "code": "def find_low(f, start, rate, steps):\n    w = start\n    for _ in range(steps):\n        slope = (f(w + 0.001) - f(w - 0.001)) / 0.002\n        w = w - slope\n    return round(w, 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The step is the whole slope, without the learning rate.",
+            "why": "For `(w - 3) ** 2` the slope is `2 * (w - 3)`. Stepping that far lands exactly as far on the other side of 3, so `w` jumps back and forth and never settles.",
+            "hints": [
+              "Compare the result for `rate = 0.1` and `rate = 0.3`. They should differ.",
+              "The step is `-rate * slope`.",
+              "Use `w = w - rate * slope`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def find_low(f, start, rate, steps):\n    w = start\n    for _ in range(steps):\n        h = 0.001\n        w -= rate * (f(w + h) - f(w - h)) / (2 * h)\n    return round(w, 2)\n",
+    "def find_low(f, start, rate, steps):\n    w = start\n    for _ in range(steps):\n        slope = (f(w + 0.001) - f(w - 0.001)) / 0.002\n        w = w + (-rate) * slope\n    return round(w, 2)\n"
+  ]
+}

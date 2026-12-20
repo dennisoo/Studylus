@@ -1,0 +1,1 @@
+Write `signalPanel commands`. Both lamps start off. Return the final pair `(left, right)`, where `true` means on. Read commands left to right. A `.flipLeft` toggles only the left lamp; a `.flipRight` toggles only the right lamp. A `.copyLeft` writes the current left value into the right lamp without changing the left one. With no commands neither lamp changes.

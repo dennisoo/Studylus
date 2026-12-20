@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/smallest-exact-mixed-load",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/ceil"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Smallest exact mixed load"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mixedLoadPrice(9, [5, 2], [3, 2], 2)",
+      "expected": "6"
+    },
+    {
+      "expression": "mixedLoadPrice(9, [5, 2], [3, 2], 0)",
+      "expected": "4"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "target",
+      "type": "number",
+      "example": "9"
+    },
+    {
+      "name": "first",
+      "type": "[number,number]",
+      "example": "[5, 2]"
+    },
+    {
+      "name": "second",
+      "type": "[number,number]",
+      "example": "[3, 2]"
+    },
+    {
+      "name": "waste",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Does not charge for the first excess unit",
+      "code": "function mixedLoadPrice(target, first, second, waste) {\n  let [small,priceSmall] = first;\n  let [large,priceLarge] = second;\n  if (priceSmall * large > priceLarge * small) {\n    [small,large] = [large,small];\n    [priceSmall,priceLarge] = [priceLarge,priceSmall];\n  }\n  let best = Infinity;\n  for (let expensive = 0; expensive < small && expensive <= Math.ceil(target / large); expensive += 1) {\n    const cheap = Math.max(0,Math.ceil((target - expensive * large) / small));\n    const over = cheap * small + expensive * large - target;\n    best = Math.min(best,cheap * priceSmall + expensive * priceLarge + Math.max(0,over - 1) * waste);\n  }\n  return best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "Some overfull crate choices are too cheap.",
+            "why": "The waste charge omits the first unit of spare space.",
+            "hints": [
+              "Try a target below the smallest crate size.",
+              "Which extra units should be charged?",
+              "Multiply the waste rate by the full capacity surplus."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function mixedLoadPrice(target, first, second, waste) {\n  const [a,ap] = first;\n  const [b,bp] = second;\n  let best = Infinity;\n  for (let count = 0; count <= Math.ceil(target / a); count += 1) {\n    const missing = target - count * a;\n    const other = missing <= 0 ? 0 : Math.ceil(missing / b);\n    const bill = count * ap + other * bp + (other * b - missing) * waste;\n    if (bill < best) best = bill;\n  }\n  return best;\n}\n",
+    "function mixedLoadPrice(target, first, second, waste) {\n  const cap = target + Math.max(first[0],second[0]);\n  const prices = Array(cap).fill(Infinity);\n  prices[0] = 0;\n  for (let size = 1; size < cap; size += 1) {\n    for (const [space,price] of [first,second]) {\n      if (space <= size && prices[size - space] + price < prices[size]) prices[size] = prices[size - space] + price;\n    }\n  }\n  let best = Infinity;\n  for (let size = target; size < cap; size += 1) {\n    const bill = prices[size] + (size - target) * waste;\n    if (bill < best) best = bill;\n  }\n  return best;\n}\n"
+  ]
+}

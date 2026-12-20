@@ -1,0 +1,8 @@
+#eval Studylus.check "shelfMask \"\" \"\"" (shelfMask "" "") (some "")
+#eval Studylus.check "shelfMask \"\" \"x\"" (shelfMask "" "x") (none)
+#eval Studylus.check "shelfMask \"x?y\" \"猫\"" (shelfMask "x?y" "猫") (some "x猫y")
+#eval Studylus.check "shelfMask \"????\" \"\"" (shelfMask "????" "") (some "??")
+#eval Studylus.check "shelfMask \"???\" \"a\"" (shelfMask "???" "a") (some "?a")
+#eval Studylus.check "shelfMask \"???\" \"\"" (shelfMask "???" "") (none)
+#eval Studylus.check "shelfMask \"a??b\" \"x\"" (shelfMask "a??b" "x") (none)
+#eval Studylus.check "shelfMask \"??a?b?\" \"xy\"" (shelfMask "??a?b?" "xy") (some "?axby")

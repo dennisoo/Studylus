@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/header-check-digits",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/at"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Header rejection index"
+    }
+  },
+  "examples": [
+    {
+      "expression": "badHeader([\"0\",\"124\",\"125\"])",
+      "expected": "2"
+    },
+    {
+      "expression": "badHeader([\"12347\"])",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "lines",
+      "type": "string[]",
+      "example": "[\"0\",\"124\",\"125\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Weights begin at the left",
+      "code": "function badHeader(lines) {\n  return lines.findIndex(line => {\n    let sum = 0;\n    for (let i = line.length - 2; i >= 0; i--) {\n      const weight = 1 + i % 3;\n      sum += Number(line[i]) * weight;\n    }\n    return sum % 10 !== Number(line.at(-1));\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Some multi-digit rows are scored with weights in the opposite direction.",
+            "why": "The weight nearest the check digit must always be one.",
+            "hints": [
+              "Try data digits 1 and 2.",
+              "Which digit receives the first weight?",
+              "Measure each data position from the rightmost data digit."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function badHeader(lines) {\n  for (const [index, line] of lines.entries()) {\n    const digits = line.split(\"\").map(Number);\n    const check = digits.pop();\n    const total = digits.reverse().reduce((sum, digit, i) =>\n      sum + digit * [1, 2, 3][i % 3], 0);\n    if (total % 10 !== check) {\n      return index;\n    }\n  }\n  return -1;\n}\n",
+    "function badHeader(lines) {\n  const valid = line => {\n    let sums = [0, 0, 0];\n    for (const digit of line.slice(0, -1)) {\n      sums = [sums[2] + Number(digit), sums[0], sums[1]];\n    }\n    const total = sums[0] + 2 * sums[1] + 3 * sums[2];\n    return total % 10 === Number(line.at(-1));\n  };\n  return lines.map(valid).indexOf(false);\n}\n"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-accumulators/05b-predict-start-value",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "expectedOutput": "106\n60\n0\n7\n5\n",
+  "i18n": {
+    "en": {
+      "title": "The start value is part of the answer",
+      "explanation": "The helper `sumAcc acc xs` returns `acc` plus the sum of `xs`, so `sumAcc 100 [1, 2, 3]` is `100 + 6 = 106`. `prodAcc acc xs` returns `acc` times the product of `xs`: `10 * 6 = 60`, and with the start `0` everything is `0`. `lenAcc acc xs` returns `acc` plus the length: `5 + 2 = 7`, and for the empty list the answer is just the accumulator, `5`. The usual start values `0` and `1` are neutral for `+` and `*`; any other start value shows up in the answer."
+    }
+  }
+}

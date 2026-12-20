@@ -1,0 +1,5 @@
+#eval Studylus.check "wordCuts [(2,false),(1,true),(2,false)] 1" (wordCuts [(2,false),(1,true),(2,false)] 1) (some (1, 2))
+#eval Studylus.check "wordCuts [(2,false),(4,true),(2,false)] 0" (wordCuts [(2,false),(4,true),(2,false)] 0) (none)
+#eval Studylus.check "wordCuts [] 1" (wordCuts [] 1) (none)
+#eval Studylus.check "wordCuts [(1,false),(1,false),(2,true),(1,true),(1,false)] 2" (wordCuts [(1,false),(1,false),(2,true),(1,true),(1,false)] 2) (some (1,4))
+#eval Studylus.check "wordCuts [(0,true),(0,false),(0,true),(0,false)] 0" (wordCuts [(0,true),(0,false),(0,true),(0,false)] 0) (some (1,2))

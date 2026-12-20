@@ -1,0 +1,34 @@
+{
+  "id": "javascript/kl-objects-maps-sets",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "pillar": "stdlib",
+  "prerequisites": [
+    "javascript/kl-arrays-iterables"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Objects, Map & Set",
+      "summary": "Choosing Map vs plain objects, Set membership & set math, Object.hasOwn, and grouping data."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-map-keys",
+    "02b-predict-object-hasown"
+  ],
+  "write": [
+    "03-set-intersection",
+    "04-group-by-key",
+    "05-fix-prototype-lookup"
+  ],
+  "prove": [
+    "06-exam-most-frequent",
+    "07-exam-index-by"
+  ]
+}

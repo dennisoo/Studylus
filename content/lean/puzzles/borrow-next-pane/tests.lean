@@ -1,0 +1,5 @@
+#eval Studylus.check "panePairs [[some 1,none,some 2],[none,some 4],[some 0]]" (panePairs [[some 1,none,some 2],[none,some 4],[some 0]]) ([some true, none])
+#eval Studylus.check "panePairs [[],[some 0]]" (panePairs [[],[some 0]]) ([some false])
+#eval Studylus.check "panePairs []" (panePairs []) ([])
+#eval Studylus.check "panePairs [[some 0],[none,some 1],[none,some 4],[none,some 2]]" (panePairs [[some 0],[none,some 1],[none,some 4],[none,some 2]]) ([some false,some true])
+#eval Studylus.check "panePairs [[none],[none],[some 7]]" (panePairs [[none],[none],[some 7]]) ([some false,none])

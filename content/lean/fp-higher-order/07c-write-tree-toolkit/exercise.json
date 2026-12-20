@@ -1,0 +1,180 @@
+{
+  "id": "lean/fp-higher-order/07c-write-tree-toolkit",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "foldOnly": [
+      "Tree.size",
+      "Tree.sum",
+      "Tree.depth",
+      "Tree.toList",
+      "Tree.map",
+      "Tree.mirror",
+      "Tree.any",
+      "Tree.largest"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions: map, filter and fold",
+      "title": "Build a toolkit on the fold of a tree"
+    }
+  },
+  "examples": [
+    {
+      "expression": "t2.size",
+      "expected": "5"
+    },
+    {
+      "expression": "t2.depth",
+      "expected": "3"
+    },
+    {
+      "expression": "t2.toList",
+      "expected": "[1, 2, 3, 4, 5]"
+    },
+    {
+      "expression": "Tree.any (· > 4) t2",
+      "expected": "true"
+    },
+    {
+      "expression": "t5.largest",
+      "expected": "some 20"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Depth counts all nodes",
+      "code": "\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef Tree.size {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => l + 1 + r)\n\ndef Tree.sum (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => l + v + r)\n\ndef Tree.depth {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => l + r + 1)\n\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.fold [] (fun l v r => l ++ v :: r)\n\ndef Tree.map {α β : Type} (f : α -> β) (t : Tree α) : Tree β :=\n  t.fold Tree.leaf (fun l v r => Tree.node l (f v) r)\n\ndef Tree.mirror {α : Type} (t : Tree α) : Tree α :=\n  t.fold Tree.leaf (fun l v r => Tree.node r v l)\n\ndef Tree.any {α : Type} (p : α -> Bool) (t : Tree α) : Bool :=\n  t.fold false (fun l v r => l || p v || r)\n\ndef Tree.largest (t : Tree Nat) : Option Nat :=\n  t.fold none (fun l v r => some (max v (max (l.getD v) (r.getD v))))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "This counts all nodes instead of the longest path.",
+            "why": "The depth of a node is one more than the depth of its *deeper* side. `l + r + 1` adds both sides, which is the size.",
+            "hints": [
+              "Compare `t2.depth` with `3`. What does your function give?",
+              "How do you combine the results of the left and the right side if you only want the longer one?",
+              "Use `max l r + 1`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The node value comes first",
+      "code": "\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef Tree.size {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => l + 1 + r)\n\ndef Tree.sum (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => l + v + r)\n\ndef Tree.depth {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => max l r + 1)\n\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.fold [] (fun l v r => v :: l ++ r)\n\ndef Tree.map {α β : Type} (f : α -> β) (t : Tree α) : Tree β :=\n  t.fold Tree.leaf (fun l v r => Tree.node l (f v) r)\n\ndef Tree.mirror {α : Type} (t : Tree α) : Tree α :=\n  t.fold Tree.leaf (fun l v r => Tree.node r v l)\n\ndef Tree.any {α : Type} (p : α -> Bool) (t : Tree α) : Bool :=\n  t.fold false (fun l v r => l || p v || r)\n\ndef Tree.largest (t : Tree Nat) : Option Nat :=\n  t.fold none (fun l v r => some (max v (max (l.getD v) (r.getD v))))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "This puts the value of a node in front of its left side, so the list is not in left-to-right order.",
+            "why": "The order of the result follows the order of the parts: left side, value, right side.",
+            "hints": [
+              "What does `t2.toList` give? It should be `[1, 2, 3, 4, 5]`.",
+              "Where is the value of a node placed compared with its left side?",
+              "Use `l ++ v :: r`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Mirror that does not swap",
+      "code": "\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef Tree.size {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => l + 1 + r)\n\ndef Tree.sum (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => l + v + r)\n\ndef Tree.depth {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => max l r + 1)\n\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.fold [] (fun l v r => l ++ v :: r)\n\ndef Tree.map {α β : Type} (f : α -> β) (t : Tree α) : Tree β :=\n  t.fold Tree.leaf (fun l v r => Tree.node l (f v) r)\n\ndef Tree.mirror {α : Type} (t : Tree α) : Tree α :=\n  t.fold Tree.leaf (fun l v r => Tree.node l v r)\n\ndef Tree.any {α : Type} (p : α -> Bool) (t : Tree α) : Bool :=\n  t.fold false (fun l v r => l || p v || r)\n\ndef Tree.largest (t : Tree Nat) : Option Nat :=\n  t.fold none (fun l v r => some (max v (max (l.getD v) (r.getD v))))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 27,
+        "i18n": {
+          "en": {
+            "what": "This rebuilds the tree unchanged, nothing is swapped.",
+            "why": "The mirror image of a node has the mirrored right side on the left and the mirrored left side on the right.",
+            "hints": [
+              "Does `Tree.mirror t3` differ from `t3`?",
+              "Which two arguments of `Tree.node` have to change places?",
+              "Use `Tree.node r v l`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The empty tree has a largest value",
+      "code": "\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef Tree.size {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => l + 1 + r)\n\ndef Tree.sum (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => l + v + r)\n\ndef Tree.depth {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => max l r + 1)\n\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.fold [] (fun l v r => l ++ v :: r)\n\ndef Tree.map {α β : Type} (f : α -> β) (t : Tree α) : Tree β :=\n  t.fold Tree.leaf (fun l v r => Tree.node l (f v) r)\n\ndef Tree.mirror {α : Type} (t : Tree α) : Tree α :=\n  t.fold Tree.leaf (fun l v r => Tree.node r v l)\n\ndef Tree.any {α : Type} (p : α -> Bool) (t : Tree α) : Bool :=\n  t.fold false (fun l v r => l || p v || r)\n\ndef Tree.largest (t : Tree Nat) : Option Nat :=\n  t.fold (some 0) (fun l v r => some (max v (max (l.getD v) (r.getD v))))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 33,
+        "i18n": {
+          "en": {
+            "what": "This gives `some 0` for the empty tree, but an empty tree has no largest value.",
+            "why": "The result for a leaf has to be `none`. A made-up `0` also hides the difference between \"no values\" and \"the largest value is 0\".",
+            "hints": [
+              "What does `t0.largest` give? It should be `none`.",
+              "What is the largest value of a tree without values?",
+              "Start with `none` and combine the sides with `getD`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Map that forgets the sides",
+      "code": "\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef Tree.size {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => l + 1 + r)\n\ndef Tree.sum (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => l + v + r)\n\ndef Tree.depth {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => max l r + 1)\n\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.fold [] (fun l v r => l ++ v :: r)\n\ndef Tree.map {α β : Type} (f : α -> β) (t : Tree α) : Tree β :=\n  t.fold Tree.leaf (fun _ v _ => Tree.node Tree.leaf (f v) Tree.leaf)\n\ndef Tree.mirror {α : Type} (t : Tree α) : Tree α :=\n  t.fold Tree.leaf (fun l v r => Tree.node r v l)\n\ndef Tree.any {α : Type} (p : α -> Bool) (t : Tree α) : Bool :=\n  t.fold false (fun l v r => l || p v || r)\n\ndef Tree.largest (t : Tree Nat) : Option Nat :=\n  t.fold none (fun l v r => some (max v (max (l.getD v) (r.getD v))))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "This keeps only the value of the root and throws the mapped sides away.",
+            "why": "The results for the left and right side are the first and the third argument. They have to be kept in the new node.",
+            "hints": [
+              "Compare `Tree.map (· + 1) t4` with the tree you get.",
+              "Are the first and the third parameter of the node function used?",
+              "Build `Tree.node l (f v) r` from them."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Searching only the root and the left side",
+      "code": "\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef Tree.size {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => l + 1 + r)\n\ndef Tree.sum (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => l + v + r)\n\ndef Tree.depth {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => max l r + 1)\n\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.fold [] (fun l v r => l ++ v :: r)\n\ndef Tree.map {α β : Type} (f : α -> β) (t : Tree α) : Tree β :=\n  t.fold Tree.leaf (fun l v r => Tree.node l (f v) r)\n\ndef Tree.mirror {α : Type} (t : Tree α) : Tree α :=\n  t.fold Tree.leaf (fun l v r => Tree.node r v l)\n\ndef Tree.any {α : Type} (p : α -> Bool) (t : Tree α) : Bool :=\n  t.fold false (fun l v _ => l || p v)\n\ndef Tree.largest (t : Tree Nat) : Option Nat :=\n  t.fold none (fun l v r => some (max v (max (l.getD v) (r.getD v))))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 30,
+        "i18n": {
+          "en": {
+            "what": "This never looks at the right side.",
+            "why": "The result for the right side is the third parameter. It has to be part of the answer.",
+            "hints": [
+              "`Tree.any (· == 3) t2` should be `true`: where is the `3`?",
+              "Which of the three parameters is not used?",
+              "Add `|| r`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) : Tree α -> β\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef Tree.size {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => l + 1 + r)\n\ndef Tree.sum (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => l + v + r)\n\ndef Tree.depth {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => max l r + 1)\n\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.fold (fun rest => rest) (fun l v r => fun rest => l (v :: r rest)) []\n\ndef Tree.map {α β : Type} (f : α -> β) (t : Tree α) : Tree β :=\n  t.fold Tree.leaf (fun l v r => Tree.node l (f v) r)\n\ndef Tree.mirror {α : Type} (t : Tree α) : Tree α :=\n  t.fold Tree.leaf (fun l v r => Tree.node r v l)\n\ndef Tree.any {α : Type} (p : α -> Bool) (t : Tree α) : Bool :=\n  t.fold false (fun l v r => l || p v || r)\n\ndef Tree.largest (t : Tree Nat) : Option Nat :=\n  t.fold none (fun l v r => some (max v (max (l.getD v) (r.getD v))))\n",
+    "inductive Tree (α : Type) where\n  | leaf : Tree α\n  | node (left : Tree α) (value : α) (right : Tree α) : Tree α\n  deriving Repr, BEq\n\ndef Tree.fold {α β : Type} (leaf : β) (node : β -> α -> β -> β) (t : Tree α) : β :=\n  match t with\n  | .leaf => leaf\n  | .node l v r => node (l.fold leaf node) v (r.fold leaf node)\n\ndef Tree.size {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => 1 + l + r)\n\ndef Tree.sum (t : Tree Nat) : Nat :=\n  t.fold 0 (fun l v r => v + l + r)\n\ndef Tree.depth {α : Type} (t : Tree α) : Nat :=\n  t.fold 0 (fun l _ r => 1 + Nat.max l r)\n\ndef Tree.toList {α : Type} (t : Tree α) : List α :=\n  t.fold [] (fun l v r => l ++ [v] ++ r)\n\ndef Tree.map {α β : Type} (f : α -> β) (t : Tree α) : Tree β :=\n  t.fold .leaf (fun l v r => .node l (f v) r)\n\ndef Tree.mirror {α : Type} (t : Tree α) : Tree α :=\n  t.fold .leaf (fun l v r => .node r v l)\n\ndef Tree.any {α : Type} (p : α -> Bool) (t : Tree α) : Bool :=\n  t.fold false (fun l v r => p v || l || r)\n\ndef Tree.largest (t : Tree Nat) : Option Nat :=\n  -- A Nat is never below 0, so 0 can stand for an empty side.\n  t.fold none (fun l v r => some (max v (max (l.getD 0) (r.getD 0))))\n"
+  ]
+}

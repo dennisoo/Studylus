@@ -1,0 +1,1 @@
+`heardKnocks(knocks)` takes a string of lowercase letters and dots. Return the counted letters in order. Within each consecutive run of the same letter, count the first, third, fifth, and so on. Dots are silent and end any current run. Count no dot.

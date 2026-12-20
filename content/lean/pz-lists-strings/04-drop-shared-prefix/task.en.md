@@ -1,0 +1,1 @@
+Write `unshared left right`. While both lists start with the same string, remove one item from each. Stop at the first difference or as soon as either list ends. Return the two remaining lists as a pair, left first. String equality is exact; empty strings and repeats are ordinary items. Do not remove any later matches after a difference.

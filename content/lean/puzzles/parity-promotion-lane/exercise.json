@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/parity-promotion-lane",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Parity promotion lane"
+    }
+  },
+  "examples": [
+    {
+      "expression": "promotedLane [(1,true),(2,true),(3,true),(4,false),(5,true)]",
+      "expected": "[5, 2, 3, 1, 4]"
+    },
+    {
+      "expression": "promotedLane [(1,false),(2,true),(3,false),(4,true),(5,true)]",
+      "expected": "[2, 4, 5, 1, 3]"
+    },
+    {
+      "expression": "promotedLane []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Collects cards from odd original indices for reversal",
+      "code": "def promotedLane (cards : List (Nat × Bool)) : List Nat :=\n  let indexed := cards.zipIdx\n  let promoted := indexed.filter (fun (item, _) => item.2)\n  let eligible := (promoted.filter (fun (_, i) => i % 2 != 0)).map (fun r => r.1.1)\n  let rec refill (left : List ((Nat × Bool) × Nat)) (reversed : List Nat) : List Nat :=\n    match left with\n    | [] => []\n    | ((label, _), i) :: tail =>\n      if i % 2 == 0 then reversed.headD label :: refill tail (reversed.drop 1)\n      else label :: refill tail reversed\n  refill promoted eligible.reverse ++ ((cards.filter (fun p => !p.2)).map Prod.fst)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Collects cards from odd original indices for reversal.",
+            "why": "The reversed list collects odd original indices while the replacement positions are determined from even original indices.",
+            "hints": [
+              "Label marked cards with their positions before moving them.",
+              "Which original positions may change order?",
+              "Collect and reverse just the marked cards whose original indices are even."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def promotedLane (cards : List (Nat × Bool)) : List Nat := Id.run do\n  let selected := (cards.zipIdx).filter (fun (entry, _) => entry.2)\n  let result := selected.map (fun entry => entry.1.1)\n  let slots := (selected.zipIdx).filterMap (fun ((_, original), slot) =>\n    if original % 2 == 0 then some slot else none)\n  let mut reordered := result.toArray\n  for (destination, source) in slots.zip slots.reverse do\n    reordered := reordered.set! destination (result[source]!)\n  return reordered.toList ++ (cards.filter (fun card => !card.2)).map Prod.fst\n",
+    "def promotedLane (cards : List (Nat × Bool)) : List Nat :=\n  let promoted := cards.zipIdx.filter (fun (item, _) => item.2)\n  let evenRanks := (promoted.zipIdx).filterMap (fun ((_, original), rank) =>\n    if original % 2 == 0 then some rank else none)\n  let entries := (promoted.zipIdx).map fun (((label, _), _), rank) =>\n    match evenRanks.idxOf? rank with\n    | none => (rank, label)\n    | some offset => (evenRanks[evenRanks.length - 1 - offset]!, label)\n  ((entries.mergeSort (fun a b => a.1 ≤ b.1)).map Prod.snd) ++\n    (cards.filter (fun card => !card.2)).map Prod.fst\n"
+  ]
+}

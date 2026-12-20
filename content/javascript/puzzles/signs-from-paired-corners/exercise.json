@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/signs-from-paired-corners",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Signs from paired corners"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pairedCorners([[1, 2], [2, 0]])",
+      "expected": "5"
+    },
+    {
+      "expression": "pairedCorners([[1, 1], [1, 3]])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "number[][]",
+      "example": "[[1, 2], [2, 0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows matching parity instead of different parity",
+      "code": "function pairedCorners(board) {\n  const height = board.length;\n  const width = board[0]?.length ?? 0;\n  const sums = Array.from({ length:height + 1 }, () => Array(width + 1).fill(0));\n  for (let y = 0; y < height; y += 1) {\n    for (let x = 0; x < width; x += 1) {\n      sums[y + 1][x + 1] = sums[y + 1][x] + sums[y][x + 1] - sums[y][x] + board[y][x];\n    }\n  }\n  let total = 0;\n  for (let top = 0; top < height; top += 1) {\n    for (let bottom = top + 1; bottom < height; bottom += 1) {\n      for (let left = 0; left < width; left += 1) {\n        for (let right = left + 1; right < width; right += 1) {\n          if (board[top][right] === board[bottom][left] &&\n              (board[top][left] + board[bottom][right]) % 2 === 0) {\n            total += sums[bottom + 1][right + 1] - sums[top][right + 1] - sums[bottom + 1][left] + sums[top][left];\n          }\n        }\n      }\n    }\n  }\n  return total;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "Rectangles with both diagonal corners even or both odd can count.",
+            "why": "The odd/even check is reversed.",
+            "hints": [
+              "Try opposite corners that are both zero.",
+              "What parity must their sum have when the corners differ in parity?",
+              "Look for an odd sum, regardless of its sign."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function pairedCorners(board) {\n  let total = 0;\n  for (const [start,first] of board.entries()) {\n    for (let finish = start + 1; finish < board.length; finish += 1) {\n      const last = board[finish];\n      for (const [left,mark] of last.entries()) {\n        for (let right = left + 1; right < first.length; right += 1) {\n          if (first[right] !== mark || Math.abs(first[left] % 2) === Math.abs(last[right] % 2)) continue;\n          for (let y = start; y <= finish; y += 1) {\n            for (let x = left; x <= right; x += 1) total += board[y][x];\n          }\n        }\n      }\n    }\n  }\n  return total;\n}\n",
+    "function pairedCorners(board) {\n  const height = board.length;\n  const width = board[0]?.length ?? 0;\n  const delta = Array.from({ length:height + 1 }, () => Array(width + 1).fill(0));\n  for (let y = 0; y < height; y += 1) {\n    for (let x = 0; x < width; x += 1) {\n      for (let endY = y + 1; endY < height; endY += 1) {\n        for (let endX = x + 1; endX < width; endX += 1) {\n          const parity = (board[y][x] ^ board[endY][endX]) & 1;\n          if (!parity || board[y][endX] !== board[endY][x]) continue;\n          delta[y][x] += 1;\n          delta[y][endX + 1] -= 1;\n          delta[endY + 1][x] -= 1;\n          delta[endY + 1][endX + 1] += 1;\n        }\n      }\n    }\n  }\n  let score = 0;\n  for (let y = 0; y < height; y += 1) {\n    let count = 0;\n    for (let x = 0; x < width; x += 1) {\n      count += delta[y][x];\n      if (y + 1 < height) delta[y + 1][x] += delta[y][x];\n      score += board[y][x] * count;\n    }\n  }\n  return score;\n}\n"
+  ]
+}

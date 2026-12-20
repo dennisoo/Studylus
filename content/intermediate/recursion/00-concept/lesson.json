@@ -1,0 +1,30 @@
+{
+  "id": "intermediate/recursion/00-concept",
+  "area": "intermediate",
+  "language": "python",
+  "paths": ["intermediate", "intermediate-javascript"],
+  "concept": true,
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://docs.python.org/3/reference/executionmodel.html#naming-and-binding"
+  ],
+  "i18n": {
+    "en": {
+      "title": "What is recursion? (General concept)",
+      "term": "Base case, recursive step, and call stack",
+      "termSummary": "A recursive function solves a problem by reducing it to a smaller version of itself until it reaches a base case that returns directly. Each active call keeps its own frame on the call stack until the call returns.",
+      "tryPrompt": "Change `factorial(3)` to `factorial(4)` at the bottom and click Show steps to watch an extra frame stack up and unwind.",
+      "stepNotes": {
+        "1": "Register `factorial` as a function. Its body does not run yet.",
+        "2": "Check the base case: if `n <= 1`, no more recursive calls are needed.",
+        "3": "Base case reached! This call returns `1` directly to the waiting frame below it.",
+        "4": "Wait here while a new `factorial(n - 1)` frame starts on top of the call stack.",
+        "5": "Now that `smaller` returned, multiply `n * smaller` and pass the result back down.",
+        "8": "Start at `factorial(3)` from the main program.",
+        "9": "Print the final returned value `6`."
+      }
+    }
+  }
+}

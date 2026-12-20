@@ -1,0 +1,6 @@
+#eval Studylus.check "carryMarks [some (9, 3), some (4, 8), some (4, 1)]" (carryMarks [some (9, 3), some (4, 8), some (4, 1)]) ([3, 4, 1])
+#eval Studylus.check "carryMarks [some (9, 3), none, some (4, 8)]" (carryMarks [some (9, 3), none, some (4, 8)]) ([3, 8])
+#eval Studylus.check "carryMarks []" (carryMarks []) ([])
+#eval Studylus.check "carryMarks [none, none, some (7, 0)]" (carryMarks [none, none, some (7, 0)]) ([0])
+#eval Studylus.check "carryMarks [some (1, 9), some (6, 2), some (4, 10)]" (carryMarks [some (1, 9), some (6, 2), some (4, 10)]) ([9, 2, 4])
+#eval Studylus.check "carryMarks [some (1, 3), some (5, 0), none, some (6, 7)]" (carryMarks [some (1, 3), some (5, 0), none, some (6, 7)]) ([3, 5, 7])

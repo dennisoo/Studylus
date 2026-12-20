@@ -1,0 +1,1 @@
+`returnLabels words` returns the words whose first character equals the last character of the immediately previous word, but whose last character differs from the previous word's first character. Preserve their input order. An empty word can neither qualify nor be used as a previous word. Use the preceding original word even when it did not qualify.

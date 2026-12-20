@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/02-lift-change",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "basics",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Lift change"
+    }
+  },
+  "examples": [
+    {
+      "expression": "liftChange (-3) 2",
+      "expected": "5"
+    },
+    {
+      "expression": "liftChange 3 (-2)",
+      "expected": "-5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reads the trip backwards",
+      "code": "def liftChange (start finish : Int) : Int :=\n  start - finish\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Calculates the change from the finish back to the start.",
+            "why": "Reversing the trip flips the sign of every nonzero change.",
+            "hints": [
+              "For a trip from floor 2 to floor 5, should the result be positive?",
+              "Think of the change as the amount you add to the start to reach the finish.",
+              "Subtract the starting floor from the finishing floor."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def liftChange (start finish : Int) : Int :=\n  match start with\n  | .ofNat floors => finish - Int.ofNat floors\n  | .negSucc floors => finish + Int.ofNat (floors + 1)",
+    "def liftChange (start finish : Int) : Int :=\n  -start + finish"
+  ]
+}

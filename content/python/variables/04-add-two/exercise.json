@@ -1,0 +1,55 @@
+{
+  "id": "python/variables/04-add-two",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "program",
+  "task": "write",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#input",
+    "https://docs.python.org/3/library/functions.html#int"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Variables",
+      "title": "Add two numbers"
+    }
+  },
+  "examples": [
+    { "expression": "Input: 3, 5", "expected": "8" },
+    { "expression": "Input: -4, 10", "expected": "6" }
+  ],
+  "inputs": [
+    {
+      "name": "first",
+      "type": "str",
+      "example": "\"3\""
+    },
+    {
+      "name": "second",
+      "type": "str",
+      "example": "\"5\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adding strings from input() joins digits instead of adding numbers",
+      "code": "first = input()\nsecond = input()\nprint(first + second)\n",
+      "rule": "input-not-converted"
+    },
+    {
+      "label": "Calculating the sum without printing it",
+      "code": "first = int(input())\nsecond = int(input())\ntotal = first + second\n",
+      "rule": "no-print"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "a = input()\nb = input()\nprint(int(a) + int(b))\n",
+    "print(int(input()) + int(input()))\n"
+  ]
+}

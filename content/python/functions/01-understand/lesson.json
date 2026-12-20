@@ -1,0 +1,27 @@
+{
+  "id": "python/functions/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://docs.python.org/3/reference/simple_stmts.html#the-return-statement"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Parameters and return values",
+      "term": "Function, parameter, and return value",
+      "termSummary": "A function defined with `def` takes inputs via parameters, runs in its own local frame when called, and sends back a value with `return`.",
+      "tryPrompt": "Add another call such as `print(double(double(2)))` at the bottom and click Show steps to watch call frames stack and return.",
+      "stepNotes": {
+        "1": "Next, `def` will register `double` without running its body yet.",
+        "2": "Inside this call frame for `double`, `result` is about to receive `value * 2`.",
+        "3": "Next, `return` will send `result` back to the caller and close this call frame.",
+        "6": "Next, Python will call `double(3)` and print the returned value.",
+        "7": "Next, Python will call `double(7)` with a fresh `value` and print `14`."
+      }
+    }
+  }
+}

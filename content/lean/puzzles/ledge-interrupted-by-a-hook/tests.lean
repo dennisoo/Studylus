@@ -1,0 +1,6 @@
+#eval Studylus.check "hookedLedge [[4,4,1,4,4],[0,0,4]]" (hookedLedge [[4,4,1,4,4],[0,0,4]]) (some (0, 0, 5))
+#eval Studylus.check "hookedLedge [[3,1,3],[0,2,0]]" (hookedLedge [[3,1,3],[0,2,0]]) (none)
+#eval Studylus.check "hookedLedge []" (hookedLedge []) (none)
+#eval Studylus.check "hookedLedge [[4,1,1,4],[0,4,4,0]]" (hookedLedge [[4,1,1,4],[0,4,4,0]]) (none)
+#eval Studylus.check "hookedLedge [[2,0,2,6,0,6],[9,2,9,9,6]]" (hookedLedge [[2,0,2,6,0,6],[9,2,9,9,6]]) (some (0,0,3))
+#eval Studylus.check "hookedLedge [[2,1,2],[],[3,1,3],[0,3]]" (hookedLedge [[2,1,2],[],[3,1,3],[0,3]]) (some (2,0,3))

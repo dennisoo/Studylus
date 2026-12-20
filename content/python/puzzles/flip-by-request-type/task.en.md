@@ -1,0 +1,1 @@
+`marker_history(requests)` takes a string of requests made of letters a, b and x. A marker starts at zero. When an a or b differs from the previous a or b request, flip the marker between zero and one. The first a or b does not flip it. On x, set the marker to zero but keep the remembered a or b. Return the marker's value as a string after each request.

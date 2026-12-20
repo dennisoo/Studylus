@@ -1,0 +1,65 @@
+{
+  "id": "python/kl-numpy/03-scale-temperatures",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "packages": ["numpy"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://numpy.org/doc/stable/user/absolute_beginners.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "NumPy arrays & vectorization",
+      "title": "Convert Celsius to Fahrenheit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "to_fahrenheit([0, 25, 100])",
+      "expected": "[32.0, 77.0, 212.0]"
+    },
+    {
+      "expression": "to_fahrenheit([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "celsius",
+      "type": "list[float]",
+      "example": "[0, 25, 100]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting to add 32 after scaling by 9/5",
+      "code": "import numpy as np\n\ndef to_fahrenheit(celsius):\n    arr = np.asarray(celsius, dtype=float)\n    return (arr * 9 / 5).tolist()",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`arr * 9 / 5` scales the interval, missing the `+ 32` freezing offset.",
+            "why": "`0°C` equals `32.0°F`, not `0.0°F`.",
+            "hints": [
+              "Check what `0` Celsius turns into without an offset.",
+              "Add `32` after multiplying by `9 / 5`.",
+              "Return `(arr * 9 / 5 + 32).tolist()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["np.asarray", "np.array"],
+  "alternatives": [
+    "import numpy as np\n\ndef to_fahrenheit(celsius):\n    return (np.array(celsius, dtype=float) * 1.8 + 32).tolist()",
+    "def to_fahrenheit(celsius):\n    return [float(c * 9 / 5 + 32) for c in celsius]"
+  ]
+}

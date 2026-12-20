@@ -1,0 +1,24 @@
+{
+  "id": "intermediate/dynamic-programming/02a-predict-memo",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "expectedOutput": "calculate 5\ncalculate 4\ncalculate 3\ncalculate 2\nknown 2\nknown 3\n8\n",
+  "i18n": {
+    "en": {
+      "title": "Calculated or known?",
+      "explanation": "`ways(n - 1)` always runs first, so the calls go straight down: 5, 4, 3, 2. Then the waiting calls continue one after the other. `ways(4)` needs `ways(2)` and `ways(5)` needs `ways(3)`, and both are already known. `ways(3)` needs `ways(1)`, which returns before anything is printed."
+    }
+  }
+}

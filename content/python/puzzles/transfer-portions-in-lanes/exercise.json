@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/transfer-portions-in-lanes",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#tuple"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Lanes that change transfer direction"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cycle_start_and_period([])",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "cycle_start_and_period([1, 0])",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "cycle_start_and_period([1, 1, 1])",
+      "expected": "[0, 2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "lanes",
+      "type": "list[int]",
+      "example": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Omits the next direction from the state",
+      "code": "def cycle_start_and_period(lanes):\n    values = tuple(lanes)\n    direction = 1\n    first_seen = {}\n    while values not in first_seen:\n        first_seen[values] = len(first_seen)\n        size = len(values)\n        updated = list(values)\n        for i, value in enumerate(values):\n            destination = (i + direction) % size\n            if value > values[destination]:\n                updated[i] -= 1\n                updated[destination] += 1\n        values = tuple(updated)\n        direction = -direction\n    return [first_seen[values], len(first_seen) - first_seen[values]]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Equal quantities can appear before the full state repeats.",
+            "why": "Same quantities with different next directions are different states.",
+            "hints": [
+              "Compare an empty ring at tick zero and tick one.",
+              "Has the next transfer direction also repeated?",
+              "Use both the lane quantities and the next direction as the repeat key."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def cycle_start_and_period(lanes):\n    def tick(state):\n        values, phase = state\n        size = len(values)\n        if size == 0:\n            return values, not phase\n        shifted = values[-1:] + values[:-1] if phase else values[1:] + values[:1]\n        outgoing = tuple(value > target for value, target in zip(values, shifted))\n        if phase:\n            incoming = outgoing[1:] + outgoing[:1]\n        else:\n            incoming = outgoing[-1:] + outgoing[:-1]\n        net = zip(values, incoming, outgoing)\n        updated = tuple(value + into - out for value, into, out in net)\n        return updated, not phase\n\n    start = tuple(lanes), False\n    slow, fast = tick(start), tick(tick(start))\n    while slow != fast:\n        slow, fast = tick(slow), tick(tick(fast))\n    first = 0\n    slow = start\n    while slow != fast:\n        slow, fast = tick(slow), tick(fast)\n        first += 1\n    fast = tick(slow)\n    period = 1\n    while fast != slow:\n        fast = tick(fast)\n        period += 1\n    return [first, period]\n",
+    "def next_state(values, direction):\n    if not values:\n        return values, -direction\n    following = list(values)\n    size = len(values)\n    for i, current in enumerate(values):\n        target = (i + direction) % size\n        if current > values[target]:\n            following[i] -= 1\n            following[target] += 1\n    return tuple(following), -direction\n\n\ndef cycle_start_and_period(lanes):\n    start = tuple(lanes), 1\n    anchor, probe = start, next_state(*start)\n    block = period = 1\n    while anchor != probe:\n        if block == period:\n            anchor = probe\n            block *= 2\n            period = 0\n        probe = next_state(*probe)\n        period += 1\n    anchor = probe = start\n    for _ in range(period):\n        probe = next_state(*probe)\n    first = 0\n    while anchor != probe:\n        anchor, probe = next_state(*anchor), next_state(*probe)\n        first += 1\n    return [first, period]\n"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/alternating-batch-total",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/math.html#math.isqrt"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Total from folded rows"
+    }
+  },
+  "examples": [
+    {
+      "expression": "row_sum(2)",
+      "expected": "3"
+    },
+    {
+      "expression": "row_sum(8)",
+      "expected": "17"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The direction depends on the partial length",
+      "code": "def row_sum(n):\n    from math import isqrt\n\n    rows = (isqrt(8 * n + 1) - 1) // 2\n    remaining = n - rows * (rows + 1) // 2\n    full = rows * (rows + 1) * (rows + 2) // 6\n    if remaining % 2 == 0:\n        return full + remaining * (2 * rows + 3 - remaining) // 2\n    return full + remaining * (remaining + 1) // 2\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The direction depends on the partial length.",
+            "why": "Taking one more item cannot reverse the reading direction within the same row.",
+            "hints": [
+              "Compare stopping at two positions in one row.",
+              "Which number decides the direction?",
+              "Use the next row number, not the number of entries taken from it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def row_sum(n):\n    low, high = 0, n + 1\n    while low < high:\n        middle = (low + high) // 2\n        if middle * (middle + 1) // 2 < n:\n            low = middle + 1\n        else:\n            high = middle\n    row = low\n    unused = row * (row + 1) // 2 - n\n    whole = row * (row + 1) * (row + 2) // 6\n    if row % 2:\n        return whole - unused * (2 * row - unused + 1) // 2\n    return whole - unused * (unused + 1) // 2\n",
+    "def row_sum(n):\n    from math import isqrt\n\n    pairs = (isqrt(8 * n + 1) - 1) // 4\n    left = n - pairs * (2 * pairs + 1)\n    total = 4 * pairs * (pairs + 1) * (2 * pairs + 1) // 6\n    odd = 2 * pairs + 1\n    rising = min(left, odd)\n    falling = left - rising\n    return (total + rising * (rising + 1) // 2\n            + falling * (2 * odd + 3 - falling) // 2)\n"
+  ]
+}

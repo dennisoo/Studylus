@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-monads/11-exam-course-plan",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/do--Notation-for-Monads/#monad-do-notation"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "Checking a course plan"
+    }
+  },
+  "examples": [
+    {
+      "expression": "findCourse cat \"magic\"",
+      "expected": "Except.error \"unknown course magic\""
+    },
+    {
+      "expression": "noDuplicates [\"a\", \"b\", \"b\", \"a\"]",
+      "expected": "Except.error \"b appears twice\""
+    },
+    {
+      "expression": "checkOrder cat [\"intro\", \"logic\", \"types\"]",
+      "expected": "Except.error \"types needs algebra first\""
+    },
+    {
+      "expression": "validatePlan cat [\"intro\", \"logic\", \"algebra\", \"types\"] 30",
+      "expected": "Except.ok 21"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A required course counts even if it comes later",
+      "code": "structure Course where\n  name : String\n  credits : Nat\n  requires : List String\n  deriving Repr, BEq\n\ndef findCourse (cat : List Course) (name : String) : Except String Course :=\n  match cat with\n  | [] => .error s!\"unknown course {name}\"\n  | c :: rest => if c.name == name then .ok c else findCourse rest name\n\ndef noDuplicatesFrom (seen : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    if seen.contains n then .error s!\"{n} appears twice\"\n    else noDuplicatesFrom (n :: seen) rest\n\ndef noDuplicates (plan : List String) : Except String Unit :=\n  noDuplicatesFrom [] plan\n\ndef checkOrderFrom (cat : List Course) (done : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match c.requires.find? (fun r => !done.contains r) with\n      | some r => .error s!\"{n} needs {r} first\"\n      | none => checkOrderFrom cat (n :: done) rest\n\ndef checkOrder (cat : List Course) (plan : List String) : Except String Unit :=\n  checkOrderFrom cat plan plan\n\ndef sumCredits (cat : List Course) : List String -> Except String Nat\n  | [] => .ok 0\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match sumCredits cat rest with\n      | .error e => .error e\n      | .ok t => .ok (c.credits + t)\n\ndef totalCredits (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match sumCredits cat plan with\n  | .error e => .error e\n  | .ok t => if t > limit then .error s!\"{t} credits is over the limit of {limit}\" else .ok t\n\ndef validatePlan (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match noDuplicates plan with\n  | .error e => .error e\n  | .ok () =>\n    match checkOrder cat plan with\n    | .error e => .error e\n    | .ok () => totalCredits cat plan limit\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "The list of courses that count as done starts with the whole plan, so a required course that stands **later** is accepted.",
+            "why": "A requirement is met only by a course that stands earlier. At the start of the plan nothing is done yet, so the list has to start empty and grow with each course that was checked.",
+            "hints": [
+              "What is `checkOrder cat [\"logic\", \"intro\"]`? Should it be an error?",
+              "What is in your list of done courses before the first course is checked?",
+              "Start with `[]` and add each course after it passed."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "noDuplicates names the wrong course",
+      "code": "structure Course where\n  name : String\n  credits : Nat\n  requires : List String\n  deriving Repr, BEq\n\ndef findCourse (cat : List Course) (name : String) : Except String Course :=\n  match cat with\n  | [] => .error s!\"unknown course {name}\"\n  | c :: rest => if c.name == name then .ok c else findCourse rest name\n\ndef noDuplicatesFrom (seen : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    if seen.contains n then .error s!\"{n} appears twice\"\n    else noDuplicatesFrom (n :: seen) rest\n\ndef noDuplicates (plan : List String) : Except String Unit :=\n  match plan.find? (fun n => plan.count n > 1) with\n  | some n => .error s!\"{n} appears twice\"\n  | none => .ok ()\n\ndef checkOrderFrom (cat : List Course) (done : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match c.requires.find? (fun r => !done.contains r) with\n      | some r => .error s!\"{n} needs {r} first\"\n      | none => checkOrderFrom cat (n :: done) rest\n\ndef checkOrder (cat : List Course) (plan : List String) : Except String Unit :=\n  checkOrderFrom cat [] plan\n\ndef sumCredits (cat : List Course) : List String -> Except String Nat\n  | [] => .ok 0\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match sumCredits cat rest with\n      | .error e => .error e\n      | .ok t => .ok (c.credits + t)\n\ndef totalCredits (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match sumCredits cat plan with\n  | .error e => .error e\n  | .ok t => if t > limit then .error s!\"{t} credits is over the limit of {limit}\" else .ok t\n\ndef validatePlan (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match noDuplicates plan with\n  | .error e => .error e\n  | .ok () =>\n    match checkOrder cat plan with\n    | .error e => .error e\n    | .ok () => totalCredits cat plan limit\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "The first name that **occurs again later** is reported, not the first name that **already stood earlier**.",
+            "why": "In `[\"a\", \"b\", \"b\", \"a\"]` the first repeat is the second `\"b\"`, because it is the first position where a name was seen before. The first `\"a\"` is only repeated at the end.",
+            "hints": [
+              "What is `noDuplicates [\"a\", \"b\", \"b\", \"a\"]`? The task says which name is meant.",
+              "At which position of the plan is the first name that has been seen before?",
+              "Walk through the plan and keep the list of names seen so far."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "validatePlan checks the credits before the order",
+      "code": "structure Course where\n  name : String\n  credits : Nat\n  requires : List String\n  deriving Repr, BEq\n\ndef findCourse (cat : List Course) (name : String) : Except String Course :=\n  match cat with\n  | [] => .error s!\"unknown course {name}\"\n  | c :: rest => if c.name == name then .ok c else findCourse rest name\n\ndef noDuplicatesFrom (seen : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    if seen.contains n then .error s!\"{n} appears twice\"\n    else noDuplicatesFrom (n :: seen) rest\n\ndef noDuplicates (plan : List String) : Except String Unit :=\n  noDuplicatesFrom [] plan\n\ndef checkOrderFrom (cat : List Course) (done : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match c.requires.find? (fun r => !done.contains r) with\n      | some r => .error s!\"{n} needs {r} first\"\n      | none => checkOrderFrom cat (n :: done) rest\n\ndef checkOrder (cat : List Course) (plan : List String) : Except String Unit :=\n  checkOrderFrom cat [] plan\n\ndef sumCredits (cat : List Course) : List String -> Except String Nat\n  | [] => .ok 0\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match sumCredits cat rest with\n      | .error e => .error e\n      | .ok t => .ok (c.credits + t)\n\ndef totalCredits (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match sumCredits cat plan with\n  | .error e => .error e\n  | .ok t => if t > limit then .error s!\"{t} credits is over the limit of {limit}\" else .ok t\n\ndef validatePlan (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match noDuplicates plan with\n  | .error e => .error e\n  | .ok () =>\n    match totalCredits cat plan limit with\n    | .error e => .error e\n    | .ok t =>\n      match checkOrder cat plan with\n      | .error e => .error e\n      | .ok () => .ok t\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 53,
+        "i18n": {
+          "en": {
+            "what": "The checks run in the wrong order, so a plan that breaks both rules reports the wrong error.",
+            "why": "The task fixes the order: duplicates, then requirements, then credits. A plan that is too long and also in the wrong order has to report the order.",
+            "hints": [
+              "What is `validatePlan cat [\"logic\", \"intro\"] 1`? Which error comes first in the task?",
+              "Which of the three checks do you run second?",
+              "Run `checkOrder` before `totalCredits`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A plan that exactly meets the limit is rejected",
+      "code": "structure Course where\n  name : String\n  credits : Nat\n  requires : List String\n  deriving Repr, BEq\n\ndef findCourse (cat : List Course) (name : String) : Except String Course :=\n  match cat with\n  | [] => .error s!\"unknown course {name}\"\n  | c :: rest => if c.name == name then .ok c else findCourse rest name\n\ndef noDuplicatesFrom (seen : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    if seen.contains n then .error s!\"{n} appears twice\"\n    else noDuplicatesFrom (n :: seen) rest\n\ndef noDuplicates (plan : List String) : Except String Unit :=\n  noDuplicatesFrom [] plan\n\ndef checkOrderFrom (cat : List Course) (done : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match c.requires.find? (fun r => !done.contains r) with\n      | some r => .error s!\"{n} needs {r} first\"\n      | none => checkOrderFrom cat (n :: done) rest\n\ndef checkOrder (cat : List Course) (plan : List String) : Except String Unit :=\n  checkOrderFrom cat [] plan\n\ndef sumCredits (cat : List Course) : List String -> Except String Nat\n  | [] => .ok 0\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match sumCredits cat rest with\n      | .error e => .error e\n      | .ok t => .ok (c.credits + t)\n\ndef totalCredits (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match sumCredits cat plan with\n  | .error e => .error e\n  | .ok t => if t >= limit then .error s!\"{t} credits is over the limit of {limit}\" else .ok t\n\ndef validatePlan (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match noDuplicates plan with\n  | .error e => .error e\n  | .ok () =>\n    match checkOrder cat plan with\n    | .error e => .error e\n    | .ok () => totalCredits cat plan limit\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 47,
+        "i18n": {
+          "en": {
+            "what": "The comparison uses `>=`, so a sum that is equal to the limit is an error.",
+            "why": "The error is for a sum that is **more than** the limit. A sum equal to the limit is fine.",
+            "hints": [
+              "What is `totalCredits cat [\"intro\", \"logic\"] 9`? The sum is `9`.",
+              "Which comparison do you use between the sum and the limit?",
+              "Use `>` instead of `>=`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Unknown courses are skipped by checkOrder",
+      "code": "structure Course where\n  name : String\n  credits : Nat\n  requires : List String\n  deriving Repr, BEq\n\ndef findCourse (cat : List Course) (name : String) : Except String Course :=\n  match cat with\n  | [] => .error s!\"unknown course {name}\"\n  | c :: rest => if c.name == name then .ok c else findCourse rest name\n\ndef noDuplicatesFrom (seen : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    if seen.contains n then .error s!\"{n} appears twice\"\n    else noDuplicatesFrom (n :: seen) rest\n\ndef noDuplicates (plan : List String) : Except String Unit :=\n  noDuplicatesFrom [] plan\n\ndef checkOrderFrom (cat : List Course) (done : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    match findCourse cat n with\n    | .error _ => checkOrderFrom cat (n :: done) rest\n    | .ok c =>\n      match c.requires.find? (fun r => !done.contains r) with\n      | some r => .error s!\"{n} needs {r} first\"\n      | none => checkOrderFrom cat (n :: done) rest\n\ndef checkOrder (cat : List Course) (plan : List String) : Except String Unit :=\n  checkOrderFrom cat [] plan\n\ndef sumCredits (cat : List Course) : List String -> Except String Nat\n  | [] => .ok 0\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match sumCredits cat rest with\n      | .error e => .error e\n      | .ok t => .ok (c.credits + t)\n\ndef totalCredits (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match sumCredits cat plan with\n  | .error e => .error e\n  | .ok t => if t > limit then .error s!\"{t} credits is over the limit of {limit}\" else .ok t\n\ndef validatePlan (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match noDuplicates plan with\n  | .error e => .error e\n  | .ok () =>\n    match checkOrder cat plan with\n    | .error e => .error e\n    | .ok () => totalCredits cat plan limit\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 25,
+        "i18n": {
+          "en": {
+            "what": "An unknown course does not give an error, the check just goes on.",
+            "why": "The task says that an unknown name stops the check with the error of step 1. The same plan is also an error for `totalCredits`, but `checkOrder` has to report it too.",
+            "hints": [
+              "What is `checkOrder cat [\"intro\", \"magic\", \"logic\", \"compilers\"]`?",
+              "What does your code do when `findCourse` gives an error?",
+              "Return the error from `findCourse`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Course where\n  name : String\n  credits : Nat\n  requires : List String\n  deriving Repr, BEq\n\ndef findCourse (cat : List Course) (name : String) : Except String Course :=\n  match cat.find? (fun c => c.name == name) with\n  | some c => pure c\n  | none => throw s!\"unknown course {name}\"\n\ndef noDuplicates (plan : List String) : Except String Unit := do\n  let mut seen : List String := []\n  for n in plan do\n    if seen.contains n then throw s!\"{n} appears twice\"\n    seen := n :: seen\n\ndef checkOrder (cat : List Course) (plan : List String) : Except String Unit := do\n  let mut done : List String := []\n  for n in plan do\n    let c <- findCourse cat n\n    for r in c.requires do\n      if !done.contains r then throw s!\"{n} needs {r} first\"\n    done := n :: done\n\ndef totalCredits (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat := do\n  let mut sum := 0\n  for n in plan do\n    let c <- findCourse cat n\n    sum := sum + c.credits\n  if sum > limit then throw s!\"{sum} credits is over the limit of {limit}\"\n  pure sum\n\ndef validatePlan (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat := do\n  noDuplicates plan\n  checkOrder cat plan\n  totalCredits cat plan limit\n",
+    "structure Course where\n  name : String\n  credits : Nat\n  requires : List String\n  deriving Repr, BEq\n\ndef findCourse (cat : List Course) (name : String) : Except String Course :=\n  match cat with\n  | [] => .error (\"unknown course \" ++ name)\n  | c :: rest => if c.name == name then .ok c else findCourse rest name\n\ndef noDuplicates (plan : List String) : Except String Unit :=\n  (plan.foldlM (fun (seen : List String) n =>\n    if seen.contains n then Except.error s!\"{n} appears twice\" else Except.ok (n :: seen)) []).map (fun _ => ())\n\ndef checkOrder (cat : List Course) (plan : List String) : Except String Unit :=\n  (plan.foldlM (fun (done : List String) n =>\n    findCourse cat n >>= fun c =>\n    match c.requires.find? (fun r => !done.contains r) with\n    | some r => Except.error s!\"{n} needs {r} first\"\n    | none => Except.ok (n :: done)) []).map (fun _ => ())\n\ndef totalCredits (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  plan.mapM (findCourse cat) >>= fun courses =>\n  let sum := (courses.map (fun c => c.credits)).foldl (fun a b => a + b) 0\n  if sum > limit then Except.error s!\"{sum} credits is over the limit of {limit}\" else Except.ok sum\n\ndef validatePlan (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  noDuplicates plan >>= fun _ =>\n  checkOrder cat plan >>= fun _ =>\n  totalCredits cat plan limit\n",
+    "structure Course where\n  name : String\n  credits : Nat\n  requires : List String\n  deriving Repr, BEq\n\ndef findCourse (cat : List Course) (name : String) : Except String Course :=\n  match cat with\n  | [] => .error s!\"unknown course {name}\"\n  | c :: rest => if c.name == name then .ok c else findCourse rest name\n\ndef noDuplicatesFrom (seen : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    if seen.contains n then .error s!\"{n} appears twice\"\n    else noDuplicatesFrom (n :: seen) rest\n\ndef noDuplicates (plan : List String) : Except String Unit :=\n  noDuplicatesFrom [] plan\n\ndef checkOrderFrom (cat : List Course) (done : List String) : List String -> Except String Unit\n  | [] => .ok ()\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match c.requires.find? (fun r => !done.contains r) with\n      | some r => .error s!\"{n} needs {r} first\"\n      | none => checkOrderFrom cat (n :: done) rest\n\ndef checkOrder (cat : List Course) (plan : List String) : Except String Unit :=\n  checkOrderFrom cat [] plan\n\ndef sumCredits (cat : List Course) : List String -> Except String Nat\n  | [] => .ok 0\n  | n :: rest =>\n    match findCourse cat n with\n    | .error e => .error e\n    | .ok c =>\n      match sumCredits cat rest with\n      | .error e => .error e\n      | .ok t => .ok (c.credits + t)\n\ndef totalCredits (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match sumCredits cat plan with\n  | .error e => .error e\n  | .ok t => if t > limit then .error s!\"{t} credits is over the limit of {limit}\" else .ok t\n\ndef validatePlan (cat : List Course) (plan : List String) (limit : Nat) : Except String Nat :=\n  match noDuplicates plan with\n  | .error e => .error e\n  | .ok () =>\n    match checkOrder cat plan with\n    | .error e => .error e\n    | .ok () => totalCredits cat plan limit\n"
+  ]
+}

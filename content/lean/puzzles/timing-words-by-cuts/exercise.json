@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/timing-words-by-cuts",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Timing words by cuts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "wordCuts [(2,false),(1,true),(2,false)] 1",
+      "expected": "some (1, 2)"
+    },
+    {
+      "expression": "wordCuts [(2,false),(4,true),(2,false)] 0",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts too many flags in the center",
+      "code": "def wordCuts (words : List (Nat × Bool)) (flags : Nat) : Option (Nat × Nat) := \n  let length := fun (items : List (Nat × Bool)) => items.foldl (fun n (a,_) => n+a) 0\n  let choices := (List.range words.length).filter (· > 0)\n  choices.findSome? fun first =>\n    (choices.find? fun second =>\n      second > first &&\n        ((words.drop first).take (second-first)).countP Prod.snd >= flags &&\n        length (words.take first) == length (words.drop second)).map (first,·)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Accepts a middle group that has more than the requested number of flagged words.",
+            "why": "Using `>=` allows extra flagged words whenever the outer sums match, instead of requiring an exact count.",
+            "hints": [
+              "Try a matching pair of outer totals around one flagged word when zero flags are requested.",
+              "Matching the outer totals does not relax the center check.",
+              "Compare the flag count by equality."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def wordCuts (words : List (Nat × Bool)) (flags : Nat) : Option (Nat × Nat) := \n  let total := words.foldl (fun n p => n+p.1) 0\n  let (_,_,rev) := words.foldl (fun (len,seen,rev) (n,flag) =>\n    let a := len+n\n    let b := seen + flag.toNat\n    (a,b,(a,b)::rev)) (0,0,[(0,0)])\n  let prefixes := rev.reverse.drop 1 |>.take (words.length-1)\n  (prefixes.zipIdx).findSome? fun ((left,seen),i) =>\n    ((prefixes.zipIdx).find? fun ((right,there),j) =>\n      i < j && there-seen == flags && left+right == total).map (fun (_,j) => (i+1,j+1))\n",
+    "def wordCuts (words : List (Nat × Bool)) (flags : Nat) : Option (Nat × Nat) := Id.run do\n  let mut answer : Option (Nat × Nat) := none\n  let mut suffix := 0\n  for j in (List.range words.length).reverse do\n    if let some (n,_) := words[j]? then\n      suffix := suffix + n\n      if j > 1 then\n        let mut left := (words.take (j-1)).foldl (fun sum p => sum+p.1) 0\n        let mut count := 0\n        for i in (List.range (j-1)).reverse.map (·+1) do\n          if let some (_,flag) := words[i]? then\n            count := count + flag.toNat\n            if left == suffix && count == flags then\n              let (a,b) := answer.getD (words.length,words.length)\n              if i < a || (i == a && j < b) then answer := some (i,j)\n            if let some previous := words[i-1]? then left := left - previous.1\n  return answer\n"
+  ]
+}

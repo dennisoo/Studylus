@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-monad-transformers/02-lifting",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Lifting-Monads/",
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/A-Monad-Construction-Kit/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Using steps of the inner monad",
+      "term": "lifting",
+      "termSummary": "Lifting turns a step of the inner monad `m` into a step of the outer monad. The lifted step does its own effect and leaves the added one alone: for a state, `lift step` runs `step` and keeps the state. With an instance of `MonadLift`, Lean inserts the lift in `do` blocks for you. This works in one direction only, from the inner monad to the outer one.",
+      "tryPrompt": "In the demo, delete the whole `MonadLift` instance and read the error. Then repair the program without the instance: write a function `WithState.lift` and use `WithState.lift (positive n)`.",
+      "stepNotes": {},
+      "simplified": "`MonadLift` is shown with simpler types than in the library. The classes `MonadFunctor` and `MonadControl`, for lifting functions that take whole programs as arguments, are not covered."
+    }
+  }
+}

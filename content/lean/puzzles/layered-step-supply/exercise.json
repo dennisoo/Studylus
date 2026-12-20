@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/layered-step-supply",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Tags for all orders"
+    }
+  },
+  "examples": [
+    {
+      "expression": "orderTags 2 1 2",
+      "expected": "9"
+    },
+    {
+      "expression": "orderTags 0 2 0",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Swaps the two overflow offsets",
+      "code": "def orderTags (red blue budget : Nat) : Nat :=\n  let tri (n : Nat) := n*(n+1)/2\n  let tet (n : Nat) := n*(n+1)*(n+2)/6\n  let corner (dx dy : Nat) :=\n    let rows := budget+1-(dx+dy)\n    tet rows + dx * tri rows\n  corner 0 0 + corner (blue+1) (red+1) - (corner (red+1) 0 + corner 0 (blue+1))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Some orders beyond both limits restore the wrong number of tags.",
+            "why": "Exchanging the color offsets keeps the same number of orders but changes how many red items they contain.",
+            "hints": [
+              "Try unequal stocks with a budget that covers both.",
+              "Which orders did both exclusions remove?",
+              "Restore their original red-item counts, not their blue-item counts."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def orderTags (red blue budget : Nat) : Nat :=\n  let tri (n : Nat) := n*(n+1)/2\n  let tet (n : Nat) := n*(n+1)*(n+2)/6\n  let rows := min budget blue + 1\n  let full := min rows (budget+1-red)\n  full * tri (red+1) + (tet (budget+1-full) - tet (budget+1-rows))\n",
+    "def orderTags (red blue budget : Nat) : Nat :=\n  let cols := min red budget + 1\n  let full := min cols (budget+1-blue)\n  let ramp (n : Nat) :=\n    let weights := n*(n+1)/2\n    (budget+1)*weights - (n*(n-1)*(n+1)/3)\n  (blue+1)* (full*(full+1)/2) + (ramp cols-ramp full)\n"
+  ]
+}

@@ -1,0 +1,7 @@
+#eval Studylus.check "layeredStencils [[false,false],[false,false]] [[1,1]] [[2],[2]]" (layeredStencils [[false,false],[false,false]] [[1,1]] [[2],[2]]) (some 2)
+#eval Studylus.check "layeredStencils [[true,false]] [[1,0]] [[2]]" (layeredStencils [[true,false]] [[1,0]] [[2]]) (none)
+#eval Studylus.check "layeredStencils [[false,false]] [[1]] [[1]]" (layeredStencils [[false,false]] [[1]] [[1]]) (some 0)
+#eval Studylus.check "layeredStencils [[false]] [[1]] [[1]]" (layeredStencils [[false]] [[1]] [[1]]) (none)
+#eval Studylus.check "layeredStencils [[true,false],[false,false]] [[0,5]] [[4,0]]" (layeredStencils [[true,false],[false,false]] [[0,5]] [[4,0]]) (some 1)
+#eval Studylus.check "layeredStencils [[false,false],[false,false]] [[1,2],[0,0]] [[1,9],[0,0]]" (layeredStencils [[false,false],[false,false]] [[1,2],[0,0]] [[1,9],[0,0]]) (some 1)
+#eval Studylus.check "layeredStencils [[true,false]] [[0]] [[0]]" (layeredStencils [[true,false]] [[0]] [[0]]) (some 0)

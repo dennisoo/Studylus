@@ -1,0 +1,24 @@
+{
+  "id": "lean/fp-monad-transformers/06-a-program-in-layers",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/",
+    "https://lean-lang.org/doc/reference/latest/IO/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "A program in layers, with IO at the bottom",
+      "term": "IO as the base monad",
+      "termSummary": "`IO` can be the innermost layer of a stack: `StateT σ IO` is a program with a state that can also print. The library has no transformer that adds `IO`, so `IO` is always at the bottom. Keep most functions free of `IO`: let them ask only for the abilities they need, also for your own class such as `CanSay`. Then the same code runs in `IO` for the user and in a pure stack for tests.",
+      "tryPrompt": "In the demo, write an instance of `CanSay` for `IO` and add `#eval (twice : StateT Nat IO Unit).run 4`. What is different in the output?",
+      "stepNotes": {}
+    }
+  }
+}

@@ -1,0 +1,2 @@
+function starSplices(label, strips) {
+}

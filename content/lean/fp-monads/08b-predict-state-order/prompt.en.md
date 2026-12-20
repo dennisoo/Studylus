@@ -1,0 +1,1 @@
+Write what each `#eval` shows, one line per `#eval`. Every line is a pair: the result first, then the final state. A step sees the state that the steps before it left behind. `State.set` and `State.modify` have the result `()`, but `State.get` and `pure n` give a value.

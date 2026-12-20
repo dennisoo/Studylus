@@ -1,0 +1,107 @@
+{
+  "id": "lean/fp-monad-transformers/08-write-log-over-any",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/A-Monad-Construction-Kit/",
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Combining monads",
+      "title": "A log on top of any monad"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(note \"hi\" : WithLog (Except String) Unit).run",
+      "expected": "Except.ok ((), [\"hi\"])"
+    },
+    {
+      "expression": "(halve 7).run",
+      "expected": "Except.error \"7 is odd\""
+    },
+    {
+      "expression": "(halveTimes 2 12).run",
+      "expected": "Except.ok (3, [\"halve 12\", \"halve 6\"])"
+    },
+    {
+      "expression": "(halveTimes 3 12).run",
+      "expected": "Except.error \"3 is odd\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The notes are joined in the wrong order",
+      "code": "structure WithLog (m : Type -> Type) (α : Type) where\n  run : m (α × List String)\n\ninstance {m : Type -> Type} [Monad m] : Monad (WithLog m) where\n  pure x := WithLog.mk (pure (x, []))\n  bind a f := WithLog.mk (do\n    let (x, first) <- a.run\n    let (y, second) <- (f x).run\n    pure (y, second ++ first))\n\ndef note {m : Type -> Type} [Monad m] (text : String) : WithLog m Unit :=\n  WithLog.mk (pure ((), [text]))\n\ninstance {m : Type -> Type} [Monad m] : MonadLift m (WithLog m) where\n  monadLift step := WithLog.mk (do\n    let x <- step\n    pure (x, []))\n\ndef checkEven (n : Nat) : Except String Unit :=\n  if n % 2 == 0 then pure () else throw s!\"{n} is odd\"\n\ndef halve (n : Nat) : WithLog (Except String) Nat := do\n  note s!\"halve {n}\"\n  checkEven n\n  pure (n / 2)\n\ndef halveTimes : Nat -> Nat -> WithLog (Except String) Nat\n  | 0, n => pure n\n  | k + 1, n => do\n    let half <- halve n\n    halveTimes k half\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The notes of the second step come before the notes of the first one.",
+            "why": "`bind a f` runs `a` first, so its notes have to be at the front of the list. With one note per step you only see it when two steps are joined.",
+            "hints": [
+              "What is `threeNotes.run`, if the three steps write `\"a\"`, `\"b\"` and `\"c\"`?",
+              "Which of the two lists was written first?",
+              "The result is `first ++ second`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The notes of the first step are lost",
+      "code": "structure WithLog (m : Type -> Type) (α : Type) where\n  run : m (α × List String)\n\ninstance {m : Type -> Type} [Monad m] : Monad (WithLog m) where\n  pure x := WithLog.mk (pure (x, []))\n  bind a f := WithLog.mk (do\n    let (x, _) <- a.run\n    let (y, second) <- (f x).run\n    pure (y, second))\n\ndef note {m : Type -> Type} [Monad m] (text : String) : WithLog m Unit :=\n  WithLog.mk (pure ((), [text]))\n\ninstance {m : Type -> Type} [Monad m] : MonadLift m (WithLog m) where\n  monadLift step := WithLog.mk (do\n    let x <- step\n    pure (x, []))\n\ndef checkEven (n : Nat) : Except String Unit :=\n  if n % 2 == 0 then pure () else throw s!\"{n} is odd\"\n\ndef halve (n : Nat) : WithLog (Except String) Nat := do\n  note s!\"halve {n}\"\n  checkEven n\n  pure (n / 2)\n\ndef halveTimes : Nat -> Nat -> WithLog (Except String) Nat\n  | 0, n => pure n\n  | k + 1, n => do\n    let half <- halve n\n    halveTimes k half\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`bind` gives only the notes of the second step.",
+            "why": "A chain of steps has to keep everything that was written. `a.run` gives a result and notes, and both are needed.",
+            "hints": [
+              "What is `(halveTimes 2 12).run`? Which note is missing?",
+              "What happens to the second part of the pair that `a.run` gives?",
+              "Name both lists and join them with `++`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "halveTimes starts again with the same number",
+      "code": "structure WithLog (m : Type -> Type) (α : Type) where\n  run : m (α × List String)\n\ninstance {m : Type -> Type} [Monad m] : Monad (WithLog m) where\n  pure x := WithLog.mk (pure (x, []))\n  bind a f := WithLog.mk (do\n    let (x, first) <- a.run\n    let (y, second) <- (f x).run\n    pure (y, first ++ second))\n\ndef note {m : Type -> Type} [Monad m] (text : String) : WithLog m Unit :=\n  WithLog.mk (pure ((), [text]))\n\ninstance {m : Type -> Type} [Monad m] : MonadLift m (WithLog m) where\n  monadLift step := WithLog.mk (do\n    let x <- step\n    pure (x, []))\n\ndef checkEven (n : Nat) : Except String Unit :=\n  if n % 2 == 0 then pure () else throw s!\"{n} is odd\"\n\ndef halve (n : Nat) : WithLog (Except String) Nat := do\n  note s!\"halve {n}\"\n  checkEven n\n  pure (n / 2)\n\ndef halveTimes : Nat -> Nat -> WithLog (Except String) Nat\n  | 0, n => pure n\n  | k + 1, n => do\n    let _ <- halve n\n    halveTimes k n\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 31,
+        "i18n": {
+          "en": {
+            "what": "The recursive call gets `n` again and not the half of it.",
+            "why": "The result of `halve n` is the input of the next round. If it is dropped, every round does the same work.",
+            "hints": [
+              "Which notes does `(halveTimes 2 12).run` have?",
+              "What does `halve n` give, and who needs it?",
+              "Name the result with `let half <- halve n` and pass `half` on."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure WithLog (m : Type -> Type) (α : Type) where\n  run : m (α × List String)\n\ninstance {m : Type -> Type} [Monad m] : Monad (WithLog m) where\n  pure x := WithLog.mk (pure (x, []))\n  bind a f := WithLog.mk (a.run >>= fun (x, first) =>\n    (f x).run >>= fun (y, second) =>\n    pure (y, first ++ second))\n\ndef note {m : Type -> Type} [Monad m] (text : String) : WithLog m Unit :=\n  WithLog.mk (pure ((), [text]))\n\ninstance {m : Type -> Type} [Monad m] : MonadLift m (WithLog m) where\n  monadLift step := WithLog.mk (step >>= fun x => pure (x, []))\n\ndef checkEven (n : Nat) : Except String Unit :=\n  if n % 2 == 0 then pure () else throw s!\"{n} is odd\"\n\ndef halve (n : Nat) : WithLog (Except String) Nat := do\n  note s!\"halve {n}\"\n  checkEven n\n  pure (n / 2)\n\ndef halveTimes : Nat -> Nat -> WithLog (Except String) Nat\n  | 0, n => pure n\n  | k + 1, n => do\n    let half <- halve n\n    halveTimes k half\n",
+    "structure WithLog (m : Type -> Type) (α : Type) where\n  run : m (α × List String)\n\ninstance {m : Type -> Type} [Monad m] : Monad (WithLog m) where\n  pure x := WithLog.mk (pure (x, []))\n  bind a f := WithLog.mk (do\n    let (x, first) <- a.run\n    let (y, second) <- (f x).run\n    pure (y, first ++ second))\n\ndef note {m : Type -> Type} [Monad m] (text : String) : WithLog m Unit :=\n  WithLog.mk (pure ((), [text]))\n\ninstance {m : Type -> Type} [Monad m] : MonadLift m (WithLog m) where\n  monadLift step := WithLog.mk (do\n    let x <- step\n    pure (x, []))\n\ndef checkEven (n : Nat) : Except String Unit :=\n  if n % 2 == 0 then pure () else throw s!\"{n} is odd\"\n\ndef halve (n : Nat) : WithLog (Except String) Nat := do\n  note (\"halve \" ++ toString n)\n  let _ <- checkEven n\n  return n / 2\n\ndef halveTimes : Nat -> Nat -> WithLog (Except String) Nat\n  | 0, n => pure n\n  | k + 1, n => do\n    halveTimes k (<- halve n)\n"
+  ]
+}

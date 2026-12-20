@@ -1,0 +1,61 @@
+{
+  "id": "lean/pz-state-search/04-first-safe-pair",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "First safe pair"
+    }
+  },
+  "examples": [
+    {
+      "expression": "firstSafe 5 [4, 1] [3, 1]",
+      "expected": "some (4, 1)"
+    },
+    {
+      "expression": "firstSafe 1 [2, 1] [1]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A safe pair at the limit is skipped",
+      "code": "def firstSafe (limit : Nat) (left right : List Nat) : Option (Nat × Nat) :=\n  left.findSome? (fun a =>\n    (right.find? (fun b => decide (a + b < limit))).map (fun b => (a, b)))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The comparison rejects a sum equal to the limit.",
+            "why": "A pair is safe when it uses exactly the allowed load.",
+            "hints": [
+              "What should happen with zero plus zero under a zero limit?",
+              "Compare the sum and the limit in the search predicate.",
+              "Use an inclusive comparison."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def firstSafe (limit : Nat) (left right : List Nat) : Option (Nat × Nat) :=\n  let pairs := left.flatMap (fun a => right.map (fun b => (a, b)))\n  pairs.find? (fun p => decide (p.1 + p.2 <= limit))",
+    "def firstSafe (limit : Nat) : List Nat -> List Nat -> Option (Nat × Nat)\n  | [], _ => none\n  | a :: rest, right =>\n    match right.find? (fun b => decide (a + b <= limit)) with\n    | some b => some (a, b)\n    | none => firstSafe limit rest right"
+  ]
+}

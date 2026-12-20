@@ -1,0 +1,108 @@
+{
+  "id": "lean/fp-getting-started/05d-parking-fee",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Conditionals/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Getting started: values, types and functions",
+      "title": "Parking fee in four steps"
+    }
+  },
+  "examples": [
+    {
+      "expression": "billableHours 61",
+      "expected": "2"
+    },
+    {
+      "expression": "baseFee 2",
+      "expected": "7"
+    },
+    {
+      "expression": "parkingFee 361 false",
+      "expected": "20"
+    },
+    {
+      "expression": "receipt 61 false",
+      "expected": "\"2 h: 7 EUR\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Parked minutes are rounded down",
+      "code": "def billableHours (minutes : Nat) : Nat :=\n  minutes / 60\n\ndef baseFee (hours : Nat) : Nat :=\n  if hours == 0 then 0 else 4 + 3 * (hours - 1)\n\ndef parkingFee (minutes : Nat) (hasDiscount : Bool) : Nat :=\n  let fee := baseFee (billableHours minutes)\n  let capped := if fee > 20 then 20 else fee\n  if hasDiscount then capped / 2 else capped\n\ndef receipt (minutes : Nat) (hasDiscount : Bool) : String :=\n  s!\"{billableHours minutes} h: {parkingFee minutes hasDiscount} EUR\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`minutes / 60` drops the rest, so `61` minutes count as `1` hour instead of `2`.",
+            "why": "Every started hour is paid. Plain division rounds down, so you must push the number up before dividing.",
+            "hints": [
+              "What does `billableHours 61` give, and what should it give?",
+              "Which small number added before dividing makes any rest count as a full hour?",
+              "Use `(minutes + 59) / 60`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Zero hours cost the first-hour price",
+      "code": "def billableHours (minutes : Nat) : Nat :=\n  (minutes + 59) / 60\n\ndef baseFee (hours : Nat) : Nat :=\n  4 + 3 * (hours - 1)\n\ndef parkingFee (minutes : Nat) (hasDiscount : Bool) : Nat :=\n  let fee := baseFee (billableHours minutes)\n  let capped := if fee > 20 then 20 else fee\n  if hasDiscount then capped / 2 else capped\n\ndef receipt (minutes : Nat) (hasDiscount : Bool) : String :=\n  s!\"{billableHours minutes} h: {parkingFee minutes hasDiscount} EUR\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Without the check for `0`, `hours - 1` is `0` on `Nat`, and `baseFee 0` gives `4` instead of `0`.",
+            "why": "On `Nat`, `0 - 1` is `0`, so the formula quietly gives the price of one hour. Someone who parked `0` minutes pays nothing.",
+            "hints": [
+              "What does `baseFee 0` give?",
+              "What is `0 - 1` on `Nat`?",
+              "Handle `hours == 0` first with its own `if`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Discount comes before the cap",
+      "code": "def billableHours (minutes : Nat) : Nat :=\n  (minutes + 59) / 60\n\ndef baseFee (hours : Nat) : Nat :=\n  if hours == 0 then 0 else 4 + 3 * (hours - 1)\n\ndef parkingFee (minutes : Nat) (hasDiscount : Bool) : Nat :=\n  let fee := baseFee (billableHours minutes)\n  let half := if hasDiscount then fee / 2 else fee\n  if half > 20 then 20 else half\n\ndef receipt (minutes : Nat) (hasDiscount : Bool) : String :=\n  s!\"{billableHours minutes} h: {parkingFee minutes hasDiscount} EUR\"",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The discount halves the uncapped fee, and only then the cap is applied. A fee of `22` becomes `11`, not `10`.",
+            "why": "The daily maximum is `20` before the discount. The discount then halves that capped amount, so the order of the two steps matters.",
+            "hints": [
+              "Compare `parkingFee 361 true` with the example `20` halved.",
+              "Which step must happen first, the cap or the discount?",
+              "Name the capped fee with a `let`, then halve that."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def billableHours (minutes : Nat) : Nat :=\n  (minutes + 59) / 60\n\ndef baseFee (hours : Nat) : Nat :=\n  if hours == 0 then 0 else 3 * hours + 1\n\ndef parkingFee (minutes : Nat) (hasDiscount : Bool) : Nat :=\n  let fee := baseFee (billableHours minutes)\n  let capped := if fee > 20 then 20 else fee\n  if hasDiscount then capped / 2 else capped\n\ndef receipt (minutes : Nat) (hasDiscount : Bool) : String :=\n  s!\"{billableHours minutes} h: {parkingFee minutes hasDiscount} EUR\"",
+    "def billableHours (minutes : Nat) : Nat :=\n  if minutes % 60 == 0 then minutes / 60 else minutes / 60 + 1\n\ndef baseFee (hours : Nat) : Nat :=\n  if hours == 0 then 0\n  else if hours == 1 then 4\n  else 4 + 3 * (hours - 1)\n\ndef parkingFee (minutes : Nat) (hasDiscount : Bool) : Nat :=\n  let fee := baseFee (billableHours minutes)\n  let capped := if fee > 20 then 20 else fee\n  if hasDiscount then capped / 2 else capped\n\ndef receipt (minutes : Nat) (hasDiscount : Bool) : String :=\n  let hours := billableHours minutes\n  let fee := parkingFee minutes hasDiscount\n  \"\" ++ toString hours ++ \" h: \" ++ toString fee ++ \" EUR\""
+  ]
+}

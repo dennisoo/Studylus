@@ -1,0 +1,113 @@
+{
+  "id": "maths/mean-spread/06-exam-standardize",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "ml-maths"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "statistics",
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/statistics.html#statistics.pstdev",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Mean and spread",
+      "title": "Standardize a list"
+    }
+  },
+  "examples": [
+    {
+      "expression": "standardize([1, 3])",
+      "expected": "[-1.0, 1.0]"
+    },
+    {
+      "expression": "standardize([10, 20, 30])",
+      "expected": "[-1.22, 0.0, 1.22]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[float]",
+      "example": "[1, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Divides by n - 1",
+      "code": "def standardize(values):\n    if not values:\n        raise ValueError(\"no values\")\n    count = len(values)\n    mean = sum(values) / count\n    spread = (sum((value - mean) ** 2 for value in values) / (count - 1)) ** 0.5\n    if spread == 0:\n        raise ValueError(\"all values are equal\")\n    return [round((value - mean) / spread, 2) for value in values]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The variance is divided by `count - 1`.",
+            "why": "That is the sample variance. The task asks for the population standard deviation, so the divisor is $n$ (`count`). For `[10, 20, 30]` the z-scores would be -1.0, 0.0, 1.0.",
+            "hints": [
+              "Compare your result for `[10, 20, 30]` with the example.",
+              "Which divisor does the task name?",
+              "Divide the sum of the squared distances by `len(values)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the root",
+      "code": "def standardize(values):\n    if not values:\n        raise ValueError(\"no values\")\n    count = len(values)\n    mean = sum(values) / count\n    spread = sum((value - mean) ** 2 for value in values) / count\n    if spread == 0:\n        raise ValueError(\"all values are equal\")\n    return [round((value - mean) / spread, 2) for value in values]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`spread` is the variance, not the standard deviation.",
+            "why": "The variance is in squared units. Dividing the distances by it does not tell how many standard deviations away a value is.",
+            "hints": [
+              "For `[1, 3]` the variance is 1.0 and so is the standard deviation. Try `[2, 6]` instead.",
+              "Which step turns the variance into the standard deviation?",
+              "Take the square root with `** 0.5`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Equal values not handled",
+      "code": "def standardize(values):\n    if not values:\n        raise ValueError(\"no values\")\n    count = len(values)\n    mean = sum(values) / count\n    spread = (sum((value - mean) ** 2 for value in values) / count) ** 0.5\n    return [round((value - mean) / spread, 2) for value in values]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "If all values are equal, the spread is 0 and the division fails.",
+            "why": "`ZeroDivisionError` does not say what is wrong with the data. The task asks for a `ValueError`.",
+            "hints": [
+              "Call `standardize([4, 4, 4])`.",
+              "Check the spread before you divide.",
+              "Raise a `ValueError` if `spread == 0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def standardize(values):\n    if not values:\n        raise ValueError(\"no values\")\n    count = len(values)\n    mean = sum(values) / count\n    variance = sum((value - mean) ** 2 for value in values) / count\n    if variance == 0:\n        raise ValueError(\"all values are equal\")\n    spread = variance**0.5\n    result = []\n    for value in values:\n        result.append(round((value - mean) / spread, 2))\n    return result\n",
+    "def standardize(values):\n    if not values:\n        raise ValueError(\"no values\")\n    mean = sum(values) / len(values)\n    spread = (sum((value - mean) ** 2 for value in values) / len(values)) ** 0.5\n    if not spread:\n        raise ValueError(\"all values are equal\")\n    scores = []\n    for value in values:\n        scores.append(round((value - mean) / spread, 2))\n    return scores\n"
+  ]
+}

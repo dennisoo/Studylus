@@ -1,0 +1,6 @@
+#eval Studylus.check "joinBatchRows [[9],[1,9,2],[7,2],[3]]" (joinBatchRows [[9],[1,9,2],[7,2],[3]]) ([9, 9, 2, 2, 3])
+#eval Studylus.check "joinBatchRows [[4],[],[9,4]]" (joinBatchRows [[4],[],[9,4]]) ([4, 9, 4])
+#eval Studylus.check "joinBatchRows [[1],[9,1],[9,1]]" (joinBatchRows [[1],[9,1],[9,1]]) ([1, 1, 1])
+#eval Studylus.check "joinBatchRows [[1],[2,3],[],[4]]" (joinBatchRows [[1],[2,3],[],[4]]) ([1, 2, 3, 4])
+#eval Studylus.check "joinBatchRows [[],[0,0],[1,0]]" (joinBatchRows [[],[0,0],[1,0]]) ([0, 0, 0])
+#eval Studylus.check "joinBatchRows []" (joinBatchRows []) ([])

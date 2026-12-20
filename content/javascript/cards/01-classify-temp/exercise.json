@@ -1,0 +1,53 @@
+{
+  "id": "javascript/cards/01-classify-temp",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Classify temperature"
+    }
+  },
+  "examples": [
+    {
+      "expression": "classifyTemp(0)",
+      "expected": "\"freezing\""
+    },
+    {
+      "expression": "classifyTemp(25)",
+      "expected": "\"hot\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "c",
+      "type": "number",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Excluding 0 from freezing with <",
+      "code": "function classifyTemp(c) {\n  if (c < 0) return \"freezing\";\n  if (c < 25) return \"mild\";\n  return \"hot\";\n}",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function classifyTemp(c) {\n  if (c <= 0) {\n    return \"freezing\";\n  } else if (c <= 24) {\n    return \"mild\";\n  }\n  return \"hot\";\n}",
+    "const classifyTemp = (c) => (c <= 0 ? \"freezing\" : c < 25 ? \"mild\" : \"hot\");"
+  ]
+}

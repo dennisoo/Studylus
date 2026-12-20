@@ -1,0 +1,40 @@
+{
+  "id": "intermediate/hashmaps/00-concept",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate",
+    "intermediate-javascript"
+  ],
+  "concept": true,
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/glossary.html#term-hashable",
+    "https://docs.python.org/3/faq/design.html#how-are-dictionaries-implemented-in-cpython",
+    "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+  ],
+  "i18n": {
+    "en": {
+      "title": "What is a hash map? (General concept)",
+      "term": "Hash function, bucket, and collision",
+      "termSummary": "A hash map turns each key into a bucket number with a hash function, so a lookup checks one short bucket instead of every entry. A collision is when different keys share a bucket. A set stores keys without values.",
+      "tryPrompt": "Add `(\"pear\", 6)` to `stock` and change `wanted` to `\"pear\"`. Click Show steps and watch which bucket it lands in and how many keys are compared.",
+      "simplified": "Real hash functions mix all parts of a key, not just its length. Real maps also grow when they fill up, and some handle collisions without a list per bucket.",
+      "stepNotes": {
+        "1": "Define the toy hash rule. Its body does not run yet.",
+        "2": "The word length, divided by the number of buckets: the remainder is the bucket number.",
+        "5": "Start with four empty buckets.",
+        "6": "The pairs we want to store.",
+        "7": "Take the next key and its value.",
+        "8": "Compute the bucket number from the key.",
+        "9": "Put the pair into that bucket. If another key is already there, the two keys collide.",
+        "11": "Now look up one key.",
+        "12": "The same rule leads straight to the right bucket.",
+        "13": "Only check the pairs in this one bucket.",
+        "14": "Keys can share a bucket, so compare the actual key.",
+        "15": "Found it: print the stored value."
+      }
+    }
+  }
+}

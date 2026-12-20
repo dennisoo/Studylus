@@ -1,0 +1,60 @@
+{
+  "id": "javascript/syntax-collections/06-exam-unique-sorted",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Arrays, objects & destructuring",
+      "title": "Unique values sorted numerically"
+    }
+  },
+  "examples": [
+    {
+      "expression": "uniqueSorted([10, 2, 10, 1, 2])",
+      "expected": "[1, 2, 10]"
+    },
+    {
+      "expression": "uniqueSorted([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[10, 2, 10, 1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Calling .sort() without numeric comparator sorts lexicographically",
+      "code": "function uniqueSorted(numbers) {\n  return [...new Set(numbers)].sort();\n}",
+      "rule": "sort-lexicographic"
+    }
+  ],
+  "idioms": [
+    "Set",
+    ".sort",
+    ".toSorted"
+  ],
+  "alternatives": [
+    "function uniqueSorted(numbers) {\n  return Array.from(new Set(numbers)).toSorted((a, b) => a - b);\n}",
+    "function uniqueSorted(numbers) {\n  const seen = new Set();\n  const out = [];\n  for (const n of numbers) {\n    if (!seen.has(n)) {\n      seen.add(n);\n      out.push(n);\n    }\n  }\n  return out.sort((a, b) => a - b);\n}"
+  ]
+}

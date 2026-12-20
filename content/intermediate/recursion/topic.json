@@ -1,0 +1,20 @@
+{
+  "id": "intermediate/recursion",
+  "area": "intermediate",
+  "language": "python",
+  "paths": ["intermediate"],
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "i18n": {
+    "en": {
+      "title": "Recursion",
+      "summary": "Solve problems with a base case and smaller self-calls, and watch the call stack grow and unwind."
+    }
+  },
+  "understand": ["00-concept", "01-python-understand"],
+  "predict": ["02a-predict-countdown", "02b-predict-unwind"],
+  "write": ["03-factorial", "04-sum-recursive", "05-fix-base-case"],
+  "prove": ["06-exam-power", "07-exam-count-char"]
+}

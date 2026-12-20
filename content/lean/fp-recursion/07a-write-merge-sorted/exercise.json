@@ -1,0 +1,128 @@
+{
+  "id": "lean/fp-recursion/07a-write-merge-sorted",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Recursion: recursive data and recursive functions",
+      "title": "Merge two sorted lists"
+    }
+  },
+  "examples": [
+    {
+      "expression": "mergeSorted [1, 4, 6] [2, 3, 9]",
+      "expected": "[1, 2, 3, 4, 6, 9]"
+    },
+    {
+      "expression": "mergeSorted [] [5]",
+      "expected": "[5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Joins the lists without merging",
+      "code": "def mergeSorted (xs ys : List Nat) : List Nat :=\n  xs ++ ys",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This puts the second list behind the first one. The result is only sorted when all of `xs` is smaller than `ys`.",
+            "why": "Merging has to compare the first items of both lists again and again. Appending never compares anything.",
+            "hints": [
+              "Try `[1, 4]` and `[2, 3]` by hand. Is the answer sorted?",
+              "Compare the first item of each list and put the smaller one first.",
+              "In the arm for `x :: xs, y :: ys` use `if x <= y then x :: ... else y :: ...`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Loses the rest when one list ends",
+      "code": "def mergeSorted : List Nat -> List Nat -> List Nat\n  | x :: xs, y :: ys =>\n    if x <= y then x :: mergeSorted xs (y :: ys) else y :: mergeSorted (x :: xs) ys\n  | _, _ => []",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "When one list is empty, the answer is `[]`, so everything left in the other list is thrown away.",
+            "why": "An empty list has nothing to add, so the answer is the other list, as it is. It is already sorted.",
+            "hints": [
+              "What should `mergeSorted [] [5]` be?",
+              "Use two arms: one for `[]` as the first list, one for `[]` as the second.",
+              "`| [], ys => ys` and `| xs, [] => xs`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Takes the bigger first item",
+      "code": "def mergeSorted : List Nat -> List Nat -> List Nat\n  | [], ys => ys\n  | xs, [] => xs\n  | x :: xs, y :: ys =>\n    if x >= y then x :: mergeSorted xs (y :: ys) else y :: mergeSorted (x :: xs) ys",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The bigger of the two first items goes first, so the result does not run from small to big.",
+            "why": "The lists are sorted from small to big, so the smaller first item has to come first.",
+            "hints": [
+              "Look at `mergeSorted [1] [2]`. What is first in the result?",
+              "The comparison picks the wrong list.",
+              "Use `x <= y` to take `x` first."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Drops one of two equal items",
+      "code": "def mergeSorted : List Nat -> List Nat -> List Nat\n  | [], ys => ys\n  | xs, [] => xs\n  | x :: xs, y :: ys =>\n    if x < y then x :: mergeSorted xs (y :: ys)\n    else if y < x then y :: mergeSorted (x :: xs) ys\n    else x :: mergeSorted xs ys",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "When both first items are equal, only one of them is kept and the other is skipped.",
+            "why": "The task says that an item in both lists stays twice. Taking `x` and then continuing with `xs` and `ys` loses `y`.",
+            "hints": [
+              "What does `mergeSorted [1, 3] [1, 2]` give?",
+              "In the equal case, `y` is dropped.",
+              "Treat equal items like `x <= y`: `x :: mergeSorted xs (y :: ys)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the empty lists",
+      "code": "def mergeSorted : List Nat -> List Nat -> List Nat\n  | x :: xs, y :: ys =>\n    if x <= y then x :: mergeSorted xs (y :: ys) else y :: mergeSorted (x :: xs) ys",
+      "rule": "missing-cases"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def mergeSorted (xs ys : List Nat) : List Nat :=\n  match xs, ys with\n  | x :: xs', y :: ys' =>\n    if y < x then y :: mergeSorted (x :: xs') ys' else x :: mergeSorted xs' (y :: ys')\n  | [], _ => ys\n  | _, [] => xs",
+    "def insertSorted (x : Nat) : List Nat -> List Nat\n  | [] => [x]\n  | y :: ys => if x <= y then x :: y :: ys else y :: insertSorted x ys\n\ndef mergeSorted : List Nat -> List Nat -> List Nat\n  | [], ys => ys\n  | x :: xs, ys => insertSorted x (mergeSorted xs ys)"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.merge"
+    ]
+  }
+}

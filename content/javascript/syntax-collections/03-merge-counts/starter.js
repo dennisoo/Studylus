@@ -1,0 +1,2 @@
+function mergeCounts(a, b) {
+}

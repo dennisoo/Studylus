@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/16-every-second",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#common-sequence-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Every second item"
+    }
+  },
+  "examples": [
+    {
+      "expression": "every_second(['a', 'b', 'c', 'd', 'e'])",
+      "expected": "['a', 'c', 'e']"
+    },
+    {
+      "expression": "every_second([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[Any]",
+      "example": "[\"a\", \"b\", \"c\", \"d\", \"e\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Starting slice at index 1 picks odd indices",
+      "code": "def every_second(items):\n    return items[1::2]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`items[1::2]` selects odd positions (`1, 3, ...`) instead of even positions (`0, 2, ...`).",
+            "why": "The first number in `start::step` sets the starting index.",
+            "hints": [
+              "Which index is the first item in a Python list?",
+              "Start the stepped slice at `0` (or omit the start index).",
+              "Return `items[::2]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def every_second(items):\n    return [item for idx, item in enumerate(items) if idx % 2 == 0]",
+    "def every_second(items):\n    return [items[i] for i in range(0, len(items), 2)]"
+  ]
+}

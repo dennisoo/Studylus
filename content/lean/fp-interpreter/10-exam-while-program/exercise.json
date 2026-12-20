@@ -1,0 +1,169 @@
+{
+  "id": "lean/fp-interpreter/10-exam-while-program",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Interpreters: programs as data",
+      "title": "An interpreter for programs with loops and output"
+    }
+  },
+  "examples": [
+    {
+      "expression": "view (exec 20 countdown Machine.empty)",
+      "expected": "some ([0, 0, 0], [3, 2, 1])"
+    },
+    {
+      "expression": "view (exec 50 onceRead Machine.empty)",
+      "expected": "some ([0, 0, 6], [4, 5, 6])"
+    },
+    {
+      "expression": "view (exec 2 (Stmt.seq Stmt.skip Stmt.skip) (start 1 2))",
+      "expected": "some ([1, 2, 0], [])"
+    },
+    {
+      "expression": "runProgram forever",
+      "expected": "none"
+    },
+    {
+      "expression": "Stmt.assigned factorial",
+      "expected": "[\"n\", \"y\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "print puts the number at the front",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  | less (a b : Expr)\n  deriving Repr, BEq\n\ninductive Stmt where\n  | skip\n  | assign (name : String) (value : Expr)\n  | print (value : Expr)\n  | seq (first second : Stmt)\n  | ifElse (cond : Expr) (yes no : Stmt)\n  | repeatN (times : Expr) (body : Stmt)\n  | whileLoop (cond : Expr) (body : Stmt)\n  deriving Repr, BEq\n\nstructure Machine where\n  vars : List (Prod String Int)\n  out : List Int\n  deriving Repr, BEq\n\ndef Machine.empty : Machine := { vars := [], out := [] }\n\ndef Machine.get (m : Machine) (x : String) : Int :=\n  match m.vars.find? (fun p => p.1 == x) with\n  | some p => p.2\n  | none => 0\n\ndef Expr.eval (m : Machine) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x => m.get x\n  | .add a b => a.eval m + b.eval m\n  | .sub a b => a.eval m - b.eval m\n  | .mul a b => a.eval m * b.eval m\n  | .less a b => if a.eval m < b.eval m then 1 else 0\n\ndef Machine.set (m : Machine) (x : String) (v : Int) : Machine :=\n  { m with vars := (x, v) :: m.vars.filter (fun p => p.1 != x) }\n\ndef exec (fuel : Nat) (s : Stmt) (m : Machine) : Option Machine :=\n  match fuel with\n  | 0 => none\n  | n + 1 =>\n    match s with\n    | .skip => some m\n    | .assign x e => some (m.set x (e.eval m))\n    | .print e => some { m with out := e.eval m :: m.out }\n    | .seq a b =>\n      match exec n a m with\n      | none => none\n      | some m1 => exec n b m1\n    | .ifElse c t f => if c.eval m != 0 then exec n t m else exec n f m\n    | .whileLoop c b =>\n      if c.eval m == 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.whileLoop c b) m1\n    | .repeatN e b =>\n      let k := e.eval m\n      if k <= 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.repeatN (.num (k - 1)) b) m1\n\ndef runProgram (s : Stmt) : Option (List Int) :=\n  match exec 200 s Machine.empty with\n  | none => none\n  | some m => some m.out\n\ndef Stmt.assigned (s : Stmt) : List String :=\n  match s with\n  | .skip => []\n  | .assign x _ => [x]\n  | .print _ => []\n  | .seq a b => (a.assigned ++ b.assigned).eraseDups\n  | .ifElse _ t f => (t.assigned ++ f.assigned).eraseDups\n  | .repeatN _ b => b.assigned\n  | .whileLoop _ b => b.assigned\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 51,
+        "i18n": {
+          "en": {
+            "what": "A printed number is put at the front of the output, so the output is in reverse order.",
+            "why": "The task says that the first printed number comes first. Putting new numbers in front gives the newest first.",
+            "hints": [
+              "What does `runProgram countdown` give? It should be `some [3, 2, 1]`.",
+              "Where in the list does the new number go?",
+              "Append at the end: `m.out ++ [e.eval m]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The loop continues with the old machine",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  | less (a b : Expr)\n  deriving Repr, BEq\n\ninductive Stmt where\n  | skip\n  | assign (name : String) (value : Expr)\n  | print (value : Expr)\n  | seq (first second : Stmt)\n  | ifElse (cond : Expr) (yes no : Stmt)\n  | repeatN (times : Expr) (body : Stmt)\n  | whileLoop (cond : Expr) (body : Stmt)\n  deriving Repr, BEq\n\nstructure Machine where\n  vars : List (Prod String Int)\n  out : List Int\n  deriving Repr, BEq\n\ndef Machine.empty : Machine := { vars := [], out := [] }\n\ndef Machine.get (m : Machine) (x : String) : Int :=\n  match m.vars.find? (fun p => p.1 == x) with\n  | some p => p.2\n  | none => 0\n\ndef Expr.eval (m : Machine) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x => m.get x\n  | .add a b => a.eval m + b.eval m\n  | .sub a b => a.eval m - b.eval m\n  | .mul a b => a.eval m * b.eval m\n  | .less a b => if a.eval m < b.eval m then 1 else 0\n\ndef Machine.set (m : Machine) (x : String) (v : Int) : Machine :=\n  { m with vars := (x, v) :: m.vars.filter (fun p => p.1 != x) }\n\ndef exec (fuel : Nat) (s : Stmt) (m : Machine) : Option Machine :=\n  match fuel with\n  | 0 => none\n  | n + 1 =>\n    match s with\n    | .skip => some m\n    | .assign x e => some (m.set x (e.eval m))\n    | .print e => some { m with out := m.out ++ [e.eval m] }\n    | .seq a b =>\n      match exec n a m with\n      | none => none\n      | some m1 => exec n b m1\n    | .ifElse c t f => if c.eval m != 0 then exec n t m else exec n f m\n    | .whileLoop c b =>\n      if c.eval m == 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some _ => exec n (.whileLoop c b) m\n    | .repeatN e b =>\n      let k := e.eval m\n      if k <= 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.repeatN (.num (k - 1)) b) m1\n\ndef runProgram (s : Stmt) : Option (List Int) :=\n  match exec 200 s Machine.empty with\n  | none => none\n  | some m => some m.out\n\ndef Stmt.assigned (s : Stmt) : List String :=\n  match s with\n  | .skip => []\n  | .assign x _ => [x]\n  | .print _ => []\n  | .seq a b => (a.assigned ++ b.assigned).eraseDups\n  | .ifElse _ t f => (t.assigned ++ f.assigned).eraseDups\n  | .repeatN _ b => b.assigned\n  | .whileLoop _ b => b.assigned\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 63,
+        "i18n": {
+          "en": {
+            "what": "After the body, the loop is started again with the machine from before the body.",
+            "why": "Nothing is changed in place. The body gives a new machine `m1`, and only that one holds the changes. Running the loop again on `m` repeats the same round forever.",
+            "hints": [
+              "What does `view (exec 20 countdown Machine.empty)` give? It should end in `[3, 2, 1]`.",
+              "Which machine does the second call of `exec` get?",
+              "Pass the machine that the body gave: `m1`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The second statement starts from the old machine",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  | less (a b : Expr)\n  deriving Repr, BEq\n\ninductive Stmt where\n  | skip\n  | assign (name : String) (value : Expr)\n  | print (value : Expr)\n  | seq (first second : Stmt)\n  | ifElse (cond : Expr) (yes no : Stmt)\n  | repeatN (times : Expr) (body : Stmt)\n  | whileLoop (cond : Expr) (body : Stmt)\n  deriving Repr, BEq\n\nstructure Machine where\n  vars : List (Prod String Int)\n  out : List Int\n  deriving Repr, BEq\n\ndef Machine.empty : Machine := { vars := [], out := [] }\n\ndef Machine.get (m : Machine) (x : String) : Int :=\n  match m.vars.find? (fun p => p.1 == x) with\n  | some p => p.2\n  | none => 0\n\ndef Expr.eval (m : Machine) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x => m.get x\n  | .add a b => a.eval m + b.eval m\n  | .sub a b => a.eval m - b.eval m\n  | .mul a b => a.eval m * b.eval m\n  | .less a b => if a.eval m < b.eval m then 1 else 0\n\ndef Machine.set (m : Machine) (x : String) (v : Int) : Machine :=\n  { m with vars := (x, v) :: m.vars.filter (fun p => p.1 != x) }\n\ndef exec (fuel : Nat) (s : Stmt) (m : Machine) : Option Machine :=\n  match fuel with\n  | 0 => none\n  | n + 1 =>\n    match s with\n    | .skip => some m\n    | .assign x e => some (m.set x (e.eval m))\n    | .print e => some { m with out := m.out ++ [e.eval m] }\n    | .seq a b =>\n      match exec n a m with\n      | none => none\n      | some _ => exec n b m\n    | .ifElse c t f => if c.eval m != 0 then exec n t m else exec n f m\n    | .whileLoop c b =>\n      if c.eval m == 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.whileLoop c b) m1\n    | .repeatN e b =>\n      let k := e.eval m\n      if k <= 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.repeatN (.num (k - 1)) b) m1\n\ndef runProgram (s : Stmt) : Option (List Int) :=\n  match exec 200 s Machine.empty with\n  | none => none\n  | some m => some m.out\n\ndef Stmt.assigned (s : Stmt) : List String :=\n  match s with\n  | .skip => []\n  | .assign x _ => [x]\n  | .print _ => []\n  | .seq a b => (a.assigned ++ b.assigned).eraseDups\n  | .ifElse _ t f => (t.assigned ++ f.assigned).eraseDups\n  | .repeatN _ b => b.assigned\n  | .whileLoop _ b => b.assigned\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 55,
+        "i18n": {
+          "en": {
+            "what": "In `seq a b`, the statement `b` is run in the machine from before `a`.",
+            "why": "`a` gives a new machine, and `b` has to start from it. Otherwise everything that `a` did (assignments, prints) is lost.",
+            "hints": [
+              "What does `view (exec 9 (Stmt.seq (Stmt.assign \"x\" (k 2)) (Stmt.print x)) Machine.empty)` give? Which value of `x` is printed?",
+              "Which machine does the call for `b` get?",
+              "Pass `m1`, the machine that `a` gave."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "set forgets the output",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  | less (a b : Expr)\n  deriving Repr, BEq\n\ninductive Stmt where\n  | skip\n  | assign (name : String) (value : Expr)\n  | print (value : Expr)\n  | seq (first second : Stmt)\n  | ifElse (cond : Expr) (yes no : Stmt)\n  | repeatN (times : Expr) (body : Stmt)\n  | whileLoop (cond : Expr) (body : Stmt)\n  deriving Repr, BEq\n\nstructure Machine where\n  vars : List (Prod String Int)\n  out : List Int\n  deriving Repr, BEq\n\ndef Machine.empty : Machine := { vars := [], out := [] }\n\ndef Machine.get (m : Machine) (x : String) : Int :=\n  match m.vars.find? (fun p => p.1 == x) with\n  | some p => p.2\n  | none => 0\n\ndef Expr.eval (m : Machine) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x => m.get x\n  | .add a b => a.eval m + b.eval m\n  | .sub a b => a.eval m - b.eval m\n  | .mul a b => a.eval m * b.eval m\n  | .less a b => if a.eval m < b.eval m then 1 else 0\n\ndef Machine.set (m : Machine) (x : String) (v : Int) : Machine :=\n  { vars := (x, v) :: m.vars.filter (fun p => p.1 != x), out := [] }\n\ndef exec (fuel : Nat) (s : Stmt) (m : Machine) : Option Machine :=\n  match fuel with\n  | 0 => none\n  | n + 1 =>\n    match s with\n    | .skip => some m\n    | .assign x e => some (m.set x (e.eval m))\n    | .print e => some { m with out := m.out ++ [e.eval m] }\n    | .seq a b =>\n      match exec n a m with\n      | none => none\n      | some m1 => exec n b m1\n    | .ifElse c t f => if c.eval m != 0 then exec n t m else exec n f m\n    | .whileLoop c b =>\n      if c.eval m == 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.whileLoop c b) m1\n    | .repeatN e b =>\n      let k := e.eval m\n      if k <= 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.repeatN (.num (k - 1)) b) m1\n\ndef runProgram (s : Stmt) : Option (List Int) :=\n  match exec 200 s Machine.empty with\n  | none => none\n  | some m => some m.out\n\ndef Stmt.assigned (s : Stmt) : List String :=\n  match s with\n  | .skip => []\n  | .assign x _ => [x]\n  | .print _ => []\n  | .seq a b => (a.assigned ++ b.assigned).eraseDups\n  | .ifElse _ t f => (t.assigned ++ f.assigned).eraseDups\n  | .repeatN _ b => b.assigned\n  | .whileLoop _ b => b.assigned\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 42,
+        "i18n": {
+          "en": {
+            "what": "`set` builds a new machine with an empty output.",
+            "why": "Setting a variable must change nothing else. After `print` and then `assign`, the printed numbers would be gone.",
+            "hints": [
+              "What does `(Machine.set { vars := [], out := [7, 8] } \"x\" 1).out` give? It should be `[7, 8]`.",
+              "Which field of the new machine is not copied from `m`?",
+              "Write `{ m with vars := ... }` so that `out` stays."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "repeat runs at least once",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  | less (a b : Expr)\n  deriving Repr, BEq\n\ninductive Stmt where\n  | skip\n  | assign (name : String) (value : Expr)\n  | print (value : Expr)\n  | seq (first second : Stmt)\n  | ifElse (cond : Expr) (yes no : Stmt)\n  | repeatN (times : Expr) (body : Stmt)\n  | whileLoop (cond : Expr) (body : Stmt)\n  deriving Repr, BEq\n\nstructure Machine where\n  vars : List (Prod String Int)\n  out : List Int\n  deriving Repr, BEq\n\ndef Machine.empty : Machine := { vars := [], out := [] }\n\ndef Machine.get (m : Machine) (x : String) : Int :=\n  match m.vars.find? (fun p => p.1 == x) with\n  | some p => p.2\n  | none => 0\n\ndef Expr.eval (m : Machine) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x => m.get x\n  | .add a b => a.eval m + b.eval m\n  | .sub a b => a.eval m - b.eval m\n  | .mul a b => a.eval m * b.eval m\n  | .less a b => if a.eval m < b.eval m then 1 else 0\n\ndef Machine.set (m : Machine) (x : String) (v : Int) : Machine :=\n  { m with vars := (x, v) :: m.vars.filter (fun p => p.1 != x) }\n\ndef exec (fuel : Nat) (s : Stmt) (m : Machine) : Option Machine :=\n  match fuel with\n  | 0 => none\n  | n + 1 =>\n    match s with\n    | .skip => some m\n    | .assign x e => some (m.set x (e.eval m))\n    | .print e => some { m with out := m.out ++ [e.eval m] }\n    | .seq a b =>\n      match exec n a m with\n      | none => none\n      | some m1 => exec n b m1\n    | .ifElse c t f => if c.eval m != 0 then exec n t m else exec n f m\n    | .whileLoop c b =>\n      if c.eval m == 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.whileLoop c b) m1\n    | .repeatN e b =>\n      let k := e.eval m\n      if k < 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.repeatN (.num (k - 1)) b) m1\n\ndef runProgram (s : Stmt) : Option (List Int) :=\n  match exec 200 s Machine.empty with\n  | none => none\n  | some m => some m.out\n\ndef Stmt.assigned (s : Stmt) : List String :=\n  match s with\n  | .skip => []\n  | .assign x _ => [x]\n  | .print _ => []\n  | .seq a b => (a.assigned ++ b.assigned).eraseDups\n  | .ifElse _ t f => (t.assigned ++ f.assigned).eraseDups\n  | .repeatN _ b => b.assigned\n  | .whileLoop _ b => b.assigned\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 66,
+        "i18n": {
+          "en": {
+            "what": "A count of `0` still runs the body once.",
+            "why": "`repeat 0` must run the body zero times. Only counts below `0` were excluded.",
+            "hints": [
+              "What does `view (exec 9 (Stmt.repeatN (k 0) (Stmt.print (k 1))) Machine.empty)` give? The output should be empty.",
+              "For which values of `k` does the body not run at all?",
+              "Use `k <= 0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "less is true for equal numbers",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  | less (a b : Expr)\n  deriving Repr, BEq\n\ninductive Stmt where\n  | skip\n  | assign (name : String) (value : Expr)\n  | print (value : Expr)\n  | seq (first second : Stmt)\n  | ifElse (cond : Expr) (yes no : Stmt)\n  | repeatN (times : Expr) (body : Stmt)\n  | whileLoop (cond : Expr) (body : Stmt)\n  deriving Repr, BEq\n\nstructure Machine where\n  vars : List (Prod String Int)\n  out : List Int\n  deriving Repr, BEq\n\ndef Machine.empty : Machine := { vars := [], out := [] }\n\ndef Machine.get (m : Machine) (x : String) : Int :=\n  match m.vars.find? (fun p => p.1 == x) with\n  | some p => p.2\n  | none => 0\n\ndef Expr.eval (m : Machine) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x => m.get x\n  | .add a b => a.eval m + b.eval m\n  | .sub a b => a.eval m - b.eval m\n  | .mul a b => a.eval m * b.eval m\n  | .less a b => if a.eval m <= b.eval m then 1 else 0\n\ndef Machine.set (m : Machine) (x : String) (v : Int) : Machine :=\n  { m with vars := (x, v) :: m.vars.filter (fun p => p.1 != x) }\n\ndef exec (fuel : Nat) (s : Stmt) (m : Machine) : Option Machine :=\n  match fuel with\n  | 0 => none\n  | n + 1 =>\n    match s with\n    | .skip => some m\n    | .assign x e => some (m.set x (e.eval m))\n    | .print e => some { m with out := m.out ++ [e.eval m] }\n    | .seq a b =>\n      match exec n a m with\n      | none => none\n      | some m1 => exec n b m1\n    | .ifElse c t f => if c.eval m != 0 then exec n t m else exec n f m\n    | .whileLoop c b =>\n      if c.eval m == 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.whileLoop c b) m1\n    | .repeatN e b =>\n      let k := e.eval m\n      if k <= 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.repeatN (.num (k - 1)) b) m1\n\ndef runProgram (s : Stmt) : Option (List Int) :=\n  match exec 200 s Machine.empty with\n  | none => none\n  | some m => some m.out\n\ndef Stmt.assigned (s : Stmt) : List String :=\n  match s with\n  | .skip => []\n  | .assign x _ => [x]\n  | .print _ => []\n  | .seq a b => (a.assigned ++ b.assigned).eraseDups\n  | .ifElse _ t f => (t.assigned ++ f.assigned).eraseDups\n  | .repeatN _ b => b.assigned\n  | .whileLoop _ b => b.assigned\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "`less` also gives `1` when the two values are equal.",
+            "why": "`less` means \"strictly smaller\". For `5` and `5` the result is `0`.",
+            "hints": [
+              "What does `Expr.eval (start 5 5) (Expr.less x y)` give? It should be `0`.",
+              "Which comparison operator is used?",
+              "Use `<`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  | less (a b : Expr)\n  deriving Repr, BEq\n\ninductive Stmt where\n  | skip\n  | assign (name : String) (value : Expr)\n  | print (value : Expr)\n  | seq (first second : Stmt)\n  | ifElse (cond : Expr) (yes no : Stmt)\n  | repeatN (times : Expr) (body : Stmt)\n  | whileLoop (cond : Expr) (body : Stmt)\n  deriving Repr, BEq\n\nstructure Machine where\n  vars : List (Prod String Int)\n  out : List Int\n  deriving Repr, BEq\n\ndef Machine.empty : Machine := { vars := [], out := [] }\n\ndef Machine.get (m : Machine) (x : String) : Int :=\n  match m.vars.find? (fun p => p.1 == x) with\n  | some p => p.2\n  | none => 0\n\ndef Expr.eval (m : Machine) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x => m.get x\n  | .add a b => a.eval m + b.eval m\n  | .sub a b => a.eval m - b.eval m\n  | .mul a b => a.eval m * b.eval m\n  | .less a b => if a.eval m < b.eval m then 1 else 0\n\ndef Machine.set (m : Machine) (x : String) (v : Int) : Machine :=\n  { m with vars := (x, v) :: m.vars.filter (fun p => p.1 != x) }\n\ndef exec (fuel : Nat) (s : Stmt) (m : Machine) : Option Machine :=\n  match fuel with\n  | 0 => none\n  | n + 1 =>\n    match s with\n    | .skip => some m\n    | .assign x e => some (m.set x (e.eval m))\n    | .print e => some { m with out := m.out ++ [e.eval m] }\n    | .seq a b => (exec n a m).bind (fun m1 => exec n b m1)\n    | .ifElse c t f => if c.eval m != 0 then exec n t m else exec n f m\n    | .whileLoop c b =>\n      if c.eval m == 0 then\n        some m\n      else\n        (exec n b m).bind (fun m1 => exec n (.whileLoop c b) m1)\n    | .repeatN e b =>\n      let k := e.eval m\n      if k <= 0 then\n        some m\n      else\n        (exec n b m).bind (fun m1 => exec n (.repeatN (.num (k - 1)) b) m1)\n\ndef runProgram (s : Stmt) : Option (List Int) :=\n  (exec 200 s Machine.empty).map (fun m => m.out)\n\ndef Stmt.assigned (s : Stmt) : List String :=\n  match s with\n  | .skip => []\n  | .assign x _ => [x]\n  | .print _ => []\n  | .seq a b => (a.assigned ++ b.assigned).eraseDups\n  | .ifElse _ t f => (t.assigned ++ f.assigned).eraseDups\n  | .repeatN _ b => b.assigned\n  | .whileLoop _ b => b.assigned\n",
+    "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | sub (a b : Expr)\n  | mul (a b : Expr)\n  | less (a b : Expr)\n  deriving Repr, BEq\n\ninductive Stmt where\n  | skip\n  | assign (name : String) (value : Expr)\n  | print (value : Expr)\n  | seq (first second : Stmt)\n  | ifElse (cond : Expr) (yes no : Stmt)\n  | repeatN (times : Expr) (body : Stmt)\n  | whileLoop (cond : Expr) (body : Stmt)\n  deriving Repr, BEq\n\nstructure Machine where\n  vars : List (Prod String Int)\n  out : List Int\n  deriving Repr, BEq\n\ndef Machine.empty : Machine := { vars := [], out := [] }\n\ndef Machine.get (m : Machine) (x : String) : Int :=\n  match m.vars.find? (fun p => p.1 == x) with\n  | some p => p.2\n  | none => 0\n\ndef Expr.eval (m : Machine) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x => m.get x\n  | .add a b => a.eval m + b.eval m\n  | .sub a b => a.eval m - b.eval m\n  | .mul a b => a.eval m * b.eval m\n  | .less a b => if a.eval m >= b.eval m then 0 else 1\n\ndef Machine.set (m : Machine) (x : String) (v : Int) : Machine :=\n  { m with vars := (x, v) :: m.vars }\n\ndef exec : Nat -> Stmt -> Machine -> Option Machine\n  | 0, _, _ => none\n  | n + 1, s, m =>\n    match s with\n    | .skip => some m\n    | .assign x e => some (m.set x (e.eval m))\n    | .print e => some { m with out := m.out ++ [e.eval m] }\n    | .seq a b =>\n      match exec n a m with\n      | none => none\n      | some m1 => exec n b m1\n    | .ifElse c t f => if c.eval m != 0 then exec n t m else exec n f m\n    | .whileLoop c b =>\n      if c.eval m == 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.whileLoop c b) m1\n    | .repeatN e b =>\n      let k := e.eval m\n      if k <= 0 then\n        some m\n      else\n        match exec n b m with\n        | none => none\n        | some m1 => exec n (.repeatN (.num (k - 1)) b) m1\n\ndef runProgram (s : Stmt) : Option (List Int) :=\n  match exec 200 s Machine.empty with\n  | none => none\n  | some m => some m.out\n\ndef Stmt.assigned (s : Stmt) : List String :=\n  match s with\n  | .skip => []\n  | .assign x _ => [x]\n  | .print _ => []\n  | .seq a b => a.assigned ++ b.assigned.filter (fun y => !a.assigned.contains y)\n  | .ifElse _ t f => t.assigned ++ f.assigned.filter (fun y => !t.assigned.contains y)\n  | .repeatN _ b => b.assigned\n  | .whileLoop _ b => b.assigned\n"
+  ]
+}

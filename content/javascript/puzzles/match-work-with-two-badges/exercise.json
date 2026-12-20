@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/match-work-with-two-badges",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Match work with two badges"
+    }
+  },
+  "examples": [
+    {
+      "expression": "assignBadges([[\"b\", 3], [\"a\", 5], [\"a\", 3]], [[\"a\", \"b\", 3], [\"a\", \"b\", 4], [\"a\", \"b\", 2]])",
+      "expected": "[1, -1, 2]"
+    },
+    {
+      "expression": "assignBadges([[\"b\", 2]], [[\"a\", \"b\", 2]])",
+      "expected": "[0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "spares",
+      "type": "[string,number][]",
+      "example": "[[\"b\", 3], [\"a\", 5], [\"a\", 3]]"
+    },
+    {
+      "name": "requests",
+      "type": "[string,string,number][]",
+      "example": "[[\"a\", \"b\", 3], [\"a\", \"b\", 4], [\"a\", \"b\", 2]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Tries the backup first",
+      "code": "function assignBadges(spares, requests) {\n  const used = new Set();\n  return requests.map(([first,backup,minimum]) => {\n    for (const wanted of [backup,first]) {\n      const index = spares.findIndex(([badge,credit],id) => !used.has(id) && badge === wanted && credit >= minimum);\n      if (index >= 0) {\n        used.add(index);\n        return index;\n      }\n    }\n    return -1;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "An available primary spare may not be assigned.",
+            "why": "The preference order of badge checks is reversed.",
+            "hints": [
+              "Make both badges usable for one request.",
+              "Does the backup's earlier spare index override badge priority?",
+              "Search all primary matches before trying the backup."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function assignBadges(spares, requests) {\n  const pools = new Map();\n  for (const [id,[badge,credit]] of spares.entries()) {\n    if (!pools.has(badge)) pools.set(badge,[]);\n    pools.get(badge).push([credit,id]);\n  }\n  return requests.map(([first,backup,minimum]) => {\n    for (const wanted of [first,backup]) {\n      const pool = pools.get(wanted) ?? [];\n      const position = pool.findIndex(([credit]) => credit >= minimum);\n      if (position >= 0) return pool.splice(position,1)[0][1];\n    }\n    return -1;\n  });\n}\n",
+    "function assignBadges(spares, requests) {\n  const options = requests.map(([first,backup,minimum]) => {\n    const primary = [];\n    const secondary = [];\n    for (const [id,[badge,credit]] of spares.entries()) {\n      if (credit < minimum) continue;\n      if (badge === first) primary.push(id);\n      else if (badge === backup) secondary.push(id);\n    }\n    return primary.concat(secondary);\n  });\n  const result = [];\n  const available = spares.map(() => true);\n  for (const candidates of options) {\n    const id = candidates.find((id) => available[id]);\n    if (id !== undefined) available[id] = false;\n    result.push(id ?? -1);\n  }\n  return result;\n}\n"
+  ]
+}

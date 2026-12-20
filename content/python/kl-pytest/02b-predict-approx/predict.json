@@ -1,0 +1,25 @@
+{
+  "id": "python/kl-pytest/02b-predict-approx",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pytest"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pytest.org/en/stable/reference/reference.html",
+    "https://docs.python.org/3/tutorial/floatingpoint.html"
+  ],
+  "expectedOutput": "False\nTrue\nFalse\nTrue\n",
+  "i18n": {
+    "en": {
+      "title": "How close is close enough?",
+      "explanation": "`0.1 + 0.2` is `0.30000000000000004`, so the exact comparison is `False` and `approx` makes it `True`. `3.15` and `3.14` differ by far more than one millionth, so `approx` does not accept them: it forgives rounding, not wrong results. It also works for a whole list and then compares number by number."
+    }
+  }
+}

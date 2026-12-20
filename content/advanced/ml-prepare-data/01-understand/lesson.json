@@ -1,0 +1,40 @@
+{
+  "id": "advanced/ml-prepare-data/01-understand",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "pandas",
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/preprocessing.html",
+    "https://scikit-learn.org/stable/modules/impute.html",
+    "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Look at the data first",
+      "term": "Preparing data",
+      "termSummary": "Real data is messy. Before a model sees it, check the numbers and plot them, fill or drop missing values, turn text columns into 0/1 columns (one-hot), and scale the columns so that none of them dominates by its unit alone.",
+      "tryPrompt": "Change `60000` in the list to `600000` and click Show steps. What happens to the scaled values of the other rows?",
+      "simplified": "Six rows are far too few for a real model. They keep the numbers easy to follow.",
+      "stepNotes": {
+        "1": "`None` marks a missing income. A model cannot calculate with it.",
+        "2": "Keep only the known values and sort them, so that the middle one can be found.",
+        "3": "The median: the middle value of the known incomes. There are five known values, so the middle one is at index 2. (With an even count you would average the two middle values.)",
+        "4": "Fill the gap with the median. The other values stay as they are.",
+        "5": "The mean of the filled column. A scaler learns this number from the data.",
+        "7": "The spread, also called the standard deviation: roughly how far the values are from the mean.",
+        "8": "Subtract the mean and divide by the spread. Now the column has the mean 0 and the spread 1, whatever its unit was.",
+        "9": "Show the median that was used and the scaled column."
+      }
+    }
+  }
+}

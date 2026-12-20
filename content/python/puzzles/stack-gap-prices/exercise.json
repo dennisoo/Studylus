@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/stack-gap-prices",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-arithmetic-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Reserve limits at both stacks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "valid_exchange_count(8, 2)",
+      "expected": "3"
+    },
+    {
+      "expression": "valid_exchange_count(11, 2)",
+      "expected": "2"
+    },
+    {
+      "expression": "valid_exchange_count(1, 8)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first_stack",
+      "type": "int",
+      "example": "8"
+    },
+    {
+      "name": "second_stack",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Does not count leaving stacks alone",
+      "code": "def valid_exchange_count(first_stack, second_stack):\n    return sum(\n        final_first < first_stack\n        and (first_stack - final_first) % 3 == 0\n        and 2 <= first_stack + second_stack - final_first <= 8\n        for final_first in range(2, 9)\n    )\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A valid starting pair can be undercounted.",
+            "why": "The candidate check requires the first height to decrease.",
+            "hints": [
+              "Try keeping both stacks just as they are.",
+              "Can zero exchanges leave both heights within the reserve limits?",
+              "Include the original first-stack height as a possible final height."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def valid_exchange_count(first_stack, second_stack):\n    return sum(\n        final_first <= first_stack\n        and (first_stack - final_first) % 3 == 0\n        and 2 <= first_stack + second_stack - final_first <= 8\n        for final_first in range(2, 9)\n    )\n",
+    "def valid_exchange_count(first_stack, second_stack):\n    low = max(2, first_stack + second_stack - 8)\n    high = min(first_stack, 8, first_stack + second_stack - 2)\n    if low > high:\n        return 0\n    return (first_stack - low) // 3 - (first_stack - high - 1) // 3\n"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/template-trace-lengths",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#text-sequence-type-str",
+    "https://docs.python.org/3.14/library/functools.html#functools.cache"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Template trace lengths"
+    }
+  },
+  "examples": [
+    {
+      "expression": "size('ab;AA')",
+      "expected": "4"
+    },
+    {
+      "expression": "size('aba;AA')",
+      "expected": "5"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "book",
+      "type": "str",
+      "example": "'ab;AA'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An empty piece splits a join",
+      "code": "def size(book):\n    rows = book.split(\";\")\n    edges = {}\n    local = []\n    for i, row in enumerate(rows):\n        parts = [edges[c] if c.isupper() else (c, c) for c in row]\n        first = next((head for head, _ in parts if head), \"\")\n        last = next((tail for _, tail in reversed(parts) if tail), \"\")\n        edges[chr(65 + i)] = first, last\n        active = [part for part in parts if part]\n        joins = sum(left[1] == right[0] for left, right in zip(active, active[1:])\n                    if right[0])\n        local.append(sum(c.islower() for c in row) - joins)\n    uses = [0] * len(rows)\n    uses[-1] = 1\n    for i in reversed(range(len(rows))):\n        for c in rows[i]:\n            if c.isupper():\n                uses[ord(c) - 65] += uses[i]\n    return sum(weight * count for weight, count in zip(local, uses))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Two matching letters can survive on either side of an empty piece.",
+            "why": "The pair of endpoint fields can exist even when both endpoint fields are empty.",
+            "hints": [
+              "Try a row that inserts an empty reference between matching letters.",
+              "Can a referenced row be empty even if its own row has characters?",
+              "Skip pieces with no first letter before counting adjacent joins."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from functools import cache\n\n\ndef size(book):\n    rows = book.split(\";\")\n\n    @cache\n    def describe(index):\n        parts = [\n            describe(ord(char) - ord(\"A\")) if char.isupper() else (char, char, 1)\n            for char in rows[index]\n        ]\n        parts = [part for part in parts if part[2]]\n        if not parts:\n            return \"\", \"\", 0\n        joins = sum(a[1] == b[0] for a, b in zip(parts, parts[1:]))\n        return parts[0][0], parts[-1][1], sum(p[2] for p in parts) - joins\n\n    return describe(len(rows) - 1)[2]\n",
+    "def size(book):\n    rows = book.split(\";\")\n    edges = {}\n    local = []\n    for i, row in enumerate(rows):\n        parts = [edges[c] if c.isupper() else (c, c) for c in row]\n        parts = [p for p in parts if p is not None]\n        edges[chr(65 + i)] = (parts[0][0], parts[-1][1]) if parts else None\n        joins = sum(a[1] == b[0] for a, b in zip(parts, parts[1:]))\n        local.append(sum(c.islower() for c in row) - joins)\n    uses = [0] * len(rows)\n    uses[-1] = 1\n    for i in reversed(range(len(rows))):\n        for c in rows[i]:\n            if c.isupper():\n                uses[ord(c) - 65] += uses[i]\n    return sum(weight * count for weight, count in zip(local, uses))\n"
+  ]
+}

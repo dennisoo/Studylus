@@ -1,0 +1,1 @@
+`railRows(board)` gets a rectangular grid of plus signs, minus signs, and dots. A run is a group of one or more adjacent plus signs in a row. Return the zero-based indices of rows with at least one run whose leftmost plus has a minus directly below it. List each qualifying row once, from top to bottom. A plus at the bottom cannot qualify.

@@ -1,0 +1,2 @@
+function maxFulfilled(needs, sizes) {
+}

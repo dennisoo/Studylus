@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/two-marks-per-tray",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Two marks per tray"
+    }
+  },
+  "examples": [
+    {
+      "expression": "straddlingTrays [1,2,3,7,5,4,0,2]",
+      "expected": "2"
+    },
+    {
+      "expression": "straddlingTrays [2,2,3,8,2,7]",
+      "expected": "0"
+    },
+    {
+      "expression": "straddlingTrays [3,1,2]",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts equality on one side of the middle",
+      "code": "def straddlingTrays (values : List Int) : Nat :=\n  let rec count : List Int → Nat\n    | left :: middle :: right :: tail =>\n      let crosses := (left ≤ middle && middle < right) || (right < middle && middle < left)\n      (if crosses then 1 else 0) + count tail\n    | _ => 0\n  count values\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Accepts equality on one side of the middle.",
+            "why": "The middle reading is allowed to equal the first reading in one direction.",
+            "hints": [
+              "Try a tray where the middle equals one outer reading.",
+              "Do equal values straddle a strict boundary?",
+              "Both sides must be strictly on opposite sides of the middle."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def straddlingTrays (values : List Int) : Nat :=\n  let array := values.toArray\n  (List.range (array.size / 3)).countP fun i =>\n    let left := array[3 * i]!\n    let center := array[3 * i + 1]!\n    let right := array[3 * i + 2]!\n    (left - center) * (right - center) < 0\n",
+    "def straddlingTrays (values : List Int) : Nat :=\n  let (pending, answer) := values.foldl (fun (pending, answer) value =>\n    match pending with\n    | [middle, left] =>\n      ([], if min value left < middle && middle < max value left then answer + 1 else answer)\n    | _ => (value :: pending, answer)) (([], 0) : List Int × Nat)\n  let _ := pending\n  answer\n"
+  ]
+}

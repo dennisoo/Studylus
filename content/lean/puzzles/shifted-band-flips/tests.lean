@@ -1,0 +1,8 @@
+#eval Studylus.check "oneInBand 2 4 0 4 5" (oneInBand 2 4 0 4 5) (4)
+#eval Studylus.check "oneInBand (-1) 1 1 1 2" (oneInBand (-1) 1 1 1 2) (2)
+#eval Studylus.check "oneInBand 0 0 0 0 0" (oneInBand 0 0 0 0 0) (0)
+#eval Studylus.check "oneInBand 1 3 1 1 0" (oneInBand 1 3 1 1 0) (1)
+#eval Studylus.check "oneInBand 5 2 0 4 1" (oneInBand 5 2 0 4 1) (2)
+#eval Studylus.check "oneInBand (-9) (-7) 4 8 2" (oneInBand (-9) (-7) 4 8 2) (0)
+#eval Studylus.check "oneInBand 3 3 1 6 5" (oneInBand 3 3 1 6 5) (0)
+#eval Studylus.check "oneInBand 0 1 0 1 200" (oneInBand 0 1 0 1 200) (2)

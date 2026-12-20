@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-monads/07-generic-functions-and-laws",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Laws/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Syntax/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/One-API___-Many-Applications/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Functions for every monad, and the laws",
+      "term": "Monad laws",
+      "termSummary": "A function with the constraint [Monad m] works for every monad, and the bind of the monad decides what it does. Three laws make a do block mean what it looks like: pure x >>= f is f x, m >>= pure is m, and the bracketing of a chain does not matter. Lean does not check them for an instance of Monad. The class LawfulMonad states them, and they have to be proved.",
+      "tryPrompt": "In the demo, change `bind` so that it adds `\"bind\"` to the notes of every step, and run the three law checks again. Which of them still say `true`?",
+      "stepNotes": {},
+      "simplified": "Only the three monad laws are described. `LawfulMonad` also contains laws that connect `bind` with `map` and `seq` (the functor and applicative laws), which are not needed here. The library names `mapM`, `foldlM` and `forM` are described for `List`; they exist for other containers, too. The laws are written for `Type`, and Lean has a hierarchy of universes `Type u`."
+    }
+  }
+}

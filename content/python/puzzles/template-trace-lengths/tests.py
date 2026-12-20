@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("size('')", lambda: mod.size(''), 0)
+    case("size('az;')", lambda: mod.size('az;'), 0)
+    case("size('ab;AA')", lambda: mod.size('ab;AA'), 4)
+    case("size('aba;AA')", lambda: mod.size('aba;AA'), 5)
+    case("size(';aAa')", lambda: mod.size(';aAa'), 1)
+    case("size('zz')", lambda: mod.size('zz'), 1)
+    case("size('ab;AA;BB;CC')", lambda: mod.size('ab;AA;BB;CC'), 16)
+    case("size(';AA;aBaB')", lambda: mod.size(';AA;aBaB'), 1)
+    case("size(';ba;ab;BAC')", lambda: mod.size(';ba;ab;BAC'), 3)

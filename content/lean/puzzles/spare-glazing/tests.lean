@@ -1,0 +1,5 @@
+#eval Studylus.check "edgeGlass [[some 0],[some 2],[some 3]]" (edgeGlass [[some 0],[some 2],[some 3]]) ([[true], [false], [true]])
+#eval Studylus.check "edgeGlass [[none,some 7],[some 5],[some 6,none]]" (edgeGlass [[none,some 7],[some 5],[some 6,none]]) ([[false, false], [true], [true, false]])
+#eval Studylus.check "edgeGlass []" (edgeGlass []) ([])
+#eval Studylus.check "edgeGlass [[some 0,some 1]]" (edgeGlass [[some 0,some 1]]) ([[false,false]])
+#eval Studylus.check "edgeGlass [[some 0],[none],[some 7],[some 8]]" (edgeGlass [[some 0],[none],[some 7],[some 8]]) ([[false],[false],[true],[true]])

@@ -1,0 +1,152 @@
+{
+  "id": "lean/fp-monads/12-exam-stack-program",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/The-Monad-Type-Class/#monad-type-class"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "A stack machine with its own monad"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(bump >>= fun a => bump >>= fun b => pure (a + b)).run [5]",
+      "expected": "Except.ok (3, [0, 0, 5])"
+    },
+    {
+      "expression": "pop.run []",
+      "expected": "Except.error \"stack is empty\""
+    },
+    {
+      "expression": "(exec [Instr.lit 7, Instr.lit 0, Instr.div]).run []",
+      "expected": "Except.error \"division by zero\""
+    },
+    {
+      "expression": "runProgram [Instr.lit 6, Instr.lit 7, Instr.mul]",
+      "expected": "Except.ok 42"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "bind runs the next step on the old stack",
+      "code": "structure Machine (α : Type) where\n  run : List Int -> Except String (α × List Int)\n\ndef Machine.fail {α : Type} (msg : String) : Machine α :=\n  Machine.mk (fun _ => .error msg)\n\ninductive Instr where\n  | lit (n : Int)\n  | add\n  | sub\n  | mul\n  | div\n  | dup\n  deriving Repr\n\ninstance : Monad Machine where\n  pure x := Machine.mk (fun stack => .ok (x, stack))\n  bind m f := Machine.mk (fun stack =>\n    match m.run stack with\n    | .error e => .error e\n    | .ok (a, stack2) => (f a).run stack)\n\ndef push (n : Int) : Machine Unit :=\n  Machine.mk (fun stack => .ok ((), n :: stack))\n\ndef pop : Machine Int :=\n  Machine.mk (fun stack =>\n    match stack with\n    | [] => .error \"stack is empty\"\n    | top :: rest => .ok (top, rest))\n\ndef step : Instr -> Machine Unit\n  | .lit n => push n\n  | .add => do\n    let b <- pop\n    let a <- pop\n    push (a + b)\n  | .sub => do\n    let b <- pop\n    let a <- pop\n    push (a - b)\n  | .mul => do\n    let b <- pop\n    let a <- pop\n    push (a * b)\n  | .div => do\n    let b <- pop\n    let a <- pop\n    if b == 0 then Machine.fail \"division by zero\" else push (a / b)\n  | .dup => do\n    let a <- pop\n    push a\n    push a\n\ndef exec : List Instr -> Machine Unit\n  | [] => pure ()\n  | i :: rest => do\n    step i\n    exec rest\n\ndef runProgram (prog : List Instr) : Except String Int :=\n  match (exec prog).run [] with\n  | .error e => .error e\n  | .ok (_, [v]) => .ok v\n  | .ok (_, []) => .error \"program left no value\"\n  | .ok (_, stack) => .error s!\"program left {stack.length} values\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "`f a` gets the stack from before `m`, so every change that `m` made to the stack is lost.",
+            "why": "The point of `bind` in this monad is to pass the stack on: the second step has to start where the first one stopped. The result of `m` is `(a, stack2)`, and `stack2` is the stack that is left.",
+            "hints": [
+              "What is `(bump >>= fun a => bump >>= fun b => pure (a + b)).run [5]`? What is the stack at the end?",
+              "Which stack do you give to `f a`? Which names does the pattern `.ok (a, stack2)` give you?",
+              "Run `f a` on `stack2`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "sub takes the operands in the wrong order",
+      "code": "structure Machine (α : Type) where\n  run : List Int -> Except String (α × List Int)\n\ndef Machine.fail {α : Type} (msg : String) : Machine α :=\n  Machine.mk (fun _ => .error msg)\n\ninductive Instr where\n  | lit (n : Int)\n  | add\n  | sub\n  | mul\n  | div\n  | dup\n  deriving Repr\n\ninstance : Monad Machine where\n  pure x := Machine.mk (fun stack => .ok (x, stack))\n  bind m f := Machine.mk (fun stack =>\n    match m.run stack with\n    | .error e => .error e\n    | .ok (a, stack2) => (f a).run stack2)\n\ndef push (n : Int) : Machine Unit :=\n  Machine.mk (fun stack => .ok ((), n :: stack))\n\ndef pop : Machine Int :=\n  Machine.mk (fun stack =>\n    match stack with\n    | [] => .error \"stack is empty\"\n    | top :: rest => .ok (top, rest))\n\ndef step : Instr -> Machine Unit\n  | .lit n => push n\n  | .add => do\n    let b <- pop\n    let a <- pop\n    push (a + b)\n  | .sub => do\n    let b <- pop\n    let a <- pop\n    push (b - a)\n  | .mul => do\n    let b <- pop\n    let a <- pop\n    push (a * b)\n  | .div => do\n    let b <- pop\n    let a <- pop\n    if b == 0 then Machine.fail \"division by zero\" else push (a / b)\n  | .dup => do\n    let a <- pop\n    push a\n    push a\n\ndef exec : List Instr -> Machine Unit\n  | [] => pure ()\n  | i :: rest => do\n    step i\n    exec rest\n\ndef runProgram (prog : List Instr) : Except String Int :=\n  match (exec prog).run [] with\n  | .error e => .error e\n  | .ok (_, [v]) => .ok v\n  | .ok (_, []) => .error \"program left no value\"\n  | .ok (_, stack) => .error s!\"program left {stack.length} values\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 41,
+        "i18n": {
+          "en": {
+            "what": "The result is `b - a`, but the task says `a - b`, where `b` is the top value.",
+            "why": "With `lit 10`, `lit 3`, `sub` the top value `b` is `3` and the next value `a` is `10`. The result is `10 - 3`.",
+            "hints": [
+              "What is `(exec [Instr.lit 10, Instr.lit 3, Instr.sub]).run []`?",
+              "Which value do you take off first, the top one? Which name does it get?",
+              "Push `a - b`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "exec runs the instructions from the back",
+      "code": "structure Machine (α : Type) where\n  run : List Int -> Except String (α × List Int)\n\ndef Machine.fail {α : Type} (msg : String) : Machine α :=\n  Machine.mk (fun _ => .error msg)\n\ninductive Instr where\n  | lit (n : Int)\n  | add\n  | sub\n  | mul\n  | div\n  | dup\n  deriving Repr\n\ninstance : Monad Machine where\n  pure x := Machine.mk (fun stack => .ok (x, stack))\n  bind m f := Machine.mk (fun stack =>\n    match m.run stack with\n    | .error e => .error e\n    | .ok (a, stack2) => (f a).run stack2)\n\ndef push (n : Int) : Machine Unit :=\n  Machine.mk (fun stack => .ok ((), n :: stack))\n\ndef pop : Machine Int :=\n  Machine.mk (fun stack =>\n    match stack with\n    | [] => .error \"stack is empty\"\n    | top :: rest => .ok (top, rest))\n\ndef step : Instr -> Machine Unit\n  | .lit n => push n\n  | .add => do\n    let b <- pop\n    let a <- pop\n    push (a + b)\n  | .sub => do\n    let b <- pop\n    let a <- pop\n    push (a - b)\n  | .mul => do\n    let b <- pop\n    let a <- pop\n    push (a * b)\n  | .div => do\n    let b <- pop\n    let a <- pop\n    if b == 0 then Machine.fail \"division by zero\" else push (a / b)\n  | .dup => do\n    let a <- pop\n    push a\n    push a\n\ndef exec : List Instr -> Machine Unit\n  | [] => pure ()\n  | i :: rest => do\n    exec rest\n    step i\n\ndef runProgram (prog : List Instr) : Except String Int :=\n  match (exec prog).run [] with\n  | .error e => .error e\n  | .ok (_, [v]) => .ok v\n  | .ok (_, []) => .error \"program left no value\"\n  | .ok (_, stack) => .error s!\"program left {stack.length} values\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 58,
+        "i18n": {
+          "en": {
+            "what": "The rest of the list is run before the first instruction.",
+            "why": "The instructions have to run from the front. In a `do` block the lines run from top to bottom, so `step i` has to come first.",
+            "hints": [
+              "What is `(exec [Instr.lit 2, Instr.lit 3, Instr.add]).run []`?",
+              "Which of the two lines in your `do` block runs first?",
+              "Put `step i` above `exec rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "runProgram takes the top value when more are left",
+      "code": "structure Machine (α : Type) where\n  run : List Int -> Except String (α × List Int)\n\ndef Machine.fail {α : Type} (msg : String) : Machine α :=\n  Machine.mk (fun _ => .error msg)\n\ninductive Instr where\n  | lit (n : Int)\n  | add\n  | sub\n  | mul\n  | div\n  | dup\n  deriving Repr\n\ninstance : Monad Machine where\n  pure x := Machine.mk (fun stack => .ok (x, stack))\n  bind m f := Machine.mk (fun stack =>\n    match m.run stack with\n    | .error e => .error e\n    | .ok (a, stack2) => (f a).run stack2)\n\ndef push (n : Int) : Machine Unit :=\n  Machine.mk (fun stack => .ok ((), n :: stack))\n\ndef pop : Machine Int :=\n  Machine.mk (fun stack =>\n    match stack with\n    | [] => .error \"stack is empty\"\n    | top :: rest => .ok (top, rest))\n\ndef step : Instr -> Machine Unit\n  | .lit n => push n\n  | .add => do\n    let b <- pop\n    let a <- pop\n    push (a + b)\n  | .sub => do\n    let b <- pop\n    let a <- pop\n    push (a - b)\n  | .mul => do\n    let b <- pop\n    let a <- pop\n    push (a * b)\n  | .div => do\n    let b <- pop\n    let a <- pop\n    if b == 0 then Machine.fail \"division by zero\" else push (a / b)\n  | .dup => do\n    let a <- pop\n    push a\n    push a\n\ndef exec : List Instr -> Machine Unit\n  | [] => pure ()\n  | i :: rest => do\n    step i\n    exec rest\n\ndef runProgram (prog : List Instr) : Except String Int :=\n  match (exec prog).run [] with\n  | .error e => .error e\n  | .ok (_, []) => .error \"program left no value\"\n  | .ok (_, v :: _) => .ok v\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 65,
+        "i18n": {
+          "en": {
+            "what": "Any non-empty stack is accepted, and the values below the top one are ignored.",
+            "why": "The task wants **exactly one** value. A program that leaves two values has probably forgotten an instruction, and the error `\"program left 2 values\"` tells that.",
+            "hints": [
+              "What is `runProgram [Instr.lit 1, Instr.lit 2]`?",
+              "Which stacks does your match accept as a result?",
+              "Only a stack with exactly one value is a result: `[v]`. Other lengths are errors."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "pop on an empty stack gives zero",
+      "code": "structure Machine (α : Type) where\n  run : List Int -> Except String (α × List Int)\n\ndef Machine.fail {α : Type} (msg : String) : Machine α :=\n  Machine.mk (fun _ => .error msg)\n\ninductive Instr where\n  | lit (n : Int)\n  | add\n  | sub\n  | mul\n  | div\n  | dup\n  deriving Repr\n\ninstance : Monad Machine where\n  pure x := Machine.mk (fun stack => .ok (x, stack))\n  bind m f := Machine.mk (fun stack =>\n    match m.run stack with\n    | .error e => .error e\n    | .ok (a, stack2) => (f a).run stack2)\n\ndef push (n : Int) : Machine Unit :=\n  Machine.mk (fun stack => .ok ((), n :: stack))\n\ndef pop : Machine Int :=\n  Machine.mk (fun stack =>\n    match stack with\n    | [] => .ok (0, [])\n    | top :: rest => .ok (top, rest))\n\ndef step : Instr -> Machine Unit\n  | .lit n => push n\n  | .add => do\n    let b <- pop\n    let a <- pop\n    push (a + b)\n  | .sub => do\n    let b <- pop\n    let a <- pop\n    push (a - b)\n  | .mul => do\n    let b <- pop\n    let a <- pop\n    push (a * b)\n  | .div => do\n    let b <- pop\n    let a <- pop\n    if b == 0 then Machine.fail \"division by zero\" else push (a / b)\n  | .dup => do\n    let a <- pop\n    push a\n    push a\n\ndef exec : List Instr -> Machine Unit\n  | [] => pure ()\n  | i :: rest => do\n    step i\n    exec rest\n\ndef runProgram (prog : List Instr) : Except String Int :=\n  match (exec prog).run [] with\n  | .error e => .error e\n  | .ok (_, [v]) => .ok v\n  | .ok (_, []) => .error \"program left no value\"\n  | .ok (_, stack) => .error s!\"program left {stack.length} values\"\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "An empty stack does not fail, `pop` gives `0` instead.",
+            "why": "A program that takes more values than it has put on the stack is a mistake. If `pop` makes up a `0`, the mistake stays hidden and the program gives a wrong result.",
+            "hints": [
+              "What is `pop.run []`?",
+              "What does your `pop` do in the case `[]`?",
+              "Use `Except`'s `.error` with the text `\"stack is empty\"`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Machine (α : Type) where\n  run : List Int -> Except String (α × List Int)\n\ndef Machine.fail {α : Type} (msg : String) : Machine α :=\n  Machine.mk (fun _ => .error msg)\n\ninductive Instr where\n  | lit (n : Int)\n  | add\n  | sub\n  | mul\n  | div\n  | dup\n  deriving Repr\n\ninstance : Monad Machine where\n  pure x := Machine.mk (fun stack => Except.ok (x, stack))\n  bind m f := Machine.mk (fun stack =>\n    match m.run stack with\n    | Except.error e => Except.error e\n    | Except.ok (a, stack2) => (f a).run stack2)\n\ndef push (n : Int) : Machine Unit :=\n  Machine.mk (fun stack => Except.ok ((), n :: stack))\n\ndef pop : Machine Int :=\n  Machine.mk (fun stack =>\n    match stack with\n    | [] => Except.error \"stack is empty\"\n    | top :: rest => Except.ok (top, rest))\n\ndef step : Instr -> Machine Unit\n  | .lit n => push n\n  | .add => pop >>= fun b => pop >>= fun a => push (a + b)\n  | .sub => pop >>= fun b => pop >>= fun a => push (a - b)\n  | .mul => pop >>= fun b => pop >>= fun a => push (a * b)\n  | .div =>\n    pop >>= fun b =>\n    pop >>= fun a =>\n    if b == 0 then Machine.fail \"division by zero\" else push (a / b)\n  | .dup => pop >>= fun a => push a >>= fun _ => push a\n\ndef exec : List Instr -> Machine Unit\n  | [] => pure ()\n  | i :: rest => step i >>= fun _ => exec rest\n\ndef runProgram (prog : List Instr) : Except String Int :=\n  match (exec prog).run [] with\n  | .error e => .error e\n  | .ok (_, stack) =>\n    match stack with\n    | [v] => .ok v\n    | [] => .error \"program left no value\"\n    | _ => .error (\"program left \" ++ toString stack.length ++ \" values\")\n",
+    "structure Machine (α : Type) where\n  run : List Int -> Except String (α × List Int)\n\ndef Machine.fail {α : Type} (msg : String) : Machine α :=\n  Machine.mk (fun _ => .error msg)\n\ninductive Instr where\n  | lit (n : Int)\n  | add\n  | sub\n  | mul\n  | div\n  | dup\n  deriving Repr\n\ninstance : Monad Machine where\n  pure x := Machine.mk (fun stack => .ok (x, stack))\n  bind m f := Machine.mk (fun stack =>\n    match m.run stack with\n    | .error e => .error e\n    | .ok (a, stack2) => (f a).run stack2)\n\ndef push (n : Int) : Machine Unit :=\n  Machine.mk (fun stack => .ok ((), n :: stack))\n\ndef pop : Machine Int :=\n  Machine.mk (fun stack =>\n    match stack with\n    | top :: rest => .ok (top, rest)\n    | [] => .error \"stack is empty\")\n\ndef binary (op : Int -> Int -> Machine Int) : Machine Unit := do\n  let b <- pop\n  let a <- pop\n  let r <- op a b\n  push r\n\ndef step : Instr -> Machine Unit\n  | .lit n => push n\n  | .add => binary (fun a b => pure (a + b))\n  | .sub => binary (fun a b => pure (a - b))\n  | .mul => binary (fun a b => pure (a * b))\n  | .div => binary (fun a b => if b == 0 then Machine.fail \"division by zero\" else pure (a / b))\n  | .dup => do\n    let a <- pop\n    push a\n    push a\n\ndef exec (prog : List Instr) : Machine Unit :=\n  prog.foldl (fun acc i => acc >>= fun _ => step i) (pure ())\n\ndef runProgram (prog : List Instr) : Except String Int :=\n  (exec prog).run [] >>= fun (_, stack) =>\n  match stack with\n  | [v] => .ok v\n  | [] => .error \"program left no value\"\n  | _ => .error s!\"program left {stack.length} values\"\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "StateT",
+      "ExceptT",
+      "StateM"
+    ]
+  }
+}

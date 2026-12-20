@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-recursion/04b-predict-trace-by-hand",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "expectedOutput": "3\n0\n0\n",
+  "i18n": {
+    "en": {
+      "title": "Subtract the rest, not the items",
+      "explanation": "`altSum [5, 3, 1]` is `5 - (3 - (1 - 0))`: the recursive call gives the whole rest first, so the subtraction nests to the right and gives `3`, not `5 - 3 - 1`. `altSum [4, 4]` is `4 - (4 - 0)`, which is `0`, and the empty list is the base case `0`."
+    }
+  }
+}

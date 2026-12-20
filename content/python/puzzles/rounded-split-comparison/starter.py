@@ -1,0 +1,2 @@
+def duos(rows):
+    pass

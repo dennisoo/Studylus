@@ -1,0 +1,2 @@
+def lens(line):
+    pass

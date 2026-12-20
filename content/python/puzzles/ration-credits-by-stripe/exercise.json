@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/ration-credits-by-stripe",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Ration credits by stripe"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ration([1, 1, 2], 2)",
+      "expected": "2"
+    },
+    {
+      "expression": "ration([-2, 1, 0, 2], 1)",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[1,1,2]"
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Weights negative labels like positive labels",
+      "code": "def ration(items, target):\n    positive = set()\n    negative = set()\n    for i, value in enumerate(items):\n        if value == 0:\n            positive.clear()\n            negative.clear()\n            continue\n        if value > 0:\n            positive.add(value)\n        else:\n            negative.add(value)\n        if len(positive) - len(negative) == target:\n            return i\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "Weights negative labels like positive labels.",
+            "why": "The negative group counts twice, rather than one vote per distinct label.",
+            "hints": [
+              "Try one positive label and one negative label.",
+              "Do both distinct groups contribute the same amount?",
+              "Subtract twice the negative group size."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def ration(items, target):\n    start = 0\n    for i, value in enumerate(items):\n        if not value:\n            start = i + 1\n            continue\n        labels = set(items[start:i + 1])\n        difference = sum(1 if label > 0 else -2 for label in labels)\n        if difference == target:\n            return i\n    return -1\n",
+    "def ration(items, target):\n    from itertools import accumulate\n\n    first = {}\n    resets = 0\n    for i, label in enumerate(items):\n        if label == 0:\n            resets += 1\n        else:\n            first.setdefault((resets, label), i)\n    weights = {i: 1 if key[1] > 0 else -2 for key, i in first.items()}\n\n    def update(balance, index):\n        return balance + weights.get(index, 0) if items[index] != 0 else 0\n\n    totals = accumulate(range(len(items)), update, initial=0)\n    next(totals)\n    return next((i for i, n in enumerate(totals) if items[i] and n == target), -1)\n"
+  ]
+}

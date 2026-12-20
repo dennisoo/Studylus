@@ -1,0 +1,24 @@
+{
+  "id": "javascript/syntax-control-flow/02a-predict-entries",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/entries"
+  ],
+  "expectedOutput": "1-mid\n2-high\n",
+  "i18n": {
+    "en": {
+      "title": "entries() and destructuring",
+      "explanation": "`labels.entries()` produces `[0, \"low\"]`, `[1, \"mid\"]`, and `[2, \"high\"]`. Only indices `> 0` pass the `if` check."
+    }
+  }
+}

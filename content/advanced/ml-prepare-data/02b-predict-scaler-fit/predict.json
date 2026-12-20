@@ -1,0 +1,24 @@
+{
+  "id": "advanced/ml-prepare-data/02b-predict-scaler-fit",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html"
+  ],
+  "expectedOutput": "3.0 1.0\n[4.0, 0.0, -2.0]\n[0.0]\n",
+  "i18n": {
+    "en": {
+      "title": "The test value is scaled with the training numbers",
+      "explanation": "The training rows 2 and 4 have the mean 3 and the (population) standard deviation 1. The test values are scaled with these numbers: `7` gives `(7 - 3) / 1 = 4`, `3` gives 0 and `1` gives -2. In the last line, a scaler is fitted on the single value 7 itself. Its mean is 7, so the result is 0.0: the value is not unusual for a scaler that has only seen it."
+    }
+  }
+}

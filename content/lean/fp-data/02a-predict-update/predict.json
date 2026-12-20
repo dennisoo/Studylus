@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-data/02a-predict-update",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "expectedOutput": "{ weight := 5, express := true }\n{ weight := 7, express := true }\n{ weight := 7, express := false }\n12\n",
+  "i18n": {
+    "en": {
+      "title": "Updating a copy",
+      "explanation": "Each `{ x with ... }` builds a new value and leaves the old one alone. So `a` still shows weight 5 and `express := true`. `b` has the new weight 7, and `c` copies `b` but turns `express` off. The last line adds the weights of `a` (5) and `c` (7)."
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/28-approved-level",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "classes-monads",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Classes & monads",
+      "title": "Read an approved level"
+    }
+  },
+  "examples": [
+    {
+      "expression": "approvedLevel 0 2",
+      "expected": "Except.ok 2"
+    },
+    {
+      "expression": "approvedLevel (-3) 0",
+      "expected": "Except.error \"negative reading\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reporting the wrong first error",
+      "code": "def approvedLevel (reading change : Int) : Except String Int :=\n  do\n    if change == 0 then throw \"zero change\"\n    if reading < 0 then throw \"negative reading\"\n    pure (reading + change)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The change is checked before the reading.",
+            "why": "If both are invalid, the reading's error takes priority.",
+            "hints": [
+              "Set the reading to -1 and the change to 0.",
+              "Which message should the learner see first?",
+              "Move the reading check ahead of the change check."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def approvedLevel (reading change : Int) : Except String Int :=\n  if reading < 0 then .error \"negative reading\"\n  else if change == 0 then .error \"zero change\"\n  else .ok (reading + change)",
+    "def checkReading (reading : Int) : Except String Unit :=\n  if reading < 0 then throw \"negative reading\" else pure ()\n\ndef checkChange (change : Int) : Except String Unit :=\n  if change == 0 then throw \"zero change\" else pure ()\n\ndef approvedLevel (reading change : Int) : Except String Int := do\n  checkReading reading\n  checkChange change\n  return reading + change"
+  ]
+}

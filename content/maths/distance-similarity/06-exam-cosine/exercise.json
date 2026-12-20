@@ -1,0 +1,158 @@
+{
+  "id": "maths/distance-similarity/06-exam-cosine",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "forbiddenImports": [
+      "numpy",
+      "scipy",
+      "sklearn"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html",
+    "https://docs.python.org/3/library/math.html#math.sqrt",
+    "https://scikit-learn.org/stable/modules/metrics.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Distance and similarity",
+      "title": "Cosine similarity"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cosine([1, 2], [3, 6])",
+      "expected": "1.0"
+    },
+    {
+      "expression": "cosine([3, 4], [4, 3])",
+      "expected": "0.96"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "u",
+      "type": "list[float]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "v",
+      "type": "list[float]",
+      "example": "[3, 6]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Squared lengths",
+      "code": "import math\n\n\ndef cosine(u, v):\n    if len(u) != len(v):\n        raise ValueError(\"different number of coordinates\")\n    if not any(u) or not any(v):\n        raise ValueError(\"a zero vector has no direction\")\n    dot = sum(a * b for a, b in zip(u, v))\n    return round(dot / (sum(a * a for a in u) * sum(b * b for b in v)), 4)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The lengths are used without the square root.",
+            "why": "`sum(a * a ...)` is the squared length. For `[3, 4]` and `[4, 3]` the result is `24 / 625` instead of `24 / 25`.",
+            "hints": [
+              "Compare the result for `[3, 4]` and `[4, 3]` with 0.96.",
+              "What is the length of `[3, 4]`? Is it 25?",
+              "Take `math.sqrt` of each sum."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the dot product",
+      "code": "def cosine(u, v):\n    if len(u) != len(v):\n        raise ValueError(\"different number of coordinates\")\n    if not any(u) or not any(v):\n        raise ValueError(\"a zero vector has no direction\")\n    return round(sum(a * b for a, b in zip(u, v)), 4)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The dot product is returned without dividing by the lengths.",
+            "why": "The dot product grows with the size of the vectors, so it can be far above 1. Dividing by both lengths removes the size and leaves the angle.",
+            "hints": [
+              "What do you get for `[3, 4]` and `[4, 3]`?",
+              "The cosine must stay between -1 and 1.",
+              "Divide by `length_u * length_v`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Lengths as sums of absolute values",
+      "code": "def cosine(u, v):\n    if len(u) != len(v):\n        raise ValueError(\"different number of coordinates\")\n    if not any(u) or not any(v):\n        raise ValueError(\"a zero vector has no direction\")\n    dot = sum(a * b for a, b in zip(u, v))\n    length_u = sum(abs(a) for a in u)\n    length_v = sum(abs(b) for b in v)\n    return round(dot / (length_u * length_v), 4)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "The lengths are the Manhattan lengths.",
+            "why": "The length of a vector comes from Pythagoras, not from adding up the coordinates. For `[3, 4]` it is 5, not 7.",
+            "hints": [
+              "What is the length of `[3, 4]`?",
+              "Which of the two distances uses squares?",
+              "Use `math.sqrt(sum(a * a for a in u))`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Zero vector not rejected",
+      "code": "import math\n\n\ndef cosine(u, v):\n    if len(u) != len(v):\n        raise ValueError(\"different number of coordinates\")\n    dot = sum(a * b for a, b in zip(u, v))\n    length_u = math.sqrt(sum(a * a for a in u))\n    length_v = math.sqrt(sum(b * b for b in v))\n    return round(dot / (length_u * length_v), 4)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A zero vector ends in a division by zero.",
+            "why": "The program stops with a `ZeroDivisionError` and no hint about the real problem. The task asks for a `ValueError`, because a zero vector has no direction.",
+            "hints": [
+              "What happens for `cosine([0, 0], [1, 2])`?",
+              "Check the vectors before dividing.",
+              "`not any(u)` is true for a vector of only zeros."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Not rounded",
+      "code": "import math\n\n\ndef cosine(u, v):\n    if len(u) != len(v):\n        raise ValueError(\"different number of coordinates\")\n    if not any(u) or not any(v):\n        raise ValueError(\"a zero vector has no direction\")\n    dot = sum(a * b for a, b in zip(u, v))\n    length_u = math.sqrt(sum(a * a for a in u))\n    length_v = math.sqrt(sum(b * b for b in v))\n    return dot / (length_u * length_v)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "The result is returned with all its decimals.",
+            "why": "Floats carry tiny errors, for example `0.9999999999999999` instead of `1.0`. The task asks for 4 decimals.",
+            "hints": [
+              "Print `cosine([1, 2], [3, 6])`. Is it exactly 1.0?",
+              "The task says how many decimals to keep.",
+              "Wrap the result in `round(..., 4)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import math\n\n\ndef cosine(u, v):\n    if len(u) != len(v):\n        raise ValueError(\"different number of coordinates\")\n    length_u = math.hypot(*u)\n    length_v = math.hypot(*v)\n    if length_u == 0 or length_v == 0:\n        raise ValueError(\"a zero vector has no direction\")\n    return round(sum(a * b for a, b in zip(u, v)) / (length_u * length_v), 4)\n",
+    "import math\n\n\ndef cosine(u, v):\n    if len(u) != len(v):\n        raise ValueError(\"different number of coordinates\")\n    if not any(u) or not any(v):\n        raise ValueError(\"a zero vector has no direction\")\n    unit_u = [a / math.sqrt(sum(x * x for x in u)) for a in u]\n    unit_v = [b / math.sqrt(sum(x * x for x in v)) for b in v]\n    return round(sum(a * b for a, b in zip(unit_u, unit_v)), 4)\n"
+  ]
+}

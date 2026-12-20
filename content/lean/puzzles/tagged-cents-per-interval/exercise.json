@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/tagged-cents-per-interval",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Tagged cents per interval"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bandCharge 14",
+      "expected": "4"
+    },
+    {
+      "expression": "bandCharge 23",
+      "expected": "8"
+    },
+    {
+      "expression": "bandCharge (-14)",
+      "expected": "-4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rounds once after adding the unrounded bands",
+      "code": "def bandCharge (amount : Int) : Int :=\n  let magnitude := amount.natAbs\n  let first := min magnitude 10\n  let middle := min (magnitude - 10) 10\n  let last := magnitude - 20\n  let charge := Int.ofNat ((10 * first + 12 * middle + 15 * last) / 30)\n  if amount < 0 then -charge else charge\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Rounds once after adding the unrounded bands.",
+            "why": "Adding unrounded band fractions allows fractions from different bands to carry into a full unit.",
+            "hints": [
+              "Try an amount that contributes a fraction in more than one band.",
+              "When do those fractions get rounded?",
+              "Round each band's charge down before combining the band totals."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bandCharge (amount : Int) : Int :=\n  let calculate := fun x : Nat =>\n    if x ≤ 10 then x / 3\n    else if x ≤ 20 then (2 * x - 5) / 5\n    else (x - 6) / 2\n  let charge := Int.ofNat (calculate amount.natAbs)\n  amount.sign * charge\n",
+    "def bandCharge (amount : Int) : Int :=\n  let through (first step limit : Nat) : Nat :=\n    if limit < first then 0 else (limit - first) / step + 1\n  let measured := amount.natAbs\n  let pulses := through 3 3 (min 10 measured) +\n    through 13 5 (min 20 measured) + through 15 5 (min 20 measured) +\n    through 22 2 measured\n  amount.sign * Int.ofNat pulses\n"
+  ]
+}

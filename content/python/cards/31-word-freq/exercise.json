@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/31-word-freq",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#str.split"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Word frequency from text"
+    }
+  },
+  "examples": [
+    {
+      "expression": "word_freq('Go py go')",
+      "expected": "{'go': 2, 'py': 1}"
+    },
+    {
+      "expression": "word_freq('   ')",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "\"Go py go\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Missing .lower() keeps Go and go separate",
+      "code": "def word_freq(text):\n    counts = {}\n    for word in text.split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "`\"Go\"` and `\"go\"` were counted separately because the text was not lowercased.",
+            "why": "Normalize case with `.lower()` before counting.",
+            "hints": [
+              "Look at the keys in `word_freq(\"Go py go\")`.",
+              "Convert `text` to lowercase before splitting.",
+              "Use `text.lower().split()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def word_freq(text):\n    from collections import Counter\n    return dict(Counter(text.lower().split()))",
+    "def word_freq(text):\n    counts = {}\n    for word in text.split():\n        key = word.lower()\n        counts[key] = counts.get(key, 0) + 1\n    return counts"
+  ]
+}

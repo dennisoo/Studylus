@@ -1,0 +1,1 @@
+`first_matching_cut(values, target)` takes signed values and a target difference. Consider cuts that leave at least one value on each side. The cut index is the zero-based index of the first value on the right. Return the first cut where the sum on the left minus the greatest value on the right equals `target`. Return -1 if no cut works.

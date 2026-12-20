@@ -1,0 +1,103 @@
+{
+  "id": "intermediate/sorting-searching-javascript/03-binary-search",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "constraints": {
+    "forbiddenMethods": [
+      "indexOf",
+      "lastIndexOf",
+      "findIndex",
+      "findLastIndex"
+    ]
+  },
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearch.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Searching & sorting",
+      "title": "Binary search"
+    }
+  },
+  "examples": [
+    {
+      "expression": "findPosition([3, 8, 14, 21, 29], 21)",
+      "expected": "3"
+    },
+    {
+      "expression": "findPosition([3, 8, 14, 21, 29], 10)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[3, 8, 14, 21, 29]"
+    },
+    {
+      "name": "wanted",
+      "type": "number",
+      "example": "21"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Stops when one position is left",
+      "code": "function findPosition(numbers, wanted) {\n  let low = 0;\n  let high = numbers.length - 1;\n  while (low < high) {\n    const middle = Math.floor((low + high) / 2);\n    if (numbers[middle] === wanted) {\n      return middle;\n    }\n    if (numbers[middle] < wanted) {\n      low = middle + 1;\n    } else {\n      high = middle - 1;\n    }\n  }\n  return -1;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The loop ends when `low` and `high` are equal, although this last position was not checked.",
+            "why": "Equal borders mean that exactly one value is left. It can be the one you want.",
+            "hints": [
+              "Follow the search for `7` in `[7]`. How often does the loop run?",
+              "Which values do `low` and `high` have when one position is left?",
+              "Keep going while `low <= high`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Goes on in the wrong half",
+      "code": "function findPosition(numbers, wanted) {\n  let low = 0;\n  let high = numbers.length - 1;\n  while (low <= high) {\n    const middle = Math.floor((low + high) / 2);\n    if (numbers[middle] === wanted) {\n      return middle;\n    }\n    if (numbers[middle] > wanted) {\n      low = middle + 1;\n    } else {\n      high = middle - 1;\n    }\n  }\n  return -1;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "This comparison sends the search into the wrong half.",
+            "why": "If the middle value is smaller than the wanted one, everything to its left is smaller too. The wanted value can only be on the right.",
+            "hints": [
+              "Search for `21` in `[3, 8, 14, 21, 29]`. The middle is `14`. On which side is `21`?",
+              "Which border has to move when the middle value is too small?",
+              "When `numbers[middle] < wanted`, set `low` to `middle + 1`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function findPosition(numbers, wanted) {\n  let low = 0;\n  let high = numbers.length;\n  while (low < high) {\n    const middle = Math.floor((low + high) / 2);\n    if (numbers[middle] < wanted) {\n      low = middle + 1;\n    } else {\n      high = middle;\n    }\n  }\n  return numbers[low] === wanted ? low : -1;\n}\n",
+    "function findPosition(numbers, wanted, low = 0, high = numbers.length - 1) {\n  if (low > high) {\n    return -1;\n  }\n  const middle = Math.floor((low + high) / 2);\n  if (numbers[middle] === wanted) {\n    return middle;\n  }\n  if (numbers[middle] < wanted) {\n    return findPosition(numbers, wanted, middle + 1, high);\n  }\n  return findPosition(numbers, wanted, low, middle - 1);\n}\n"
+  ]
+}

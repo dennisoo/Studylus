@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/a-last-earned-voucher",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "A last earned voucher"
+    }
+  },
+  "examples": [
+    {
+      "expression": "voucherCount 5",
+      "expected": "some 3"
+    },
+    {
+      "expression": "voucherCount 4",
+      "expected": "none"
+    },
+    {
+      "expression": "voucherCount 7",
+      "expected": "some 5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows one skipped point total",
+      "code": "def voucherCount (points : Nat) : Option Nat :=\n  let tail := points % 5\n  if tail > 3 then none else some (3 * (points / 5) + tail)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Allows one skipped point total.",
+            "why": "One of the remainders skipped by a bonus is accepted.",
+            "hints": [
+              "List the points around the first bonus.",
+              "What are the remainders of the skipped totals after dividing by five?",
+              "Only remainders zero, one and two can occur."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def voucherCount (points : Nat) : Option Nat :=\n  (List.range (points + 1)).find? (fun count => count + 2 * (count / 3) == points)\n",
+    "def voucherCount (points : Nat) : Option Nat :=\n  let rec find (fuel low high : Nat) : Option Nat :=\n    match fuel with\n    | 0 => none\n    | fuel + 1 =>\n      if low > high then none\n      else\n        let middle := (low + high) / 2\n        let value := middle + 2 * (middle / 3)\n        if value == points then some middle\n        else if value < points then find fuel (middle + 1) high\n        else if middle == 0 then none else find fuel low (middle - 1)\n  find 20 0 points\n"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/backup-departure-tokens",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Two servers share backup jobs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "service_log('xx..')",
+      "expected": "'AB'"
+    },
+    {
+      "expression": "service_log('ax.')",
+      "expected": "'aB'"
+    },
+    {
+      "expression": "service_log('abx..')",
+      "expected": "'abA'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "str",
+      "example": "'xx..'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always favors A for backup",
+      "code": "def service_log(events):\n    available = {'a': 0, 'b': 0, 'x': 0}\n    out = []\n    for event in events:\n        if event != '.':\n            available[event] += 1\n        else:\n            served_backup = False\n            for server in 'ab':\n                if available[server]:\n                    available[server] -= 1\n                    out.append(server)\n                elif available['x'] and not served_backup:\n                    available['x'] -= 1\n                    served_backup = True\n                    out.append(server.upper())\n    return ''.join(out)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "The same server can take a second backup before the other takes its first.",
+            "why": "When both servers are free, the backup decision should use their earlier totals.",
+            "hints": [
+              "Give both servers only shared backup jobs for two ticks.",
+              "Should the server taking the first backup also win the next tie?",
+              "When both are free, compare how many backup jobs each has served."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def service_log(events):\n    from collections import Counter\n\n    waiting = Counter()\n    backups_a_minus_b = 0\n    log = []\n    for arrivals in events.split('.')[:-1]:\n        waiting.update(arrivals)\n        available = (waiting['a'] == 0) + 2 * (waiting['b'] == 0)\n        if available and waiting['x']:\n            if available == 1 or (available == 3 and backups_a_minus_b <= 0):\n                waiting['A'] = 1\n                backups_a_minus_b += 1\n            else:\n                waiting['B'] = 1\n                backups_a_minus_b -= 1\n            waiting['x'] -= 1\n        for options in (('a', 'A'), ('b', 'B')):\n            for choice in options:\n                if waiting[choice]:\n                    log.append(choice)\n                    waiting[choice] -= 1\n                    break\n    return ''.join(log)\n",
+    "def service_log(events):\n    from collections import deque\n\n    queues = {'a': deque(), 'b': deque()}\n    spare = deque()\n    history = []\n    for event in events:\n        if event == 'x':\n            spare.append(event)\n        elif event in queues:\n            queues[event].append(event)\n        else:\n            outgoing = [queue.popleft() if queue else None for queue in queues.values()]\n            if spare and None in outgoing:\n                if outgoing[0] is not None:\n                    chosen = 1\n                elif outgoing[1] is not None:\n                    chosen = 0\n                else:\n                    chosen = 0 if history.count('A') <= history.count('B') else 1\n                spare.popleft()\n                outgoing[chosen] = 'AB'[chosen]\n            history.extend(letter for letter in outgoing if letter is not None)\n    return ''.join(history)\n"
+  ]
+}

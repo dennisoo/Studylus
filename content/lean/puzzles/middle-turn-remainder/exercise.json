@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/middle-turn-remainder",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Covered middle marks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "coveredMiddle 6 3 1",
+      "expected": "1"
+    },
+    {
+      "expression": "coveredMiddle 5 4 4",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts two copies of one mark",
+      "code": "def coveredMiddle (marks left right : Nat) : Nat :=\n  if marks == 0 then 0 else\n    let a := (marks-1)/2\n    let b := marks/2\n    let hit (i : Nat) := decide (i < left ∨ marks-i ≤ right)\n    (if hit a then 1 else 0) + (if hit b then 1 else 0)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The single middle mark can contribute twice.",
+            "why": "Rounding the middle toward each end can produce the same index.",
+            "hints": [
+              "Try an odd ruler.",
+              "Are the two chosen indices different?",
+              "Let the second index contribute only when it represents a different mark."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def coveredMiddle (marks left right : Nat) : Nat :=\n  let start := (marks-1)/2\n  let stop := if marks == 0 then 0 else marks/2+1\n  let visible := min stop (marks-right) - max start left\n  stop - start - visible\n",
+    "def coveredMiddle (marks left right : Nat) : Nat :=\n  let k := marks/2\n  if marks%2 == 1 then\n    if max left right > k then 1 else 0\n  else if k == 0 then 0 else\n    (if left ≥ k || right > k then 1 else 0) +\n    (if right ≥ k || left > k then 1 else 0)\n"
+  ]
+}

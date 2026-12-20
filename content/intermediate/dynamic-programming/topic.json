@@ -1,0 +1,41 @@
+{
+  "id": "intermediate/dynamic-programming",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "pillar": "structures",
+  "prerequisites": [
+    "intermediate/recursion",
+    "intermediate/hashmaps",
+    "intermediate/sorting-searching"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "i18n": {
+    "en": {
+      "title": "Dynamic programming",
+      "summary": "Solve every smaller problem once: remember answers in a memo, fill tables, and find the best choice."
+    }
+  },
+  "understand": [
+    "00-concept",
+    "01-python-understand"
+  ],
+  "predict": [
+    "02a-predict-memo",
+    "02b-predict-table"
+  ],
+  "write": [
+    "03-count-ways",
+    "04-fewest-coins",
+    "05-fix-count-paths"
+  ],
+  "prove": [
+    "06-exam-best-value",
+    "07-exam-common-letters"
+  ]
+}

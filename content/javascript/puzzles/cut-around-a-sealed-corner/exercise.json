@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/cut-around-a-sealed-corner",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Cut around a sealed corner"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sealedCut([\"##\", \"##\"], 2)",
+      "expected": "[1, 0, 0, 1]"
+    },
+    {
+      "expression": "sealedCut([\".#.\", \"###\", \"...\"], 2)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"##\", \"##\"]"
+    },
+    {
+      "name": "arm",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Overwrites the first tied cut",
+      "code": "function sealedCut(board, arm) {\n  const dirs = [[-1,0],[0,1],[1,0],[0,-1]];\n  const height = board.length;\n  const width = board[0]?.length ?? 0;\n  const cells = board.join(\"\");\n  let result = [];\n  for (const [index,cell] of [...cells].entries()) {\n    if (cell !== \"#\") continue;\n    const row = Math.floor(index / width);\n    const col = index % width;\n    for (let direction = 0; direction < 4; direction += 1) {\n      const [ay,ax] = dirs[direction];\n      const [by,bx] = dirs[(direction + 1) % 4];\n      if (board[row - ay]?.[col - ax] === \"#\" || board[row - by]?.[col - bx] === \"#\") continue;\n      const removed = new Set([index]);\n      for (let step = 1; step < arm; step += 1) {\n        if (board[row + ay * step]?.[col + ax * step] !== \"#\" ||\n            board[row + by * step]?.[col + bx * step] !== \"#\") break;\n        removed.add((row + ay * step) * width + col + ax * step);\n        removed.add((row + by * step) * width + col + bx * step);\n      }\n      if (removed.size !== 2 * arm - 1) continue;\n      let largest = 0;\n      for (const [start,mark] of [...cells].entries()) {\n        if (mark !== \"#\" || removed.has(start)) continue;\n        const queue = [start];\n        removed.add(start);\n        for (let cursor = 0; cursor < queue.length; cursor += 1) {\n          const y = Math.floor(queue[cursor] / width);\n          const x = queue[cursor] % width;\n          for (const [dy,dx] of dirs) {\n            const r = y + dy;\n            const c = x + dx;\n            const id = r * width + c;\n            if (r >= 0 && r < height && board[r][c] === \"#\" && !removed.has(id)) {\n              removed.add(id);\n              queue.push(id);\n            }\n          }\n        }\n        if (queue.length > largest) largest = queue.length;\n      }\n      if (!result.length || largest >= result[0]) result = [largest,row,col,direction];\n    }\n  }\n  return result;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 43,
+        "i18n": {
+          "en": {
+            "what": "Tied cuts may return later coordinates.",
+            "why": "An equal score replaces a lexicographically earlier candidate.",
+            "hints": [
+              "Try a filled two-by-two square.",
+              "In which order are tied bends and directions examined?",
+              "Replace the current choice only when the component score improves."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function sealedCut(board, arm) {\n  const bitRows = board.map((line) => [...line].reduce((mask,cell,x) => mask | (cell === \"#\" ? 1 << x : 0),0));\n  const directions = [[-1,0],[0,1],[1,0],[0,-1]];\n  let best = [];\n  for (let row = 0; row < board.length; row += 1) {\n    for (let col = 0; col < board[row].length; col += 1) {\n      if (board[row][col] !== \"#\") continue;\n      for (const [dir,[dy,dx]] of directions.entries()) {\n        const [sy,sx] = directions[(dir + 1) % directions.length];\n        if (board[row - dy]?.[col - dx] === \"#\" || board[row - sy]?.[col - sx] === \"#\") continue;\n        const left = bitRows.slice();\n        let valid = true;\n        for (const [y,x] of [[dy,dx],[sy,sx]]) {\n          for (let step = 0; step < arm; step += 1) {\n            if (board[row + y * step]?.[col + x * step] !== \"#\") valid = false;\n            else left[row + y * step] &= ~(1 << (col + x * step));\n          }\n        }\n        if (!valid) continue;\n        let size = 0;\n        for (let first = left.findIndex(Boolean); first >= 0; first = left.findIndex(Boolean)) {\n          let wave = left.map((bits,idx) => idx === first ? bits & -bits : 0);\n          let area = 0;\n          while (wave.some(Boolean)) {\n            for (const [index,bits] of wave.entries()) {\n              left[index] &= ~bits;\n              for (let value = bits; value; value &= value - 1) area += 1;\n            }\n            wave = wave.map((bits,index) => ((bits << 1) | (bits >> 1) | (wave[index - 1] ?? 0) |\n              (wave[index + 1] ?? 0)) & left[index]);\n          }\n          size = Math.max(size,area);\n        }\n        if (!best.length || size > best[0]) best = [size,row,col,dir];\n      }\n    }\n  }\n  return best;\n}\n",
+    "function sealedCut(board, arm) {\n  const width = board[0]?.length ?? 0;\n  const marks = [...board.join(\"\")].flatMap((mark,id) => mark === \"#\" ? [id] : []);\n  const dirs = [[-1,0],[0,1],[1,0],[0,-1]];\n  let best = [];\n  for (const bend of marks) {\n    const row = Math.floor(bend / width);\n    const col = bend % width;\n    for (let dir = 0; dir < 4; dir += 1) {\n      const edges = [dirs[dir],dirs[(dir + 1) % 4]];\n      if (edges.some(([dy,dx]) => board[row - dy]?.[col - dx] === \"#\")) continue;\n      const arms = edges.flatMap(([dy,dx]) => [...Array(arm).keys()].map((step) => [row + dy * step,col + dx * step]));\n      if (arms.some(([y,x]) => board[y]?.[x] !== \"#\")) continue;\n      const removed = new Set(arms.map(([y,x]) => y * width + x));\n      const parent = new Map();\n      const sizes = new Map();\n      function root(id) {\n        while (id !== parent.get(id)) id = parent.get(id);\n        return id;\n      }\n      let largest = 0;\n      for (const id of marks) {\n        if (removed.has(id)) continue;\n        parent.set(id,id);\n        sizes.set(id,1);\n        for (const other of [id - width,id % width > 0 ? id - 1 : -1]) {\n          if (!parent.has(other)) continue;\n          const a = root(id);\n          const b = root(other);\n          if (a !== b) {\n            parent.set(b,a);\n            sizes.set(a,sizes.get(a) + sizes.get(b));\n          }\n        }\n        largest = Math.max(largest,sizes.get(root(id)));\n      }\n      if (!best.length || largest > best[0]) best = [largest,row,col,dir];\n    }\n  }\n  return best;\n}\n"
+  ]
+}

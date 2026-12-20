@@ -1,0 +1,1 @@
+`lightPayments(events)` takes numbered events: 0 is an off signal, 1 is an on signal, and 2 is a claim. Return an amount for each claim. If the last two signals were both on, pay 2 and clear the signal history. Otherwise pay 0 and keep the history. Claims are not signals. Initially there is no history.

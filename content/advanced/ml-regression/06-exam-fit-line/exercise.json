@@ -1,0 +1,99 @@
+{
+  "id": "advanced/ml-regression/06-exam-fit-line",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "sklearn",
+      "numpy"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares",
+    "https://docs.python.org/3/library/statistics.html#statistics.linear_regression"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Regression: predict a number",
+      "title": "Fit a line without a library"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fit_line([1, 2, 3], [5, 7, 9])",
+      "expected": "(2.0, 3.0)"
+    },
+    {
+      "expression": "fit_line([0, 4], [8, 0])",
+      "expected": "(-2.0, 8.0)"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "xs",
+      "type": "list[float]",
+      "example": "[1, 2, 3]"
+    },
+    {
+      "name": "ys",
+      "type": "list[float]",
+      "example": "[5, 7, 9]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Line through the first and last point",
+      "code": "def fit_line(xs, ys):\n    slope = (ys[-1] - ys[0]) / (xs[-1] - xs[0])\n    return round(slope, 2), round(ys[0] - slope * xs[0], 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This draws a line through the first and the last point only.",
+            "why": "All points in between are ignored, so the sum of the squared errors is usually larger than necessary.",
+            "hints": [
+              "Which of the points does your slope use?",
+              "The formula in the task adds something up for every point.",
+              "Work out both averages first, then the two sums."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Rounds the slope too early",
+      "code": "def fit_line(xs, ys):\n    mean_x = sum(xs) / len(xs)\n    mean_y = sum(ys) / len(ys)\n    together = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys))\n    spread = sum((x - mean_x) ** 2 for x in xs)\n    slope = round(together / spread, 2)\n    return slope, round(mean_y - slope * mean_x, 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The slope is rounded before it is used for the intercept.",
+            "why": "The small rounding error is multiplied by `mean_x`, so it becomes large when the x values are large.",
+            "hints": [
+              "Compare the intercepts for `fit_line([100, 101, 103], [1, 2, 2])`.",
+              "Keep the exact slope for the calculation.",
+              "Round only in the `return` line."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fit_line(xs, ys):\n    count = len(xs)\n    sum_x, sum_y = sum(xs), sum(ys)\n    sum_xy = sum(x * y for x, y in zip(xs, ys))\n    sum_xx = sum(x * x for x in xs)\n    slope = (count * sum_xy - sum_x * sum_y) / (count * sum_xx - sum_x**2)\n    return round(slope, 2), round((sum_y - slope * sum_x) / count, 2)\n",
+    "from statistics import linear_regression\n\n\ndef fit_line(xs, ys):\n    slope, intercept = linear_regression(xs, ys)\n    return round(slope, 2), round(intercept, 2)\n"
+  ]
+}

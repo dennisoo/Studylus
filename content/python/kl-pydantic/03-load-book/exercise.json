@@ -1,0 +1,90 @@
+{
+  "id": "python/kl-pydantic/03-load-book",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pydantic"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pydantic.dev/latest/concepts/models/",
+    "https://docs.pydantic.dev/latest/concepts/fields/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Pydantic: check data at the door",
+      "title": "Describe a book"
+    }
+  },
+  "examples": [
+    {
+      "expression": "load_book({'title': 'Dune', 'pages': '412'}).model_dump()",
+      "expected": "{'title': 'Dune', 'pages': 412, 'tags': []}"
+    },
+    {
+      "expression": "load_book({'title': 'Emma', 'pages': 474, 'tags': ['classic']}).tags",
+      "expected": "['classic']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "data",
+      "type": "dict[str, Any]",
+      "example": "{\"title\": \"Dune\", \"pages\": \"412\"}"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The dictionary is passed as one value",
+      "code": "from pydantic import BaseModel\n\n\nclass Book(BaseModel):\n    title: str\n    pages: int\n    tags: list[str] = []\n\n\ndef load_book(data):\n    return Book(data)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A model takes its values by name, not one dictionary.",
+            "why": "`Book(data)` raises a `TypeError`: `BaseModel` accepts only keyword arguments.",
+            "hints": [
+              "How did the lesson create an object from a dictionary?",
+              "There is a method for it, or you can unpack the dictionary.",
+              "Write `return Book.model_validate(data)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "tags has no default value",
+      "code": "from pydantic import BaseModel\n\n\nclass Book(BaseModel):\n    title: str\n    pages: int\n    tags: list[str]\n\n\ndef load_book(data):\n    return Book.model_validate(data)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Without a default value, `tags` is required.",
+            "why": "A book without tags is allowed, but this model answers with the error `Field required`.",
+            "hints": [
+              "What should `tags` be if the dictionary does not contain it?",
+              "Give the field a default value.",
+              "Write `tags: list[str] = []`. Pydantic copies the list for every book."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from pydantic import BaseModel\n\n\nclass Book(BaseModel):\n    title: str\n    pages: int\n    tags: list[str] = []\n\n\ndef load_book(data):\n    return Book(**data)\n",
+    "from pydantic import BaseModel, Field\n\n\nclass Book(BaseModel):\n    title: str\n    pages: int\n    tags: list[str] = Field(default_factory=list)\n\n\ndef load_book(data):\n    return Book.model_validate(data)\n"
+  ]
+}

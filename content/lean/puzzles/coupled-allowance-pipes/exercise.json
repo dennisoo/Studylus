@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/coupled-allowance-pipes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Coupled allowance pipes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "recordGrants 5 [2,6,0,1]",
+      "expected": "([2, 3, 0], 0)"
+    },
+    {
+      "expression": "recordGrants 5 [2,7,1]",
+      "expected": "([2], 3)"
+    },
+    {
+      "expression": "recordGrants 0 [0,5]",
+      "expected": "([0], 0)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Commits a rejected grant before stopping",
+      "code": "def recordGrants (budget : Nat) (requests : List Nat) : List Nat × Nat :=\n  let rec scan (left : Nat) (pending : List Nat) : List Nat × Nat :=\n    match pending with\n    | [] => ([], left)\n    | request :: tail =>\n      let offered := min left request\n      if request - offered > offered then ([offered], left - offered)\n      else\n        let (grants, final) := scan (left - offered) tail\n        (offered :: grants, final)\n  scan budget requests\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Commits a rejected grant before stopping.",
+            "why": "The failing proposal still subtracts budget and appears in the returned grants.",
+            "hints": [
+              "Try a grant of three that would leave four of the request uncovered.",
+              "What does stopping without the grant mean for the budget and history?",
+              "Return the existing grants and remaining budget unchanged for this proposal."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def recordGrants (budget : Nat) (requests : List Nat) : List Nat × Nat :=\n  let proposals := (requests.zipIdx).map fun (request, index) =>\n    let earlier := (requests.take index).sum\n    let offered := min request (budget - earlier)\n    (request, offered)\n  let accepted := (proposals.takeWhile (fun (a, b) => a - b ≤ b)).map Prod.snd\n  (accepted, budget - accepted.sum)\n",
+    "def recordGrants (budget : Nat) (requests : List Nat) : List Nat × Nat :=\n  let rec fully (left : Nat) (pending : List Nat) (collected : List Nat) :=\n    match pending with\n    | request :: rest =>\n      if request ≤ left then fully (left - request) rest (request :: collected)\n      else (left, pending, collected)\n    | [] => (left, [], collected)\n  let (left, pending, collected) := fully budget requests []\n  match pending with\n  | [] => (collected.reverse, left)\n  | shortRequest :: tail =>\n    if shortRequest ≤ 2 * left then\n      (collected.reverse ++ (left :: tail.takeWhile (· == 0)), 0)\n    else (collected.reverse, left)\n"
+  ]
+}

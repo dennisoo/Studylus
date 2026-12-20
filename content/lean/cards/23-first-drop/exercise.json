@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/23-first-drop",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "accumulators",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Accumulators",
+      "title": "First drop"
+    }
+  },
+  "examples": [
+    {
+      "expression": "firstDrop [4, 4, 1, 0]",
+      "expected": "some (4, 1)"
+    },
+    {
+      "expression": "firstDrop [-2, -1, 3]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A flat step is called a drop",
+      "code": "def firstDrop (readings : List Int) : Option (Int × Int) :=\n  let rec scan (prev : Int) (left : List Int) : Option (Int × Int) :=\n    match left with\n    | [] => none\n    | x :: xs => if x <= prev then some (prev, x) else scan x xs\n  match readings with\n  | [] => none\n  | x :: xs => scan x xs\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The loop stops when two readings are equal.",
+            "why": "It should pass equal pairs and keep looking for a strictly smaller reading.",
+            "hints": [
+              "Are 2 and 2 a drop?",
+              "Look at the equality case of the comparison.",
+              "Make the comparison strict."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def firstDrop (readings : List Int) : Option (Int × Int) :=\n  (readings.zip (readings.drop 1)).find? (fun pair =>\n    decide (pair.2 < pair.1))",
+    "def firstDrop : List Int -> Option (Int × Int)\n  | before :: after :: rest =>\n    if after < before then some (before, after) else firstDrop (after :: rest)\n  | _ => none"
+  ]
+}

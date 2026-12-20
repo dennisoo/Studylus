@@ -1,0 +1,1 @@
+`noticeFooter text` returns the text after the last `#` immediately preceded by a positive even number of consecutive dots. Remove leading ordinary spaces from that suffix, but keep all its other characters. Return `none` if no hash qualifies. An empty qualifying suffix gives `some` of the empty string.

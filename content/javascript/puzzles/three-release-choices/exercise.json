@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/three-release-choices",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Three release choices"
+    }
+  },
+  "examples": [
+    {
+      "expression": "releaseTime([[0, 3, 0], [0, 2, 0], [0, 4, 1]])",
+      "expected": "4"
+    },
+    {
+      "expression": "releaseTime([[0, 5, 0], [0, 5, 1], [0, 5, 0], [0, 5, 1]])",
+      "expected": "10"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "jobs",
+      "type": "[number, number, number][]",
+      "example": "[[0, 3, 0], [0, 2, 0], [0, 4, 1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Never explores the alternate lane",
+      "code": "function releaseTime(jobs) {\n  const memo = new Map();\n  function search(i, first, second, before, leased) {\n    if (i === jobs.length) {\n      return Math.max(first, second);\n    }\n    const key = [i, first, second, before, leased].join(\",\");\n    if (memo.has(key)) {\n      return memo.get(key);\n    }\n    const [ready, work, usual] = jobs[i];\n    function run(lane, duration, available, count, used) {\n      const start = Math.max(ready, available, before, lane === 0 ? first : second);\n      const finish = start + duration;\n      return search(i + count, lane === 0 ? finish : first,\n        lane === 1 ? finish : second, start, used);\n    }\n    let best = run(usual, work, ready, 1, leased);\n    const next = jobs[i + 1];\n    if (next && next[2] === usual) {\n      best = Math.min(best, run(usual, Math.max(work, next[1]), next[0], 2, leased));\n    }\n    memo.set(key, best);\n    return best;\n  }\n  return search(0, 0, 0, 0, false);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "Returns a larger finish time whenever moving one job to the other lane would help.",
+            "why": "The search never branches on running a job on the alternate lane even when the one-time lane switch is unused.",
+            "hints": [
+              "Try three jobs on the same lane when the other lane is free.",
+              "One job may move to the other lane.",
+              "Include both choices when the one-time lane use is still available."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function releaseTime(jobs) {\n  function plans(index, lease) {\n    if (index >= jobs.length) {\n      return [[]];\n    }\n    const [ready, work, usual] = jobs[index];\n    const choices = plans(index + 1, lease).map(tail =>\n      [[usual, ready, work], ...tail],\n    );\n    if (lease) {\n      for (const tail of plans(index + 1, false)) {\n        choices.push([[1 - usual, ready, work], ...tail]);\n      }\n    }\n    const next = jobs[index + 1];\n    if (next && next[2] === usual) {\n      const pair = [usual, Math.max(ready, next[0]), Math.max(work, next[1])];\n      for (const tail of plans(index + 2, lease)) {\n        choices.push([pair, ...tail]);\n      }\n    }\n    return choices;\n  }\n  let best = Infinity;\n  for (const actions of plans(0, true)) {\n    const lanes = [0, 0];\n    let last = 0;\n    for (const [lane, ready, duration] of actions) {\n      last = Math.max(last, ready, lanes[lane]);\n      lanes[lane] = last + duration;\n    }\n    best = Math.min(best, Math.max(...lanes));\n  }\n  return best;\n}\n",
+    "function releaseTime(jobs) {\n  function possible(deadline) {\n    function place(i, endA, endB, ordered, leaseLeft) {\n      if (i < 0) {\n        return true;\n      }\n      const [release, work, usual] = jobs[i];\n      function reserve(track, ready, duration, count, spare) {\n        const free = track === 0 ? endA : endB;\n        const start = Math.min(ordered, free - duration);\n        if (start < ready) {\n          return false;\n        }\n        return place(i - count, track === 0 ? start : endA,\n          track === 1 ? start : endB, start, spare);\n      }\n      if (reserve(usual, release, work, 1, leaseLeft) ||\n        (leaseLeft && reserve(1 - usual, release, work, 1, false))) {\n        return true;\n      }\n      const previous = jobs[i - 1];\n      return Boolean(previous && previous[2] === usual &&\n        reserve(usual, Math.max(release, previous[0]), Math.max(work, previous[1]), 2, leaseLeft));\n    }\n    return place(jobs.length - 1, deadline, deadline, deadline, true);\n  }\n  let lower = -1;\n  let upper = jobs.reduce((sum, [, work]) => sum + work, 0) +\n    jobs.reduce((latest, [release]) => Math.max(latest, release), 0);\n  while (upper - lower > 1) {\n    const trial = Math.floor((upper + lower) / 2);\n    if (possible(trial)) {\n      upper = trial;\n    } else {\n      lower = trial;\n    }\n  }\n  return upper;\n}\n"
+  ]
+}

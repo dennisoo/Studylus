@@ -1,0 +1,21 @@
+{
+  "id": "lean/fp-concurrency/06b-predict-orders",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Mutable-References/"
+  ],
+  "expectedOutput": "16\n15\n11\n16\n6\n",
+  "i18n": {
+    "en": {
+      "title": "The same steps in different orders",
+      "explanation": "The reference starts at 10. Line 1: A is finished before B begins. A writes 11, B reads 11 and writes 16. Line 2: both read 10. A writes 11, then B writes 10 + 5 = 15. The change of A is lost. Line 3: both read 10 again, but now A writes last, 10 + 1 = 11. The change of B is lost. Line 4: B first, then A, nothing in between. 15 and then 16. Line 5: A writes before it has read, so it uses its own memory, which is still 0, and writes 1. B reads 1 and writes 6. The last read of A changes nothing in the reference."
+    }
+  }
+}

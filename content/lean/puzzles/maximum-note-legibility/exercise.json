@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/maximum-note-legibility",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Matching spaces after marks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "gapScore \"aaaa\" \"a\" \"b\"",
+      "expected": "8"
+    },
+    {
+      "expression": "gapScore \"axaxba\" \"a\" \"b\"",
+      "expected": "6"
+    },
+    {
+      "expression": "gapScore \"ababa\" \"aba\" \"bab\"",
+      "expected": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Does not reward two matching zero gaps",
+      "code": "def gapScore (text first second : String) : Nat := Id.run do\n  let chars := text.toList\n  let marks := [first.toList, second.toList].eraseDups.filter (· != [])\n  let picks := ((List.range chars.length).flatMap fun start =>\n    (marks.filter (fun mark => mark.isPrefixOf (chars.drop start))).map\n      (fun mark => (start, start + mark.length))).toArray\n  let mut scores := Array.replicate picks.size (Array.replicate picks.size 0)\n  let mut best := 0\n  for c in [:picks.size] do\n    let (beginC, endC) := picks[c]!\n    best := max best (endC - beginC)\n    for b in [:c] do\n      let (beginB, endB) := picks[b]!\n      if endB ≤ beginC then\n        let mut rowScore := (endB - beginB) + (endC - beginC)\n        for a in [:b] do\n          let previous := scores[a]![b]!\n          if previous > 0 then\n            let gap := beginC - endB\n            let earlier := beginB - picks[a]!.2\n            let bonus := if gap == earlier && gap > 0 then 2 else 0\n            rowScore := max rowScore (previous + (endC - beginC) + bonus)\n        scores := scores.modify b (fun row => row.set! c rowScore)\n        best := max best rowScore\n  return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "Does not reward two matching zero gaps.",
+            "why": "A zero-width gap is legal, but the bonus check wrongly excludes it.",
+            "hints": [
+              "Try three occurrences with no characters between them.",
+              "Does a matching gap have to be positive?",
+              "Treat two zero gaps exactly like two equal positive gaps."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def gapScore (text first second : String) : Nat :=\n  let marks := [first.toList, second.toList].eraseDups.filter (· != [])\n  let chars := text.toList\n  let rec search (fuel position : Nat) (stop gap : Option Nat) : Nat :=\n    match fuel with\n    | 0 => 0\n    | fuel + 1 =>\n      if position ≥ chars.length then 0\n      else\n        let raw := chars.drop position\n        marks.foldl (fun best mark =>\n          if mark.isPrefixOf raw then\n            let newGap := stop.map (position - ·)\n            let bonus := if newGap.isSome && newGap == gap then 2 else 0\n            let endPos := position + mark.length\n            max best (mark.length + bonus + search fuel endPos (some endPos) newGap)\n          else best) (search fuel (position + 1) stop gap)\n  search chars.length 0 none none\n",
+    "def gapScore (text first second : String) : Nat := Id.run do\n  let chars := text.toList\n  let size := chars.length\n  let marks := [first.toList, second.toList].eraseDups.filter (· != [])\n  let mut best := 0\n  let mut state := Array.replicate (size + 1) (Array.replicate (size + 2) 0)\n  for start in [:size] do\n    for mark in marks do\n      if mark.isPrefixOf (chars.drop start) then\n        let stop := start + mark.length\n        let sentinel := size + 1\n        state := state.modify stop (fun row => row.set! sentinel (max row[sentinel]! mark.length))\n        best := max best mark.length\n        for endBefore in [:start + 1] do\n          let gap := start - endBefore\n          let previous := state[endBefore]!\n          let mut largest := 0\n          for earlier in [:size + 2] do\n            if previous[earlier]! > 0 then\n              let bonus := if earlier == gap then 2 else 0\n              largest := max largest (previous[earlier]! + mark.length + bonus)\n          state := state.modify stop (fun row => row.set! gap (max row[gap]! largest))\n          best := max best largest\n  return best\n"
+  ]
+}

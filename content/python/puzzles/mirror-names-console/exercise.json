@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/mirror-names-console",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Mirror nameplates"
+    }
+  },
+  "examples": [
+    {
+      "expression": "plates('aab','a','L')",
+      "expected": "'ba'"
+    },
+    {
+      "expression": "plates('ab','ab','LR')",
+      "expected": "'ba'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "str",
+      "example": "'aab'"
+    },
+    {
+      "name": "right",
+      "type": "str",
+      "example": "'a'"
+    },
+    {
+      "name": "taps",
+      "type": "str",
+      "example": "'L'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Skips repeated initials on the moving ring",
+      "code": "def plates(left, right, taps):\n    rings = [left, right]\n    pos = [0, 0]\n    for key in taps:\n        side = int(key == \"R\")\n        ring = rings[side]\n        blocked = rings[1 - side][pos[1 - side]]\n        for step in range(1, len(ring) + 1):\n            target = (pos[side] + step) % len(ring)\n            if ring[target] != blocked and ring[target] != ring[pos[side]]:\n                pos[side] = target\n                break\n    return left[pos[0]] + right[pos[1]]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Two adjacent copies of the same allowed initial are treated as a single stop.",
+            "why": "Only the other ring's visible initial is forbidden.",
+            "hints": [
+              "Try a run of the same allowed initial before a third letter.",
+              "Are stops identified by their position or just by their spelling?",
+              "Compare the candidate only with the stationary ring."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def plates(left, right, taps):\n    def skips(ring):\n        # If the next position is blocked, skip its entire equal-letter run.\n        size = len(ring)\n        jumps = list(range(2 * size + 1))\n        for i in range(2 * size - 2, -1, -1):\n            jumps[i] = jumps[i + 1] if ring[i % size] == ring[(i + 1) % size] else i\n        return [min(size, jumps[i] - i + 1) for i in range(size)]\n\n    rings = (left, right)\n    runs = [skips(r) for r in rings]\n    pos = [0, 0]\n    for tap in taps:\n        s = 0 if tap == \"L\" else 1\n        ring = rings[s]\n        next_i = (pos[s] + 1) % len(ring)\n        if ring[next_i] == rings[1 - s][pos[1 - s]]:\n            n = runs[s][next_i]\n            if n == len(ring):\n                continue\n            next_i = (next_i + n) % len(ring)\n        pos[s] = next_i\n    return left[pos[0]] + right[pos[1]]\n",
+    "def plates(left, right, taps):\n    from bisect import bisect_right\n    from itertools import groupby\n\n    rings = [left, right]\n    pos = [0, 0]\n    for tap, burst in groupby(taps):\n        side = int(tap == \"R\")\n        blocked = rings[1 - side][pos[1 - side]]\n        choices = [i for i, c in enumerate(rings[side]) if c != blocked]\n        if choices:\n            count = sum(1 for _ in burst)\n            start = bisect_right(choices, pos[side])\n            pos[side] = choices[(start + count - 1) % len(choices)]\n    return left[pos[0]] + right[pos[1]]\n"
+  ]
+}

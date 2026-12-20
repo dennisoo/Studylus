@@ -1,0 +1,5 @@
+#eval Studylus.check "dueTickets [(1,0),(2,1),(3,3)] [(4,0),(5,1)] 4" (dueTickets [(1,0),(2,1),(3,3)] [(4,0),(5,1)] 4) ([some 1, some 5, some 3, none])
+#eval Studylus.check "dueTickets [] [(8,0)] 2" (dueTickets [] [(8,0)] 2) ([none, none])
+#eval Studylus.check "dueTickets [(1,0)] [(2,0)] 0" (dueTickets [(1,0)] [(2,0)] 0) ([])
+#eval Studylus.check "dueTickets [(1,0),(2,0),(3,2),(4,9)] [] 5" (dueTickets [(1,0),(2,0),(3,2),(4,9)] [] 5) ([some 1,none,some 3,none,some 4])
+#eval Studylus.check "dueTickets [] [(6,4),(7,1),(8,3)] 4" (dueTickets [] [(6,4),(7,1),(8,3)] 4) ([none,some 6,none,some 8])

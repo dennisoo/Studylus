@@ -1,0 +1,99 @@
+{
+  "id": "intermediate/hashmaps-javascript/06-exam-receipt-total",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/get",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Hash maps & sets",
+      "title": "Receipt total"
+    }
+  },
+  "examples": [
+    {
+      "expression": "receiptTotal(new Map([[\"tea\", 250], [\"cake\", 400]]), [\"tea\", \"cake\", \"tea\"])",
+      "expected": "900"
+    },
+    {
+      "expression": "receiptTotal(new Map([[\"tea\", 250], [\"cake\", 400]]), [\"tea\", \"water\"])",
+      "expected": "250"
+    },
+    {
+      "expression": "receiptTotal(new Map([[\"tea\", 250], [\"cake\", 400]]), [])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "prices",
+      "type": "Map<string, number>",
+      "example": "new Map([[\"tea\", 250], [\"cake\", 400]])"
+    },
+    {
+      "name": "basket",
+      "type": "string[]",
+      "example": "[\"tea\", \"cake\", \"tea\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Adds undefined for an unknown name",
+      "code": "function receiptTotal(prices, basket) {\n  let total = 0;\n  for (const name of basket) {\n    total += prices.get(name);\n  }\n  return total;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`prices.get(name)` is `undefined` for a name that is not in the map, and adding it makes the total `NaN`.",
+            "why": "The task says an unknown name counts as 0.",
+            "hints": [
+              "What is `250 + undefined` in JavaScript?",
+              "What should `prices.get(name)` give you when the name is missing?",
+              "Use `prices.get(name) ?? 0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Counts each name only once",
+      "code": "function receiptTotal(prices, basket) {\n  let total = 0;\n  for (const name of new Set(basket)) {\n    total += prices.get(name) ?? 0;\n  }\n  return total;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "`new Set(basket)` removes repeated names, so a name bought twice is only counted once.",
+            "why": "The basket can hold the same name several times, and each one is paid for.",
+            "hints": [
+              "Try `[\"tea\", \"cake\", \"tea\"]`. How many teas are paid for?",
+              "Which part of the code drops the repeated names?",
+              "Loop over `basket` itself, not over a set of its names."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function receiptTotal(prices, basket) {\n  return basket.reduce((total, name) => total + (prices.get(name) ?? 0), 0);\n}",
+    "function receiptTotal(prices, basket) {\n  let total = 0;\n  for (const name of basket) {\n    if (prices.has(name)) {\n      total += prices.get(name);\n    }\n  }\n  return total;\n}"
+  ]
+}

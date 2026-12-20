@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-monads/01-the-repeated-match",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Steps that can fail: the repeated match",
+      "term": "Bind",
+      "termSummary": "When several steps can each fail, the code repeats one pattern: if the step failed, pass the failure on, otherwise continue with the value. Pulling it into a function that takes the result and a function for \"what comes next\" gives `andThen`, which the library has as `Option.bind` and `>>=`. `map` is for a step that cannot fail; with a failing step it builds `Option (Option α)`.",
+      "tryPrompt": "Add a fourth step to `price` in the demo: a surcharge that is only known for weights below 100, as `def surcharge (kg : Nat) : Option Nat := if kg < 100 then some 2 else none`. Chain it with `>>=` and look at what happens for `north:150`.",
+      "stepNotes": {},
+      "simplified": "The operator `>>=` is explained here only through `Option` and `Except`; its general meaning (the `Bind` class) comes in the next lesson. The step functions return the whole `Option` and ignore details such as how `toNat?` treats signs or spaces."
+    }
+  }
+}

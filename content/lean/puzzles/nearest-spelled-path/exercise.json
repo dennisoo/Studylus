@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/nearest-spelled-path",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Strings/",
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Marked vowel runs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "markedRuns [\"aab\", \"#x\", \"ei\"] 1 2",
+      "expected": "2"
+    },
+    {
+      "expression": "markedRuns [\"#a\", \"##\", \"#e\", \"o\"] 1 2",
+      "expected": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts from two different positions mix",
+      "code": "def markedRuns (slots : List String) (mark runs : Nat) : Nat := Id.run do\n  if mark >= slots.length || runs > slots.length then return 0\n  let levels := List.range (runs + 1)\n  let mut totals : Array (Nat × Nat) := (levels.map fun k => (if k == 0 then 1 else 0, 0)).toArray\n  for (slot, i) in slots.zipIdx do\n    let letters := slot.toList.eraseDups.filter fun c =>\n      if i < mark then c != '#' else i != mark || c == '#'\n    let vowels := (letters.filter (fun c => \"aeiou\".toList.contains c)).length\n    let others := letters.length - vowels\n    for k in levels do\n      let (off, onRun) := totals[k]!\n      let starts := if k == 0 then 0 else totals[k-1]!.1\n      totals := totals.set! k (others * (off + onRun), vowels * (onRun + starts))\n  let (a, b) := totals[runs]!\n  return a + b",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A path can disappear or be counted more than once.",
+            "why": "A new run needs the smaller count from before reading this slot, but the loop has already replaced that count.",
+            "hints": [
+              "Compare a last slot containing only a vowel to a slot containing a vowel and two other choices.",
+              "At level k, which input position does entry k minus one represent?",
+              "Update counts in an order that leaves the smaller levels untouched until they are read."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def markedRuns (slots : List String) (mark runs : Nat) : Nat :=\n  if mark >= slots.length || runs > slots.length then 0 else\n    let levels := List.range (runs + 1)\n    let seed := levels.map fun k => (if k == 0 then 1 else 0, if k == 0 then 1 else 0)\n    let ways := slots.zipIdx.foldr (fun entry (tail : List (Nat × Nat)) =>\n      let allowed := entry.1.toList.eraseDups.filter fun c =>\n        if c == '#' then entry.2 >= mark else entry.2 != mark\n      levels.map fun k =>\n        let pair := tail[k]?.getD (0, 0)\n        let starts := if k == 0 then 0 else (tail[k-1]?.getD (0, 0)).2\n        allowed.foldl (fun (ans : Nat × Nat) c =>\n          if \"aeiou\".toList.contains c then (ans.1 + starts, ans.2 + pair.2)\n          else (ans.1 + pair.1, ans.2 + pair.1)) (0, 0)) seed\n    (ways[runs]?.getD (0, 0)).1",
+    "def markedRuns (slots : List String) (mark runs : Nat) : Nat :=\n  let rec count (i need : Nat) (inRun : Bool) : List String -> Nat\n    | [] => if need == 0 then 1 else 0\n    | s :: tail =>\n      let choices := s.toList.eraseDups.filter fun c =>\n        (i != mark || c == '#') && (i >= mark || c != '#')\n      let vowels := (choices.filter (fun c => \"aeiou\".toList.contains c)).length\n      let others := choices.length - vowels\n      let a := if others == 0 then 0 else others * count (i+1) need false tail\n      let b := if vowels == 0 || (!inRun && need == 0) then 0 else\n        vowels * count (i+1) (if inRun then need else need-1) true tail\n      a + b\n  if mark >= slots.length || runs > slots.length then 0 else count 0 runs false slots"
+  ]
+}

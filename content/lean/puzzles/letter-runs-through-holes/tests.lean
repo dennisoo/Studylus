@@ -1,0 +1,6 @@
+#eval Studylus.check "matchingTails [[some 'x',some 'a',some 'b'],[some 'a',none,some 'b'],[some 'x']]" (matchingTails [[some 'x',some 'a',some 'b'],[some 'a',none,some 'b'],[some 'x']]) (some (0, 1))
+#eval Studylus.check "matchingTails [[some 'a',some 'b'],[some 'b',some 'a']]" (matchingTails [[some 'a',some 'b'],[some 'b',some 'a']]) (none)
+#eval Studylus.check "matchingTails []" (matchingTails []) (none)
+#eval Studylus.check "matchingTails [[],[none],[]]" (matchingTails [[],[none],[]]) (some (0,1))
+#eval Studylus.check "matchingTails [[some 'x',none,some 'a',some 'b'],[some 'z',some 'a',some 'b']]" (matchingTails [[some 'x',none,some 'a',some 'b'],[some 'z',some 'a',some 'b']]) (none)
+#eval Studylus.check "matchingTails [[some 'z'],[some 'x'],[some 'x'],[some 'z']]" (matchingTails [[some 'z'],[some 'x'],[some 'x'],[some 'z']]) (some (0,3))

@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/repeat-range-score",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Remainder"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Repeat range score"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rangeInk(-2, 3, 4)",
+      "expected": "8"
+    },
+    {
+      "expression": "rangeInk(2, 5, 3)",
+      "expected": "3"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "start",
+      "type": "number",
+      "example": "-2"
+    },
+    {
+      "name": "end",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Negative positions produce negative scores",
+      "code": "function rangeInk(start, end, width) {\n  let total = 0;\n  for (let index = start; index < end; index++) {\n    total += index % width;\n  }\n  return total;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Negative positions produce negative scores.",
+            "why": "The repeated scale keeps going to the left with the same nonnegative scores.",
+            "hints": [
+              "Walk one position left from zero.",
+              "What score comes just before zero in the repeating scale?",
+              "Check the sign of a negative remainder in JavaScript."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function rangeInk(start, end, width) {\n  if (end <= start) return 0;\n  const sumBefore = (x) => {\n    const block = Math.floor(x / width);\n    const rest = x - block * width;\n    return block * width * (width - 1) / 2 + rest * (rest - 1) / 2;\n  };\n  return sumBefore(end) - sumBefore(start);\n}\n",
+    "function rangeInk(start, end, width) {\n  let value = start - Math.floor(start / width) * width;\n  let total = 0;\n  for (let remaining = end - start; remaining > 0; remaining--) {\n    total += value;\n    value = value + 1 === width ? 0 : value + 1;\n  }\n  return total;\n}\n"
+  ]
+}

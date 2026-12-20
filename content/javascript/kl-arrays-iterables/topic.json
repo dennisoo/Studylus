@@ -1,0 +1,31 @@
+{
+  "id": "javascript/kl-arrays-iterables",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "pillar": "stdlib",
+  "i18n": {
+    "en": {
+      "title": "Array methods & pipelines",
+      "summary": "Chain map, filter, flatMap, reduce, some/every, and non-mutating ES2023 transforms."
+    }
+  },
+  "understand": [
+    "01-understand"
+  ],
+  "predict": [
+    "02a-predict-flatmap",
+    "02b-predict-some-every"
+  ],
+  "write": [
+    "03-active-usernames",
+    "04-chunk-array",
+    "05-fix-reduce-empty"
+  ],
+  "prove": [
+    "06-exam-running-totals",
+    "07-exam-flatten-tags"
+  ]
+}

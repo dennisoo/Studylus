@@ -1,0 +1,6 @@
+#eval Studylus.check "brushLog [(0,10),(0,20),(1,20),(2,20)]" (brushLog [(0,10),(0,20),(1,20),(2,20)]) ([20])
+#eval Studylus.check "brushLog [(0,1),(1,1),(0,2),(1,2),(2,2)]" (brushLog [(0,1),(1,1),(0,2),(1,2),(2,2)]) ([])
+#eval Studylus.check "brushLog []" (brushLog []) ([])
+#eval Studylus.check "brushLog [(0,1),(2,1),(1,3),(2,3),(0,3),(2,3)]" (brushLog [(0,1),(2,1),(1,3),(2,3),(0,3),(2,3)]) ([])
+#eval Studylus.check "brushLog [(0,1),(0,2),(1,2),(2,2),(0,2),(1,2),(2,2)]" (brushLog [(0,1),(0,2),(1,2),(2,2),(0,2),(1,2),(2,2)]) ([2,2])
+#eval Studylus.check "brushLog [(1,2),(0,1),(0,2),(0,1),(2,2)]" (brushLog [(1,2),(0,1),(0,2),(0,1),(2,2)]) ([2])

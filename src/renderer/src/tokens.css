@@ -1,0 +1,171 @@
+/* Design Tokens: Boxes, neutral grey with one teal */
+
+:root {
+  --font-ui: "Figtree Variable", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-code-jetbrains: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --font-code-cascadia: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --font-code-system: Consolas, ui-monospace, monospace;
+  --font-code: var(--font-code-jetbrains);
+
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+}
+
+:root[data-code-font="cascadia"] {
+  --font-code: var(--font-code-cascadia);
+}
+
+:root[data-code-font="system"] {
+  --font-code: var(--font-code-system);
+}
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-app: #E6E9E9;
+  --bg-surface: #FFFFFF;
+  --bg-editor: #FFFFFF;
+  --bg-margin: #F5F6F6;
+  --bg-active-line: rgba(29, 32, 33, 0.05);
+  --bg-active-line-gutter: #EDF0F0;
+  --bg-hover: #DADFDF;
+  --bg-selection: #C4E3E0;
+  --bg-matching-bracket: rgba(20, 119, 111, 0.18);
+
+  --border: #D5DADA;
+  --border-soft: #E6E9E9;
+  --border-strong: #AAB2B3;
+
+  --text: #1D2021;
+  --text-muted: #586163;
+
+  --accent: #14776F;
+  --accent-hover: #0F5F59;
+  --accent-fg: #FFFFFF;
+  --accent-tint: #E0F1EF;
+  --focus: #14776F;
+
+  --coach-brilliant: #1D5DB5;
+  --coach-brilliant-bg: #E9F0FB;
+  --coach-good: #1E7248;
+  --coach-good-bg: #E7F5EE;
+  --coach-inaccurate: #966008;
+  --coach-inaccurate-bg: #FAF2E1;
+  --coach-mistake: #C2491D;
+  --coach-mistake-bg: #FDECE6;
+  --coach-blunder: #B52332;
+  --coach-blunder-bg: #FCE9EB;
+
+  --syn-keyword: #B23A30;
+  --syn-function: #1D5DB5;
+  --syn-string: #2C7040;
+  --syn-number: #8A5A00;
+  --syn-comment: #667073;
+  --syn-operator: #586163;
+  --syn-type: #6A4BB8;
+  --syn-variable: #1D2021;
+  --syn-invalid: #B52332;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: #2A2D2E;
+  --bg-surface: #1D2021;
+  --bg-editor: #17191A;
+  --bg-margin: #1B1E1F;
+  --bg-active-line: rgba(242, 242, 239, 0.055);
+  --bg-active-line-gutter: #212526;
+  --bg-hover: #34383A;
+  --bg-selection: #1F4B47;
+  --bg-matching-bracket: rgba(72, 189, 178, 0.24);
+
+  --border: #34383A;
+  --border-soft: #2A2D2E;
+  --border-strong: #545C5E;
+
+  --text: #F2F2EF;
+  --text-muted: #A9B0B1;
+
+  --accent: #3AA99F;
+  --accent-hover: #48BDB2;
+  --accent-fg: #061A18;
+  --accent-tint: #1C3532;
+  --focus: #48BDB2;
+
+  --coach-brilliant: #6CA6F5;
+  --coach-brilliant-bg: #172539;
+  --coach-good: #59C18A;
+  --coach-good-bg: #15291F;
+  --coach-inaccurate: #E2B04A;
+  --coach-inaccurate-bg: #2B2312;
+  --coach-mistake: #F08A5D;
+  --coach-mistake-bg: #301E17;
+  --coach-blunder: #F2747E;
+  --coach-blunder-bg: #32181C;
+
+  --syn-keyword: #FF8F86;
+  --syn-function: #79B8FF;
+  --syn-string: #9FD488;
+  --syn-number: #FFD257;
+  --syn-comment: #8B9596;
+  --syn-operator: #A9B0B1;
+  --syn-type: #C3A8FF;
+  --syn-variable: #F2F2EF;
+  --syn-invalid: #F2747E;
+}
+
+/* Match OS dark mode before JS hydration to avoid a light flash on dark systems. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg-app: #2A2D2E;
+    --bg-surface: #1D2021;
+    --bg-editor: #17191A;
+    --bg-margin: #1B1E1F;
+    --bg-active-line: rgba(242, 242, 239, 0.055);
+    --bg-active-line-gutter: #212526;
+    --bg-hover: #34383A;
+    --bg-selection: #1F4B47;
+    --bg-matching-bracket: rgba(72, 189, 178, 0.24);
+
+    --border: #34383A;
+    --border-soft: #2A2D2E;
+    --border-strong: #545C5E;
+
+    --text: #F2F2EF;
+    --text-muted: #A9B0B1;
+
+    --accent: #3AA99F;
+    --accent-hover: #48BDB2;
+    --accent-fg: #061A18;
+    --accent-tint: #1C3532;
+    --focus: #48BDB2;
+
+    --coach-brilliant: #6CA6F5;
+    --coach-brilliant-bg: #172539;
+    --coach-good: #59C18A;
+    --coach-good-bg: #15291F;
+    --coach-inaccurate: #E2B04A;
+    --coach-inaccurate-bg: #2B2312;
+    --coach-mistake: #F08A5D;
+    --coach-mistake-bg: #301E17;
+    --coach-blunder: #F2747E;
+    --coach-blunder-bg: #32181C;
+
+    --syn-keyword: #FF8F86;
+    --syn-function: #79B8FF;
+    --syn-string: #9FD488;
+    --syn-number: #FFD257;
+    --syn-comment: #8B9596;
+    --syn-operator: #A9B0B1;
+    --syn-type: #C3A8FF;
+    --syn-variable: #F2F2EF;
+    --syn-invalid: #F2747E;
+  }
+}

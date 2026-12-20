@@ -1,0 +1,38 @@
+{
+  "id": "maths/vectors/01-understand",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://openstax.org/books/calculus-volume-3/pages/2-1-vectors-in-the-plane",
+    "https://openstax.org/books/calculus-volume-3/pages/2-3-the-dot-product",
+    "https://docs.python.org/3/library/math.html#math.hypot",
+    "https://docs.python.org/3/library/functions.html#zip",
+    "https://numpy.org/doc/stable/user/absolute_beginners.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Vectors: a walk as an arrow",
+      "term": "Vector",
+      "termSummary": "A vector is a list of numbers, drawn as an arrow. You add vectors component by component, scale them by multiplying every component, and measure the length $\\lVert v \\rVert = \\sqrt{v_1^2 + v_2^2 + \\dots}$ with Pythagoras. The dot product $a \\cdot b = a_1 b_1 + a_2 b_2 + \\dots$ multiplies the components in pairs and adds them up. Its sign tells whether two vectors point the same way, at a right angle, or away from each other.",
+      "tryPrompt": "Change `v` to `[-1, 2]` and click Show steps. What is the dot product now, and what does that mean for the two arrows?",
+      "simplified": "The pictures draw every vector as an arrow from the origin. The rules are the same for arrows that start elsewhere, and for lists with more than two numbers.",
+      "stepNotes": {
+        "1": "`math` has `hypot`, which measures length.",
+        "3": "The vector `u`: 2 right, 1 up.",
+        "4": "The vector `v`: 1 right, 3 up.",
+        "5": "Add component by component. `zip` pairs the first numbers, then the second numbers.",
+        "6": "Scaling: every component times 2.",
+        "7": "The length of `u`: the square root of $2^2 + 1^2$. The `*` hands the list out as separate values.",
+        "8": "The dot product: multiply in pairs, then add. One number comes out.",
+        "9": "Show all four results. The length is rounded to 2 decimals."
+      }
+    }
+  }
+}

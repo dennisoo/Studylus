@@ -1,0 +1,24 @@
+{
+  "id": "javascript/syntax-pitfalls/02b-predict-nan-coercion",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/conditions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN"
+  ],
+  "expectedOutput": "false\ntrue\ntrue\n",
+  "i18n": {
+    "en": {
+      "title": "Number.isNaN() vs. global isNaN()",
+      "explanation": "Global `isNaN(\"abc\")` tries converting `\"abc\"` to a number (`NaN`) first and returns `true`, whereas `Number.isNaN(\"abc\")` only returns `true` for an actual `NaN` value."
+    }
+  }
+}

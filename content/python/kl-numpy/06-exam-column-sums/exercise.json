@@ -1,0 +1,65 @@
+{
+  "id": "python/kl-numpy/06-exam-column-sums",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "packages": ["numpy"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://numpy.org/doc/stable/reference/generated/numpy.sum.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "NumPy arrays & vectorization",
+      "title": "Column sums of a matrix"
+    }
+  },
+  "examples": [
+    {
+      "expression": "column_sums([[1, 2, 3], [4, 5, 6]])",
+      "expected": "[5, 7, 9]"
+    },
+    {
+      "expression": "column_sums([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "matrix",
+      "type": "list[list[int]]",
+      "example": "[[1, 2, 3], [4, 5, 6]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Summing along axis=1 (rows) instead of axis=0 (columns)",
+      "code": "import numpy as np\n\ndef column_sums(matrix):\n    arr = np.asarray(matrix, dtype=int)\n    if arr.size == 0:\n        return []\n    return arr.sum(axis=1).tolist()",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "`axis=1` sums across each row instead of down each column.",
+            "why": "Collapsing rows down each column requires `axis=0`.",
+            "hints": [
+              "Compare `[6, 15]` (row sums) vs. `[5, 7, 9]` (column sums).",
+              "Axis `0` runs vertically across rows for each column.",
+              "Change `axis=1` to `axis=0`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import numpy as np\n\ndef column_sums(matrix):\n    if not matrix or not matrix[0]:\n        return []\n    return np.sum(matrix, axis=0).tolist()",
+    "def column_sums(matrix):\n    if not matrix or not matrix[0]:\n        return []\n    return [int(sum(row[col] for row in matrix)) for col in range(len(matrix[0]))]"
+  ]
+}

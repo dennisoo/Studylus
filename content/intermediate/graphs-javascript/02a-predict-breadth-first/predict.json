@@ -1,0 +1,24 @@
+{
+  "id": "intermediate/graphs-javascript/02a-predict-breadth-first",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/graphs/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/breadthfirst.html"
+  ],
+  "expectedOutput": "d\nb\nc\na\ne\n",
+  "i18n": {
+    "en": {
+      "title": "In rings from d",
+      "explanation": "First comes `d`. Its neighbors `b` and `c` join the queue in this order. `b` adds `a`. `c` adds only `e`, because `a` and `d` were already seen. So everything one step away comes before everything two steps away."
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "python/puzzles/meter-edge-crossings",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-arithmetic-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Ticks along a move"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cross(1, 6, 3)",
+      "expected": "2"
+    },
+    {
+      "expression": "cross(6, 1, 3)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "start",
+      "type": "int",
+      "example": "1"
+    },
+    {
+      "name": "end",
+      "type": "int",
+      "example": "6"
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The downward move counts the wrong endpoint",
+      "code": "def cross(start, end, step):\n    return end // step - start // step\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The downward move counts the wrong endpoint.",
+            "why": "Floor differences count the tick on the high end rather than the low end.",
+            "hints": [
+              "Reverse a move with just one endpoint on a tick.",
+              "Which endpoint is ignored after reversing direction?",
+              "For a downward move, reflect both positions and negate the upward count."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def cross(start, end, step):\n    direction = 1 if start <= end else -1\n    positions = range(start + direction, end + direction, direction)\n    return direction * sum(value % step == 0 for value in positions)\n",
+    "def cross(start, end, step):\n    low, high = sorted((start, end))\n    first = low + (-low) % step\n    marks = len(range(first, high + 1, step))\n    if start % step == 0:\n        marks -= 1\n    return marks if start <= end else -marks\n"
+  ]
+}

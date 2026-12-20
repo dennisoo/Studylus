@@ -1,0 +1,3 @@
+`serveLanes(lanes, events)` returns served IDs. Events [time,kind,id,lane,life] are sorted by time, with ties in input order. Kind 0 adds a unique ID to a zero-based lane, expiring at time+life. Kind 1 pauses; kind 2 resumes. Ignore missing IDs and lane/life for these actions. After each event time, serve and remove one unpaused, unexpired ticket per lane in lane order. Choose earliest added; resuming preserves priority. At expiry time a ticket is expired. No other times serve. Lanes: 1–10. At most 1000 events. Time and life: integers 0–1,000,000.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

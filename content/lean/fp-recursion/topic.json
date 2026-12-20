@@ -1,0 +1,38 @@
+{
+  "id": "lean/fp-recursion",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Recursion: recursive data and recursive functions",
+      "summary": "Define lists, numbers and trees as types that contain themselves, write functions that follow their shape, and see why Lean checks that recursion ends."
+    }
+  },
+  "understand": [
+    "01-recursive-types",
+    "02-structural-recursion",
+    "02b-recursion-two-arguments",
+    "03-generative-recursion"
+  ],
+  "predict": [
+    "04a-predict-build-order",
+    "04b-predict-trace-by-hand"
+  ],
+  "write": [
+    "05-write-count-of",
+    "05a-write-tile-ways",
+    "06-write-tree-to-list",
+    "06a-write-tree-largest",
+    "07-fix-double-all",
+    "07a-write-merge-sorted",
+    "07b-write-search-tree"
+  ],
+  "prove": [
+    "08-exam-my-reverse",
+    "09-exam-mirror-tree",
+    "10-exam-run-length"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "javascript/puzzles/a-second-parcel-must-wait",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "A second parcel must wait"
+    }
+  },
+  "examples": [
+    {
+      "expression": "parcel([4, 0, 3, 0, 0])",
+      "expected": "[1, 0]"
+    },
+    {
+      "expression": "parcel([4, 0, 4, 0, 2])",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "parcel([0, -1, 0])",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "number[]",
+      "example": "[4, 0, 3, 0, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps matching-tick progress after a lighter replacement",
+      "code": "function parcel(events) {\n  let weight = 0;\n  let ticks = 0;\n  let delivered = 0;\n  for (const value of events) {\n    if (value > 0 && (weight === 0 || value < weight)) {\n      weight = value;\n    } else if (value === 0 && weight !== 0) {\n      ticks += 1;\n      if (ticks === 2) {\n        delivered += 1;\n        weight = 0;\n      }\n    }\n  }\n  return [delivered, weight];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Keeps matching-tick progress after a lighter replacement.",
+            "why": "The second matching tick must be for the currently pending parcel, not a replaced one.",
+            "hints": [
+              "Replace a parcel that already had one matching tick.",
+              "How much progress should the new parcel inherit?",
+              "Reset the tick count whenever a parcel is accepted."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function parcel(events) {\n  let index = 0;\n  let delivered = 0;\n  while (index < events.length) {\n    while (index < events.length && events[index] <= 0) index += 1;\n    if (index === events.length) break;\n    let weight = events[index];\n    let remaining = 2;\n    index += 1;\n    for (; index < events.length; index += 1) {\n      const value = events[index];\n      if (value === 0) remaining -= 1;\n      else if (value > 0 && value < weight) {\n        weight = value;\n        remaining = 2;\n      }\n      if (!remaining) break;\n    }\n    if (remaining) return [delivered, weight];\n    delivered += 1;\n    index += 1;\n  }\n  return [delivered, 0];\n}\n",
+    "function parcel(events) {\n  const deadlines = Array(events.length).fill(Infinity);\n  let next = Infinity;\n  let afterNext = Infinity;\n  for (let i = events.length - 1; i >= 0; i -= 1) {\n    deadlines[i] = afterNext;\n    if (events[i] === 0) {\n      afterNext = next;\n      next = i;\n    }\n  }\n  let weight = 0;\n  let deadline = Infinity;\n  let completed = 0;\n  events.forEach((value, i) => {\n    if (value <= 0) return;\n    if (deadline < i) {\n      completed += 1;\n      weight = 0;\n      deadline = Infinity;\n    }\n    if (weight === 0 || value < weight) {\n      weight = value;\n      deadline = deadlines[i];\n    }\n  });\n  return deadline < Infinity ? [completed + 1, 0] : [completed, weight];\n}\n"
+  ]
+}

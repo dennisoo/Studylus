@@ -1,0 +1,18 @@
+{
+  "id": "python/lists/01c-predict-loop",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html"
+  ],
+  "expectedOutput": "[4, 10, 16]\n",
+  "i18n": {
+    "en": {
+      "title": "Building a new list",
+      "explanation": "Starting from an empty list `[]`, each pass appends `number * 2` (`4`, `10`, and `16`), then `print(doubled)` shows `[4, 10, 16]`."
+    }
+  }
+}

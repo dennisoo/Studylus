@@ -1,0 +1,17 @@
+{
+  "id": "python/kl-text-json-paths",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pillar": "stdlib",
+  "i18n": {
+    "en": {
+      "title": "Text, JSON, regex & paths",
+      "summary": "Parse JSON payloads, extract patterns with re, and inspect file paths cleanly with pathlib."
+    }
+  },
+  "understand": ["01-understand"],
+  "predict": ["02a-predict-pathlib", "02b-predict-json-regex"],
+  "write": ["03-extract-integers", "04-filter-json-items", "04b-orders-module", "05-fix-path-suffix"],
+  "prove": ["06-exam-group-by-suffix", "07-exam-sum-json-categories"]
+}

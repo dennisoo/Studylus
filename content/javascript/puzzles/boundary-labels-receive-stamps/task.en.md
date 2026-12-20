@@ -1,0 +1,1 @@
+`stampPairs(labels)` takes a list of nonempty text labels. Mark both indices of each adjacent equal pair, unless it has an outside neighbor of that same label or has equal outside neighbors on both sides. A missing outside neighbor never blocks the pair. Return marked indices in increasing order with no duplicates.

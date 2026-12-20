@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/positioned-notes",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#sequence-types-list-tuple-range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Positioned notes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pin([4], [(0, 2)])",
+      "expected": "[2, 4]"
+    },
+    {
+      "expression": "pin([3], [(1, 3)])",
+      "expected": "[3, 3]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "base",
+      "type": "list[int]",
+      "example": "[4]"
+    },
+    {
+      "name": "edits",
+      "type": "list[tuple[int, int]]",
+      "example": "[(0, 2)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reverses notes at shared positions",
+      "code": "def pin(base, edits):\n    slots = [[] for _ in range(len(base) + 1)]\n    for index, value in edits:\n        slots[index].insert(0, value)\n    result = []\n    for index, value in enumerate(base):\n        result.extend(slots[index])\n        result.append(value)\n    return result + slots[-1]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Notes sharing a position come out backwards.",
+            "why": "Adding every new note at the front pushes older notes behind it.",
+            "hints": [
+              "Try two different notes at position zero.",
+              "Trace the order inside a single slot.",
+              "Place new notes after older notes in that slot."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pin(base, edits):\n    result = list(base)\n    for position, note in sorted(reversed(edits), key=lambda row: -row[0]):\n        result.insert(position, note)\n    return result\n",
+    "def pin(base, edits):\n    tagged = [(i, len(edits), value) for i, value in enumerate(base)]\n    tagged.extend((i, order, value) for order, (i, value) in enumerate(edits))\n    return [value for _, _, value in sorted(tagged)]\n"
+  ]
+}

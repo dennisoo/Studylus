@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/untouched-chalk-labels",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Untouched chalk labels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "unmarked [[true,true,false],[true]] [(0,0),(0,0),(1,3)]",
+      "expected": "[1, 1]"
+    },
+    {
+      "expression": "unmarked [[false],[],[true]] [(0,0)]",
+      "expected": "[0, 0, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts a repeated stamp twice",
+      "code": "def unmarked (board : List (List Bool)) (stamps : List (Nat × Nat)) : List Nat := \n  board.zipIdx.map fun (row, r) =>\n    row.count true - (stamps.filter fun (sr, c) =>\n      sr == r && row[c]? == some true).length\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Subtracts every matching stamp occurrence even when the same occupied tile is stamped multiple times.",
+            "why": "Counting filtered stamp entries without deduplicating coordinates double-counts repeated stamps on one tile.",
+            "hints": [
+              "Try two stamps on the same tile.",
+              "The tile can stop contributing only once.",
+              "Check occupancy by tile or clear it on the first stamp."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def unmarked (board : List (List Bool)) (stamps : List (Nat × Nat)) : List Nat := \n  let rec scan (rows : List (List Bool)) (r : Nat) : List Nat :=\n    match rows with\n    | [] => []\n    | row :: rest =>\n      let remaining := (stamps.filter fun p => p.1 == r).map Prod.snd\n      let n := row.zipIdx.foldl (fun n (used, c) =>\n        if used && !remaining.contains c then n + 1 else n) 0\n      n :: scan rest (r + 1)\n  scan board 0\n",
+    "def unmarked (board : List (List Bool)) (stamps : List (Nat × Nat)) : List Nat := Id.run do\n  let mut ink := board.map List.toArray |>.toArray\n  for (r, c) in stamps do\n    if let some row := ink[r]? then\n      if c < row.size then\n        ink := ink.set! r (row.set! c false)\n  return ink.toList.map (fun row => row.toList.count true)\n"
+  ]
+}

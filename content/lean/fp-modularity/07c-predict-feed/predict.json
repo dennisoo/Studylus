@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-modularity/07c-predict-feed",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Synthesis/#class-output-parameters",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations"
+  ],
+  "expectedOutput": "[5, 4]\n[2, 1]\n[]\n[7, 8, 9]\n[false, true]\n",
+  "i18n": {
+    "en": {
+      "title": "Taking values from feeds",
+      "explanation": "Line 1: the countdown from 5 gives 5, then 4, and `take 2` stops. Line 2: the countdown from 2 ends after 2 and 1, although 5 values were asked. Line 3: `take 0` is `[]` for every feed. Line 4: the countdown gives 3, 2, 1, and `10 - n` turns them into 7, 8, 9. Line 5: the list `[1, 2]` has two values; `n == 2` gives `false` and `true`, and the feed then ends before the fourth value."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/unmatched-meter-receipt",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Unmatched meter receipt"
+    }
+  },
+  "examples": [
+    {
+      "expression": "meterReceipts [(0,2),(0,3),(2,2),(1,3),(1,2)]",
+      "expected": "[(0, none), (1, some 3)]"
+    },
+    {
+      "expression": "meterReceipts [(1,6),(1,6),(0,6),(2,6),(3,6),(1,6)]",
+      "expected": "[(0, some 2), (1, none)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Flushes every station when one closes",
+      "code": "def meterReceipts (events : List (Nat × Nat)) : List (Nat × Option Nat) := \n  let (_,_,out) := events.zipIdx.foldl (fun (closed,pending,out) ((code,station),i) =>\n    if code == 2 then\n      let flushed := pending.map (fun (_,_,j) => (j,(none : Option Nat)))\n      (station::closed,[],out++flushed)\n    else if code == 3 then (closed.filter (· != station),pending,out)\n    else if code <= 1 && !closed.contains station then\n      let compatible := fun (s,c,_) => s == station && c != code\n      match pending.find? compatible with\n      | some (_,_,j) => (closed,pending.eraseP compatible,out++[(j,some i)])\n      | none => (closed,pending++[(station,code,i)],out)\n    else (closed,pending,out)) (([] : List Nat),([] : List (Nat × Nat × Nat)),[])\n  out\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Flushes and discards pending events from all stations whenever any single station closes.",
+            "why": "The code-2 branch clears the entire `pending` list instead of filtering only the events belonging to the closed station.",
+            "hints": [
+              "Queue events at two stations and close only one.",
+              "Other stations still have their pending events.",
+              "When closing, select and remove only the events at that station."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def meterReceipts (events : List (Nat × Nat)) : List (Nat × Option Nat) := \n  let stations := (events.map Prod.snd).eraseDups\n  let tagged := stations.flatMap fun station =>\n    let todo := events.zipIdx.filterMap (fun ((code,s),i) => if s == station then some (code,i) else none)\n    let (_,_,_,out) := todo.foldl (fun (openFlag,zero,one,out) (code,i) =>\n      if code == 2 then\n        let pending := (zero++one).mergeSort (· <= ·)\n        (false,[],[],out++pending.map (fun j => (i,j,(none : Option Nat))))\n      else if code == 3 then (true,zero,one,out)\n      else if !openFlag then (false,zero,one,out)\n      else if code == 0 then\n        match one with\n        | j :: tail => (true,zero,tail,out++[(i,j,some i)])\n        | [] => (true,zero++[i],[],out)\n      else if code == 1 then\n        match zero with\n        | j :: tail => (true,tail,one,out++[(i,j,some i)])\n        | [] => (true,[],one++[i],out)\n      else (true,zero,one,out)) (true,([] : List Nat),([] : List Nat),[])\n    out\n  (tagged.mergeSort (fun (i,j,_) (k,l,_) => i < k || (i == k && j <= l)))\n    |>.map (fun (_,j,last) => (j,last))\n",
+    "def meterReceipts (events : List (Nat × Nat)) : List (Nat × Option Nat) := Id.run do\n  let mut rejected : List Nat := []\n  let mut answer := #[]\n  for ((code,station),i) in events.zipIdx do\n    let history := (events.take i).zipIdx.reverse.filter (fun ((_,s),_) => s == station)\n    let openFlag := (history.find? (fun ((c,_),_) => c == 2 || c == 3)).map\n      (fun ((c,_),_) => c == 3) |>.getD true\n    let eligible := (history.takeWhile (fun ((c,_),_) => c != 2)).reverse.filterMap fun ((c,_),j) =>\n      if c <= 1 && !rejected.contains j then some (c,j) else none\n    if code == 2 then\n      for (_,j) in eligible do\n        answer := answer.push (j,none)\n      rejected := rejected ++ eligible.map Prod.snd\n    else if code <= 1 then\n      if !openFlag then rejected := i::rejected\n      else if let some (_,j) := eligible.find? (fun p => p.1 != code) then\n        rejected := i::j::rejected\n        answer := answer.push (j,some i)\n  return answer.toList\n"
+  ]
+}

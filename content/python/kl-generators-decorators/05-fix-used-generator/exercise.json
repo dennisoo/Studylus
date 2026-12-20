@@ -1,0 +1,87 @@
+{
+  "id": "python/kl-generators-decorators/05-fix-used-generator",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/howto/functional.html#generators",
+    "https://docs.python.org/3/reference/expressions.html#generator-expressions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Generators & decorators",
+      "title": "Fix the empty result"
+    }
+  },
+  "examples": [
+    {
+      "expression": "shares([1, -2, 3])",
+      "expected": "[0.25, 0.75]"
+    },
+    {
+      "expression": "shares([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "amounts",
+      "type": "list[float]",
+      "example": "[1, -2, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The generator is used twice",
+      "code": "def shares(amounts):\n    positive = (amount for amount in amounts if amount > 0)\n    total = sum(positive)\n    return [amount / total for amount in positive]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Round brackets create a generator, and it can be used only once.",
+            "why": "`sum(positive)` reads it to the end. The loop in the last line then finds nothing.",
+            "hints": [
+              "How often does the function go through `positive`?",
+              "Store the values, so that you can read them twice.",
+              "Use square brackets: `[amount for amount in amounts if amount > 0]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The total includes the negative amounts",
+      "code": "def shares(amounts):\n    positive = (amount for amount in amounts if amount > 0)\n    total = sum(amounts)\n    return [amount / total for amount in positive]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This adds up all amounts, also the negative ones.",
+            "why": "The shares must refer to the total of the positive amounts, so that they add up to 1.",
+            "hints": [
+              "What is the total for `[1, -2, 3]`?",
+              "Add up only the amounts you keep.",
+              "Make `positive` a list and write `total = sum(positive)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def shares(amounts):\n    total = sum(amount for amount in amounts if amount > 0)\n    return [amount / total for amount in amounts if amount > 0]\n",
+    "def shares(amounts):\n    positive = list(filter(lambda amount: amount > 0, amounts))\n    total = sum(positive)\n    return [amount / total for amount in positive]\n"
+  ]
+}

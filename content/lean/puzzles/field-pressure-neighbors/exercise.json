@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/field-pressure-neighbors",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Field pressure neighbors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pressureSpans [\"aa\", \"ab\", \"a\"]",
+      "expected": "[some 2, none, none]"
+    },
+    {
+      "expression": "pressureSpans [\"\", \"b\", \"\", \"b\"]",
+      "expected": "[some 0, some 2, some 0, none]"
+    },
+    {
+      "expression": "pressureSpans []",
+      "expected": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Removes every copy after seeing a single matching character",
+      "code": "def pressureSpans (fields : List String) : List (Option Nat) :=\n  let rec cover (need : List Char) (rest : List String) (taken : Nat) : Option Nat :=\n    if need.isEmpty then some taken\n    else match rest with\n      | [] => none\n      | field :: tail =>\n        let next := field.toList.foldl (fun pending c => pending.filter (· != c)) need\n        cover next tail (taken + 1)\n  let rec all : List String → List (Option Nat)\n    | [] => []\n    | field :: tail => cover field.toList tail 0 :: all tail\n  all fields\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Removes every copy after seeing a single matching character.",
+            "why": "Filtering the requirements removes every copy of a character when just one has been supplied.",
+            "hints": [
+              "Try a field that needs two copies but sees only one.",
+              "How many requirements does one incoming character satisfy?",
+              "Remove at most one copy for every character found."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pressureSpans (fields : List String) : List (Option Nat) :=\n  (fields.zipIdx).map fun (field, index) =>\n    let needed := field.toList\n    let later := fields.drop (index + 1)\n    (List.range (later.length + 1)).find? fun count =>\n      let gathered := ((later.take count).map String.toList).flatten\n      needed.all (fun c => gathered.count c ≥ needed.count c)\n",
+    "def pressureSpans (fields : List String) : List (Option Nat) :=\n  let rec locate (groups : List (List Char)) (c : Char) (copies field : Nat) : Option Nat :=\n    if copies == 0 then some (field - 1)\n    else match groups with\n      | [] => none\n      | list :: tail =>\n        let found := list.count c\n        if found ≥ copies then some field\n        else locate tail c (copies - found) (field + 1)\n  (fields.zipIdx).map fun (word, index) =>\n    let chars := word.toList\n    let onward := (fields.drop (index + 1)).map String.toList\n    chars.eraseDups.foldl (fun result c =>\n      match result, locate onward c (chars.count c) 1 with\n      | some a, some b => some (max a b)\n      | _, _ => none) (some 0)\n"
+  ]
+}

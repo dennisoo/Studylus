@@ -1,0 +1,24 @@
+{
+  "id": "lean/fp-monad-transformers/03-library-stacks",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/",
+    "https://lean-lang.org/functional_programming_in_lean/Monad-Transformers/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "StateT, ExceptT, ReaderT and OptionT",
+      "term": "monad stack",
+      "termSummary": "Lean has ready-made transformers: `StateT σ m` adds a state, `ExceptT ε m` an error, `ReaderT ρ m` read-only settings and `OptionT m` a failure without a message. A monad built from several of them is called a stack. `get`, `set`, `read` and `throw` work in the whole stack. You run it from the outside to the inside, one `.run` per layer.",
+      "tryPrompt": "In the demo, run `order` with the limit 100 and predict the result. Then add a step `discount : Shop Unit` that makes the total smaller by 5 with `modify`, and use it between the two `add` lines.",
+      "stepNotes": {}
+    }
+  }
+}

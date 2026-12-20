@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/01-spare-trays",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "basics",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Spare trays"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spareTrays 5 3",
+      "expected": "2"
+    },
+    {
+      "expression": "spareTrays 2 7",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returns the shortage",
+      "code": "def spareTrays (stock needed : Nat) : Nat :=\n  needed - stock\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Subtracts stock from demand.",
+            "why": "The result should count spare trays, not missing trays.",
+            "hints": [
+              "Try a shelf with five trays and three requests.",
+              "Start with the amount on the shelf.",
+              "Subtract the requested amount from that stock."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def spareTrays : Nat -> Nat -> Nat\n  | stock, 0 => stock\n  | 0, _ + 1 => 0\n  | stock + 1, needed + 1 => spareTrays stock needed",
+    "def spareTrays (stock needed : Nat) : Nat :=\n  if needed <= stock then stock - needed else 0"
+  ]
+}

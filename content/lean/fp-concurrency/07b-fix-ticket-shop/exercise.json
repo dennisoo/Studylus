@@ -1,0 +1,113 @@
+{
+  "id": "lean/fp-concurrency/07b-fix-ticket-shop",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/IO/Mutable-References/",
+    "https://lean-lang.org/doc/reference/latest/IO/Tasks-and-Threads/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "i18n": {
+    "en": {
+      "topic": "Concurrency (bonus)",
+      "title": "Fix a shop that sells too much"
+    }
+  },
+  "examples": [
+    {
+      "expression": "outcome (market 5 1 3)",
+      "expected": "Except.ok (3, 0, 3)"
+    },
+    {
+      "expression": "outcome (market 5 3 10)",
+      "expected": "Except.ok (3, 1, 3)"
+    },
+    {
+      "expression": "outcome (market 1 3 2)",
+      "expected": "Except.ok (0, 2, 0)"
+    },
+    {
+      "expression": "outcome cardRefused",
+      "expected": "Except.ok (\"no money\", 5)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A refused payment keeps the tickets",
+      "code": "def sell (pay : IO Unit) (left : IO.Ref Nat) (amount : Nat) : IO Bool := do\n  let reserved <- left.modifyGet (fun n =>\n    if n < amount then (false, n) else (true, n - amount))\n  if !reserved then return false\n  pay\n  return true\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "If `pay` throws, the tickets are already taken out of the shop and never come back.",
+            "why": "Taking the tickets first is right. But then an error of `pay` has to put them back, before it goes on to the caller.",
+            "hints": [
+              "What is `outcome cardRefused`?",
+              "Which line is run after `pay` has thrown an error?",
+              "Put `pay` into a `try`. In the `catch` block, add the amount again and throw the same error."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Tickets are taken even if there are too few",
+      "code": "def sell (pay : IO Unit) (left : IO.Ref Nat) (amount : Nat) : IO Bool := do\n  let reserved <- left.modifyGet (fun n =>\n    (!(n < amount : Bool), n - amount))\n  if !reserved then return false\n  try\n    pay\n  catch e =>\n    left.modify (fun n => n + amount)\n    throw e\n  return true\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The number gets smaller also when the customer gets nothing.",
+            "why": "For natural numbers, `2 - 3` is `0`. So a customer who wants too much empties the shop.",
+            "hints": [
+              "What is `outcome (market 1 3 2)`?",
+              "Which new value does the reference get if there are too few tickets?",
+              "In this case the function has to give `(false, n)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The customer pays before the tickets are safe",
+      "code": "def sell (pay : IO Unit) (left : IO.Ref Nat) (amount : Nat) : IO Bool := do\n  pay\n  let reserved <- left.modifyGet (fun n =>\n    if n < amount then (false, n) else (true, n - amount))\n  return reserved\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Everybody pays first, also those who then get no ticket.",
+            "why": "The check and the change are one step now, but they come after the payment. Who gets nothing must not pay.",
+            "hints": [
+              "How many payments does `outcome (market 5 1 3)` have?",
+              "What does a customer know at the moment of paying?",
+              "Take the tickets first, then pay, and put them back if paying fails."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sell (pay : IO Unit) (left : IO.Ref Nat) (amount : Nat) : IO Bool := do\n  let reserved <- left.modifyGet (fun n =>\n    if n < amount then (false, n) else (true, n - amount))\n  if reserved then\n    try\n      pay\n      return true\n    catch e => do\n      left.modify (fun n => n + amount)\n      throw e\n  else\n    return false\n",
+    "def sell (pay : IO Unit) (left : IO.Ref Nat) (amount : Nat) : IO Bool := do\n  let reserved <- left.modifyGet (fun n =>\n    match decide (amount <= n) with\n    | true => (true, n - amount)\n    | false => (false, n))\n  if !reserved then return false\n  tryCatch pay (fun e => do\n    left.modify (fun n => amount + n)\n    throw e)\n  return true\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "ST.Ref.get",
+      "ST.Ref.set"
+    ]
+  }
+}

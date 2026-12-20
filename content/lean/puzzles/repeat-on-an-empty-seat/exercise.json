@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/repeat-on-an-empty-seat",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Repeat on an empty seat"
+    }
+  },
+  "examples": [
+    {
+      "expression": "seatRepeats [true,false,true,false] 0 [1] 3",
+      "expected": "([true, false, true, false], 0, false)"
+    },
+    {
+      "expression": "seatRepeats [true,false] 0 [0,1] 1",
+      "expected": "([false, true], 1, false)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Does not reverse when landing on its own seat",
+      "code": "def seatRepeats (seats : List Bool) (start : Nat) (period : List Nat) (rounds : Nat) : List Bool × Nat × Bool := \n  let n := seats.length\n  let step := fun (state : List Bool × Nat × Bool) =>\n    period.foldl (fun (line,p,right) distance =>\n      let k := distance%n\n      let q := (p+(if right then k else n-k))%n\n      if line[q]?.getD false then (line,p,if q == p then right else !right)\n      else ((line.set p false).set q true,q,right)) state\n  let initial := (seats,start,true)\n  let rec advance (fuel remaining index : Nat) (state : List Bool × Nat × Bool)\n      (visited : List ((List Bool × Nat × Bool) × Nat)) :=\n    match fuel with\n    | 0 => state\n    | more+1 =>\n      if remaining == 0 then state else\n        if let some (_,prior) := visited.find? (fun p => p.1 == state) then\n          let span := index-prior\n          (List.range (remaining%span)).foldl (fun now _ => step now) state\n        else advance more (remaining-1) (index+1) (step state) ((state,index)::visited)\n  advance (2*n*2^n+1) rounds 0 initial []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Skips reversing direction when the destination is the token's own current seat.",
+            "why": "Checking `if q == p then right else !right` treats landing on your own occupied seat as a no-op instead of reversing.",
+            "hints": [
+              "Try moving zero seats.",
+              "Your current seat still counts as occupied.",
+              "Reverse whenever the destination contains a token, including your own."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def seatRepeats (seats : List Bool) (start : Nat) (period : List Nat) (rounds : Nat) : List Bool × Nat × Bool := Id.run do\n  let n := seats.length\n  let step := fun (state : List Bool × Nat × Bool) =>\n    period.foldl (fun (line,p,right) distance =>\n      let k := distance%n\n      let q := (p+(if right then k else n-k))%n\n      if line[q]?.getD false then (line,p,!right)\n      else ((line.set p false).set q true,q,right)) state\n  let initial := (seats,start,true)\n  let bound := 2*n*2^n+1\n  let mut slow := step initial\n  let mut fast := step (step initial)\n  for _ in List.range bound do\n    if slow == fast then break\n    slow := step slow\n    fast := step (step fast)\n  let mut entry := initial\n  let mut lead := 0\n  for _ in List.range bound do\n    if entry == slow then break\n    entry := step entry\n    slow := step slow\n    lead := lead+1\n  if rounds < lead then\n    return (List.range rounds).foldl (fun state _ => step state) initial\n  let mut cycle := 1\n  let mut far := step entry\n  for _ in List.range bound do\n    if far == entry then break\n    far := step far\n    cycle := cycle+1\n  return (List.range ((rounds-lead)%cycle)).foldl (fun state _ => step state) entry\n",
+    "def seatRepeats (seats : List Bool) (start : Nat) (period : List Nat) (rounds : Nat) : List Bool × Nat × Bool := Id.run do\n  let n := seats.length\n  let bit := fun (mask c : Nat) => mask / 2^c % 2 == 1\n  let code := fun (mask pos : Nat) (right : Bool) => mask*(2*n)+pos*2+right.toNat\n  let initialMask := seats.zipIdx.foldl (fun a (placed,c) => if placed then a+2^c else a) 0\n  let mut go := #[]\n  for index in List.range (2*n*2^n) do\n    let mask := index/(2*n)\n    let pos := index/2%n\n    let side := index%2==1\n    let result := if !(bit mask pos) then index else\n      let (after,endPos,endSide) := period.foldl (fun (m,p,right) distance =>\n        let stride := distance%n\n        let q := (p+(if right then stride else n-stride))%n\n        if bit m q then (m,p,!right) else (m-2^p+2^q,q,right)) (mask,pos,side)\n      code after endPos endSide\n    go := go.push result\n  let mut cursor := code initialMask start true\n  let mut todo := rounds\n  for _ in List.range 30 do\n    if todo == 0 then break\n    if todo%2 == 1 then cursor := go[cursor]!\n    go := go.map (fun k => go[k]!)\n    todo := todo/2\n  let mask := cursor/(2*n)\n  return ((List.range n).map (bit mask),cursor/2%n,cursor%2==1)\n"
+  ]
+}

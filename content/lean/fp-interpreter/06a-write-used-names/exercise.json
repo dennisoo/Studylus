@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-interpreter/06a-write-used-names",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Interpreters: programs as data",
+      "title": "Which names does a program use from outside?"
+    }
+  },
+  "examples": [
+    {
+      "expression": "usedNames p1",
+      "expected": "[\"x\", \"y\"]"
+    },
+    {
+      "expression": "usedNames p2",
+      "expected": "[\"z\"]"
+    },
+    {
+      "expression": "usedNames p3",
+      "expected": "[\"x\"]"
+    },
+    {
+      "expression": "missing [(\"y\", 1)] p1",
+      "expected": "[\"x\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The bound name is not removed",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x + y)\n    | _, _ => none\n  | .mul a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x * y)\n    | _, _ => none\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef usedNames (e : Expr) : List String :=\n  match e with\n  | .num _ => []\n  | .var x => [x]\n  | .add a b => (usedNames a ++ usedNames b).eraseDups\n  | .mul a b => (usedNames a ++ usedNames b).eraseDups\n  | .letIn _ v b => (usedNames v ++ usedNames b).eraseDups\n\ndef isClosed (e : Expr) : Bool :=\n  (usedNames e).isEmpty\n\ndef missing (env : Env) (e : Expr) : List String :=\n  (usedNames e).filter (fun n => !(env.map Prod.fst).contains n)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "The names of the body are all kept, also the one that the `letIn` itself binds.",
+            "why": "A `letIn x v b` gives `x` a value inside `b`, so a use of `x` in `b` is not a need from outside. Those uses must be removed from the names of `b`.",
+            "hints": [
+              "What does `usedNames p2` give? It should be `[\"z\"]`.",
+              "Which name does the `letIn` bind, and where does your code remove it?",
+              "Take `(usedNames b).filter (fun y => y != x)` for the body."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The name is also removed from the value",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x + y)\n    | _, _ => none\n  | .mul a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x * y)\n    | _, _ => none\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef usedNames (e : Expr) : List String :=\n  match e with\n  | .num _ => []\n  | .var x => [x]\n  | .add a b => (usedNames a ++ usedNames b).eraseDups\n  | .mul a b => (usedNames a ++ usedNames b).eraseDups\n  | .letIn x v b => ((usedNames v ++ usedNames b).filter (fun y => y != x)).eraseDups\n\ndef isClosed (e : Expr) : Bool :=\n  (usedNames e).isEmpty\n\ndef missing (env : Env) (e : Expr) : List String :=\n  (usedNames e).filter (fun n => !(env.map Prod.fst).contains n)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "The bound name is removed from the names of the value as well.",
+            "why": "The binding only counts in the body. In `let x = x in x` the first `x` is evaluated before the binding exists, so it must come from outside.",
+            "hints": [
+              "What does `usedNames p3` give? It should be `[\"x\"]`.",
+              "Which part of the `letIn` can see the new name: the value, the body, or both?",
+              "Remove `x` only from `usedNames b`, then add the names of `v` untouched."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A name is listed twice",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x + y)\n    | _, _ => none\n  | .mul a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x * y)\n    | _, _ => none\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef usedNames (e : Expr) : List String :=\n  match e with\n  | .num _ => []\n  | .var x => [x]\n  | .add a b => usedNames a ++ usedNames b\n  | .mul a b => usedNames a ++ usedNames b\n  | .letIn x v b => (usedNames v ++ (usedNames b).filter (fun y => y != x)).eraseDups\n\ndef isClosed (e : Expr) : Bool :=\n  (usedNames e).isEmpty\n\ndef missing (env : Env) (e : Expr) : List String :=\n  (usedNames e).filter (fun n => !(env.map Prod.fst).contains n)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 37,
+        "i18n": {
+          "en": {
+            "what": "The names of both sides are joined, and a name that occurs on both sides is listed twice.",
+            "why": "The task says every name is listed once. Two uses of `x` in `x + x` are still one need.",
+            "hints": [
+              "What does `usedNames p1` give? It should be `[\"x\", \"y\"]`.",
+              "What happens to a name that occurs in both sides of a sum?",
+              "After joining, remove repeated names, for example with `List.eraseDups`, which keeps the first one of each."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The body is listed before the value",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x + y)\n    | _, _ => none\n  | .mul a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x * y)\n    | _, _ => none\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef usedNames (e : Expr) : List String :=\n  match e with\n  | .num _ => []\n  | .var x => [x]\n  | .add a b => (usedNames a ++ usedNames b).eraseDups\n  | .mul a b => (usedNames a ++ usedNames b).eraseDups\n  | .letIn x v b => ((usedNames b).filter (fun y => y != x) ++ usedNames v).eraseDups\n\ndef isClosed (e : Expr) : Bool :=\n  (usedNames e).isEmpty\n\ndef missing (env : Env) (e : Expr) : List String :=\n  (usedNames e).filter (fun n => !(env.map Prod.fst).contains n)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "The names of the body come before the names of the value.",
+            "why": "The task fixes the order of the first uses when reading from left to right. In `letIn x v b` the value `v` is read before the body `b`.",
+            "hints": [
+              "What does `usedNames (Expr.letIn \"x\" (Expr.var \"y\") (Expr.var \"z\"))` give? It should be `[\"y\", \"z\"]`.",
+              "In which order do you join the two lists?",
+              "Write the names of `v` first and the filtered names of `b` after them."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The check is the wrong way round",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x + y)\n    | _, _ => none\n  | .mul a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x * y)\n    | _, _ => none\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef usedNames (e : Expr) : List String :=\n  match e with\n  | .num _ => []\n  | .var x => [x]\n  | .add a b => (usedNames a ++ usedNames b).eraseDups\n  | .mul a b => (usedNames a ++ usedNames b).eraseDups\n  | .letIn x v b => (usedNames v ++ (usedNames b).filter (fun y => y != x)).eraseDups\n\ndef isClosed (e : Expr) : Bool :=\n  !(usedNames e).isEmpty\n\ndef missing (env : Env) (e : Expr) : List String :=\n  (usedNames e).filter (fun n => !(env.map Prod.fst).contains n)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 42,
+        "i18n": {
+          "en": {
+            "what": "`isClosed` is `true` when something is needed from outside.",
+            "why": "A closed program needs nothing, so its list of used names is empty.",
+            "hints": [
+              "What does `isClosed p6` give? It should be `true`.",
+              "For which list is `isEmpty` true?",
+              "Remove the `!`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x + y)\n    | _, _ => none\n  | .mul a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x * y)\n    | _, _ => none\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef merge (xs ys : List String) : List String :=\n  xs ++ ys.filter (fun y => !xs.contains y)\n\ndef usedNames (e : Expr) : List String :=\n  match e with\n  | .num _ => []\n  | .var x => [x]\n  | .add a b => merge (usedNames a) (usedNames b)\n  | .mul a b => merge (usedNames a) (usedNames b)\n  | .letIn x v b => merge (usedNames v) ((usedNames b).filter (fun y => y != x))\n\ndef isClosed (e : Expr) : Bool :=\n  usedNames e == []\n\ndef missing (env : Env) (e : Expr) : List String :=\n  (usedNames e).filter (fun n => !(env.map Prod.fst).contains n)\n",
+    "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  | letIn (name : String) (value body : Expr)\n  deriving Repr, BEq\n\nabbrev Env := List (Prod String Int)\n\ndef lookup (env : Env) (x : String) : Option Int :=\n  match env with\n  | [] => none\n  | (y, v) :: rest => if x == y then some v else lookup rest x\n\ndef eval (env : Env) (e : Expr) : Option Int :=\n  match e with\n  | .num n => some n\n  | .var x => lookup env x\n  | .add a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x + y)\n    | _, _ => none\n  | .mul a b =>\n    match eval env a, eval env b with\n    | some x, some y => some (x * y)\n    | _, _ => none\n  | .letIn x v b =>\n    match eval env v with\n    | none => none\n    | some r => eval ((x, r) :: env) b\n\ndef collect (bound : List String) (e : Expr) : List String :=\n  match e with\n  | .num _ => []\n  | .var x => if bound.contains x then [] else [x]\n  | .add a b => collect bound a ++ collect bound b\n  | .mul a b => collect bound a ++ collect bound b\n  | .letIn x v b => collect bound v ++ collect (x :: bound) b\n\ndef usedNames (e : Expr) : List String :=\n  (collect [] e).eraseDups\n\ndef isClosed (e : Expr) : Bool :=\n  (usedNames e).isEmpty\n\ndef missing (env : Env) (e : Expr) : List String :=\n  (usedNames e).filter (fun n => (lookup env n).isNone)\n"
+  ]
+}

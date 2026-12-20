@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/adjust-one-leg",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Level the tilted stand"
+    }
+  },
+  "examples": [
+    {
+      "expression": "standChange([5,7,3,6], [[1,1],[0,-1]])",
+      "expected": "0"
+    },
+    {
+      "expression": "standChange([4,4,2,2], [[3,0],[0,0]])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "legs",
+      "type": "[number, number, number, number]",
+      "example": "[5,7,3,6]"
+    },
+    {
+      "name": "changes",
+      "type": "[number, number][]",
+      "example": "[[1,1],[0,-1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses a change as the new length",
+      "code": "function standChange(legs, changes) {\n  return changes.findIndex(([leg, shift]) => {\n    const after = [...legs];\n    after[leg] = shift;\n    const left = after[0] - after[2];\n    const right = after[1] - after[3];\n    return left > 0 && left === right;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The adjusted leg gets the signed amount as its full length.",
+            "why": "A change describes a difference from the original length, not a replacement measurement.",
+            "hints": [
+              "Try an amount of zero.",
+              "What should a leg of length four become after adding two?",
+              "Combine the original length and the proposed change."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function standChange(legs, changes) {\n  const left = legs[0] - legs[2];\n  const right = legs[1] - legs[3];\n  for (let i = 0; i < changes.length; i++) {\n    const [leg, amount] = changes[i];\n    const change = leg < 2 ? amount : -amount;\n    const other = leg % 2 === 0 ? right : left;\n    const current = leg % 2 === 0 ? left : right;\n    if (other > 0 && current + change === other) return i;\n  }\n  return -1;\n}\n",
+    "function standChange(legs, changes) {\n  const diagonal = legs[0] + legs[3] - legs[1] - legs[2];\n  const totalDrop = legs[0] + legs[1] - legs[2] - legs[3];\n  return changes.findIndex(([leg, delta]) => {\n    const balance = leg === 0 || leg === 3 ? diagonal + delta : diagonal - delta;\n    const drop = leg < 2 ? totalDrop + delta : totalDrop - delta;\n    return balance === 0 && drop > 0;\n  });\n}\n"
+  ]
+}

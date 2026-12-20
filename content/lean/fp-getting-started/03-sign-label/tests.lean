@@ -1,0 +1,5 @@
+#eval Studylus.check "signLabel (-5)" (signLabel (-5)) "negative"
+#eval Studylus.check "signLabel (-1)" (signLabel (-1)) "negative"
+#eval Studylus.check "signLabel 0" (signLabel 0) "zero"
+#eval Studylus.check "signLabel 1" (signLabel 1) "positive"
+#eval Studylus.check "signLabel 42" (signLabel 42) "positive"

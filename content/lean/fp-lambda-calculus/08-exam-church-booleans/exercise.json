@@ -1,0 +1,176 @@
+{
+  "id": "lean/fp-lambda-calculus/08-exam-church-booleans",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Booleans/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "forbiddenCalls": [
+      "if",
+      "bif",
+      "match",
+      "cond",
+      "&&",
+      "||",
+      "!"
+    ]
+  },
+  "i18n": {
+    "en": {
+      "topic": "Lambda calculus: functions are enough",
+      "title": "Church Booleans: logic, choosing and parity"
+    }
+  },
+  "examples": [
+    {
+      "expression": "obs (CBool.and CBool.tru CBool.fls)",
+      "expected": "false"
+    },
+    {
+      "expression": "obs (CBool.xor CBool.tru CBool.fls)",
+      "expected": "true"
+    },
+    {
+      "expression": "CBool.choose (CBool.not CBool.tru) 10 20",
+      "expected": "20"
+    },
+    {
+      "expression": "obs (Church.isEven (ch 3))",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "xor is the same as or",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef CBool : Type 1 := (α : Type) -> α -> α -> α\n\ndef CBool.tru : CBool := fun _ t _ => t\ndef CBool.fls : CBool := fun _ _ e => e\n\ndef CBool.toBool (b : CBool) : Bool := b Bool true false\n\ndef CBool.not (b : CBool) : CBool := fun α t e => b α e t\n\ndef CBool.and (a b : CBool) : CBool := fun α t e => a α (b α t e) e\n\ndef CBool.or (a b : CBool) : CBool := fun α t e => a α t (b α t e)\n\ndef CBool.xor (a b : CBool) : CBool := fun α t e => a α t (b α t e)\n\ndef CBool.choose (b : CBool) (x y : Nat) : Nat := b Nat x y\n\ndef Church.isZero (n : Church) : CBool := fun α t e => n α (fun _ => e) t\n\ndef Church.isEven (n : Church) : CBool :=\n  fun α t e => (n (Prod α α) (fun p => (p.2, p.1)) (t, e)).1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "This is the definition of `or`: when both are true the result is true.",
+            "why": "In `xor`, a true `a` must ask the opposite of `b`: if `b` is also true, the result is false.",
+            "hints": [
+              "What does `obs (CBool.xor CBool.tru CBool.tru)` give? It should be `false`.",
+              "What does `xor` do when `a` is true, and what should it do?",
+              "If `a` is true, choose with `b` the other way round: `b α e t`. If `a` is false, `b α t e`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "not does not swap",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef CBool : Type 1 := (α : Type) -> α -> α -> α\n\ndef CBool.tru : CBool := fun _ t _ => t\ndef CBool.fls : CBool := fun _ _ e => e\n\ndef CBool.toBool (b : CBool) : Bool := b Bool true false\n\ndef CBool.not (b : CBool) : CBool := fun α t e => b α t e\n\ndef CBool.and (a b : CBool) : CBool := fun α t e => a α (b α t e) e\n\ndef CBool.or (a b : CBool) : CBool := fun α t e => a α t (b α t e)\n\ndef CBool.xor (a b : CBool) : CBool := fun α t e => a α (b α e t) (b α t e)\n\ndef CBool.choose (b : CBool) (x y : Nat) : Nat := b Nat x y\n\ndef Church.isZero (n : Church) : CBool := fun α t e => n α (fun _ => e) t\n\ndef Church.isEven (n : Church) : CBool :=\n  fun α t e => (n (Prod α α) (fun p => (p.2, p.1)) (t, e)).1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This gives `b` back unchanged: `t` and `e` are passed in the same order.",
+            "why": "`not b` has to choose `e` where `b` chooses `t` and the other way round. So `t` and `e` have to change places when they are given to `b`.",
+            "hints": [
+              "What does `obs (CBool.not CBool.tru)` give? It should be `false`.",
+              "Which of `t` and `e` comes first in the call of `b`?",
+              "Write `b α e t`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "and is the same as or",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef CBool : Type 1 := (α : Type) -> α -> α -> α\n\ndef CBool.tru : CBool := fun _ t _ => t\ndef CBool.fls : CBool := fun _ _ e => e\n\ndef CBool.toBool (b : CBool) : Bool := b Bool true false\n\ndef CBool.not (b : CBool) : CBool := fun α t e => b α e t\n\ndef CBool.and (a b : CBool) : CBool := fun α t e => a α t (b α t e)\n\ndef CBool.or (a b : CBool) : CBool := fun α t e => a α t (b α t e)\n\ndef CBool.xor (a b : CBool) : CBool := fun α t e => a α (b α e t) (b α t e)\n\ndef CBool.choose (b : CBool) (x y : Nat) : Nat := b Nat x y\n\ndef Church.isZero (n : Church) : CBool := fun α t e => n α (fun _ => e) t\n\ndef Church.isEven (n : Church) : CBool :=\n  fun α t e => (n (Prod α α) (fun p => (p.2, p.1)) (t, e)).1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "This is the definition of `or`: a true `a` already gives `t`.",
+            "why": "For `and`, a true `a` is not enough: then `b` decides. A false `a` gives `e` at once.",
+            "hints": [
+              "What does `obs (CBool.and CBool.tru CBool.fls)` give? It should be `false`.",
+              "What does `and` give when `a` is true, and what should it give?",
+              "If `a` is true, let `b` choose: `b α t e`. If `a` is false, give `e`: `a α (b α t e) e`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "isZero has the two values the wrong way round",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef CBool : Type 1 := (α : Type) -> α -> α -> α\n\ndef CBool.tru : CBool := fun _ t _ => t\ndef CBool.fls : CBool := fun _ _ e => e\n\ndef CBool.toBool (b : CBool) : Bool := b Bool true false\n\ndef CBool.not (b : CBool) : CBool := fun α t e => b α e t\n\ndef CBool.and (a b : CBool) : CBool := fun α t e => a α (b α t e) e\n\ndef CBool.or (a b : CBool) : CBool := fun α t e => a α t (b α t e)\n\ndef CBool.xor (a b : CBool) : CBool := fun α t e => a α (b α e t) (b α t e)\n\ndef CBool.choose (b : CBool) (x y : Nat) : Nat := b Nat x y\n\ndef Church.isZero (n : Church) : CBool := fun α t e => n α (fun _ => t) e\n\ndef Church.isEven (n : Church) : CBool :=\n  fun α t e => (n (Prod α α) (fun p => (p.2, p.1)) (t, e)).1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "This starts with `e` and steps to `t`, so it is true exactly when the number is **not** zero.",
+            "why": "Zero is the number with no step at all, so its answer is the start value. The start has to be `t`, and every step has to turn the answer into `e`.",
+            "hints": [
+              "What does `obs (Church.isZero (ch 0))` give? It should be `true`.",
+              "Which value does the number `0` return, the start or the step result?",
+              "Start with `t` and let the step give `e`: `n α (fun _ => e) t`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "isEven starts with the values swapped",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef CBool : Type 1 := (α : Type) -> α -> α -> α\n\ndef CBool.tru : CBool := fun _ t _ => t\ndef CBool.fls : CBool := fun _ _ e => e\n\ndef CBool.toBool (b : CBool) : Bool := b Bool true false\n\ndef CBool.not (b : CBool) : CBool := fun α t e => b α e t\n\ndef CBool.and (a b : CBool) : CBool := fun α t e => a α (b α t e) e\n\ndef CBool.or (a b : CBool) : CBool := fun α t e => a α t (b α t e)\n\ndef CBool.xor (a b : CBool) : CBool := fun α t e => a α (b α e t) (b α t e)\n\ndef CBool.choose (b : CBool) (x y : Nat) : Nat := b Nat x y\n\ndef Church.isZero (n : Church) : CBool := fun α t e => n α (fun _ => e) t\n\ndef Church.isEven (n : Church) : CBool :=\n  fun α t e => (n (Prod α α) (fun p => (p.2, p.1)) (e, t)).1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 23,
+        "i18n": {
+          "en": {
+            "what": "This starts with the pair `(e, t)`, so it answers \"odd\".",
+            "why": "With zero steps the answer is the first part of the start pair, and zero is even. The first part has to be `t`.",
+            "hints": [
+              "What does `obs (Church.isEven (ch 0))` give? It should be `true`.",
+              "Which value is the first part of the start pair?",
+              "Start with `(t, e)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "choose has the numbers swapped",
+      "code": "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef CBool : Type 1 := (α : Type) -> α -> α -> α\n\ndef CBool.tru : CBool := fun _ t _ => t\ndef CBool.fls : CBool := fun _ _ e => e\n\ndef CBool.toBool (b : CBool) : Bool := b Bool true false\n\ndef CBool.not (b : CBool) : CBool := fun α t e => b α e t\n\ndef CBool.and (a b : CBool) : CBool := fun α t e => a α (b α t e) e\n\ndef CBool.or (a b : CBool) : CBool := fun α t e => a α t (b α t e)\n\ndef CBool.xor (a b : CBool) : CBool := fun α t e => a α (b α e t) (b α t e)\n\ndef CBool.choose (b : CBool) (x y : Nat) : Nat := b Nat y x\n\ndef Church.isZero (n : Church) : CBool := fun α t e => n α (fun _ => e) t\n\ndef Church.isEven (n : Church) : CBool :=\n  fun α t e => (n (Prod α α) (fun p => (p.2, p.1)) (t, e)).1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "This gives `y` when `b` is true.",
+            "why": "A true Boolean chooses the **first** of the two values it gets. So `x` has to come first.",
+            "hints": [
+              "What does `CBool.choose CBool.tru 10 20` give? It should be `10`.",
+              "In which order are `x` and `y` handed to `b`?",
+              "Write `b Nat x y`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef CBool : Type 1 := (α : Type) -> α -> α -> α\n\ndef CBool.tru : CBool := fun _ t _ => t\ndef CBool.fls : CBool := fun _ _ e => e\n\ndef CBool.toBool (b : CBool) : Bool := b Bool true false\n\ndef CBool.not (b : CBool) : CBool := fun α t e => b α e t\n\ndef CBool.and (a b : CBool) : CBool := fun α t e => a α (b α t e) e\n\ndef CBool.or (a b : CBool) : CBool := CBool.not (CBool.and (CBool.not a) (CBool.not b))\n\ndef CBool.xor (a b : CBool) : CBool := CBool.and (CBool.or a b) (CBool.not (CBool.and a b))\n\ndef CBool.choose (b : CBool) (x y : Nat) : Nat := b Nat x y\n\ndef Church.isZero (n : Church) : CBool := fun α t e => n α (fun _ => e) t\n\ndef Church.isEven (n : Church) : CBool :=\n  fun α t e => n (α -> α -> α) (fun g x y => g y x) (fun x _ => x) t e\n",
+    "def Church : Type 1 := (α : Type) -> (α -> α) -> α -> α\n\ndef CBool : Type 1 := (α : Type) -> α -> α -> α\n\ndef CBool.tru : CBool := fun _ t _ => t\ndef CBool.fls : CBool := fun _ _ e => e\n\ndef CBool.toBool (b : CBool) : Bool := b Bool true false\n\ndef CBool.not (b : CBool) : CBool := fun α t e => b α e t\n\ndef CBool.and (a b : CBool) : CBool := fun α t e => a α (b α t e) e\n\ndef CBool.or (a b : CBool) : CBool := fun α t e => a α t (b α t e)\n\ndef CBool.xor (a b : CBool) : CBool := fun α t e => a α (b α e t) (b α t e)\n\ndef CBool.choose (b : CBool) (x y : Nat) : Nat := b Nat x y\n\ndef Church.isZero (n : Church) : CBool := fun α t e => n (α -> α -> α) (fun _ _ y => y) (fun x _ => x) t e\n\ndef Church.isEven (n : Church) : CBool :=\n  fun α => n (α -> α -> α) (fun g x y => g y x) (fun x _ => x)\n"
+  ]
+}

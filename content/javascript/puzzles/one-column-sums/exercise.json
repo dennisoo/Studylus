@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/one-column-sums",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Columns from alternating edges"
+    }
+  },
+  "examples": [
+    {
+      "expression": "edgeColumn([[2,4,8],[1,5,7,9],[],[3,8],[9]], 1)",
+      "expected": "14"
+    },
+    {
+      "expression": "edgeColumn([], 0)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "number[][]",
+      "example": "[[2,4,8],[1,5,7,9],[],[3,8],[9]]"
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts right-hand positions from the wrong origin",
+      "code": "function edgeColumn(rows, offset) {\n  let sum = 0;\n  for (const [i, row] of rows.entries()) {\n    sum += row.at(i % 2 === 0 ? offset : -offset) ?? 0;\n  }\n  return sum;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "An odd row contributes its neighbor or the wrong end.",
+            "why": "Negative zero is index zero; the last cell has index −1.",
+            "hints": [
+              "Use offset zero on an odd row with different ends.",
+              "What negative index names the last cell?",
+              "Move backward from −1 by the requested offset."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function edgeColumn(rows, offset) {\n  const aligned = rows.map((row, i) => i % 2 === 0 ? row : [...row].reverse());\n  return aligned.reduce((sum, row) => sum + (row[offset] ?? 0), 0);\n}",
+    "function edgeColumn(rows, offset) {\n  let sum = 0;\n  for (const [i, row] of rows.entries()) {\n    for (const [j, value] of row.entries()) {\n      const distance = i % 2 === 0 ? j : row.length - j - 1;\n      if (distance === offset) {\n        sum += value;\n      }\n    }\n  }\n  return sum;\n}"
+  ]
+}

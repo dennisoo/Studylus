@@ -1,0 +1,22 @@
+{
+  "id": "maths/matrices/02a-predict-entries",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists"
+  ],
+  "expectedOutput": "2 3\n6\n11\n",
+  "i18n": {
+    "en": {
+      "title": "Rows first, then columns",
+      "explanation": "`table` has 2 rows with 3 numbers each, so `len(table)` is 2 and `len(table[0])` is 3. `table[1][0]` is row 1, column 0: the 6. The last line adds the last column: $2 + 9 = 11$."
+    }
+  }
+}

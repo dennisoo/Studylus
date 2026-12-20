@@ -1,0 +1,2 @@
+function power(base, exp) {
+}

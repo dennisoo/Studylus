@@ -1,0 +1,7 @@
+#eval Studylus.check "bestCancellation [(1,-5),(2,2),(2,2),(1,-5)] 2" (bestCancellation [(1,-5),(2,2),(2,2),(1,-5)] 2) (0)
+#eval Studylus.check "bestCancellation [(1,-5),(2,2),(2,2),(1,-5)] 1" (bestCancellation [(1,-5),(2,2),(2,2),(1,-5)] 1) (-6)
+#eval Studylus.check "bestCancellation [(1,4),(1,4),(2,-2),(2,-3)] 1" (bestCancellation [(1,4),(1,4),(2,-2),(2,-3)] 1) (8)
+#eval Studylus.check "bestCancellation [] 0" (bestCancellation [] 0) (0)
+#eval Studylus.check "bestCancellation [(1,-2),(2,-9),(1,-3)] 2" (bestCancellation [(1,-2),(2,-9),(1,-3)] 2) (-14)
+#eval Studylus.check "bestCancellation [(1,-2),(1,-3),(1,-4)] 1" (bestCancellation [(1,-2),(1,-3),(1,-4)] 1) (-2)
+#eval Studylus.check "bestCancellation [(1,3),(1,4)] 1" (bestCancellation [(1,3),(1,4)] 1) (7)

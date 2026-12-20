@@ -1,0 +1,25 @@
+{
+  "id": "intermediate/sorting-searching-javascript/02b-predict-bubble-rounds",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/bubblesort.html",
+    "https://xlinux.nist.gov/dads/HTML/bigOnotation.html"
+  ],
+  "expectedOutput": "3 1 2 4\n1 2 3 4\n1 2 3 4\n",
+  "i18n": {
+    "en": {
+      "title": "After each round",
+      "explanation": "In the first round, `4` is swapped three times and ends up at the end. In the second round, `3` moves behind `1` and `2`. The numbers are already sorted then, but the program does not notice that and goes through the third round without a swap."
+    }
+  }
+}

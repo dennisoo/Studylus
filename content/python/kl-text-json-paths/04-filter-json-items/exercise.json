@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-text-json-paths/04-filter-json-items",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/json.html#json.loads"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text, JSON, regex & paths",
+      "title": "Active names from JSON"
+    }
+  },
+  "examples": [
+    {
+      "expression": "active_names('[{\"name\": \"Zoe\", \"active\": true}, {\"name\": \"Ada\", \"active\": false}, {\"name\": \"Bea\", \"active\": true}]')",
+      "expected": "['Bea', 'Zoe']"
+    },
+    {
+      "expression": "active_names('[]')",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "json_text",
+      "type": "str",
+      "example": "\"[{\\\"name\\\": \\\"Zoe\\\", \\\"active\\\": true}, {\\\"name\\\": \\\"Ada\\\", \\\"active\\\": false}]\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting to sort the resulting active names",
+      "code": "import json\n\ndef active_names(json_text: str) -> list[str]:\n    items = json.loads(json_text)\n    return [item[\"name\"] for item in items if item[\"active\"]]",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This preserves JSON order instead of returning the active names sorted alphabetically.",
+            "why": "Wrap the filtered names in `sorted(...)` so the output does not depend on input order.",
+            "hints": [
+              "Look at the order of `['Bea', 'Zoe']` in the first example.",
+              "Sort the matching names alphabetically.",
+              "Use `sorted(item[\"name\"] for item in items if item[\"active\"])`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["json.loads"],
+  "alternatives": [
+    "import json\n\ndef active_names(json_text: str) -> list[str]:\n    items = json.loads(json_text)\n    names: list[str] = []\n    for item in items:\n        if item.get(\"active\") is True:\n            names.append(item[\"name\"])\n    names.sort()\n    return names",
+    "import json\n\ndef active_names(json_text: str) -> list[str]:\n    data = json.loads(json_text)\n    return sorted([entry[\"name\"] for entry in data if entry.get(\"active\")])"
+  ]
+}

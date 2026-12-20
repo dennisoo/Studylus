@@ -1,0 +1,7 @@
+#eval Studylus.check "doubleSteps [0, 1, 3, 7, 15]" (doubleSteps [0, 1, 3, 7, 15]) ([1, 3, 7])
+#eval Studylus.check "doubleSteps [5, 3, -1, 7]" (doubleSteps [5, 3, -1, 7]) ([3])
+#eval Studylus.check "doubleSteps []" (doubleSteps []) ([])
+#eval Studylus.check "doubleSteps [8, 4]" (doubleSteps [8, 4]) ([])
+#eval Studylus.check "doubleSteps [3, 3, 3]" (doubleSteps [3, 3, 3]) ([])
+#eval Studylus.check "doubleSteps [0, 1, -1, 0, 1, 3]" (doubleSteps [0, 1, -1, 0, 1, 3]) ([1])
+#eval Studylus.check "doubleSteps [0, 1, 3, 0, 1, 3]" (doubleSteps [0, 1, 3, 0, 1, 3]) ([1, 1])

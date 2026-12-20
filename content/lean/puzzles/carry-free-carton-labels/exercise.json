@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/carry-free-carton-labels",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Carry-free carton labels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cartonLabels 8 2 3",
+      "expected": "5"
+    },
+    {
+      "expression": "cartonLabels 9 2 1",
+      "expected": "5"
+    },
+    {
+      "expression": "cartonLabels 0 3 2",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects adjacent zero digits",
+      "code": "def cartonLabels (bound base maxInk : Nat) : Nat := Id.run do\n  if bound == 0 then return 0\n  let rec digits (fuel n : Nat) : List Nat :=\n    match fuel with\n    | 0 => []\n    | fuel + 1 => if n == 0 then [] else (n % base) :: digits fuel (n / base)\n  let upper := (digits 20 (bound - 1)).reverse\n  let ink := min maxInk upper.length\n  let offset := fun used previous tight => (used * (base + 1) + previous) * 2 + tight\n  let span := (ink + 1) * (base + 1) * 2\n  let mut states := (Array.replicate span 0).set! (offset 0 base 1) 1\n  for ceiling in upper do\n    let mut next := Array.replicate span 0\n    for used in [:ink + 1] do\n      for previous in [:base + 1] do\n        for tight in [:2] do\n          let count := states[offset used previous tight]!\n          let maximum := if tight == 1 then ceiling else base - 1\n          if count > 0 then\n            for digit in [:maximum + 1] do\n              let spent := used + if digit == 0 then 0 else 1\n              if spent ≤ ink && digit != previous then\n                let stillTight := if tight == 1 && digit == ceiling then 1 else 0\n                next := next.modify (offset spent digit stillTight) (· + count)\n    states := next\n  return states.toList.sum\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 22,
+        "i18n": {
+          "en": {
+            "what": "Rejects adjacent zero digits.",
+            "why": "The comparison rejects every repeated digit, even when both digits are zero.",
+            "hints": [
+              "Try a label that has two adjacent zeros.",
+              "Which repeated digits are actually disallowed?",
+              "Allow zero to repeat, including padded zeros in a bounded representation."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def cartonLabels (bound base maxInk : Nat) : Nat :=\n  let rec fits (fuel n last used : Nat) : Bool :=\n    match fuel with\n    | 0 => true\n    | fuel + 1 =>\n      if n == 0 then true\n      else\n        let digit := n % base\n        let ink := used + if digit == 0 then 0 else 1\n        ink ≤ maxInk && (digit == 0 || digit != last) && fits fuel (n / base) digit ink\n  (List.range bound).countP (fun n => fits 20 n base 0)\n",
+    "def cartonLabels (bound base maxInk : Nat) : Nat :=\n  if bound == 0 then 0\n  else\n    let rec grow (fuel value previous used : Nat) : Nat :=\n      match fuel with\n      | 0 => 0\n      | fuel + 1 =>\n        if value ≥ bound || used > maxInk then 0\n        else\n          1 + ((List.range base).map fun digit =>\n            if digit != previous || digit == 0 then\n              grow fuel (value * base + digit) digit (used + if digit == 0 then 0 else 1)\n            else 0).sum\n    1 + ((List.range' 1 (base - 1)).map fun first => grow 20 first first 1).sum\n"
+  ]
+}

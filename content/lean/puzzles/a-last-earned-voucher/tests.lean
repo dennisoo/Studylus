@@ -1,0 +1,7 @@
+#eval Studylus.check "voucherCount 5" (voucherCount 5) (some 3)
+#eval Studylus.check "voucherCount 4" (voucherCount 4) (none)
+#eval Studylus.check "voucherCount 7" (voucherCount 7) (some 5)
+#eval Studylus.check "voucherCount 0" (voucherCount 0) (some 0)
+#eval Studylus.check "voucherCount 3" (voucherCount 3) (none)
+#eval Studylus.check "voucherCount 8" (voucherCount 8) (none)
+#eval Studylus.check "voucherCount 10" (voucherCount 10) (some 6)

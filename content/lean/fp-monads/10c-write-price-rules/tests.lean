@@ -1,0 +1,30 @@
+def shopA : Shop := { currency := "EUR", discount := 10, roundUp := false }
+def shopB : Shop := { currency := "USD", discount := 25, roundUp := true }
+def shopC : Shop := { currency := "CHF", discount := 0, roundUp := false }
+def shopD : Shop := { currency := "EUR", discount := 100, roundUp := true }
+
+#eval Studylus.check "(discounted 1000).run shopA" ((discounted 1000).run shopA) (900)
+#eval Studylus.check "(discounted 999).run shopA" ((discounted 999).run shopA) (899)
+#eval Studylus.check "(discounted 5).run shopA" ((discounted 5).run shopA) (4)
+#eval Studylus.check "(discounted 999).run shopB" ((discounted 999).run shopB) (750)
+#eval Studylus.check "(discounted 1).run shopB" ((discounted 1).run shopB) (1)
+#eval Studylus.check "(discounted 1234).run shopC" ((discounted 1234).run shopC) (1234)
+#eval Studylus.check "(discounted 777).run shopD" ((discounted 777).run shopD) (0)
+#eval Studylus.check "(label 1250).run shopA" ((label 1250).run shopA) ("12.50 EUR")
+#eval Studylus.check "(label 1205).run shopA" ((label 1205).run shopA) ("12.05 EUR")
+#eval Studylus.check "(label 7).run shopB" ((label 7).run shopB) ("0.07 USD")
+#eval Studylus.check "(label 0).run shopC" ((label 0).run shopC) ("0.00 CHF")
+#eval Studylus.check "(receiptLine \"Ticket\" 1000).run shopA" ((receiptLine "Ticket" 1000).run shopA) ("Ticket: 9.00 EUR")
+#eval Studylus.check "(receiptLine \"Late\" 999).run shopB" ((receiptLine "Late" 999).run shopB) ("Late: 7.50 USD")
+#eval Studylus.check "(total []).run shopA" ((total []).run shopA) (0)
+#eval Studylus.check "(total [1000, 999]).run shopA" ((total [1000, 999]).run shopA) (1799)
+#eval Studylus.check "(total [5, 5]).run shopA" ((total [5, 5]).run shopA) (8)
+#eval Studylus.check "(total [1, 1, 1, 1]).run shopB" ((total [1, 1, 1, 1]).run shopB) (4)
+#eval Studylus.check "(withDiscount 50 (discounted 1000)).run shopA" ((withDiscount 50 (discounted 1000)).run shopA) (500)
+#eval Studylus.check "(withDiscount 50 (discounted 999)).run shopA" ((withDiscount 50 (discounted 999)).run shopA) (499)
+#eval Studylus.check "(withDiscount 50 (discounted 999)).run shopB" ((withDiscount 50 (discounted 999)).run shopB) (500)
+#eval Studylus.check "(withDiscount 0 (label 1250)).run shopB" ((withDiscount 0 (label 1250)).run shopB) ("12.50 USD")
+#eval Studylus.check "(withDiscount 20 (withDiscount 50 (discounted 1000))).run shopA" ((withDiscount 20 (withDiscount 50 (discounted 1000))).run shopA) (500)
+#eval Studylus.check "(withDiscount 50 (receiptLine \"Sale\" 1000)).run shopA" ((withDiscount 50 (receiptLine "Sale" 1000)).run shopA) ("Sale: 5.00 EUR")
+#eval Studylus.check "(twoPrices 1000 50).run shopA" ((twoPrices 1000 50).run shopA) ((900, 500, 900))
+#eval Studylus.check "(twoPrices 999 0).run shopB" ((twoPrices 999 0).run shopB) ((750, 999, 750))

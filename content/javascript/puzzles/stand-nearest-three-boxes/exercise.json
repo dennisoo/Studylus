@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/stand-nearest-three-boxes",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Stand nearest three boxes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "medianPoint([-5, 1, 7], [0, 2, 10])",
+      "expected": "1"
+    },
+    {
+      "expression": "medianPoint([2, -2], [0, 0, 9])",
+      "expected": "-2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "points",
+      "type": "number[]",
+      "example": "[-5, 1, 7]"
+    },
+    {
+      "name": "targets",
+      "type": "[number, number, number]",
+      "example": "[0, 2, 10]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Minimizes total distance instead of the middle distance",
+      "code": "function medianPoint(points, targets) {\n  let choice = null;\n  let score = Infinity;\n  for (const point of points) {\n    const distance = targets.reduce((n, box) => n + Math.abs(point - box), 0);\n    if (distance < score || (distance === score && point < choice)) {\n      choice = point;\n      score = distance;\n    }\n  }\n  return choice;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A point close to two targets can lose to one closer to a distant third target.",
+            "why": "The score sums all three distances instead of taking the middle (median) distance.",
+            "hints": [
+              "Try two nearby targets and one far away.",
+              "The largest distance should not contribute to the score.",
+              "Use only the second-smallest of the three distances."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function medianPoint(points, targets) {\n  const costs = points.map(point => {\n    const [a, b, c] = targets.map(target => Math.abs(point - target));\n    const middle = a + b + c - Math.max(a, b, c) - Math.min(a, b, c);\n    return [middle, point];\n  });\n  costs.sort(([a, x], [b, y]) => a - b || x - y);\n  return costs[0]?.[1] ?? null;\n}\n",
+    "function medianPoint(points, targets) {\n  if (points.length === 0) {\n    return null;\n  }\n  const canStand = radius => points.some(p => {\n    let covered = 0;\n    for (const box of targets) {\n      if (p - radius <= box && box <= p + radius) {\n        covered += 1;\n      }\n    }\n    return covered >= 2;\n  });\n  let lower = -1;\n  let upper = 2000000;\n  while (upper - lower > 1) {\n    const radius = Math.floor((lower + upper) / 2);\n    if (canStand(radius)) {\n      upper = radius;\n    } else {\n      lower = radius;\n    }\n  }\n  let best = Infinity;\n  for (const p of points) {\n    if (targets.filter(box => Math.abs(p - box) <= upper).length >= 2) {\n      best = Math.min(best, p);\n    }\n  }\n  return best;\n}\n"
+  ]
+}

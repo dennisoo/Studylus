@@ -1,0 +1,6 @@
+#eval Studylus.check "creditBreak [(1, 1), (1, 2), (2, 0)] 3" (creditBreak [(1, 1), (1, 2), (2, 0)] 3) (none)
+#eval Studylus.check "creditBreak [(1, 1), (1, 2), (2, -2)] 3" (creditBreak [(1, 1), (1, 2), (2, -2)] 3) (some 2)
+#eval Studylus.check "creditBreak [(1, 5)] 4" (creditBreak [(1, 5)] 4) (some 0)
+#eval Studylus.check "creditBreak [] 0" (creditBreak [] 0) (none)
+#eval Studylus.check "creditBreak [(1, 1), (2, 1), (1, 0)] 1" (creditBreak [(1, 1), (2, 1), (1, 0)] 1) (some 2)
+#eval Studylus.check "creditBreak [(1, -3), (2, -3)] 3" (creditBreak [(1, -3), (2, -3)] 3) (none)

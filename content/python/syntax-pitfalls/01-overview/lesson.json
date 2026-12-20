@@ -1,0 +1,33 @@
+{
+  "id": "python/syntax-pitfalls/01-overview",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/howto/sorting.html",
+    "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+  ],
+  "i18n": {
+    "en": {
+      "title": "In-place methods, shared rows, and with",
+      "term": "In-place None, try/except, and context managers",
+      "termSummary": "Methods that mutate a list in place (`sort()`, `reverse()`, `append()`) return `None`. Catch specific exceptions with `try`/`except` and manage resources cleanly using `with`.",
+      "tryPrompt": "Replace `sorted(nums)` with `nums.sort()` and step through to see `None` returned.",
+      "stepNotes": {
+        "1": "Create `nums = [3, 1, 2]`.",
+        "2": "`sorted(nums)` leaves `nums` untouched and builds a new sorted list.",
+        "3": "`nums.sort()` sorts `nums` in place and returns `None` into `inplace_ret`.",
+        "4": "Create two independent inner lists with a comprehension.",
+        "5": "Print the results."
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "javascript/cards/11-last-n",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Last n elements"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lastN([10, 20, 30, 40], 2)",
+      "expected": "[30, 40]"
+    },
+    {
+      "expression": "lastN([1, 2], 0)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "number[]",
+      "example": "[10, 20, 30, 40]"
+    },
+    {
+      "name": "n",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "items.slice(-0) returns the full array instead of []",
+      "code": "function lastN(items, n) {\n  return items.slice(-n);\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`items.slice(-0)` evaluates as `items.slice(0)`, returning the whole array when `n === 0`.",
+            "why": "In JavaScript `-0` and `0` are identical as slice start indices, so `n <= 0` must be handled explicitly.",
+            "hints": [
+              "What does `[1, 2].slice(-0)` return?",
+              "Check `n <= 0` before slicing.",
+              "Add `if (n <= 0) return [];`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [
+    ".slice"
+  ],
+  "alternatives": [
+    "function lastN(items, n) {\n  return n <= 0 ? [] : items.slice(Math.max(0, items.length - n));\n}",
+    "function lastN(items, n) {\n  if (n <= 0) return [];\n  const start = Math.max(0, items.length - n);\n  const out = [];\n  for (let i = start; i < items.length; i++) {\n    out.push(items[i]);\n  }\n  return out;\n}"
+  ]
+}

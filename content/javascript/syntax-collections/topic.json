@@ -1,0 +1,34 @@
+{
+  "id": "javascript/syntax-collections",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "i18n": {
+    "en": {
+      "title": "Arrays, objects & destructuring",
+      "summary": "Array slicing, spread (...), destructuring, optional chaining (?.), Set, and Map."
+    }
+  },
+  "understand": [
+    "01-overview"
+  ],
+  "predict": [
+    "02a-predict-at-slice",
+    "02b-predict-optional-chain"
+  ],
+  "write": [
+    "03-merge-counts",
+    "04-read-city",
+    "05-fix-last-item"
+  ],
+  "prove": [
+    "06-exam-unique-sorted",
+    "07-exam-invert-object"
+  ]
+}

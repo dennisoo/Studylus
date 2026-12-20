@@ -1,0 +1,34 @@
+{
+  "id": "javascript/syntax-collections/01-overview",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Arrays, objects, spread, and destructuring",
+      "term": "Reference sharing vs. shallow copies",
+      "termSummary": "Variables hold references to objects and arrays: `const b = a` shares the same object, while `[...a]` or `{ ...obj }` creates a shallow copy.",
+      "tryPrompt": "Replace `[...scores, 30]` on line 2 with `scores` and watch how both names point to the same Array box.",
+      "stepNotes": {
+        "1": "Create an array `[10, 20]`.",
+        "2": "Spread creates a brand-new array containing `[10, 20, 30]`.",
+        "3": "Array destructuring binds `first` and the `rest` array.",
+        "4": "Create an object with `{ name, points }`.",
+        "5": "Object destructuring extracts `name` and renames `points` to `score`.",
+        "6": "Log the unpacked values."
+      }
+    }
+  }
+}

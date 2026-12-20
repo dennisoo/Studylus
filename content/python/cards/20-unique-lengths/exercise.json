@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/20-unique-lengths",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#sets"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Sorted distinct word lengths"
+    }
+  },
+  "examples": [
+    {
+      "expression": "distinct_lengths(['hi', 'to', 'python', 'a'])",
+      "expected": "[1, 2, 6]"
+    },
+    {
+      "expression": "distinct_lengths([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "list[str]",
+      "example": "['hi', 'to', 'python', 'a']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Sorting lengths without removing duplicates",
+      "code": "def distinct_lengths(words):\n    return sorted([len(word) for word in words])",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This keeps duplicate lengths such as `[1, 2, 2, 6]`.",
+            "why": "Use a set comprehension `{...}` or `set(...)` so each length appears once.",
+            "hints": [
+              "Look at `\"hi\"` and `\"to\"` — both have length `2`.",
+              "Change the inner brackets `[...]` to a set `{...}`.",
+              "Return `sorted({len(word) for word in words})`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def distinct_lengths(words):\n    return sorted(set(len(word) for word in words))",
+    "def distinct_lengths(words):\n    lengths = set()\n    for word in words:\n        lengths.add(len(word))\n    return sorted(lengths)"
+  ]
+}

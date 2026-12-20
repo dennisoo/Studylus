@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("punctuation_warnings('a!?b')", lambda: mod.punctuation_warnings('a!?b'), [2])
+    case("punctuation_warnings('a! b?')", lambda: mod.punctuation_warnings('a! b?'), [])
+    case("punctuation_warnings('..?a!')", lambda: mod.punctuation_warnings('..?a!'), [2])
+    case("punctuation_warnings('1.2!a')", lambda: mod.punctuation_warnings('1.2!a'), [3])
+    case("punctuation_warnings('')", lambda: mod.punctuation_warnings(''), [])
+    case("punctuation_warnings('1..2')", lambda: mod.punctuation_warnings('1..2'), [2])
+    case("punctuation_warnings('1!2')", lambda: mod.punctuation_warnings('1!2'), [1])
+    case("punctuation_warnings('.7')", lambda: mod.punctuation_warnings('.7'), [0])
+    case("punctuation_warnings('a!? ')", lambda: mod.punctuation_warnings('a!? '), [])

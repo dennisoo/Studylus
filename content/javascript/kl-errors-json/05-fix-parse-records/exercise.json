@@ -1,0 +1,54 @@
+{
+  "id": "javascript/kl-errors-json/05-fix-parse-records",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Errors, validation & JSON",
+      "title": "Fix skipping malformed JSON lines"
+    }
+  },
+  "examples": [
+    {
+      "expression": "parseLines(['{\"ok\":true}', 'bad', '42'])",
+      "expected": "[{ ok: true }, 42]"
+    },
+    {
+      "expression": "parseLines(['bad'])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "lines",
+      "type": "string[]",
+      "example": "['{\"ok\":true}', 'bad', '42']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uncaught JSON.parse throws SyntaxError on bad line",
+      "code": "function parseLines(lines) {\n  const result = [];\n  for (const line of lines) {\n    result.push(JSON.parse(line));\n  }\n  return result;\n}",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [
+    ".flatMap"
+  ],
+  "alternatives": [
+    "function parseLines(lines) {\n  const out = [];\n  for (const raw of lines) {\n    try {\n      const value = JSON.parse(raw);\n      out.push(value);\n    } catch (_e) {\n      continue;\n    }\n  }\n  return out;\n}",
+    "function parseLines(lines) {\n  return lines.flatMap((line) => {\n    try {\n      return [JSON.parse(line)];\n    } catch (_err) {\n      return [];\n    }\n  });\n}"
+  ]
+}

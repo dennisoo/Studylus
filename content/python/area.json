@@ -1,0 +1,100 @@
+{
+  "id": "python",
+  "language": "python",
+  "order": 1,
+  "names": {
+    "en": "Python"
+  },
+  "i18n": {
+    "en": {
+      "summary": "Concise syntax transitions, standard library & everyday libraries, and spaced-repetition flashcards."
+    }
+  },
+  "paths": {
+    "complete-beginner": ["variables", "conditions", "loops", "functions", "lists"],
+    "learn-syntax": [
+      "syntax-basics",
+      "syntax-control-flow",
+      "syntax-functions",
+      "syntax-collections",
+      "syntax-pitfalls",
+      "intermediate/hashmaps",
+      "intermediate/stacks-queues"
+    ],
+    "keep-learning": [
+      "kl-collections",
+      "kl-dataclasses-errors",
+      "kl-text-json-paths",
+      "kl-generators-decorators",
+      "kl-datetime",
+      "kl-numpy",
+      "kl-pandas",
+      "kl-matplotlib",
+      "kl-pytest",
+      "kl-pydantic",
+      "intermediate/trees",
+      "intermediate/sorting-searching",
+      "intermediate/graphs",
+      "intermediate/strategies",
+      "intermediate/dynamic-programming"
+    ]
+  },
+  "topicPillars": [
+    {
+      "id": "stdlib",
+      "i18n": {
+        "en": {
+          "title": "Standard library & idioms",
+          "summary": "Write cleaner, faster Python with built-in modules, data structures, and language patterns."
+        }
+      }
+    },
+    {
+      "id": "libraries",
+      "i18n": {
+        "en": {
+          "title": "Everyday libraries",
+          "summary": "Dedicated lessons for widely used ecosystem packages — loaded on demand offline in the worker."
+        }
+      }
+    },
+    {
+      "id": "structures",
+      "i18n": {
+        "en": {
+          "title": "Data structures & algorithms",
+          "summary": "Organize data that branches or forms a network, sort it, find values and paths, and reuse results."
+        }
+      }
+    }
+  ],
+  "cardDecks": [
+    {
+      "id": "basics",
+      "i18n": {
+        "en": {
+          "title": "Basics",
+          "summary": "Core conditionals, loops, functions, lists, and dictionaries."
+        }
+      }
+    },
+    {
+      "id": "idioms",
+      "i18n": {
+        "en": {
+          "title": "Language quirks",
+          "summary": "Slicing, comprehensions, unpacking, sorting keys, and with-statements."
+        }
+      }
+    },
+    {
+      "id": "classics",
+      "i18n": {
+        "en": {
+          "title": "Small classics",
+          "summary": "Short algorithmic drills: manual reversal, deduplication, frequency maps, and two-sum."
+        }
+      }
+    }
+  ]
+}

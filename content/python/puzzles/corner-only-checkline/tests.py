@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("rim('a.a/a.a/b.b')", lambda: mod.rim('a.a/a.a/b.b'), 2)
+    case("rim('bb/aa')", lambda: mod.rim('bb/aa'), 1)
+    case("rim('')", lambda: mod.rim(''), 0)
+    case("rim('a')", lambda: mod.rim('a'), 0)
+    case("rim('aa/aa')", lambda: mod.rim('aa/aa'), 0)
+    case("rim('a.b/.../b.a')", lambda: mod.rim('a.b/.../b.a'), 0)
+    case("rim('a..a/b..b')", lambda: mod.rim('a..a/b..b'), 0)
+    case("rim('aaa/bb./b.b')", lambda: mod.rim('aaa/bb./b.b'), 2)
+    case("rim('cc/aa')", lambda: mod.rim('cc/aa'), 0)

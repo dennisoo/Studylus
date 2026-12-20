@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-specification/03-finding-properties",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://github.com/leanprover-community/plausible",
+    "https://github.com/leanprover-community/plausible/blob/v4.27.0/Plausible/Testable.lean",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/#List"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Finding properties",
+      "term": "Complete specification",
+      "termSummary": "A specification is complete when no wrong function satisfies all its properties. To find properties without knowing the right answer, compare the function with itself (twice, two related inputs), with its partner (round trip), with the shape of its result, or with a simple model. Then try to write a wrong function that passes.",
+      "tryPrompt": "Write a wrong `numDigits` that returns `1` for every number below `100` and otherwise behaves like the real one. Does the model check find it? Which counterexample does it print? Run it a few times without a seed.",
+      "stepNotes": {},
+      "simplified": "Idempotent and monotone are explained by one example each, not defined in general. A specification is called complete here when no wrong function passes it; the lesson shows this for sorting only and does not prove it. The run-length example is a plain version without any proof that it is the shortest form."
+    }
+  }
+}

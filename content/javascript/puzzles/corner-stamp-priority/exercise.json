@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/corner-stamp-priority",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Corner stamp priority"
+    }
+  },
+  "examples": [
+    {
+      "expression": "cornerClaims([\"#.#\", \"...\", \"#.#\"])",
+      "expected": "[2, 1, 1, 0]"
+    },
+    {
+      "expression": "cornerClaims([\"#.#\"])",
+      "expected": "[1, 0, 0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"#.#\", \"...\", \"#.#\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts an already claimed dot",
+      "code": "function cornerClaims(board) {\n  const last = board.length - 1;\n  const edge = board[0].length - 1;\n  const corners = [[0,0],[0,edge],[last,edge],[last,0]];\n  const claimed = new Set();\n  return corners.map(([row,col]) => {\n    if (board[row][col] !== \"#\") return 0;\n    let count = 0;\n    for (const [r,c] of [[row - 1,col],[row + 1,col],[row,col - 1],[row,col + 1]]) {\n      const key = r * (edge + 1) + c;\n      if (board[r]?.[c] === \".\") {\n        claimed.add(key);\n        count += 1;\n      }\n    }\n    return count;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A shared dot can be awarded twice.",
+            "why": "Earlier claims are recorded but not checked before counting.",
+            "hints": [
+              "Try two corner hashes sharing the dot between them.",
+              "Which corner should own that shared cell?",
+              "Before counting a dot, ensure it was not claimed by an earlier corner."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function cornerClaims(board) {\n  const last = board.length - 1;\n  const edge = board[0].length - 1;\n  const corners = [[0,0],[0,edge],[last,edge],[last,0]];\n  const totals = [0,0,0,0];\n  for (const [row,line] of board.entries()) {\n    for (const [col,cell] of [...line].entries()) {\n      if (cell !== \".\") continue;\n      const owner = corners.findIndex(([y,x]) => board[y][x] === \"#\" &&\n        Math.abs(y - row) + Math.abs(x - col) === 1);\n      if (owner >= 0) totals[owner] += 1;\n    }\n  }\n  return totals;\n}\n",
+    "function cornerClaims(board) {\n  const h = board.length;\n  const w = board[0].length;\n  function bids(a,b) {\n    if (board[a][b] !== \"#\") return 0n;\n    let claims = 0n;\n    const dots = [[a,b - 1],[a,b + 1],[a - 1,b],[a + 1,b]];\n    for (const [row,col] of dots) {\n      if (board[row]?.[col] === \".\") claims |= 1n << BigInt(row * w + col);\n    }\n    return claims;\n  }\n  const scores = [bids(0,0),bids(0,w - 1),bids(h - 1,w - 1),bids(h - 1,0)];\n  return scores.map((mask,index) => {\n    const earlier = scores.slice(0,index).reduce((apart,bits) => apart | bits,0n);\n    let remaining = mask & ~earlier;\n    let n = 0;\n    while (remaining) {\n      n += 1;\n      remaining &= remaining - 1n;\n    }\n    return n;\n  });\n}\n"
+  ]
+}

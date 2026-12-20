@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-collections/05-fix-groupby-unsorted",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/itertools.html#itertools.groupby"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections & itertools",
+      "title": "Fix unsorted itertools.groupby"
+    }
+  },
+  "examples": [
+    {
+      "expression": "combine_by_tag([('a', 1), ('b', 2), ('a', 3)])",
+      "expected": "{'a': [1, 3], 'b': [2]}"
+    },
+    {
+      "expression": "combine_by_tag([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "records",
+      "type": "list[tuple[str, int]]",
+      "example": "[(\"a\", 1), (\"b\", 2), (\"a\", 3)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Calling itertools.groupby without sorting by the grouping key first",
+      "code": "from itertools import groupby\n\ndef combine_by_tag(records):\n    result = {}\n    for tag, group in groupby(records, key=lambda item: item[0]):\n        result[tag] = [value for _, value in group]\n    return result",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "`itertools.groupby` only merges consecutive entries with the same key.",
+            "why": "When `'a'` appears before and after `'b'`, `groupby` yields two separate `'a'` groups, and the second assignment overwrites the first.",
+            "hints": [
+              "Look at what `groupby` produces for `[('a', 1), ('b', 2), ('a', 3)]`.",
+              "Sort `records` by the grouping key before passing it to `groupby` (or collect into a `defaultdict(list)`).",
+              "Replace `records` with `sorted(records, key=lambda item: item[0])` inside `groupby(...)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from collections import defaultdict\n\ndef combine_by_tag(records):\n    groups = defaultdict(list)\n    for tag, value in records:\n        groups[tag].append(value)\n    return dict(groups)",
+    "def combine_by_tag(records):\n    groups = {}\n    for tag, value in records:\n        groups.setdefault(tag, []).append(value)\n    return groups"
+  ]
+}

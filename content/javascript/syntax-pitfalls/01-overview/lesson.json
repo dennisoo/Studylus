@@ -1,0 +1,33 @@
+{
+  "id": "javascript/syntax-pitfalls/01-overview",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/conditions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Sorting, NaN, and mutating methods",
+      "term": "Lexicographic sort & mutation traps",
+      "termSummary": "`.sort()` sorts elements as strings in place unless passed `(a, b) => a - b`. Prefer `.toSorted((a, b) => a - b)` or `[...arr]` to keep inputs untouched, and check `Number.isNaN(x)` instead of `=== NaN`.",
+      "tryPrompt": "Change `[10, 2, 1]` on line 1 to `[100, 20, 3]` and step through to compare `.toSorted()` vs numeric `.toSorted((a, b) => a - b)`.",
+      "stepNotes": {
+        "1": "Start with an unsorted number array.",
+        "2": "`.toSorted()` without a callback sorts numbers as strings: `\"1\", \"10\", \"2\"`.",
+        "3": "`.toSorted((a, b) => a - b)` sorts numerically without mutating `nums`.",
+        "4": "`Number(\"abc\")` produces `NaN`, checked with `Number.isNaN()`.",
+        "5": "Print both sorted arrays and the `NaN` check."
+      }
+    }
+  }
+}

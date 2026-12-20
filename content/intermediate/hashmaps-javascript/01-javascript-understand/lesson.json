@@ -1,0 +1,39 @@
+{
+  "id": "intermediate/hashmaps-javascript/01-javascript-understand",
+  "area": "intermediate",
+  "language": "javascript",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/hashmaps/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set",
+    "https://tc39.es/ecma262/#sec-map-objects",
+    "https://tc39.es/ecma262/#sec-set-objects"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Hash maps in JavaScript",
+      "term": "Map and Set",
+      "termSummary": "`Map` is JavaScript's hash map and `Set` is its set. Both look up a key without scanning every entry, and both remember the order in which keys were added.",
+      "tryPrompt": "Add `\"zed\"` to `scans` on line 1 and step through to see `visits` and `names` grow.",
+      "simplified": "The language specification only requires that Map and Set lookups are, on average, faster than a scan through all entries. Engines typically use hash tables, but the exact structure is not fixed.",
+      "stepNotes": {
+        "1": "Six badge scans. Some names repeat.",
+        "2": "An empty `Map`: each key will get a count.",
+        "3": "An empty `Set`: it will only hold names.",
+        "4": "Take the next name from the scans.",
+        "5": "`visits.get(name)` is `undefined` for a new name, so `?? 0` starts the count at 0. `set` stores the new count.",
+        "6": "`add` puts the name in the set. A name that is already there is not added again.",
+        "8": "`ann` was scanned three times. `zed` is not a key, so `get` gives `undefined`.",
+        "9": "Three different names. `has` answers whether `cy` is in the set."
+      }
+    }
+  }
+}

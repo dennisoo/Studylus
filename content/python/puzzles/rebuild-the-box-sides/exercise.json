@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/rebuild-the-box-sides",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#sorted"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "The missing side totals"
+    }
+  },
+  "examples": [
+    {
+      "expression": "assign_vertex_labels([1, 2, 3], [3, 0, 4])",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "assign_vertex_labels([1, 2, 3], [0, 0, 3])",
+      "expected": "[1, 3, 2]"
+    },
+    {
+      "expression": "assign_vertex_labels([1, 2, 3], [7, 0, 0])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "list[int]",
+      "example": "[1, 2, 3]"
+    },
+    {
+      "name": "side_sums",
+      "type": "list[int]",
+      "example": "[3, 0, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores the closing edge",
+      "code": "def assign_vertex_labels(labels, side_sums):\n    ordered = sorted(labels)\n    available = set(ordered)\n    result = []\n\n    def search():\n        next_index = len(result)\n        if next_index == len(ordered):\n            return True\n        if next_index and side_sums[next_index - 1]:\n            candidates = (side_sums[next_index - 1] - result[-1],)\n        else:\n            candidates = ordered\n        for value in candidates:\n            if value not in available:\n                continue\n            available.remove(value)\n            result.append(value)\n            if search():\n                return True\n            result.pop()\n            available.add(value)\n        return False\n\n    return result if search() else []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "An assignment can pass even if the last and first vertices do not agree.",
+            "why": "The check only includes edges inside the written order.",
+            "hints": [
+              "Try a polygon whose first few side sums work but whose closing sum does not.",
+              "Which vertices does the last entry constrain?",
+              "Before returning an assignment, check the last label against the first if the last sum is known."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def assign_vertex_labels(labels, side_sums):\n    from itertools import product\n\n    size = len(labels)\n    adjacent = [[] for _ in labels]\n    for i, total in enumerate(side_sums):\n        if total:\n            j = (i + 1) % size\n            adjacent[i].append((j, total))\n            adjacent[j].append((i, total))\n\n    covered = set()\n    choices = []\n    label_set = set(labels)\n    for root in range(size):\n        if root in covered:\n            continue\n        component = []\n        for start in labels:\n            known = {root: start}\n            queue = [root]\n            valid = True\n            for vertex in queue:\n                for neighbor, pair in adjacent[vertex]:\n                    value = pair - known[vertex]\n                    if neighbor not in known:\n                        queue.append(neighbor)\n                        known[neighbor] = value\n                    elif known[neighbor] != value:\n                        valid = False\n            covered.update(known)\n            values = set(known.values())\n            if valid and len(values) == len(known) and values <= label_set:\n                component.append(known)\n        choices.append(component)\n    best = None\n    for pieces in product(*choices):\n        assignment = {}\n        for piece in pieces:\n            assignment.update(piece)\n        if len(set(assignment.values())) == size:\n            result = [assignment[i] for i in range(size)]\n            if best is None or result < best:\n                best = result\n    return best or []\n",
+    "def assign_vertex_labels(labels, side_sums):\n    midpoint = len(labels) // 2\n    label_set = set(labels)\n\n    def half(start, stop):\n        paths = [[value] for value in labels]\n        for edge in range(start, stop - 1):\n            upcoming = []\n            for prefix in paths:\n                choices = (side_sums[edge] - prefix[-1],) if side_sums[edge] else labels\n                upcoming.extend(prefix + [value] for value in choices\n                                if value in label_set and value not in prefix)\n            paths = upcoming\n        return paths\n\n    low = half(0, midpoint)\n    high = [(prefix, set(prefix)) for prefix in half(midpoint, len(labels))]\n    for left in sorted(low):\n        used = set(left)\n        for right, reserved in sorted(high):\n            if used & reserved:\n                continue\n            mid_sum = side_sums[midpoint - 1]\n            if mid_sum and left[-1] + right[0] != mid_sum:\n                continue\n            if side_sums[-1] and right[-1] + left[0] != side_sums[-1]:\n                continue\n            return left + right\n    return []\n"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "lean/fp-higher-order/01-functions-as-values",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 3,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Functions are values",
+      "term": "Currying and partial application",
+      "termSummary": "A function type like `Nat -> Nat -> Nat` means `Nat -> (Nat -> Nat)`: every function takes one argument and may return another function. Giving fewer arguments than the type has arrows (partial application) gives a new function.",
+      "tryPrompt": "Change `twice (add 5) 1` to `twice (add 5)` and run it: the result is a function, and `#eval` cannot print a function, so Lean shows an error (it cannot find a `Repr` or `ToString` instance for `Nat → Nat`). Then add `#check (twice (add 5))` to see its type.",
+      "stepNotes": {},
+      "updatedNote": "A section on functions that build functions (closures, flip, curry and uncurry) was added. The text now says that the input mode for the composition symbol is needed, and the try-prompt correctly says the result is a function."
+    }
+  }
+}

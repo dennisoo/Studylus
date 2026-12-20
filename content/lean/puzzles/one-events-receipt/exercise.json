@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/one-events-receipt",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "One event’s receipt"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stockReceipts 4 [(false,2),(true,5),(false,8),(false,7)]",
+      "expected": "[4, 7, 7]"
+    },
+    {
+      "expression": "stockReceipts 0 [(false,0),(true,0)]",
+      "expected": "[0, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Prints remaining stock for a pick",
+      "code": "def stockReceipts (initial : Nat) (events : List (Bool × Nat)) : List Nat := \n  let (_,prints) := events.foldl (fun (stock,prints) (restock,n) =>\n    if restock then (stock+n,(stock+n)::prints)\n    else if n <= stock then (stock-n,(stock-n)::prints) else (stock,prints)) (initial,[])\n  prints.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Prints the stock after taking instead of the stock before taking.",
+            "why": "A false event should print the stock just before subtracting the taken amount, not the remaining stock.",
+            "hints": [
+              "Try taking all the available stock.",
+              "A pick receipt represents the stock before taking anything.",
+              "Use the unchanged stock when constructing that receipt."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def stockReceipts (initial : Nat) (events : List (Bool × Nat)) : List Nat := \n  let (waitingRev,done,out) := events.foldl (fun (pending,stock,out) (incoming,n) =>\n    if incoming then\n      let (after,prints) := pending.reverse.foldl (fun (b,r) pick =>\n        if pick <= b then (b-pick,b::r) else (b,r)) (stock,out)\n      ([],after+n,(after+n)::prints)\n    else (n::pending,stock,out)) (([] : List Nat),initial,([] : List Nat))\n  let waiting := waitingRev.reverse\n  let (_,final) := waiting.foldl (fun (b,r) pick =>\n    if pick <= b then (b-pick,b::r) else (b,r)) (done,out)\n  final.reverse\n",
+    "def stockReceipts (initial : Nat) (events : List (Bool × Nat)) : List Nat := \n  let traces : List Nat := (events.foldl (fun (rev : List Nat) (incoming,n) =>\n    let stock := rev.headD initial\n    (if incoming then stock+n else if n <= stock then stock-n else stock)::rev) [initial]).reverse\n  (events.zip (traces.zip (traces.drop 1))).filterMap\n    (fun ((incoming,n), before, after) =>\n      if incoming then some after else if n <= before then some before else none)\n"
+  ]
+}

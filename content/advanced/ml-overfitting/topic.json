@@ -1,0 +1,38 @@
+{
+  "id": "advanced/ml-overfitting",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "prerequisites": [
+    "advanced/ml-classification"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Overfitting: learned or memorized?",
+      "summary": "A model that knows its examples by heart looks perfect and fails on new data. Learn to split data into training and test parts, spot overfitting, and choose settings with cross-validation."
+    }
+  },
+  "understand": [
+    "01-understand",
+    "02-validation"
+  ],
+  "predict": [
+    "02a-predict-split",
+    "02b-predict-memorize"
+  ],
+  "write": [
+    "03-split-rows",
+    "04-train-and-test-score",
+    "05-fix-wrong-data"
+  ],
+  "prove": [
+    "06-exam-fold-ranges",
+    "07-exam-best-setting"
+  ]
+}

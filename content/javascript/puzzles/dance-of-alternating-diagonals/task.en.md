@@ -1,0 +1,3 @@
+`diagonalRounds(board, rounds, boxes)` gets a rectangular integer grid, edit batches, and one box per batch. Return one box score after each batch, keeping earlier edits. Edit [r,c,s,t,delta] adds delta along the diagonal between its two endpoints, inclusive. Endpoints are inside the grid, with |r-s| = |c-t|, in either order. For inclusive box [top,left,bottom,right], add cells at even row+column positions and subtract those at odd positions. Use zero-based integer coordinates. Boxes have ordered bounds and may extend outside the grid. At most 20,000 cells, 100,000 edits, and 100 boxes. Grid values and deltas are integers from -100 to 100.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

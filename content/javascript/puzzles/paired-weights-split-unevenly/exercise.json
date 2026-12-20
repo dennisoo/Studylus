@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/paired-weights-split-unevenly",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Paired weights split unevenly"
+    }
+  },
+  "examples": [
+    {
+      "expression": "splitPaired(29, 2, 3, 6)",
+      "expected": "[8, 9]"
+    },
+    {
+      "expression": "splitPaired(7, 1, 2, 5)",
+      "expected": "[0, 7]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "weight",
+      "type": "number",
+      "example": "29"
+    },
+    {
+      "name": "first",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "second",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "multiple",
+      "type": "number",
+      "example": "6"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rejects the split when the largest raw ratio count does not meet the multiple",
+      "code": "function splitPaired(weight, first, second, multiple) {\n  const copies = Math.floor(weight / (first + second));\n  if (copies * second % multiple !== 0) {\n    return [0, weight];\n  }\n  return [copies * first, weight - copies * (first + second)];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Valid smaller splits are missed and [0, weight] is returned instead.",
+            "why": "The code only checks the maximum raw ratio count and gives up if it is not a valid multiple.",
+            "hints": [
+              "Try a smaller split when the largest ratio count fails.",
+              "The scale’s multiple condition can hold for a lower count.",
+              "Find the largest count that satisfies both the weight limit and the second scale."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function splitPaired(weight, first, second, multiple) {\n  let a = second;\n  let b = multiple;\n  while (b !== 0) {\n    const next = a % b;\n    a = b;\n    b = next;\n  }\n  const step = multiple / a;\n  const full = Math.floor(weight / ((first + second) * step));\n  return [first * step * full, weight - (first + second) * step * full];\n}\n",
+    "function splitPaired(weight, first, second, multiple) {\n  let right = Math.floor(weight / multiple) * multiple;\n  while (right > 0) {\n    if (right % second === 0) {\n      const left = right / second * first;\n      if (left + right <= weight) {\n        return [left, weight - left - right];\n      }\n    }\n    right -= multiple;\n  }\n  return [0, weight];\n}\n"
+  ]
+}

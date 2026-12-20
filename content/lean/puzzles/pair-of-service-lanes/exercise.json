@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/pair-of-service-lanes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Pair of service lanes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "laneFinish 3 2 [(2,3),(4,1)]",
+      "expected": "11"
+    },
+    {
+      "expression": "laneFinish 1 2 [(1000000000,1)]",
+      "expected": "3000000001"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The final pause is sometimes charged.",
+      "code": "def laneFinish (work rest : Nat) (jobs : List (Nat × Nat)) : Nat :=\n  let (_, finish) := jobs.foldl (fun (s : Nat × Nat) (a, b) =>\n    let nextA := s.1 + a\n    (nextA, max nextA s.2 + b)) (0, 0)\n  finish + (finish / work) * rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The final pause is sometimes charged.",
+            "why": "A job may finish at the final working instant of a cycle.",
+            "hints": [
+              "Try one job that uses exactly one work period.",
+              "Has any work been left for the next period?",
+              "Only pauses strictly before the finish delay the answer."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def laneFinish (work rest : Nat) (jobs : List (Nat × Nat)) : Nat :=\n  let totalB := (jobs.map Prod.snd).sum\n  let (_, _, longest) := jobs.foldl (fun (s : Nat × Nat × Nat) (a, b) =>\n    let (aSoFar, bLeft, worst) := s\n    (aSoFar + a, bLeft - b, max worst (aSoFar + a + bLeft))) (0, totalB, 0)\n  longest + ((longest - 1) / work) * rest\n",
+    "def laneFinish (work rest : Nat) (jobs : List (Nat × Nat)) : Nat :=\n  let addTime := fun (clock duration : Nat) =>\n    let cycle := work + rest\n    let done := (clock / cycle) * work + min work (clock % cycle)\n    let total := done + duration\n    if duration == 0 then clock else\n      ((total - 1) / work) * cycle + (total - 1) % work + 1\n  let final := jobs.foldl (fun (s : Nat × Nat) (first, second) =>\n    let left := addTime s.1 first\n    (left, addTime (max left s.2) second)) (0, 0)\n  final.2\n"
+  ]
+}

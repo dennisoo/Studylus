@@ -1,0 +1,1 @@
+Use `spareLeg routes mark` to find the first route containing the marked number on a leg that is neither first nor last. Return its zero-based route and leg indices. If that route has several qualifying legs, use its earliest one. Return `none` if no route qualifies. Routes may be empty or have different lengths.

@@ -1,0 +1,1 @@
+Write `applyDefaults(records, defaults)` where `records` is an array of plain objects and `defaults` is a plain object. Return a new array where each record is merged with `defaults` (record properties override `defaults`, and neither `defaults` nor input records are mutated).

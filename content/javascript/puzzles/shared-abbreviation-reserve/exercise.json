@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/shared-abbreviation-reserve",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Shared abbreviation reserve"
+    }
+  },
+  "examples": [
+    {
+      "expression": "distinctTags([\"a\", \"an\", \"ant\", \"a\"])",
+      "expected": "[null, \"n\", \"t\", null]"
+    },
+    {
+      "expression": "distinctTags([\"seal\", \"seat\", \"seal\", \"sun\"])",
+      "expected": "[\"l\", \"t\", \"l\", \"n\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "string[]",
+      "example": "[\"a\", \"an\", \"ant\", \"a\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Admits blocked tags",
+      "code": "function distinctTags(words) {\n  const frequency = new Map();\n  function candidates(word) {\n    const choices = [];\n    for (let length = 1; length <= word.length; length += 1) {\n      choices.push([word.slice(0, length), word.slice(-length)]);\n    }\n    return choices;\n  }\n  for (const word of new Set(words)) {\n    for (const tag of new Set(candidates(word).flat())) {\n      frequency.set(tag, (frequency.get(tag) ?? 0) + 1);\n    }\n  }\n  return words.map((word) => candidates(word).flat().find((tag) => frequency.get(tag) >= 1) ?? null);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "A shared tag can be returned.",
+            "why": "The test only requires that someone uses the tag.",
+            "hints": [
+              "Try two words starting with the same letter.",
+              "What does the count say when more than one word could use the tag?",
+              "Accept a tag only if a single distinct word could use it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function distinctTags(words) {\n  const distinct = [...new Set(words)];\n  return words.map((word) => {\n    const otherWords = distinct.filter((other) => other !== word);\n    function free(tag) {\n      return !otherWords.some((other) => other.startsWith(tag) || other.endsWith(tag));\n    }\n    for (let length = 1; length <= word.length; length += 1) {\n      const first = word.slice(0, length);\n      if (free(first)) return first;\n      const last = word.slice(-length);\n      if (free(last)) return last;\n    }\n    return null;\n  });\n}\n",
+    "function distinctTags(words) {\n  const table = new Map();\n  function node() {\n    return { next: new Map(), wordCount: 0, latest: null };\n  }\n  const root = node();\n  const reverseRoot = node();\n  function insert(word, characters, start) {\n    let current = start;\n    for (const letter of characters) {\n      if (!current.next.has(letter)) current.next.set(letter, node());\n      current = current.next.get(letter);\n      current.wordCount += 1;\n      current.latest = word;\n    }\n  }\n  function lookup(tag, start) {\n    let current = start;\n    for (const letter of tag) {\n      current = current.next.get(letter);\n      if (!current) return null;\n    }\n    return current;\n  }\n  for (const word of new Set(words)) {\n    insert(word, word, root);\n    insert(word, [...word].reverse(), reverseRoot);\n  }\n  function unblocked(tag, word) {\n    const nodes = [lookup(tag, root), lookup([...tag].reverse(), reverseRoot)];\n    return nodes.every((found) => !found || (found.wordCount === 1 && found.latest === word));\n  }\n  return words.map((word) => {\n    if (!table.has(word)) {\n      let tag = null;\n      for (let size = 1; size <= word.length && tag === null; size += 1) {\n        const first = word.slice(0, size);\n        const last = word.slice(-size);\n        if (unblocked(first, word)) tag = first;\n        else if (unblocked(last, word)) tag = last;\n      }\n      table.set(word, tag);\n    }\n    return table.get(word);\n  });\n}\n"
+  ]
+}

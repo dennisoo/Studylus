@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/glossary-fallback-keys",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Glossary fallback keys"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fallback_keys('aaa aab', 'a aa b')",
+      "expected": "['a', 'aa']"
+    },
+    {
+      "expression": "fallback_keys('a', 'a')",
+      "expected": "['']"
+    },
+    {
+      "expression": "fallback_keys('aa aa', 'a')",
+      "expected": "['a', '']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "str",
+      "example": "'aaa aab'"
+    },
+    {
+      "name": "glossary",
+      "type": "str",
+      "example": "'a aa b'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Prefers long keys even when fewer requests are served",
+      "code": "from functools import cache\n\n\ndef fallback_keys(words, glossary):\n    dictionary = set(glossary.split(' ')) - {''}\n    requests = words.split()\n    options = [\n        [] if word in dictionary else [\n            word[:cut] for cut in range(1, len(word))\n            if word[:cut] in dictionary and word[cut:] in dictionary\n        ]\n        for word in requests\n    ]\n\n    def rank(assignment):\n        return tuple(map(len, assignment))\n\n    future = [set() for _ in range(len(requests) + 1)]\n    for i in range(len(requests) - 1, -1, -1):\n        future[i] = future[i + 1].union(options[i])\n\n    @cache\n    def best(i, used):\n        if i == len(requests):\n            return ()\n        choices = [('',) + best(i + 1, used & future[i + 1])]\n        for key in options[i]:\n            if key not in used:\n                choices.append((key,) + best(i + 1, (used | {key}) & future[i + 1]))\n        return max(choices, key=rank)\n\n    return list(best(0, frozenset()))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "Prefers long keys even when fewer requests are served.",
+            "why": "Comparing key lengths without first comparing coverage can let the first word consume another word's only option.",
+            "hints": [
+              "Try a word with two valid prefixes followed by a word with just one.",
+              "Is a longer first key worth leaving the later word unanswered?",
+              "Rank assignments by the number of served words before comparing lengths."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from itertools import product\n\n\ndef fallback_keys(words, glossary):\n    dictionary = set(glossary.split(' ')) - {''}\n    choices = [\n        [''] if word in dictionary else [''] + [\n            key for key in dictionary\n            if len(key) < len(word) and word.startswith(key)\n            and word[len(key):] in dictionary\n        ]\n        for word in words.split()\n    ]\n    score = (-1, ())\n    best = ()\n    for assignment in product(*choices):\n        used = [key for key in assignment if key]\n        if len(set(used)) != len(used):\n            continue\n        key = (len(used), tuple(map(len, assignment)))\n        if key > score:\n            score, best = key, assignment\n    return list(best)\n",
+    "def fallback_keys(words, glossary):\n    dictionary = set(glossary.split(' ')) - {''}\n    choices = []\n    for word in words.split():\n        valid = []\n        if word not in dictionary:\n            valid = [\n                word[:cut] for cut in range(len(word) - 1, 0, -1)\n                if word[:cut] in dictionary and word[cut:] in dictionary\n            ]\n        choices.append(valid)\n\n    def capacity(start, blocked):\n        owner = {}\n\n        def claim(i, seen):\n            for key in choices[i]:\n                if key in blocked or key in seen:\n                    continue\n                seen.add(key)\n                if key not in owner or claim(owner[key], seen):\n                    owner[key] = i\n                    return True\n            return False\n\n        return sum(claim(i, set()) for i in range(start, len(choices)))\n\n    goal = capacity(0, set())\n    used = set()\n    answer = []\n    for i, current in enumerate(choices):\n        for key in current + ['']:\n            if key in used:\n                continue\n            blocked = used | {key} if key else used\n            needed = goal - bool(key)\n            if capacity(i + 1, blocked) >= needed:\n                answer.append(key)\n                used = blocked\n                goal = needed\n                break\n    return answer\n"
+  ]
+}

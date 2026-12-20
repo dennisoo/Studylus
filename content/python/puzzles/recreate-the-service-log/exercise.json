@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/recreate-the-service-log",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functools.html#functools.cache"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Find an affordable command order"
+    }
+  },
+  "examples": [
+    {
+      "expression": "order_service_log([2, -2], [])",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "order_service_log([-2, 2], [])",
+      "expected": "[1, 0]"
+    },
+    {
+      "expression": "order_service_log([2, -2], [1, 0])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "changes",
+      "type": "list[int]",
+      "example": "[2, -2]"
+    },
+    {
+      "name": "pairs",
+      "type": "list[int]",
+      "example": "[]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Never backtracks from an affordable step",
+      "code": "def order_service_log(changes, pairs):\n    required = [set() for _ in changes]\n    for first, last in zip(pairs[::2], pairs[1::2]):\n        required[last].add(first)\n    seen = set()\n    sequence = []\n    balance = 0\n    while len(sequence) < len(changes):\n        pick = next((i for i in range(len(changes))\n                     if i not in seen and required[i] <= seen\n                     and balance + changes[i] >= 0),\n                    None)\n        if pick is None:\n            return []\n        sequence.append(pick)\n        seen.add(pick)\n        balance += changes[pick]\n    return sequence\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "An affordable small ID can block a future command.",
+            "why": "The first allowed command need not have a valid continuation.",
+            "hints": [
+              "Try a command that spends most of the available balance but unlocks nothing.",
+              "Does a locally affordable move always lead to a complete sequence?",
+              "Try the next viable ID after an earlier choice leaves no valid continuation."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def order_service_log(changes, pairs):\n    size = len(changes)\n    goal = (1 << size) - 1\n    prerequisites = [0] * size\n    for left, right in zip(pairs[::2], pairs[1::2]):\n        prerequisites[right] |= 1 << left\n    balances = [0] * (goal + 1)\n    for mask in range(1, goal + 1):\n        low = mask & -mask\n        balances[mask] = balances[mask - low] + changes[low.bit_length() - 1]\n    if balances[goal] < 0:\n        return []\n    viable = {goal}\n    moves = {}\n    for mask in range(goal - 1, -1, -1):\n        if balances[mask] < 0:\n            continue\n        for i in range(size):\n            following = mask | (1 << i)\n            ready = not prerequisites[i] & ~mask\n            if following != mask and following in viable and ready:\n                moves[mask] = i\n                viable.add(mask)\n                break\n    if 0 not in viable:\n        return []\n    output = []\n    mask = 0\n    while mask != goal:\n        move = moves[mask]\n        output.append(move)\n        mask |= 1 << move\n    return output\n",
+    "def order_service_log(changes, pairs):\n    from heapq import heappop, heappush\n\n    requirements = [set() for _ in changes]\n    for earlier, later in zip(pairs[::2], pairs[1::2]):\n        requirements[later].add(earlier)\n    candidates = [((), frozenset(), 0)]\n    visited = set()\n    while candidates:\n        sequence, selected, total = heappop(candidates)\n        if selected in visited:\n            continue\n        visited.add(selected)\n        if len(selected) == len(changes):\n            return list(sequence)\n        for i, value in enumerate(changes):\n            if (i not in selected and requirements[i] <= selected\n                    and total + value >= 0):\n                heappush(candidates,\n                         (sequence + (i,), selected | {i}, total + value))\n    return []\n"
+  ]
+}

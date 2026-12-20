@@ -1,0 +1,1 @@
+`stampForms(labels, records)` takes lists of nonempty lowercase English words. Try labels in order. A label works when one record begins with that label and a different record ends with the label written backward. Different occurrences in records count separately even when their text is identical. Return the first label that works, or the empty string.

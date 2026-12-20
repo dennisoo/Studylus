@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-getting-started/01-what-is-fp",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/",
+    "https://lean-lang.org/doc/reference/latest/Interacting-with-Lean/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "What is functional programming?",
+      "term": "Pure function",
+      "termSummary": "A pure function always gives the same result for the same arguments and does nothing else. Because values never change, you can understand a program by replacing each call with the function body, like in algebra.",
+      "tryPrompt": "Change the argument of `twice double` from 5 to 7 and run. Then add `#eval addOne start` once more at the end and check that `start` is still 5.",
+      "stepNotes": {},
+      "simplified": "Lean is also a theorem prover and can run code with side effects (in `IO`). This course treats it as a plain functional programming language. Lean evaluates arguments before the call (strict evaluation); the substitution pictures show the idea, and the order of steps inside one expression is not always exactly Lean's."
+    }
+  }
+}

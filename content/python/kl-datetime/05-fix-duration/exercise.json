@@ -1,0 +1,91 @@
+{
+  "id": "python/kl-datetime/05-fix-duration",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/datetime.html#timedelta-objects"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dates & times",
+      "title": "Fix the duration of a trip"
+    }
+  },
+  "examples": [
+    {
+      "expression": "duration_minutes('2026-05-01T20:00:00', '2026-05-01T21:30:00')",
+      "expected": "90"
+    },
+    {
+      "expression": "duration_minutes('2026-05-01T20:00:00', '2026-05-03T21:30:00')",
+      "expected": "2970"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "start",
+      "type": "str",
+      "example": "\"2026-05-01T20:00:00\""
+    },
+    {
+      "name": "end",
+      "type": "str",
+      "example": "\"2026-05-01T21:30:00\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "seconds holds only what remains after the full days",
+      "code": "from datetime import datetime\n\n\ndef duration_minutes(start, end):\n    span = datetime.fromisoformat(end) - datetime.fromisoformat(start)\n    return span.seconds // 60\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`span.seconds` does not contain the full days.",
+            "why": "A `timedelta` stores days and the remaining seconds separately. With a trip of two days and 90 minutes, only the 90 minutes are counted.",
+            "hints": [
+              "What is `span.seconds` if exactly one day has passed?",
+              "There is a method that returns the whole span in seconds.",
+              "Write `return int(span.total_seconds() // 60)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A day is counted as 24 minutes",
+      "code": "from datetime import datetime\n\n\ndef duration_minutes(start, end):\n    span = datetime.fromisoformat(end) - datetime.fromisoformat(start)\n    return span.days * 24 + span.seconds // 60\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`span.days * 24` gives hours, but the second part is in minutes.",
+            "why": "A day has 24 * 60 = 1440 minutes.",
+            "hints": [
+              "How many minutes does one day have?",
+              "Both parts of the sum need the same unit.",
+              "Write `span.days * 24 * 60 + span.seconds // 60`, or use `total_seconds()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from datetime import datetime\n\n\ndef duration_minutes(start, end):\n    span = datetime.fromisoformat(end) - datetime.fromisoformat(start)\n    return span.days * 24 * 60 + span.seconds // 60\n",
+    "from datetime import datetime, timedelta\n\n\ndef duration_minutes(start, end):\n    span = datetime.fromisoformat(end) - datetime.fromisoformat(start)\n    return span // timedelta(minutes=1)\n"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "python/syntax-basics",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/variables/01-understand",
+    "kind": "beginner"
+  },
+  "i18n": {
+    "en": {
+      "title": "Syntax & basics",
+      "summary": "Indentation, / vs //, boolean words, None, is vs ==, and f-strings."
+    }
+  },
+  "understand": [
+    "01-overview"
+  ],
+  "predict": [
+    "02a-predict-division",
+    "02b-predict-identity"
+  ],
+  "write": [
+    "03-ratio-summary",
+    "04-describe-value",
+    "05-fix-is-present"
+  ],
+  "prove": [
+    "06-exam-count-truthy",
+    "07-exam-format-tag"
+  ]
+}

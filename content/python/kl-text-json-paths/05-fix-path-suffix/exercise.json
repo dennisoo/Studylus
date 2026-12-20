@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-text-json-paths/05-fix-path-suffix",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/pathlib.html#pathlib.PurePath.suffix"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text, JSON, regex & paths",
+      "title": "Fix file extension parsing"
+    }
+  },
+  "examples": [
+    {
+      "expression": "get_extension('v1.2/README')",
+      "expected": "''"
+    },
+    {
+      "expression": "get_extension('src/Report.JSON')",
+      "expected": "'.json'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "path",
+      "type": "str",
+      "example": "\"v1.2/README\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Splitting the full path on '.' instead of using PurePosixPath.suffix",
+      "code": "def get_extension(path: str) -> str:\n    if \".\" not in path:\n        return \"\"\n    return \".\" + path.split(\".\")[-1].lower()",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Splitting the whole path string on `.` reads dots inside folder names and dotfiles.",
+            "why": "`'v1.2/README'` splits to `'.2/readme'`, and `'.gitignore'` splits to `'.gitignore'` even though it has no extension.",
+            "hints": [
+              "Trace `path.split('.')[-1]` on `'v1.2/README'` and `'.gitignore'`.",
+              "`pathlib.PurePosixPath` already handles directory dots and leading-dot filenames.",
+              "Replace the body with `return PurePosixPath(path).suffix.lower()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import posixpath\n\ndef get_extension(path: str) -> str:\n    return posixpath.splitext(path)[1].lower()",
+    "from pathlib import PurePosixPath\n\ndef get_extension(path: str) -> str:\n    name = PurePosixPath(path).name\n    return PurePosixPath(name).suffix.lower()"
+  ]
+}

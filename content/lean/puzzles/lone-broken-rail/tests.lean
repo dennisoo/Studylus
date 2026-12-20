@@ -1,0 +1,5 @@
+#eval Studylus.check "brokenRails [[some true, some false],[some false, none],[some false, some true]]" (brokenRails [[some true, some false],[some false, none],[some false, some true]]) ([0])
+#eval Studylus.check "brokenRails [[some true],[],[some false]]" (brokenRails [[some true],[],[some false]]) ([])
+#eval Studylus.check "brokenRails []" (brokenRails []) ([])
+#eval Studylus.check "brokenRails [[some true],[some false],[some true]]" (brokenRails [[some true],[some false],[some true]]) ([])
+#eval Studylus.check "brokenRails [[some false,some true],[some true,some false]]" (brokenRails [[some false,some true],[some true,some false]]) ([0,1])

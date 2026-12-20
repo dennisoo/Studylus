@@ -1,0 +1,17 @@
+{
+  "id": "python/kl-collections",
+  "area": "python",
+  "language": "python",
+  "paths": ["keep-learning"],
+  "pillar": "stdlib",
+  "i18n": {
+    "en": {
+      "title": "Collections & itertools",
+      "summary": "Count with Counter, group with defaultdict, keep bounded windows with deque, and stream with itertools."
+    }
+  },
+  "understand": ["01-understand"],
+  "predict": ["02a-predict-counter", "02b-predict-defaultdict-deque"],
+  "write": ["03-top-k-words", "04-group-by-length", "05-fix-groupby-unsorted"],
+  "prove": ["06-exam-recent-window", "07-exam-merge-inventory"]
+}

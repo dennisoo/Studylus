@@ -1,0 +1,60 @@
+{
+  "id": "lean/puzzles/earliest-double-read",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/4.27.0/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "A ticket in the next batch"
+    }
+  },
+  "examples": [
+    {
+      "expression": "batchEcho [8, 2, 0, 1, 2, 8]",
+      "expected": "some 2"
+    },
+    {
+      "expression": "batchEcho [1, 0, 0, 1]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Carries tickets through extra batches",
+      "code": "def batchEcho (tickets : List Nat) : Option Nat :=\n  let rec read (prev current : List Nat) : List Nat → Option Nat\n    | [] => none\n    | 0 :: rest => read (current ++ prev) [] rest\n    | x :: rest => if prev.contains x then some x else read prev (x :: current) rest\n  read [] [] tickets\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "An old number can match a batch that was not its neighbor.",
+            "why": "At a separator, the previous batch is extended rather than replaced.",
+            "hints": [
+              "Compare two separators in a row with one separator.",
+              "Which old tickets should survive into the next batch?",
+              "Replace the previous batch with exactly the batch just completed, even when empty."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def batchEcho (tickets : List Nat) : Option Nat :=\n  let groups := tickets.foldr (fun x (gs : List (List Nat)) =>\n    if x == 0 then [] :: gs else (x :: gs.headD []) :: gs.tail) [[]]\n  (groups.zip groups.tail).findSome? fun (prev, curr) =>\n    curr.find? fun x => prev.contains x\n",
+    "def batchEcho (tickets : List Nat) : Option Nat :=\n  let indexed := tickets.zipIdx\n  let batch := fun i => (tickets.take i).count 0\n  indexed.findSome? fun (x, i) =>\n    if x > 0 && indexed.any (fun (y, j) => x == y && j < i && batch j + 1 == batch i)\n    then some x else none\n"
+  ]
+}

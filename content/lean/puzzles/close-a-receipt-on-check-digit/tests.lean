@@ -1,0 +1,7 @@
+#eval Studylus.check "stripeReceipts 8 12 0" (stripeReceipts 8 12 0) (1)
+#eval Studylus.check "stripeReceipts 10 10 4" (stripeReceipts 10 10 4) (1)
+#eval Studylus.check "stripeReceipts 0 4 2" (stripeReceipts 0 4 2) (1)
+#eval Studylus.check "stripeReceipts 12 8 0" (stripeReceipts 12 8 0) (0)
+#eval Studylus.check "stripeReceipts 0 9 0" (stripeReceipts 0 9 0) (2)
+#eval Studylus.check "stripeReceipts 10 19 4" (stripeReceipts 10 19 4) (2)
+#eval Studylus.check "stripeReceipts 101 101 2" (stripeReceipts 101 101 2) (1)

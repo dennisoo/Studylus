@@ -1,0 +1,75 @@
+{
+  "id": "python/syntax-collections/05-fix-aliasing",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Collections, slicing & comprehensions",
+      "title": "Fix unintended list mutation"
+    }
+  },
+  "examples": [
+    {
+      "expression": "with_extra([1, 2], 3)",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "with_extra([], 9)",
+      "expected": "[9]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[int]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "extra",
+      "type": "int",
+      "example": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Assigning copy = items creates an alias instead of copying",
+      "code": "def with_extra(items, extra):\n    copy = items\n    copy.append(extra)\n    return copy",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`copy = items` only adds another name pointing to the same list.",
+            "why": "Appending to `copy` mutates the caller’s `items` list too.",
+            "hints": [
+              "Look at what `copy = items` does to memory references.",
+              "How do you create a shallow copy of a list?",
+              "Change `copy = items` to `copy = items.copy()` or return `[*items, extra]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def with_extra(items, extra):\n    return [*items, extra]",
+    "def with_extra(items, extra):\n    return items + [extra]"
+  ]
+}

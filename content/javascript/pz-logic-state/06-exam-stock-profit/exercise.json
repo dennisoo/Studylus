@@ -1,0 +1,66 @@
+{
+  "id": "javascript/pz-logic-state/06-exam-stock-profit",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Best single buy-sell profit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "maxProfit([7, 1, 5, 3, 6, 4])",
+      "expected": "5"
+    },
+    {
+      "expression": "maxProfit([7, 6, 4, 3, 1])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "prices",
+      "type": "number[]",
+      "example": "[7, 1, 5, 3, 6, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Resetting minPrice inside the loop loses earlier lows",
+      "code": "function maxProfit(prices) {\n  if (prices.length === 0) return 0;\n  let minPrice = prices[0];\n  let best = 0;\n  for (const price of prices) {\n    minPrice = 0;\n    if (price < minPrice) {\n      minPrice = price;\n    } else if (price - minPrice > best) {\n      best = price - minPrice;\n    }\n  }\n  return best;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Resetting `minPrice` inside the loop forgets the lowest price seen so far.",
+            "why": "Tracking the running minimum across days requires keeping `minPrice` initialized once before the loop.",
+            "hints": [
+              "What happens to `minPrice` on every iteration?",
+              "Should `minPrice` reset to `0` on each day?",
+              "Remove the reset line so `minPrice` keeps the lowest price seen so far."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function maxProfit(prices) {\n  let lowest = Infinity;\n  let profit = 0;\n  for (const p of prices) {\n    lowest = Math.min(lowest, p);\n    profit = Math.max(profit, p - lowest);\n  }\n  return profit;\n}",
+    "function maxProfit(prices) {\n  if (prices.length < 2) return 0;\n  let minSoFar = prices[0];\n  let best = 0;\n  for (let i = 1; i < prices.length; i++) {\n    best = Math.max(best, prices[i] - minSoFar);\n    minSoFar = Math.min(minSoFar, prices[i]);\n  }\n  return best;\n}"
+  ]
+}

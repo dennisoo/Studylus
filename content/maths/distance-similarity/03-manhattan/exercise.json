@@ -1,0 +1,120 @@
+{
+  "id": "maths/distance-similarity/03-manhattan",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "forbiddenImports": [
+      "numpy",
+      "scipy",
+      "sklearn"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise.manhattan_distances.html",
+    "https://docs.python.org/3/library/functions.html#abs",
+    "https://scikit-learn.org/stable/modules/metrics.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Distance and similarity",
+      "title": "Walk along the blocks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "manhattan([1, 1], [4, 5])",
+      "expected": "7"
+    },
+    {
+      "expression": "manhattan([-2, 3], [1, -1])",
+      "expected": "7"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "p",
+      "type": "list[float]",
+      "example": "[1, 1]"
+    },
+    {
+      "name": "q",
+      "type": "list[float]",
+      "example": "[4, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "No abs",
+      "code": "def manhattan(p, q):\n    if len(p) != len(q):\n        raise ValueError(\"different number of coordinates\")\n    return sum(b - a for a, b in zip(p, q))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The differences are added with their signs.",
+            "why": "A step to the left is negative and cancels a step to the right. Blocks are always counted as positive.",
+            "hints": [
+              "Try `manhattan([4, 5], [1, 1])`. Is the answer positive?",
+              "What do `3` and `-3` blocks have in common?",
+              "Use `abs(b - a)` for each coordinate."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Squares instead of abs",
+      "code": "def manhattan(p, q):\n    if len(p) != len(q):\n        raise ValueError(\"different number of coordinates\")\n    return sum((b - a) ** 2 for a, b in zip(p, q))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This adds up the squared differences.",
+            "why": "That is the Euclidean distance before the square root, not the way along the blocks. For `[1, 1]` and `[4, 5]` it gives 25, not 7.",
+            "hints": [
+              "Check the example in the task: 3 + 4 should give 7.",
+              "Squaring is part of Pythagoras, not of city blocks.",
+              "Replace `** 2` by `abs(...)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "No check of the sizes",
+      "code": "def manhattan(p, q):\n    return sum(abs(b - a) for a, b in zip(p, q))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Points with a different number of coordinates are not rejected.",
+            "why": "`zip` stops at the shorter list, so the extra coordinates are silently ignored and the answer is wrong without any message.",
+            "hints": [
+              "What does `manhattan([1, 2], [1, 2, 9])` return?",
+              "Compare `len(p)` and `len(q)` first.",
+              "Raise a `ValueError` when they differ."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def manhattan(p, q):\n    if len(p) != len(q):\n        raise ValueError(\"different number of coordinates\")\n    total = 0\n    for index in range(len(p)):\n        total += abs(p[index] - q[index])\n    return total\n",
+    "def manhattan(p, q):\n    if len(p) != len(q):\n        raise ValueError(\"different number of coordinates\")\n    return sum(abs(p[i] - q[i]) for i in range(len(p)))\n"
+  ]
+}

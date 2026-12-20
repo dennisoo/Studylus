@@ -1,0 +1,90 @@
+{
+  "id": "python/kl-pydantic/04-wrong-fields",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pydantic"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pydantic.dev/latest/concepts/fields/",
+    "https://docs.pydantic.dev/latest/concepts/models/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Pydantic: check data at the door",
+      "title": "Name the wrong fields"
+    }
+  },
+  "examples": [
+    {
+      "expression": "wrong_fields({'item': '', 'amount': 11})",
+      "expected": "['item', 'amount']"
+    },
+    {
+      "expression": "wrong_fields({'item': 'pen', 'amount': 1})",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "data",
+      "type": "dict[str, str | int]",
+      "example": "{\"item\": \"\", \"amount\": 11}"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The limits are excluded",
+      "code": "from pydantic import BaseModel, Field, ValidationError\n\n\nclass Order(BaseModel):\n    item: str = Field(min_length=1)\n    amount: int = Field(gt=1, lt=10)\n\n\ndef wrong_fields(data):\n    try:\n        Order.model_validate(data)\n    except ValidationError as error:\n        return [problem[\"loc\"][0] for problem in error.errors()]\n    return []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`gt=1` and `lt=10` do not allow `1` and `10` themselves.",
+            "why": "`gt` means *greater than*. The task says that both limits are included.",
+            "hints": [
+              "Is an order of exactly one piece allowed?",
+              "Use the variants that include the limit.",
+              "Write `Field(ge=1, le=10)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the first problem is returned",
+      "code": "from pydantic import BaseModel, Field, ValidationError\n\n\nclass Order(BaseModel):\n    item: str = Field(min_length=1)\n    amount: int = Field(ge=1, le=10)\n\n\ndef wrong_fields(data):\n    try:\n        Order.model_validate(data)\n    except ValidationError as error:\n        return [error.errors()[0][\"loc\"][0]]\n    return []\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This returns only the first wrong field.",
+            "why": "`error.errors()` is a list with one entry per problem. `[0]` takes one and ignores the rest.",
+            "hints": [
+              "How many fields are wrong in `{'item': '', 'amount': 11}`?",
+              "Go through the whole list.",
+              "Write `return [problem[\"loc\"][0] for problem in error.errors()]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from typing import Annotated\n\nfrom pydantic import BaseModel, Field, ValidationError\n\n\nclass Order(BaseModel):\n    item: Annotated[str, Field(min_length=1)]\n    amount: Annotated[int, Field(ge=1, le=10)]\n\n\ndef wrong_fields(data):\n    names = []\n    try:\n        Order(**data)\n    except ValidationError as error:\n        for problem in error.errors():\n            names.append(problem[\"loc\"][0])\n    return names\n",
+    "from pydantic import BaseModel, Field, ValidationError\n\n\nclass Order(BaseModel):\n    item: str = Field(min_length=1)\n    amount: int = Field(gt=0, lt=11)\n\n\ndef wrong_fields(data):\n    try:\n        Order.model_validate(data)\n    except ValidationError as error:\n        return [problem[\"loc\"][0] for problem in error.errors()]\n    return []\n"
+  ]
+}

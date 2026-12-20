@@ -1,0 +1,5 @@
+#eval Studylus.check "dryStamps [(true,2,8),(true,3,4),(false,2,3),(false,2,4),(false,3,9)]" (dryStamps [(true,2,8),(true,3,4),(false,2,3),(false,2,4),(false,3,9)]) ([3, 0, 4])
+#eval Studylus.check "dryStamps [(true,0,6),(false,0,0),(false,0,8)]" (dryStamps [(true,0,6),(false,0,0),(false,0,8)]) ([0, 0])
+#eval Studylus.check "dryStamps []" (dryStamps []) ([])
+#eval Studylus.check "dryStamps [(false,9,7),(true,9,4),(true,9,5),(false,9,8)]" (dryStamps [(false,9,7),(true,9,4),(true,9,5),(false,9,8)]) ([0,8])
+#eval Studylus.check "dryStamps [(true,0,1),(false,1,1),(false,0,1)]" (dryStamps [(true,0,1),(false,1,1),(false,0,1)]) ([0,1])

@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repair-chart-filters",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#slicings"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Neighbors above the candidate"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_low_chart_index([4, 2, 3, 1])",
+      "expected": "1"
+    },
+    {
+      "expression": "first_low_chart_index([1, 2, 3])",
+      "expected": "0"
+    },
+    {
+      "expression": "first_low_chart_index([0, 1])",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[int]",
+      "example": "[4, 2, 3, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Includes the candidate in the vote",
+      "code": "def first_low_chart_index(values):\n    for i, value in enumerate(values):\n        neighbors = values[max(0, i - 2):i + 3]\n        above = sum(neighbor > value for neighbor in neighbors)\n        if len(neighbors) >= 3 and 2 * above > len(neighbors):\n            return i\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A valid strict majority can be rejected.",
+            "why": "The candidate is not one of its own neighbors.",
+            "hints": [
+              "Try exactly two greater values among three neighbors.",
+              "What belongs in the comparison count?",
+              "Do not add the center value to its own neighborhood."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_low_chart_index(values):\n    positive = [0] * len(values)\n    comparisons = [0] * len(values)\n    for distance in (1, 2):\n        for i, (left, right) in enumerate(zip(values, values[distance:])):\n            positive[i] += right > left\n            positive[i + distance] += left > right\n            comparisons[i] += 1\n            comparisons[i + distance] += 1\n    return next((i for i, (wins, amount) in enumerate(zip(positive, comparisons))\n                 if amount >= 2 and wins * 2 > amount), -1)\n",
+    "def first_low_chart_index(values):\n    for i, value in enumerate(values):\n        around = sorted(values[max(0, i - 2):i] + values[i + 1:i + 3])\n        if len(around) >= 2 and value < around[(len(around) - 1) // 2]:\n            return i\n    return -1\n"
+  ]
+}

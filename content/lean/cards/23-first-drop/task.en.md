@@ -1,0 +1,1 @@
+Write `firstDrop readings`. Scan from left to right. Try carrying the previous reading in a tail-recursive loop. Return `some (before, after)` for the first two consecutive readings with `after < before`. Equal readings are not a drop. Return `none` if no such pair exists, including for zero or one reading.

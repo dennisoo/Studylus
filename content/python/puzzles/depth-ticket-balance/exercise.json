@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/depth-ticket-balance",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/tutorial/datastructures.html#the-del-statement"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Children from a depth log"
+    }
+  },
+  "examples": [
+    {
+      "expression": "direct_child_counts([0, 1, 2, 1])",
+      "expected": "[2, 1, 0, 0]"
+    },
+    {
+      "expression": "direct_child_counts([0, 2])",
+      "expected": "[-1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "depths",
+      "type": "list[int]",
+      "example": "[0, 1, 2, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Remembers an earlier parent",
+      "code": "def direct_child_counts(depths):\n    counts = [0] * len(depths)\n    previous = -1\n    last_at_depth = {}\n    for i, depth in enumerate(depths):\n        if depth > previous + 1:\n            return [-1]\n        if depth:\n            counts[last_at_depth[depth - 1]] += 1\n        last_at_depth.setdefault(depth, i)\n        previous = depth\n    return counts\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A child in a later branch can be counted under a different parent.",
+            "why": "Only the first index at each depth is remembered.",
+            "hints": [
+              "Try two depth-zero entries followed by one depth-one entry.",
+              "Which of the two depth-zero entries is the parent?",
+              "Whenever you reach a depth again, replace the saved position for it."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def direct_child_counts(depths):\n    if depths and (\n        depths[0] or any(curr > prev + 1 for prev, curr in zip(depths, depths[1:]))\n    ):\n        return [-1]\n    counts = [0] * len(depths)\n    for i, depth in enumerate(depths):\n        if depth:\n            parent = i - 1\n            while depths[parent] != depth - 1:\n                parent -= 1\n            counts[parent] += 1\n    return counts\n",
+    "def direct_child_counts(depths):\n    counts = [0] * len(depths)\n    previous = -1\n    last_at_depth = {}\n    for i, depth in enumerate(depths):\n        if depth > previous + 1:\n            return [-1]\n        if depth:\n            counts[last_at_depth[depth - 1]] += 1\n        last_at_depth[depth] = i\n        previous = depth\n    return counts\n"
+  ]
+}

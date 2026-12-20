@@ -1,0 +1,1 @@
+Write what each `#eval` shows, one line per `#eval`. A feed hands out values with `next?`. `take n src` collects at most `n` values. `Mapped` applies a function to every value of another feed. Lean finds the instance from the type of the feed. Subtraction on `Nat` stops at `0`.

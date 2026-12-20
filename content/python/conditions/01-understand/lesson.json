@@ -1,0 +1,30 @@
+{
+  "id": "python/conditions/01-understand",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements",
+    "https://docs.python.org/3/library/stdtypes.html#comparisons"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Choosing a branch",
+      "term": "Conditional (if / elif / else)",
+      "termSummary": "An `if`/`elif`/`else` chain checks conditions from top to bottom and runs only the first branch whose condition is true.",
+      "tryPrompt": "Change `temperature` to `25` or `10` and click Show steps to see which lines Python skips.",
+      "stepNotes": {
+        "1": "Next, Python will set `temperature` to `18`.",
+        "2": "Next, Python checks `temperature >= 25`. Since `18 >= 25` is false, it will skip line 3.",
+        "3": "This line runs only when `temperature >= 25` is true.",
+        "4": "Next, Python checks `temperature >= 15`. Since `18 >= 15` is true, it will enter line 5.",
+        "5": "Next, `label` will be set to `\"mild\"`, and Python will skip `else`.",
+        "6": "Fallback branch reached only when all earlier conditions are false.",
+        "7": "This line runs only when `temperature < 15`.",
+        "8": "Next, `print(label)` will print `mild`."
+      }
+    }
+  }
+}

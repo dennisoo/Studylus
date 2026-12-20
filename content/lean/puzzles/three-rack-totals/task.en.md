@@ -1,0 +1,1 @@
+`thirdRack total first second` returns the third signed tally when the sum of all three must equal `total`. Accept it only if it lies between the first and second tallies, in either order and including both endpoints. Otherwise return `none`.

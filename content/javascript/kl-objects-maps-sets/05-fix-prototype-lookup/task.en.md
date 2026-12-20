@@ -1,0 +1,1 @@
+This `countWords(words)` function uses `if (!counts[word])` on a plain object, which breaks on words like `"toString"` or `"constructor"` inherited from `Object.prototype`! Fix it using `Object.hasOwn` (or `Map` returning an object with `Object.fromEntries` / `Object.create(null)` — wait: return a regular `{}` object with exact counts).

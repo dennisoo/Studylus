@@ -1,0 +1,2 @@
+function falseOverlays(board, stencil) {
+}

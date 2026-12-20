@@ -1,0 +1,39 @@
+{
+  "id": "maths/matrices/01-understand",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "maths-introduction"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions",
+    "https://docs.python.org/3/library/functions.html#zip",
+    "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html",
+    "https://openstax.org/books/college-algebra-2e/pages/7-5-matrices-and-matrix-operations"
+  ],
+  "i18n": {
+    "en": {
+      "title": "A matrix is a table of numbers",
+      "term": "Matrix, transpose and matrix product",
+      "termSummary": "A matrix is a table of numbers, stored as a list of rows. Its shape is rows $\\times$ columns, and entry $a_{ij}$ is row $i$, column $j$ (maths counts from 1, Python from 0). The transpose $A^\\mathsf{T}$ turns rows into columns. Matrix times vector takes the dot product of each row with the vector. Matrix times matrix takes the dot product of each row of $A$ with each column of $B$, so $A$ needs as many columns as $B$ has rows: $(AB)_{ij} = \\sum_k a_{ik} b_{kj}$. The order matters.",
+      "tryPrompt": "Change `amounts` to `[1, 0, 2]`, work out both totals by hand, then click Show steps and compare.",
+      "simplified": "All rows are assumed to have the same length. Matrices here hold plain integers, so results are exact.",
+      "stepNotes": {
+        "1": "The matrix as a list of rows: 2 rows, 3 columns.",
+        "2": "The amounts are a vector with one number per column.",
+        "3": "The number of rows is the length of the outer list.",
+        "4": "The number of columns is the length of one row.",
+        "6": "Row first, then column: row 1, column 2.",
+        "8": "Take one row of the matrix at a time, one shop.",
+        "9": "Each shop starts with a total of 0.",
+        "10": "Pair each price with its amount.",
+        "11": "Multiply the pair and add it to the total: the dot product of the row and the amounts.",
+        "12": "One total per row goes into the result."
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "python/cards/23-enumerate-matches",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Find all matching indices"
+    }
+  },
+  "examples": [
+    {
+      "expression": "find_indices(['a', 'b', 'a'], 'a')",
+      "expected": "[0, 2]"
+    },
+    {
+      "expression": "find_indices([1, 2], 9)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[Any]",
+      "example": "[\"a\", \"b\", \"a\"]"
+    },
+    {
+      "name": "target",
+      "type": "Any",
+      "example": "\"a\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning on the first match misses later indices",
+      "code": "def find_indices(items, target):\n    indices = []\n    for i, item in enumerate(items):\n        if item == target:\n            indices.append(i)\n        return indices\n    return indices",
+      "rule": "early-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def find_indices(items, target):\n    indices = []\n    for i, item in enumerate(items):\n        if item == target:\n            indices.append(i)\n    return indices",
+    "def find_indices(items, target):\n    return [i for i in range(len(items)) if items[i] == target]"
+  ]
+}

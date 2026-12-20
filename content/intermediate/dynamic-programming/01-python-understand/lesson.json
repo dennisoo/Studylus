@@ -1,0 +1,37 @@
+{
+  "id": "intermediate/dynamic-programming/01-python-understand",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functools.html#functools.cache",
+    "https://docs.python.org/3/faq/programming.html#how-do-i-create-a-multidimensional-list",
+    "https://docs.python.org/3/library/sys.html#sys.setrecursionlimit",
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Dynamic programming in Python",
+      "term": "dict as memo, list of lists as table",
+      "termSummary": "A `dict` or `@cache` remembers the answers of a recursive function. A table is a list, or a list of lists with a new list for every row: `[[0] * columns for _ in range(rows)]`.",
+      "tryPrompt": "Make the grid 4 rows high. Predict the new last row first, then click Show steps.",
+      "stepNotes": {
+        "3": "Only one path leads along the top edge and one along the left edge. So these cells stay 1.",
+        "5": "Start in row 1, because row 0 is already right.",
+        "6": "Go through the row from left to right.",
+        "7": "The paths that arrive from above.",
+        "8": "The paths that arrive from the left. This cell is already final.",
+        "9": "Both together are all paths to this square.",
+        "11": "The last cell holds the answer for the whole grid."
+      }
+    }
+  }
+}

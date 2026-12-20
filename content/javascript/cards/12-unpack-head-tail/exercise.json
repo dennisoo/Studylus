@@ -1,0 +1,67 @@
+{
+  "id": "javascript/cards/12-unpack-head-tail",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "idioms",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Language quirks",
+      "title": "Head and tail destructuring"
+    }
+  },
+  "examples": [
+    {
+      "expression": "headAndTail([1, 2, 3])",
+      "expected": "[1, [2, 3]]"
+    },
+    {
+      "expression": "headAndTail([])",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "number[]",
+      "example": "[1, 2, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting empty array check returns [undefined, []]",
+      "code": "function headAndTail(items) {\n  const [head, ...tail] = items;\n  return [head, tail];\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Destructuring `[]` yields `[undefined, []]` instead of `null`.",
+            "why": "When `items` is empty, there is no first element to extract as `head`.",
+            "hints": [
+              "What does `const [head, ...tail] = []` produce?",
+              "Check `items.length === 0` at the top.",
+              "Add `if (items.length === 0) return null;`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function headAndTail(items) {\n  return items.length === 0 ? null : [items[0], items.slice(1)];\n}",
+    "function headAndTail(items) {\n  if (!items.length) return null;\n  const [first, ...rest] = items;\n  return [first, rest];\n}"
+  ]
+}

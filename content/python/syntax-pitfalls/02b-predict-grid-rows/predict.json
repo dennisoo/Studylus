@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-pitfalls/02b-predict-grid-rows",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/faq/programming.html#how-do-i-create-a-multidimensional-list"
+  ],
+  "expectedOutput": "[[9, 0], [9, 0]]\n[[9, 0], [0, 0]]\n",
+  "i18n": {
+    "en": {
+      "title": "Shared vs. independent grid rows",
+      "explanation": "`[[0] * 2] * 2` repeats the same row object twice, so writing `bad[0][0] = 9` shows up in both rows. A comprehension builds distinct lists."
+    }
+  }
+}

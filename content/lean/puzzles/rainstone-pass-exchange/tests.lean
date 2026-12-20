@@ -1,0 +1,6 @@
+#eval Studylus.check "rainstones [[(false,0),(false,0),(false,3)],[(false,0),(false,1),(false,0)],[(true,2),(false,0),(false,0)]] 2" (rainstones [[(false,0),(false,0),(false,3)],[(false,0),(false,1),(false,0)],[(true,2),(false,0),(false,0)]] 2) (some (1, 2))
+#eval Studylus.check "rainstones [[(true,9)]] 1" (rainstones [[(true,9)]] 1) (none)
+#eval Studylus.check "rainstones [] 0" (rainstones [] 0) (none)
+#eval Studylus.check "rainstones [[(false,0),(false,0),(false,3)],[(false,0),(false,1),(false,0)],[(true,2),(false,0),(false,0)]] 0" (rainstones [[(false,0),(false,0),(false,3)],[(false,0),(false,1),(false,0)],[(true,2),(false,0),(false,0)]] 0) (some (0,1))
+#eval Studylus.check "rainstones [[(false,0),(false,0),(true,3)],[(false,0),(false,1),(false,0)],[(true,2),(false,0),(false,0)]] 2" (rainstones [[(false,0),(false,0),(true,3)],[(false,0),(false,1),(false,0)],[(true,2),(false,0),(false,0)]] 2) (some (0,2))
+#eval Studylus.check "rainstones [[(false,0),(false,0),(false,2)],[(false,0),(true,1),(false,0)],[(true,3),(false,0),(false,0)]] 2" (rainstones [[(false,0),(false,0),(false,2)],[(false,0),(true,1),(false,0)],[(true,3),(false,0),(false,0)]] 2) (some (0,3))

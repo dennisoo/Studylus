@@ -1,0 +1,42 @@
+{
+  "id": "intermediate/graphs/00-concept",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate",
+    "intermediate-javascript"
+  ],
+  "concept": true,
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/graph.html",
+    "https://xlinux.nist.gov/dads/HTML/adjacencyListRep.html",
+    "https://xlinux.nist.gov/dads/HTML/adjacencyMatrixRep.html",
+    "https://xlinux.nist.gov/dads/HTML/breadthfirst.html",
+    "https://xlinux.nist.gov/dads/HTML/depthfirst.html",
+    "https://xlinux.nist.gov/dads/HTML/shortestpath.html",
+    "https://xlinux.nist.gov/dads/HTML/dijkstraalgo.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "What is a graph? (General concept)",
+      "term": "Graph, breadth-first and depth-first search",
+      "termSummary": "A graph consists of nodes and the edges between them. An adjacency list stores the neighbors of each node. Breadth-first search uses a queue and visits nodes by distance, depth-first search follows one way to its end first. Both mark the nodes they have seen.",
+      "tryPrompt": "Change `popleft` to `pop` and click Show steps. Now the newest waiting node comes first. In which order are the people printed?",
+      "stepNotes": {
+        "1": "Python's `deque` works well as a queue.",
+        "3": "The graph as an adjacency list: each person with a list of friends.",
+        "10": "Only the start is waiting.",
+        "11": "The start counts as seen right away.",
+        "12": "Go on while someone is waiting.",
+        "13": "Take the person at the front of the queue.",
+        "14": "This person is being visited now.",
+        "15": "Look at each friend of this person.",
+        "16": "Is this friend new?",
+        "17": "Mark the friend right away, so that nobody gets into the queue twice.",
+        "18": "The friend waits at the back of the queue."
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "lean/cards/17-over-floor",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "higher-order",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Higher-order functions",
+      "title": "Keep readings over the floor"
+    }
+  },
+  "examples": [
+    {
+      "expression": "overFloor (-3) [-4, -2, 0]",
+      "expected": "[-2, 0]"
+    },
+    {
+      "expression": "overFloor 2 [4, 2, 3, 4, 1]",
+      "expected": "[4, 3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The floor slips through",
+      "code": "def overFloor (floor : Int) (readings : List Int) : List Int :=\n  readings.filter (fun x => decide (floor <= x))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The condition accepts readings equal to the floor.",
+            "why": "A reading on the floor is not over it.",
+            "hints": [
+              "What happens to 0 with a floor of 0?",
+              "Compare the two readings exactly at the boundary.",
+              "Use a strict comparison."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def overFloor (floor : Int) (readings : List Int) : List Int :=\n  readings.foldr (fun x kept => if floor < x then x :: kept else kept) []",
+    "def overFloor (floor : Int) : List Int -> List Int\n  | [] => []\n  | x :: rest => if x > floor then x :: overFloor floor rest else overFloor floor rest"
+  ]
+}

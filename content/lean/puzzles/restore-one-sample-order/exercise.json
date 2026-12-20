@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/restore-one-sample-order",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Restore one sample order"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sampleSwap [1,4,2,7] 1 2",
+      "expected": "some 1"
+    },
+    {
+      "expression": "sampleSwap [1,4,2,7] 1 4",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks the old checkpoint value",
+      "code": "def sampleSwap (labels : List Nat) (checkpoint value : Nat) : Option Nat := \n  (List.range (labels.length-1)).find? fun i =>\n    match labels[i]?, labels[i+1]? with\n    | some a,some b =>\n      let changed := labels.set i b |>.set (i+1) a\n      a != b && labels[checkpoint]? == some value && (changed.zip (changed.drop 1)).all (fun (u,v) => u <= v)\n    | _,_ => false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The checkpoint value is checked on the original list instead of the swapped list.",
+            "why": "Reading `labels[checkpoint]?` misses swaps that move `value` into `checkpoint` and falsely accepts swaps that move `value` out.",
+            "hints": [
+              "Try a swap that moves the requested label into the checkpoint.",
+              "The checkpoint rule applies to the result, not to the starting list.",
+              "Read the checkpoint from the changed list before accepting the swap."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sampleSwap (labels : List Nat) (checkpoint value : Nat) : Option Nat := \n  let inverted := (labels.zip (labels.drop 1)).zipIdx.filter (fun ((a,b),_) => a > b)\n  match inverted with\n  | [((a,b),i)] =>\n    let neighbors :=\n      (if i == 0 then true else decide ((labels[i-1]?.getD b) <= b)) &&\n        ((labels[i+2]?).all fun c => a <= c)\n    let mark := if checkpoint == i then some b else if checkpoint == i+1 then some a\n      else labels[checkpoint]?\n    if neighbors && mark == some value then some i else none\n  | _ => none\n",
+    "def sampleSwap (labels : List Nat) (checkpoint value : Nat) : Option Nat := \n  let canonical := labels.mergeSort (· <= ·)\n  if canonical[checkpoint]? != some value then none else\n    let errors := (labels.zip canonical).zipIdx.filter (fun ((u,v),_) => u != v)\n    match errors with\n    | [((a,b),i),((c,d),j)] => if j == i+1 && a == d && b == c then some i else none\n    | _ => none\n"
+  ]
+}

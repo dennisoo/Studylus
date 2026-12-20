@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/alternate-caption-boxes",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Captions with alternating margins"
+    }
+  },
+  "examples": [
+    {
+      "expression": "min_caption_lines('a b cccc')",
+      "expected": "2"
+    },
+    {
+      "expression": "min_caption_lines('abcd')",
+      "expected": "-1"
+    },
+    {
+      "expression": "min_caption_lines('a ! b')",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "str",
+      "example": "'a b cccc'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Bases the margin on word position",
+      "code": "def min_caption_lines(text):\n    from collections import deque\n\n    words = text.split()\n    waiting = deque([(0, 0)])\n    seen = {(0, 0)}\n    while waiting:\n        index, lines = waiting.popleft()\n        if index == len(words):\n            return lines\n        width = 3 if index % 2 == 0 else 5\n        fit = -1\n        for stop in range(index, len(words)):\n            fit += len(words[stop]) + 1\n            if fit > width:\n                break\n            state = (stop + 1, (lines + 1) % 2)\n            if state not in seen:\n                seen.add(state)\n                waiting.append((stop + 1, lines + 1))\n            if words[stop] == '!':\n                break\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "The width of a line can be wrong if the previous line held two words.",
+            "why": "The widths alternate by line number, not by the starting word index.",
+            "hints": [
+              "Try a short line containing two words just before a long word.",
+              "Which count controls the alternating margins?",
+              "Use the number of completed lines, not the index of the first word."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def min_caption_lines(text):\n    from collections import deque\n\n    words = text.split()\n    waiting = deque([(0, 0)])\n    seen = {(0, 0)}\n    while waiting:\n        index, lines = waiting.popleft()\n        if index == len(words):\n            return lines\n        width = 3 if lines % 2 == 0 else 5\n        fit = -1\n        for stop in range(index, len(words)):\n            fit += len(words[stop]) + 1\n            if fit > width:\n                break\n            state = (stop + 1, (lines + 1) % 2)\n            if state not in seen:\n                seen.add(state)\n                waiting.append((stop + 1, lines + 1))\n            if words[stop] == '!':\n                break\n    return -1\n",
+    "def min_caption_lines(text):\n    words = text.split()\n    if not words:\n        return 0\n    states = {(1, len(words[0])): 1} if len(words[0]) <= 3 else {}\n    for previous, word in zip(words, words[1:]):\n        next_states = {}\n        for (parity, used), count in states.items():\n            same_line = used + 1 + len(word)\n            if previous != '!' and same_line <= (3 if parity else 5):\n                key = (parity, same_line)\n                next_states[key] = min(count, next_states.get(key, count))\n            if len(word) <= (5 if parity else 3):\n                key = (1 - parity, len(word))\n                next_states[key] = min(count + 1, next_states.get(key, count + 1))\n        states = next_states\n    return min(states.values(), default=-1)\n"
+  ]
+}

@@ -1,0 +1,8 @@
+#eval Studylus.check "inviteCounts [] []" (inviteCounts [] []) ([])
+#eval Studylus.check "inviteCounts [] [(\"a\", 1)]" (inviteCounts [] [("a", 1)]) ([0])
+#eval Studylus.check "inviteCounts [\"\", \"x\", \"\"] [(\"\", 0), (\"\", 1)]" (inviteCounts ["", "x", ""] [("", 0), ("", 1)]) ([2, 1])
+#eval Studylus.check "inviteCounts [\"ab\", \"ac\", \"ab\"] [(\"a\", 2), (\"b\", 2)]" (inviteCounts ["ab", "ac", "ab"] [("a", 2), ("b", 2)]) ([3, 2])
+#eval Studylus.check "inviteCounts [\"猫\", \"猫a\", \"猫A\"] [(\"猫\", 2), (\"a\", 2), (\"\", 1)]" (inviteCounts ["猫", "猫a", "猫A"] [("猫", 2), ("a", 2), ("", 1)]) ([2, 1, 0])
+#eval Studylus.check "inviteCounts [\"a\", \"ab\", \"b\"] [(\"\", 99), (\"a\", 1), (\"\", 2)]" (inviteCounts ["a", "ab", "b"] [("", 99), ("a", 1), ("", 2)]) ([0, 1, 1])
+#eval Studylus.check "inviteCounts [\"x\"] [(\"xy\", 1)]" (inviteCounts ["x"] [("xy", 1)]) ([0])
+#eval Studylus.check "inviteCounts [\"b\"] []" (inviteCounts ["b"] []) ([])

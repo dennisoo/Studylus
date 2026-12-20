@@ -1,0 +1,5 @@
+#eval Studylus.check "briefLayover [(0,5,4),(0,3,7),(1,5,7),(0,2,4)] [3,8]" (briefLayover [(0,5,4),(0,3,7),(1,5,7),(0,2,4)] [3,8]) (some 2)
+#eval Studylus.check "briefLayover [(1,0,1)] [4]" (briefLayover [(1,0,1)] [4]) (none)
+#eval Studylus.check "briefLayover [] [0]" (briefLayover [] [0]) (none)
+#eval Studylus.check "briefLayover [(0,3,3),(1,9,9)] [0,0]" (briefLayover [(0,3,3),(1,9,9)] [0,0]) (some 0)
+#eval Studylus.check "briefLayover [(0,0,9),(1,9,12)] [8,3]" (briefLayover [(0,0,9),(1,9,12)] [8,3]) (some 1)

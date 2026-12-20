@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/a-crate-can-block-a-shortcut",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A crate can block a shortcut"
+    }
+  },
+  "examples": [
+    {
+      "expression": "crateRoute([\"SC.E\", \"....\"], 1)",
+      "expected": "[3, 0, 1, 1, 1]"
+    },
+    {
+      "expression": "crateRoute([\"SCE\"], 3)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"SC.E\", \"....\"]"
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the later slide on a tied score",
+      "code": "function crateRoute(board, limit) {\n  const cells = board.map((row) => [...row]);\n  const directions = [[-1,0],[0,-1],[0,1],[1,0]];\n  const width = board[0].length;\n  const start = board.join(\"\").indexOf(\"S\");\n  const goal = board.join(\"\").indexOf(\"E\");\n  function walk() {\n    const queue = [[start,0]];\n    const seen = new Set([start]);\n    for (let next = 0; next < queue.length; next += 1) {\n      const [index,distance] = queue[next];\n      if (index === goal) return distance;\n      const row = Math.floor(index / width);\n      const col = index % width;\n      for (const [dy,dx] of directions) {\n        const y = row + dy;\n        const x = col + dx;\n        const key = y * width + x;\n        if (x >= 0 && x < width && \".SE\".includes(cells[y]?.[x] ?? \"!\") && !seen.has(key)) {\n          seen.add(key);\n          queue.push([key,distance + 1]);\n        }\n      }\n    }\n    return Infinity;\n  }\n  let best = [Infinity];\n  for (const [row,line] of board.entries()) {\n    for (const [col,cell] of [...line].entries()) {\n      if (cell !== \"C\") continue;\n      const destinations = [];\n      for (const [dy,dx] of directions) {\n        for (let distance = 1; distance <= limit; distance += 1) {\n          const y = row + dy * distance;\n          const x = col + dx * distance;\n          if (board[y]?.[x] !== \".\") break;\n          destinations.push([y,x]);\n        }\n      }\n      destinations.sort((a,b) => a[0] - b[0] || a[1] - b[1]);\n      cells[row][col] = \".\";\n      for (const [y,x] of destinations) {\n        cells[y][x] = \"C\";\n        const length = walk();\n        if (length <= best[0] && length < Infinity) best = [length,row,col,y,x];\n        cells[y][x] = \".\";\n      }\n      cells[row][col] = \"C\";\n    }\n  }\n  return best[0] === Infinity ? [] : best;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 45,
+        "i18n": {
+          "en": {
+            "what": "A shortest slide can have the wrong coordinates.",
+            "why": "A tied distance overwrites the earlier lexicographic candidate.",
+            "hints": [
+              "Try two slides with the same walking length.",
+              "In which order are tied coordinates visited?",
+              "Keep the earlier coordinate combination unless the distance improves."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function crateRoute(board, limit) {\n  const width = board[0].length;\n  const height = board.length;\n  const flat = board.join(\"\");\n  const first = flat.indexOf(\"S\");\n  const last = flat.indexOf(\"E\");\n  const passable = board.map((line) => [...line].reduce(\n    (mask,cell,col) => \".SE\".includes(cell) ? mask | 1 << col : mask,0,\n  ));\n  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];\n  let best = null;\n  function distance(allowed) {\n    let wave = Array(height).fill(0);\n    wave[Math.floor(first / width)] = 1 << (first % width);\n    const visited = wave.slice();\n    const endRow = Math.floor(last / width);\n    const endBit = 1 << (last % width);\n    for (let steps = 0; wave.some(Boolean); steps += 1) {\n      if (wave[endRow] & endBit) return steps;\n      wave = wave.map((row,y) => ((row << 1) | (row >>> 1) | (wave[y - 1] ?? 0) |\n        (wave[y + 1] ?? 0)) & allowed[y] & ~visited[y]);\n      for (let y = 0; y < height; y += 1) visited[y] |= wave[y];\n    }\n    return Infinity;\n  }\n  function better(candidate) {\n    if (!best) return true;\n    const different = candidate.findIndex((value,i) => value !== best[i]);\n    return different >= 0 && candidate[different] < best[different];\n  }\n  for (const [id,cell] of [...flat].entries()) {\n    if (cell !== \"C\") continue;\n    const row = Math.floor(id / width);\n    const col = id % width;\n    for (const [dy,dx] of dirs) {\n      for (let step = 1; step <= limit; step += 1) {\n        const y = row + dy * step;\n        const x = col + dx * step;\n        if (board[y]?.[x] !== \".\") break;\n        const allowed = passable.slice();\n        allowed[row] |= 1 << col;\n        allowed[y] &= ~(1 << x);\n        const length = distance(allowed);\n        const scored = [length,row,col,y,x];\n        if (length !== Infinity && better(scored)) best = scored;\n      }\n    }\n  }\n  return best ?? [];\n}\n",
+    "function crateRoute(board, limit) {\n  const width = board[0].length;\n  const flat = board.join(\"\");\n  const start = flat.indexOf(\"S\");\n  const goal = flat.indexOf(\"E\");\n  const walls = new Set();\n  const neighbors = [...flat].map((cell,id) => {\n    if (cell === \"#\" || cell === \"C\") walls.add(id);\n    return [id - width,id + width,id % width ? id - 1 : -1,id % width + 1 < width ? id + 1 : -1]\n      .filter((next) => next >= 0 && next < flat.length);\n  });\n  const choices = [];\n  for (const [from,cell] of [...flat].entries()) {\n    if (cell !== \"C\") continue;\n    const r = Math.floor(from / width);\n    const c = from % width;\n    for (let to = 0; to < flat.length; to += 1) {\n      if (flat[to] !== \".\") continue;\n      const y = Math.floor(to / width);\n      const x = to % width;\n      const dy = y - r;\n      const dx = x - c;\n      const length = Math.abs(dy) + Math.abs(dx);\n      if ((dy && dx) || length > limit) continue;\n      const jump = Math.sign(dy) * width + Math.sign(dx);\n      let clear = true;\n      for (let id = from + jump; id !== to; id += jump) if (flat[id] !== \".\") clear = false;\n      if (clear) choices.push([from,to]);\n    }\n  }\n  let best = Infinity;\n  let result = [];\n  for (const [from,to] of choices) {\n    let a = new Set([start]);\n    let b = new Set([goal]);\n    const seenA = new Set(a);\n    const seenB = new Set(b);\n    for (let count = 1; a.size && b.size && count < best; count += 1) {\n      const forward = a.size <= b.size;\n      const frontier = forward ? a : b;\n      const own = forward ? seenA : seenB;\n      const other = forward ? seenB : seenA;\n      const next = new Set();\n      let arrived = false;\n      for (const here of frontier) {\n        for (const there of neighbors[here]) {\n          if (there === to || (there !== from && walls.has(there)) || own.has(there)) continue;\n          if (other.has(there)) arrived = true;\n          own.add(there);\n          next.add(there);\n        }\n      }\n      if (arrived) {\n        best = count;\n        result = [count,Math.floor(from / width),from % width,Math.floor(to / width),to % width];\n        break;\n      }\n      if (forward) a = next;\n      else b = next;\n    }\n  }\n  return result;\n}\n"
+  ]
+}

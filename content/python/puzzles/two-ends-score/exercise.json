@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/two-ends-score",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#sequence-types-list-tuple-range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Two ends score"
+    }
+  },
+  "examples": [
+    {
+      "expression": "ends([2, 4, 1])",
+      "expected": "16"
+    },
+    {
+      "expression": "ends([2, -1, 3, 0])",
+      "expected": "11"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "scores",
+      "type": "list[int]",
+      "example": "[2, 4, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses the previous turn on right picks",
+      "code": "def ends(scores):\n    low = 0\n    high = len(scores) - 1\n    total = 0\n    weight = 1\n    while low <= high:\n        if weight % 2:\n            total += weight * scores[low]\n            low += 1\n        else:\n            total += (weight - 1) * scores[high]\n            high -= 1\n        weight += 1\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Right picks are weighted one turn too early.",
+            "why": "The turn counter already includes the current pick.",
+            "hints": [
+              "Try a two-score row.",
+              "Which turn takes the item on the right?",
+              "Use the current turn for a pick from either side."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from collections import deque\n\n\ndef ends(scores):\n    row = deque(scores)\n    return sum(i * (row.popleft() if i % 2 else row.pop())\n               for i in range(1, len(row) + 1))\n",
+    "def ends(scores):\n    size = len(scores)\n    return sum(value * (2 * i + 1 if 2 * i < size else 2 * (size - i))\n               for i, value in enumerate(scores))\n"
+  ]
+}

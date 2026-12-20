@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/skip-a-jar-once-per-chain",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Skip a jar once per chain"
+    }
+  },
+  "examples": [
+    {
+      "expression": "bestJarChain [(0,1),(4,5),(1,2),(9,3),(3,4)]",
+      "expected": "some (4, 4)"
+    },
+    {
+      "expression": "bestJarChain [(1,2),(8,9),(3,4)]",
+      "expected": "some (2, 1)"
+    },
+    {
+      "expression": "bestJarChain []",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Replaces the earlier final index when lengths tie",
+      "code": "def bestJarChain (jars : List (Nat × Nat)) : Option (Nat × Nat) := Id.run do\n  let cards := jars.toArray\n  let mut lengths : Array (Nat × Nat) := #[]\n  let mut answer := none\n  let mut best := 0\n  for i in [:cards.size] do\n    let mut clean := 1\n    let mut flexible := 1\n    for j in [:i] do\n      let previous := lengths[j]!\n      if cards[j]!.2 == cards[i]!.1 then\n        clean := max clean (previous.1 + 1)\n        flexible := max flexible (previous.2 + 1)\n      else\n        flexible := max flexible (previous.1 + 1)\n    lengths := lengths.push (clean, flexible)\n    if flexible ≥ best then\n      best := flexible\n      answer := some (best, i)\n  return answer\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "Replaces the earlier final index when lengths tie.",
+            "why": "The saved answer changes on equal lengths, discarding the earlier final index.",
+            "hints": [
+              "Try two equally long chains ending at different indices.",
+              "When should a later chain update the saved answer?",
+              "Only replace the current answer when the new chain has strictly greater length."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def bestJarChain (jars : List (Nat × Nat)) : Option (Nat × Nat) := Id.run do\n  let mut answer := none\n  let mut best := 0\n  for mask in [1:2 ^ jars.length] do\n    let taken := jars.zipIdx.filter (fun (_, i) => mask / 2 ^ i % 2 == 1)\n    let misses := (taken.zip (taken.drop 1)).countP (fun ((jarA, _), (jarB, _)) =>\n      jarA.2 != jarB.1)\n    if misses ≤ 1 then\n      let ending := (taken.getLastD ((0, 0), 0)).2\n      if taken.length > best ||\n          (taken.length == best && ending < (answer.map Prod.snd).getD jars.length) then\n        best := taken.length\n        answer := some (best, ending)\n  return answer\n",
+    "def bestJarChain (jars : List (Nat × Nat)) : Option (Nat × Nat) := Id.run do\n  let mut seen : List (Nat × Nat × Nat) := []\n  let mut anyClean := 0\n  let mut best := none\n  for ((opening, closing), i) in jars.zipIdx do\n    let (_, endingClean, endingWild) := (seen.find? (fun row => row.1 == opening))\n      |>.getD (opening, 0, 0)\n    let clean := endingClean + 1\n    let flexible := 1 + max anyClean endingWild\n    let (_, oldClean, oldWild) := (seen.find? (fun row => row.1 == closing))\n      |>.getD (closing, 0, 0)\n    seen := (closing, max clean oldClean, max flexible oldWild) ::\n      seen.filter (fun row => row.1 != closing)\n    anyClean := max anyClean clean\n    if flexible > (best.map Prod.fst).getD 0 then best := some (flexible, i)\n  return best\n"
+  ]
+}

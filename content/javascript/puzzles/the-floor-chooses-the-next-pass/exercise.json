@@ -1,0 +1,75 @@
+{
+  "id": "javascript/puzzles/the-floor-chooses-the-next-pass",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "The floor chooses the next pass"
+    }
+  },
+  "examples": [
+    {
+      "expression": "floor([0, 1, 1], 0)",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "floor([1, 2, 0], 0)",
+      "expected": "[2, 1]"
+    },
+    {
+      "expression": "floor([], 4)",
+      "expected": "[4, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "readings",
+      "type": "number[]",
+      "example": "[0, 1, 1]"
+    },
+    {
+      "name": "start",
+      "type": "number",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Reverses when arriving at floor zero",
+      "code": "function floor(readings, start) {\n  let level = start;\n  let direction = 1;\n  let reversals = 0;\n  for (const reading of readings) {\n    if (reading % 2 === level % 2 || level + direction <= 0) {\n      direction = -direction;\n      reversals += 1;\n    } else {\n      level += direction;\n    }\n  }\n  return [level, reversals];\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Reverses when arriving at floor zero.",
+            "why": "Floor zero is legal; only an attempted move below it forces reversal.",
+            "hints": [
+              "Try moving down from floor one to floor zero.",
+              "Is that destination below zero?",
+              "Reverse for the boundary only when the proposed destination is negative."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function floor(readings, start) {\n  return readings.reduce(([level, changes], reading) => {\n    const destination = level + (changes % 2 ? -1 : 1);\n    const couldMove = (reading - level) % 2 !== 0 && destination >= 0;\n    return couldMove ? [destination, changes] : [level, changes + 1];\n  }, [start, 0]);\n}\n",
+    "function floor(readings, start) {\n  const transitions = [\n    [[0, 1], [1, 0]],\n    [[0, 1], [-1, 0]],\n    [[0, 1], [0, 1]],\n  ];\n  let level = start;\n  let mode = 0;\n  let turns = 0;\n  for (const reading of readings) {\n    const row = level === 0 && mode === 1 ? 2 : mode;\n    const parity = (level + reading) % 2;\n    const [delta, flip] = transitions[row][parity];\n    level += delta;\n    turns += flip;\n    mode ^= flip;\n  }\n  return [level, turns];\n}\n"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/stamped-tile-excess",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Matching stamp wheels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "matchingWheels 3025 4025",
+      "expected": "3"
+    },
+    {
+      "expression": "matchingWheels 104 4",
+      "expected": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Compares blank places as zeros",
+      "code": "def matchingWheels (first second : Nat) : Nat :=\n  let rec roll : Nat → Nat → Nat → Nat\n    | 0, _, _ => 0\n    | fuel+1, a, b =>\n      (if a%10 == b%10 then 1 else 0) +\n        (if a < 10 && b < 10 then 0 else roll fuel (a/10) (b/10))\n  roll 6 first second\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A digit in a longer number can match a place the shorter stamp never printed.",
+            "why": "The scan carries on after one number has run out of digits.",
+            "hints": [
+              "Compare 104 with 4.",
+              "What occupies the tens place on the shorter stamp?",
+              "The last shared place is reached when either stamp has one remaining digit."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def matchingWheels (first second : Nat) : Nat :=\n  let x := (toString first).toList.reverse\n  let y := (toString second).toList.reverse\n  ((x.zip y).filter fun (a,b) => a == b).length\n",
+    "def matchingWheels (first second : Nat) : Nat :=\n  ([1, 10, 100, 1000, 10000, 100000] : List Nat).countP fun p =>\n    (p == 1 || p ≤ min first second) && first/p%10 == second/p%10\n"
+  ]
+}

@@ -1,0 +1,7 @@
+#eval Studylus.check "spareHop [5,2,4] [(0,1),(1,2)] 0 2" (spareHop [5,2,4] [(0,1),(1,2)] 0 2) (some 2)
+#eval Studylus.check "spareHop [1,4,2] [(0,1),(1,2)] 0 2" (spareHop [1,4,2] [(0,1),(1,2)] 0 2) (none)
+#eval Studylus.check "spareHop [] [] 0 0" (spareHop [] [] 0 0) (none)
+#eval Studylus.check "spareHop [3] [] 0 0" (spareHop [3] [] 0 0) (some 0)
+#eval Studylus.check "spareHop [5,2,4,6] [(0,1),(1,2),(2,3)] 0 3" (spareHop [5,2,4,6] [(0,1),(1,2),(2,3)] 0 3) (none)
+#eval Studylus.check "spareHop [(-3),(-4),(-2)] [(0,1),(1,2),(0,9)] 0 2" (spareHop [(-3),(-4),(-2)] [(0,1),(1,2),(0,9)] 0 2) (some 2)
+#eval Studylus.check "spareHop [5,2,6,3] [(0,1),(1,2),(0,3),(3,2),(1,3)] 0 2" (spareHop [5,2,6,3] [(0,1),(1,2),(0,3),(3,2),(1,3)] 0 2) (some 2)

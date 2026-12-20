@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/rewind-one-register",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/simple_stmts.html#assignment-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Swap the last two register values"
+    }
+  },
+  "examples": [
+    {
+      "expression": "register_history([4, -1, -1])",
+      "expected": "[4, 0, 4]"
+    },
+    {
+      "expression": "register_history([2, 2, -1])",
+      "expected": "[2, 2, 0]"
+    },
+    {
+      "expression": "register_history([-1])",
+      "expected": "[0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "list[int]",
+      "example": "[4, -1, -1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Undo does not swap the two values",
+      "code": "def register_history(commands):\n    current = 0\n    remembered = None\n    log = []\n    for command in commands:\n        if command == -1:\n            if remembered is not None:\n                current = remembered\n        elif command != current:\n            remembered, current = current, command\n        log.append(current)\n    return log\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "A second undo cannot return to the value just left.",
+            "why": "Undo is an exchange, not a one-way replacement.",
+            "hints": [
+              "Try two undo commands after a single change.",
+              "Where should the second undo take you?",
+              "Swap the two values so the old current value remains available."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def register_history(commands):\n    cells = [0, None]\n    selected = 0\n    result = []\n    for command in commands:\n        other = 1 - selected\n        if command < 0:\n            if cells[other] is not None:\n                selected = other\n        elif command != cells[selected]:\n            cells[other] = command\n            selected = other\n        result.append(cells[selected])\n    return result\n",
+    "def register_history(commands):\n    latest = 0\n    prior = None\n    swapped = False\n    result = []\n    for event in commands:\n        visible = prior if swapped else latest\n        if event < 0:\n            swapped ^= prior is not None\n        elif event != visible:\n            latest, prior, swapped = event, visible, False\n        result.append(prior if swapped else latest)\n    return result\n"
+  ]
+}

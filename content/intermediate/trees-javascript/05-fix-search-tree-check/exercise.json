@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/trees-javascript/05-fix-search-tree-check",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/trees/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/binarySearchTree.html",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Trees",
+      "title": "Fix the search tree check"
+    }
+  },
+  "examples": [
+    {
+      "expression": "isSearchTree(new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10)))",
+      "expected": "true"
+    },
+    {
+      "expression": "isSearchTree(new Node(8, new Node(3, null, new Node(10)), new Node(12)))",
+      "expected": "false"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "root",
+      "type": "{ value: number; left: object | null; right: object | null } | null",
+      "example": "new Node(8, new Node(3, new Node(1), new Node(6)), new Node(10))"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only compares direct children",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction isSearchTree(root) {\n  if (root === null) {\n    return true;\n  }\n  if (root.left !== null && root.left.value >= root.value) {\n    return false;\n  }\n  if (root.right !== null && root.right.value <= root.value) {\n    return false;\n  }\n  return isSearchTree(root.left) && isSearchTree(root.right);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "This only compares a node with its direct children.",
+            "why": "The rule covers the whole subtree. In `8` with left child `3`, a `10` below the `3` is still on the left side of `8`, where only smaller values are allowed.",
+            "hints": [
+              "Draw the second example. Which node is in the wrong place?",
+              "Going down, every node you pass limits which values are still allowed. Which limits apply below the `3`?",
+              "Pass a lower and an upper limit along. Going left, the upper limit becomes the value of the node. Going right, the lower limit does."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets the limits from further up",
+      "code": "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction isSearchTree(root, low = -Infinity, high = Infinity) {\n  if (root === null) {\n    return true;\n  }\n  if (root.value <= low || root.value >= high) {\n    return false;\n  }\n  return isSearchTree(root.left, -Infinity, root.value) && isSearchTree(root.right, root.value, Infinity);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "Each call only keeps one limit and forgets the other one.",
+            "why": "A node to the right of `3` must be larger than `3`, but it must also stay smaller than the `8` further up.",
+            "hints": [
+              "Follow the second example. Which limits arrive at the `10` below the `3`?",
+              "When you go right, which limit changes, and which one has to stay?",
+              "Pass `low` on when going left, and pass `high` on when going right."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction isSearchTree(root) {\n  const values = (node) => (node === null ? [] : [...values(node.left), node.value, ...values(node.right)]);\n  const found = values(root);\n  return found.every((value, index) => index === 0 || found[index - 1] < value);\n}\n",
+    "class Node {\n  constructor(value, left = null, right = null) {\n    this.value = value;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction isSearchTree(root, low = null, high = null) {\n  if (root === null) {\n    return true;\n  }\n  if (low !== null && root.value <= low) {\n    return false;\n  }\n  if (high !== null && root.value >= high) {\n    return false;\n  }\n  return isSearchTree(root.left, low, root.value) && isSearchTree(root.right, root.value, high);\n}\n"
+  ]
+}

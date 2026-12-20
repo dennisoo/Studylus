@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repair-stair-claims",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/stdtypes.html#range"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Step losses that offset later gains"
+    }
+  },
+  "examples": [
+    {
+      "expression": "offsetting_step_pairs([4, 3, 5])",
+      "expected": "1"
+    },
+    {
+      "expression": "offsetting_step_pairs([1, 0, 4])",
+      "expected": "1"
+    },
+    {
+      "expression": "offsetting_step_pairs([4, 5])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "heights",
+      "type": "list[int]",
+      "example": "[4, 3, 5]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rounds an exact multiple up again",
+      "code": "def offsetting_step_pairs(heights):\n    earlier = [0] * 4\n    total = 0\n    for j in range(2, len(heights)):\n        earlier[heights[j - 2] % 4] += 1\n        gain = 5 - heights[j] % 5\n        if gain < len(earlier):\n            total += earlier[gain]\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A later height already divisible by five behaves as if it gained five.",
+            "why": "The required gain must be zero at exact multiples.",
+            "hints": [
+              "Try two heights already at exact multiples with one intervening entry.",
+              "How much does rounding up an exact multiple add?",
+              "Use a remainder computation that yields zero, not five, on an exact multiple."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def offsetting_step_pairs(heights):\n    from bisect import bisect_right\n\n    positions = [[] for _ in range(4)]\n    for i, value in enumerate(heights):\n        positions[value % 4].append(i)\n    return sum(\n        bisect_right(positions[gain], j - 2)\n        for j, value in enumerate(heights)\n        if (gain := -value % 5) < 4\n    )\n",
+    "def offsetting_step_pairs(heights):\n    pairs = 0\n    for i, early in enumerate(heights):\n        lower = early // 4 * 4\n        for late in heights[i + 2:]:\n            upper = (late + 4) // 5 * 5\n            pairs += early - lower == upper - late\n    return pairs\n"
+  ]
+}

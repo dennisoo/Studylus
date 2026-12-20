@@ -1,0 +1,1 @@
+Use `paneReceipts panes caps` to list the occupied positions in `panes` that have no capacity at the same position in `caps`. A position is present when it contains `some` even if that value is zero. Rows may have different lengths. Return zero-based row and column pairs, ordered by row then column.

@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/one-record-below-its-limit",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "One record below its limit"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lastUnder [(1,3,false),(-2,0,false),(-4,-2,true),(4,4,false)]",
+      "expected": "some 1"
+    },
+    {
+      "expression": "lastUnder [(0,1,true),(1,1,false)]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Renumbers records after masking",
+      "code": "def lastUnder (records : List (Int × Int × Bool)) : Option Nat := \n  let tagged := (records.filter (fun (_,_,masked) => !masked)).zipIdx\n  (tagged.reverse.find? (fun ((amount,limit,_),_) => amount < limit)).map Prod.snd\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Filters out masked records before numbering them, shifting the returned index.",
+            "why": "Calling `zipIdx` after filtering drops the original zero-based positions of later records.",
+            "hints": [
+              "Mask the first record and make the second qualify.",
+              "The returned index refers to the original input.",
+              "Keep the original indices while ignoring masked entries."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def lastUnder (records : List (Int × Int × Bool)) : Option Nat := \n  let rec visit (rows : List (Int × Int × Bool)) (i : Nat) (last : Option Nat) : Option Nat :=\n    match rows with\n    | [] => last\n    | (amount,limit,masked) :: rest =>\n      visit rest (i+1) (if !masked && amount < limit then some i else last)\n  visit records 0 none\n",
+    "def lastUnder (records : List (Int × Int × Bool)) : Option Nat := \n  let allowed := records.zipIdx.filterMap fun ((amount,limit,masked),i) =>\n    if masked || amount-limit >= 0 then none else some i\n  allowed.max?\n"
+  ]
+}

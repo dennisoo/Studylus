@@ -1,0 +1,75 @@
+{
+  "id": "javascript/puzzles/reprint-after-one-lifted-block",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Reprint after one lifted block"
+    }
+  },
+  "examples": [
+    {
+      "expression": "liftedCuts(\"abcd\", \"cdax\")",
+      "expected": "[2]"
+    },
+    {
+      "expression": "liftedCuts(\"aaaa\", \"aaba\")",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "liftedCuts(\"ab\", \"ba\")",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "strip",
+      "type": "string",
+      "example": "\"abcd\""
+    },
+    {
+      "name": "proof",
+      "type": "string",
+      "example": "\"cdax\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts an unchanged match",
+      "code": "function liftedCuts(strip, proof) {\n  function prefixMatches(text) {\n    const matches = Array(text.length).fill(0);\n    let start = 0;\n    let end = 0;\n    for (let index = 1; index < text.length; index += 1) {\n      let count = index < end ? Math.min(matches[index - start], end - index) : 0;\n      while (index + count < text.length && text[count] === text[index + count]) count += 1;\n      matches[index] = count;\n      if (index + count > end) {\n        start = index;\n        end = index + count;\n      }\n    }\n    return matches;\n  }\n  const reverse = (text) => [...text].reverse().join(\"\");\n  const first = prefixMatches(proof + \"!\" + strip + strip);\n  const last = prefixMatches(reverse(proof) + \"!\" + reverse(strip + strip));\n  const size = proof.length;\n  const cuts = [];\n  for (let cut = 1; cut < size; cut += 1) {\n    if (first[size + 1 + cut] + last[2 * size + 1 - cut] >= size - 1) cuts.push(cut);\n  }\n  return cuts;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 23,
+        "i18n": {
+          "en": {
+            "what": "A cut with zero differences can count.",
+            "why": "The inequality also admits a match across the whole strip.",
+            "hints": [
+              "Try a cut that produces an exact match.",
+              "What happens to the combined length when no position differs?",
+              "Accept one specific combined length, not every larger value."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function liftedCuts(strip, proof) {\n  const cuts = [];\n  for (let cut = 1; cut < strip.length; cut += 1) {\n    let errors = 0;\n    for (let index = 0; index < proof.length && errors < 2; index += 1) {\n      if (strip[(cut + index) % strip.length] !== proof[index]) errors += 1;\n    }\n    if (errors === 1) cuts.push(cut);\n  }\n  return cuts;\n}\n",
+    "function liftedCuts(strip, proof) {\n  if (strip.length < 2) return [];\n  const doubled = strip + strip;\n  const votes = Array(strip.length).fill(0);\n  const locations = new Map();\n  for (let index = 0; index < doubled.length; index += 1) {\n    if (!locations.has(doubled[index])) locations.set(doubled[index], []);\n    locations.get(doubled[index]).push(index);\n  }\n  for (let index = 0; index < proof.length; index += 1) {\n    for (const position of locations.get(proof[index]) ?? []) {\n      const cut = position - index;\n      if (cut > 0 && cut < strip.length) votes[cut] += 1;\n    }\n  }\n  return votes.flatMap((count, cut) => count === proof.length - 1 ? [cut] : []);\n}\n"
+  ]
+}

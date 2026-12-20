@@ -1,0 +1,2 @@
+function foldMatches(ribbon) {
+}

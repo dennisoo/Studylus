@@ -1,0 +1,96 @@
+{
+  "id": "advanced/ml-overfitting/05-fix-wrong-data",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Overfitting: learned or memorized?",
+      "title": "Fix the score"
+    }
+  },
+  "examples": [
+    {
+      "expression": "honest_accuracy([[0.5], [1.2], [2.9], [3.1], [4.4], [5.2], [6.7], [7.3]], [0, 1, 0, 1, 1, 0, 0, 1])",
+      "expected": "0.0"
+    },
+    {
+      "expression": "honest_accuracy([[1.0], [2.2], [3.5], [4.1], [5.8], [6.3], [7.9], [8.4], [9.6], [10.2], [11.7], [12.1]], [0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1])",
+      "expected": "0.33"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "X",
+      "type": "list[list[float]]",
+      "example": "[[0.5], [1.2], [2.9], [3.1], [4.4], [5.2], [6.7], [7.3]]"
+    },
+    {
+      "name": "y",
+      "type": "list[int]",
+      "example": "[0, 1, 0, 1, 1, 0, 0, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Scores the training rows",
+      "code": "from sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\n\ndef honest_accuracy(X, y):\n    parts = train_test_split(X, y, test_size=0.25, random_state=0)\n    X_train, X_test, y_train, y_test = parts\n    model = KNeighborsClassifier(n_neighbors=1)\n    model.fit(X_train, y_train)\n    return round(float(model.score(X_train, y_train)), 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The score is calculated on the training rows.",
+            "why": "With one neighbour, every training row finds itself, so this score is always 1.0 and says nothing about new rows.",
+            "hints": [
+              "Which rows does `model.score` get in the last line?",
+              "A score that is always 1.0 is a warning sign for memorizing.",
+              "Use the test rows: `model.score(X_test, y_test)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Scores all rows",
+      "code": "from sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\n\ndef honest_accuracy(X, y):\n    parts = train_test_split(X, y, test_size=0.25, random_state=0)\n    X_train, X_test, y_train, y_test = parts\n    model = KNeighborsClassifier(n_neighbors=1)\n    model.fit(X_train, y_train)\n    return round(float(model.score(X, y)), 2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The score is calculated on all rows, and most of them are training rows.",
+            "why": "The training rows are inside `X`, so the model has already seen most of them.",
+            "hints": [
+              "Count how many of the rows in `X` are also in `X_train`.",
+              "Only the test part is new for the model.",
+              "Use `model.score(X_test, y_test)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from sklearn.metrics import accuracy_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\n\ndef honest_accuracy(X, y):\n    X_train, X_test, y_train, y_test = train_test_split(\n        X, y, test_size=0.25, random_state=0\n    )\n    model = KNeighborsClassifier(n_neighbors=1).fit(X_train, y_train)\n    return round(float(accuracy_score(y_test, model.predict(X_test))), 2)\n",
+    "from sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\n\ndef honest_accuracy(X, y):\n    X_train, X_test, y_train, y_test = train_test_split(\n        X, y, test_size=0.25, random_state=0\n    )\n    model = KNeighborsClassifier(n_neighbors=1).fit(X_train, y_train)\n    predictions = model.predict(X_test)\n    correct = sum(1 for p, real in zip(predictions, y_test) if p == real)\n    return round(correct / len(y_test), 2)\n"
+  ]
+}

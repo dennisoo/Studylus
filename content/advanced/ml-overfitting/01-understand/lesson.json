@@ -1,0 +1,40 @@
+{
+  "id": "advanced/ml-overfitting/01-understand",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html",
+    "https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html",
+    "https://numpy.org/doc/stable/reference/generated/numpy.polynomial.polynomial.Polynomial.fit.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Learned or memorized?",
+      "term": "Overfitting and the test set",
+      "termSummary": "A model that fits its training examples perfectly may only have memorized them. To find out, keep some data hidden and judge the model on that test data. Too simple a model underfits, too flexible a model overfits.",
+      "tryPrompt": "Click Show steps and look at the two numbers that are printed. Why is the first one 1.0 even though the labels look random?",
+      "simplified": "The curves are polynomials only to show the idea. Real models are mostly not polynomials, but they overfit in the same way.",
+      "stepNotes": {
+        "1": "`train_test_split` cuts the data into a training part and a test part.",
+        "2": "The nearest neighbours model. With one neighbour it can copy its training rows.",
+        "4": "Eight rows with one feature each.",
+        "5": "The label of each row. They look random on purpose: there is nothing to learn here.",
+        "6": "Shuffle the rows and cut them. Two rows go to the test part, six to the training part.",
+        "7": "A model that looks at only the closest row.",
+        "8": "Training: the model stores its six rows.",
+        "9": "The score on the training rows is 1.0. The score on the new rows is lower: the model has memorized, not learned."
+      }
+    }
+  }
+}

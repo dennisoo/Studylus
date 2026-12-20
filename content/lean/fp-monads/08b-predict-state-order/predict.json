@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-monads/08b-predict-state-order",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/#StateT",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Syntax/"
+  ],
+  "expectedOutput": "(5, 6)\n(6, 6)\n((6, 5), 7)\n(10, 11)\n(5, 12)\n",
+  "i18n": {
+    "en": {
+      "title": "The order of steps with a state",
+      "explanation": "Line 1: `tick` reads 5, sets 6 and returns the old value 5, so the result is 5 and the final state is 6: `(5, 6)`. Line 2: `tickAfter` first raises the state to 6, then reads it: the result is the new value, `(6, 6)`. Line 3: the first `tick` returns 5 and leaves 6, the second returns 6 and leaves 7. The pair is built as `(b, a)`, so the result is `(6, 5)` and the final state is 7: `((6, 5), 7)`. Line 4: the state is doubled first, 10, then `tick` returns 10 and leaves 11: `(10, 11)`. Line 5: `tick` returns 5 and leaves 6, then `modify` doubles the state to 12, and the result is still the 5 from before: `(5, 12)`."
+    }
+  }
+}

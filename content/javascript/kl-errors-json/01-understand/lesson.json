@@ -1,0 +1,29 @@
+{
+  "id": "javascript/kl-errors-json/01-understand",
+  "area": "javascript",
+  "language": "javascript",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Defensive parsing, errors, and JSON",
+      "term": "try / catch / finally & JSON",
+      "termSummary": "`JSON.parse` throws a `SyntaxError` on invalid input, so wrap untrusted JSON parsing in `try / catch`, validate parsed fields, and reserve `throw new Error(...)` for broken invariants.",
+      "tryPrompt": "Change `raw` on line 1 to `\"broken-json\"` and step through to watch `catch` handle the `SyntaxError`.",
+      "stepNotes": {
+        "1": "Start with a valid JSON string.",
+        "2": "Default `parsed` before the `try` block.",
+        "4": "`JSON.parse(raw)` returns a plain object or throws on malformed JSON.",
+        "5": "Catch parsing errors cleanly without crashing.",
+        "7": "Log the parsed value."
+      }
+    }
+  }
+}

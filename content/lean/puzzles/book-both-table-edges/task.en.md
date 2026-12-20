@@ -1,0 +1,1 @@
+Use `bookEdges left right` to choose one entry from each edge. Each entry gives cost, stem and tags. Their stems must differ and they must share at least one tag. Minimize total cost, then prefer the smaller left index and finally smaller right index. Return both zero-based indices or `none` if no pair works. Tags may repeat and an empty tag list shares nothing.

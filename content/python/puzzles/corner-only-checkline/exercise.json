@@ -1,0 +1,67 @@
+{
+  "id": "python/puzzles/corner-only-checkline",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#enumerate",
+    "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Two-color square frames"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rim('a.a/a.a/b.b')",
+      "expected": "2"
+    },
+    {
+      "expression": "rim('bb/aa')",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "str",
+      "example": "'a.a/a.a/b.b'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only remembers the last matching edge",
+      "code": "def rim(board):\n    from itertools import combinations\n\n    rows = board.split('/') if board else []\n    history = {}\n    best = 0\n    for r, row in enumerate(rows):\n        for ink, other in [('a', 'b'), ('b', 'a')]:\n            cols = [c for c, mark in enumerate(row) if mark == ink]\n            for x, y in combinations(cols, 2):\n                span = y - x\n                if r - span in history.get((x, y, other), ()):\n                    best = max(best, span)\n                history[x, y, ink] = {r}\n    return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "A newer edge can hide the one at the required height.",
+            "why": "For a fixed pair of columns, only a row exactly one span away can finish that square.",
+            "hints": [
+              "Put identical edges in two consecutive rows above a lower edge.",
+              "Is the closest matching edge always at the required distance?",
+              "Keep all earlier row numbers for each pair and color, or inspect the exact row."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rim(board):\n    rows = board.split('/') if board else []\n    best = 0\n    for r, row in enumerate(rows):\n        marks = [(c, ink) for c, ink in enumerate(row) if ink in 'ab']\n        for i, (x, ink) in enumerate(marks):\n            for y, right in reversed(marks[i + 1:]):\n                size = y - x\n                if size <= best:\n                    break\n                if r + size < len(rows) and ink == right:\n                    lower = rows[r + size]\n                    opposite = 'b' if ink == 'a' else 'a'\n                    if lower[x] == lower[y] == opposite:\n                        best = size\n    return best\n",
+    "def rim(board):\n    from itertools import combinations\n\n    rows = board.split('/') if board else []\n    column_bits = {}\n    pairs = set()\n    for r, row in enumerate(rows):\n        for ink in 'ab':\n            cols = [c for c, mark in enumerate(row) if mark == ink]\n            pairs.update(combinations(cols, 2))\n            for c in cols:\n                column_bits[c, ink] = column_bits.get((c, ink), 0) | (1 << r)\n    best = 0\n    for x, y in pairs:\n        size = y - x\n        a = column_bits.get((x, 'a'), 0) & column_bits.get((y, 'a'), 0)\n        b = column_bits.get((x, 'b'), 0) & column_bits.get((y, 'b'), 0)\n        if a & (b >> size) or b & (a >> size):\n            best = max(best, size)\n    return best\n"
+  ]
+}

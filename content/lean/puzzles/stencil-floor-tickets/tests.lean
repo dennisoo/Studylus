@@ -1,0 +1,5 @@
+#eval Studylus.check "floorTicket [[4,2],[5,7]] 0 0 true" (floorTicket [[4,2],[5,7]] 0 0 true) (Sum.inr 16)
+#eval Studylus.check "floorTicket [[4],[5,7]] 0 0 false" (floorTicket [[4],[5,7]] 0 0 false) (Sum.inl 1)
+#eval Studylus.check "floorTicket [] 3 2 true" (floorTicket [] 3 2 true) (Sum.inl 0)
+#eval Studylus.check "floorTicket [[0,6],[1]] 0 0 false" (floorTicket [[0,6],[1]] 0 0 false) (Sum.inl 2)
+#eval Studylus.check "floorTicket [[2,9],[7,5]] 0 0 false" (floorTicket [[2,9],[7,5]] 0 0 false) (Sum.inr 16)

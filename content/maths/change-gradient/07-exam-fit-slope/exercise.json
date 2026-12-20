@@ -1,0 +1,132 @@
+{
+  "id": "maths/change-gradient/07-exam-fit-slope",
+  "area": "maths",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "ml-maths"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "numpy",
+      "scipy",
+      "sympy",
+      "sklearn"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://openstax.org/books/calculus-volume-3/pages/4-6-directional-derivatives-and-the-gradient",
+    "https://scikit-learn.org/stable/modules/sgd.html",
+    "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative",
+    "https://numpy.org/doc/stable/reference/generated/numpy.gradient.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Change and gradient: how a model learns",
+      "title": "Learn a slope by gradient descent"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fit_slope([1, 2, 3], [2, 4, 6], 0.05, 1)",
+      "expected": "0.933"
+    },
+    {
+      "expression": "fit_slope([1, 2, 3], [2, 4, 6], 0.05, 100)",
+      "expected": "2.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "xs",
+      "type": "list[float]",
+      "example": "[1, 2, 3]"
+    },
+    {
+      "name": "ys",
+      "type": "list[float]",
+      "example": "[2, 4, 6]"
+    },
+    {
+      "name": "rate",
+      "type": "float",
+      "example": "0.05"
+    },
+    {
+      "name": "steps",
+      "type": "int",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgets the factor 2",
+      "code": "def fit_slope(xs, ys, rate, steps):\n    w = 0.0\n    for _ in range(steps):\n        slope = sum((w * x - y) * x for x, y in zip(xs, ys)) / len(xs)\n        w -= rate * slope\n    return round(w, 3)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "This is half of the slope of the mean squared error.",
+            "why": "The slope of $(w x - y)^2$ is $2 (w x - y) x$. Without the 2, every step is half as long, so after a fixed number of steps `w` has not come as far.",
+            "hints": [
+              "Check one step by hand for `xs = [1, 2, 3]` and `ys = [2, 4, 6]`: the slope at `w = 0` is -18.67.",
+              "The square has a slope of its own: the slope of $u^2$ is $2u$.",
+              "Use `2 * (w * x - y) * x`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Sum instead of mean",
+      "code": "def fit_slope(xs, ys, rate, steps):\n    w = 0.0\n    for _ in range(steps):\n        slope = sum(2 * (w * x - y) * x for x, y in zip(xs, ys))\n        w -= rate * slope\n    return round(w, 3)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The slopes of the points are added up, but not divided by their number.",
+            "why": "The error is the mean of the squared errors, so its slope is the mean of the slopes. With the sum the slope is 3 times too large here, and the same rate takes steps that are too long.",
+            "hints": [
+              "Compare the result for 1 step: it should be 0.933.",
+              "Divide by the number of points.",
+              "Add `/ len(xs)` to the sum."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Forgets x in the slope",
+      "code": "def fit_slope(xs, ys, rate, steps):\n    w = 0.0\n    for _ in range(steps):\n        slope = sum(2 * (w * x - y) for x, y in zip(xs, ys)) / len(xs)\n        w -= rate * slope\n    return round(w, 3)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The slope of $w x - y$ with respect to $w$ is $x$, and it is missing.",
+            "why": "A point with a large `x` changes the prediction more when `w` changes, so it must count more.",
+            "hints": [
+              "Try one weight and one point: `fit_slope([2], [3], 0.1, 1)` should be 1.2.",
+              "Changing `w` by 1 changes `w * x` by `x`.",
+              "Multiply the term by `x`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fit_slope(xs, ys, rate, steps):\n    count = len(xs)\n    sum_xx = sum(x * x for x in xs)\n    sum_xy = sum(x * y for x, y in zip(xs, ys))\n    w = 0.0\n    for _ in range(steps):\n        w -= rate * 2 * (w * sum_xx - sum_xy) / count\n    return round(w, 3)\n",
+    "def slope_at(f, x, h):\n    return (f(x + h) - f(x - h)) / (2 * h)\n\n\ndef fit_slope(xs, ys, rate, steps):\n    def error(w):\n        return sum((w * x - y) ** 2 for x, y in zip(xs, ys)) / len(xs)\n\n    w = 0.0\n    for _ in range(steps):\n        w -= rate * slope_at(error, w, 0.001)\n    return round(w, 3)\n"
+  ]
+}

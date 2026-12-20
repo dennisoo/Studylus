@@ -1,0 +1,34 @@
+{
+  "id": "python/syntax-control-flow/01-overview",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/loops/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html",
+    "https://docs.python.org/3/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Python loops, zip, and enumerate",
+      "term": "Iterables, enumerate, zip, and for...else",
+      "termSummary": "Python `for` loops always iterate directly over elements of an iterable. Use `range()`, `enumerate()`, and `zip()` instead of manual index counters.",
+      "tryPrompt": "Change `enumerate(names, start=1)` to `start=0` and step through to watch `pos` update.",
+      "stepNotes": {
+        "1": "Assign a list of two names.",
+        "2": "Assign matching scores.",
+        "3": "`enumerate(..., start=1)` pairs each item with its 1-based position.",
+        "4": "Print the position and name.",
+        "5": "`zip(names, scores)` pairs items from both lists side by side.",
+        "6": "Print each paired label."
+      }
+    }
+  }
+}

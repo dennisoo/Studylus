@@ -1,0 +1,1 @@
+`item_positions(requests)` takes a list of item numbers between 0 and 4. Start with the items in order 0, 1, 2, 3, 4. For each requested number, report its current zero-based position. Move it to the front if that position was even, or to the back if it was odd. Keep the order of the other items. Return the reported positions, or an empty list for empty input.

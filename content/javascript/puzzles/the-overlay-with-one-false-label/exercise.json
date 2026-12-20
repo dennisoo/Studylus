@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/the-overlay-with-one-false-label",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "The overlay with one false label"
+    }
+  },
+  "examples": [
+    {
+      "expression": "falseOverlays([\"aa\", \"ab\"], [\"aa\"])",
+      "expected": "4"
+    },
+    {
+      "expression": "falseOverlays([\"ab\", \"bb\"], [\"?a\", \"bb\"])",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "board",
+      "type": "string[]",
+      "example": "[\"aa\", \"ab\"]"
+    },
+    {
+      "name": "stencil",
+      "type": "string[]",
+      "example": "[\"aa\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts an exact overlay",
+      "code": "function falseOverlays(board, stencil) {\n  let total = 0;\n  let shape = stencil;\n  for (let rotation = 0; rotation < 4; rotation += 1) {\n    const cells = [];\n    for (let row = 0; row < shape.length; row += 1) {\n      for (let col = 0; col < shape[row].length; col += 1) {\n        if (shape[row][col] !== \"?\") cells.push([row,col,shape[row][col]]);\n      }\n    }\n    for (let top = 0; top + shape.length <= board.length; top += 1) {\n      for (let left = 0; left + shape[0].length <= board[0].length; left += 1) {\n        let errors = 0;\n        for (const [row,col,letter] of cells) {\n          if (board[top + row][left + col] !== letter) errors += 1;\n          if (errors > 1) break;\n        }\n        if (errors <= 1) total += 1;\n      }\n    }\n    shape = [...shape[0]].map((letter, col) =>\n      letter + shape.slice(1).map((row) => row[col]).join(\"\"),\n    ).map((row) => [...row].reverse().join(\"\"));\n  }\n  return total;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 18,
+        "i18n": {
+          "en": {
+            "what": "An overlay with no wrong labels can count.",
+            "why": "The test includes zero errors.",
+            "hints": [
+              "Try a stencil that already matches one window.",
+              "Which mismatch count does the task require?",
+              "Compare the number of mismatches to one exactly."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function falseOverlays(board, stencil) {\n  let turned = board;\n  let total = 0;\n  for (let rotation = 0; rotation < 4; rotation += 1) {\n    if (!turned.length || !turned[0].length) break;\n    for (let row = 0; row + stencil.length <= turned.length; row += 1) {\n      for (let col = 0; col + stencil[0].length <= turned[0].length; col += 1) {\n        let mismatches = 0;\n        for (let dr = 0; dr < stencil.length && mismatches <= 1; dr += 1) {\n          const section = turned[row + dr].slice(col, col + stencil[dr].length);\n          mismatches += [...stencil[dr]].filter((mark, index) => mark !== \"?\" && mark !== section[index]).length;\n        }\n        total += Number(mismatches === 1);\n      }\n    }\n    turned = [...turned[0]].map((first, col) =>\n      [...turned.slice(1)].reverse().map((row) => row[col]).join(\"\") + first,\n    );\n  }\n  return total;\n}\n",
+    "function falseOverlays(board, stencil) {\n  const locations = new Map();\n  for (let row = 0; row < board.length; row += 1) {\n    for (let col = 0; col < board[row].length; col += 1) {\n      const letter = board[row][col];\n      if (!locations.has(letter)) locations.set(letter, []);\n      locations.get(letter).push([row,col]);\n    }\n  }\n  let total = 0;\n  for (let turn = 0; turn < 4; turn += 1) {\n    const height = stencil.length;\n    const width = stencil[0].length;\n    const roomRows = board.length - (turn % 2 === 0 ? height : width) + 1;\n    const roomCols = (board[0]?.length ?? 0) - (turn % 2 === 0 ? width : height) + 1;\n    if (roomRows <= 0 || roomCols <= 0) continue;\n    const votes = Array(roomRows * roomCols).fill(0);\n    let labels = 0;\n    for (let row = 0; row < height; row += 1) {\n      for (let col = 0; col < width; col += 1) {\n        if (stencil[row][col] === \"?\") continue;\n        labels += 1;\n        const offsets = [[row,col],[col,height - 1 - row],[height - 1 - row,width - 1 - col],[width - 1 - col,row]];\n        const [dy,dx] = offsets[turn];\n        for (const [y,x] of locations.get(stencil[row][col]) ?? []) {\n          const r = y - dy;\n          const c = x - dx;\n          if (r >= 0 && r < roomRows && c >= 0 && c < roomCols) votes[r * roomCols + c] += 1;\n        }\n      }\n    }\n    total += votes.filter((count) => count === labels - 1).length;\n  }\n  return total;\n}\n"
+  ]
+}

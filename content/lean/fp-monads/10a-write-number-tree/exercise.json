@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-monads/10a-write-number-tree",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/do--Notation-for-Monads/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/The-Monad-Type-Class/"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "Number the nodes of a tree"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fresh.run 4",
+      "expected": "(4, 5)"
+    },
+    {
+      "expression": "(number (Tree.node (Tree.single \"a\") \"b\" (Tree.single \"c\"))).run 10",
+      "expected": "(Tree.node (Tree.node (Tree.leaf) 10 (Tree.leaf)) 11 (Tree.node (Tree.leaf) 12 (Tree.leaf)), 13)"
+    },
+    {
+      "expression": "(labelId \"c\").run [\"a\"]",
+      "expected": "(1, [\"a\", \"c\"])"
+    },
+    {
+      "expression": "(numberLabels (Tree.node (Tree.single \"x\") \"y\" (Tree.single \"x\"))).run []",
+      "expected": "(Tree.node (Tree.node (Tree.leaf) 0 (Tree.leaf)) 1 (Tree.node (Tree.leaf) 0 (Tree.leaf)), [\"x\", \"y\"])"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The node is numbered before its left subtree",
+      "code": "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.single {α : Type} (x : α) : Tree α :=\n  Tree.node Tree.leaf x Tree.leaf\n\ndef fresh : State Nat Nat := do\n  let n <- State.get\n  State.set (n + 1)\n  pure n\n\ndef number {α : Type} : Tree α -> State Nat (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l _ r => do\n    let n <- fresh\n    let l2 <- number l\n    let r2 <- number r\n    pure (Tree.node l2 n r2)\n\ndef labelId (label : String) : State (List String) Nat := do\n  let seen <- State.get\n  match seen.findIdx? (fun x => x == label) with\n  | some i => pure i\n  | none =>\n    State.set (seen ++ [label])\n    pure seen.length\n\ndef numberLabels : Tree String -> State (List String) (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l label r => do\n    let l2 <- numberLabels l\n    let n <- labelId label\n    let r2 <- numberLabels r\n    pure (Tree.node l2 n r2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 33,
+        "i18n": {
+          "en": {
+            "what": "The node gets its number first, then the left subtree. The numbers follow the order node, left, right.",
+            "why": "The state is passed from line to line in a `do` block, so the order of the lines is the order in which numbers are handed out. The task says left subtree, then node, then right subtree.",
+            "hints": [
+              "Which number does the node `\"b\"` get in `Tree.node (Tree.single \"a\") \"b\" (Tree.single \"c\")`?",
+              "In which order do the three lines of the node case run?",
+              "Number the left subtree before you call `fresh`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The right subtree is numbered before the left one",
+      "code": "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.single {α : Type} (x : α) : Tree α :=\n  Tree.node Tree.leaf x Tree.leaf\n\ndef fresh : State Nat Nat := do\n  let n <- State.get\n  State.set (n + 1)\n  pure n\n\ndef number {α : Type} : Tree α -> State Nat (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l _ r => do\n    let r2 <- number r\n    let n <- fresh\n    let l2 <- number l\n    pure (Tree.node l2 n r2)\n\ndef labelId (label : String) : State (List String) Nat := do\n  let seen <- State.get\n  match seen.findIdx? (fun x => x == label) with\n  | some i => pure i\n  | none =>\n    State.set (seen ++ [label])\n    pure seen.length\n\ndef numberLabels : Tree String -> State (List String) (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l label r => do\n    let l2 <- numberLabels l\n    let n <- labelId label\n    let r2 <- numberLabels r\n    pure (Tree.node l2 n r2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 32,
+        "i18n": {
+          "en": {
+            "what": "The right subtree is numbered first and the left one last, so the numbers run from right to left.",
+            "why": "Which subtree is handled first decides who gets the small numbers. The task wants left, node, right.",
+            "hints": [
+              "What number does the left leaf `\"a\"` get in the example with `a`, `b`, `c`?",
+              "Which `<-` line is first in your node case?",
+              "Order the lines: left subtree, `fresh`, right subtree."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "New labels are put in front of the list",
+      "code": "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.single {α : Type} (x : α) : Tree α :=\n  Tree.node Tree.leaf x Tree.leaf\n\ndef fresh : State Nat Nat := do\n  let n <- State.get\n  State.set (n + 1)\n  pure n\n\ndef number {α : Type} : Tree α -> State Nat (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l _ r => do\n    let l2 <- number l\n    let n <- fresh\n    let r2 <- number r\n    pure (Tree.node l2 n r2)\n\ndef labelId (label : String) : State (List String) Nat := do\n  let seen <- State.get\n  match seen.findIdx? (fun x => x == label) with\n  | some i => pure i\n  | none =>\n    State.set (label :: seen)\n    pure seen.length\n\ndef numberLabels : Tree String -> State (List String) (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l label r => do\n    let l2 <- numberLabels l\n    let n <- labelId label\n    let r2 <- numberLabels r\n    pure (Tree.node l2 n r2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 42,
+        "i18n": {
+          "en": {
+            "what": "A new label goes to the front, but the number that is returned is the old length. The positions of the older labels move, so later look-ups give other numbers.",
+            "why": "The number of a label is its position, so positions must not change once handed out. New labels have to go to the end, where the old length is the right position.",
+            "hints": [
+              "What does `(labelId \"a\").run [\"b\"]` leave as state? Where is `\"b\"` now?",
+              "Where does the new label stand, and which position did you return for it?",
+              "Append it with `seen ++ [label]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A new label is not stored",
+      "code": "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.single {α : Type} (x : α) : Tree α :=\n  Tree.node Tree.leaf x Tree.leaf\n\ndef fresh : State Nat Nat := do\n  let n <- State.get\n  State.set (n + 1)\n  pure n\n\ndef number {α : Type} : Tree α -> State Nat (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l _ r => do\n    let l2 <- number l\n    let n <- fresh\n    let r2 <- number r\n    pure (Tree.node l2 n r2)\n\ndef labelId (label : String) : State (List String) Nat := do\n  let seen <- State.get\n  match seen.findIdx? (fun x => x == label) with\n  | some i => pure i\n  | none =>\n    pure seen.length\n\ndef numberLabels : Tree String -> State (List String) (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l label r => do\n    let l2 <- numberLabels l\n    let n <- labelId label\n    let r2 <- numberLabels r\n    pure (Tree.node l2 n r2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 42,
+        "i18n": {
+          "en": {
+            "what": "The state is never changed, so every new label gets the position `seen.length`, and the list stays as it was.",
+            "why": "`labelId` has two jobs: return the number and remember the label. Without the second one nothing is ever \"seen\".",
+            "hints": [
+              "What is the state after `(labelId \"a\").run []`?",
+              "Which line of `labelId` changes the state?",
+              "Add the label to the end of the list with `State.set` before you return."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Every label gets a new number",
+      "code": "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.single {α : Type} (x : α) : Tree α :=\n  Tree.node Tree.leaf x Tree.leaf\n\ndef fresh : State Nat Nat := do\n  let n <- State.get\n  State.set (n + 1)\n  pure n\n\ndef number {α : Type} : Tree α -> State Nat (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l _ r => do\n    let l2 <- number l\n    let n <- fresh\n    let r2 <- number r\n    pure (Tree.node l2 n r2)\n\ndef labelId (label : String) : State (List String) Nat := do\n  let seen <- State.get\n  State.set (seen ++ [label])\n  pure seen.length\n\ndef numberLabels : Tree String -> State (List String) (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l label r => do\n    let l2 <- numberLabels l\n    let n <- labelId label\n    let r2 <- numberLabels r\n    pure (Tree.node l2 n r2)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "The label is always appended, also when it is already in the list. Equal labels get different numbers and the list contains duplicates.",
+            "why": "The task asks that equal labels share a number. So the list has to be searched first, and only a label that is not there is added.",
+            "hints": [
+              "What is the result of `(labelId \"b\").run [\"a\", \"b\"]`?",
+              "Which case is missing: the label is already in the list?",
+              "Look the label up first, for example with `seen.findIdx?`, and only add it in the `none` case."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.single {α : Type} (x : α) : Tree α :=\n  Tree.node Tree.leaf x Tree.leaf\n\ndef fresh : State Nat Nat := do\n  let n <- State.get\n  State.set (n + 1)\n  pure n\n\ndef number {α : Type} : Tree α -> State Nat (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l _ r =>\n    number l >>= fun l2 =>\n    fresh >>= fun n =>\n    number r >>= fun r2 =>\n    pure (Tree.node l2 n r2)\n\ndef labelId (label : String) : State (List String) Nat := do\n  let seen <- State.get\n  if seen.contains label then\n    pure (seen.findIdx (fun x => x == label))\n  else\n    State.set (seen ++ [label])\n    pure seen.length\n\ndef numberLabels : Tree String -> State (List String) (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l label r => do\n    let l2 <- numberLabels l\n    let n <- labelId label\n    let r2 <- numberLabels r\n    pure (Tree.node l2 n r2)\n",
+    "structure State (σ α : Type) where\n  run : σ -> α × σ\n\ninstance {σ : Type} : Monad (State σ) where\n  pure x := State.mk (fun s => (x, s))\n  bind m f := State.mk (fun s =>\n    let (x, s2) := m.run s\n    (f x).run s2)\n\ndef State.get {σ : Type} : State σ σ := State.mk (fun s => (s, s))\n\ndef State.set {σ : Type} (s : σ) : State σ Unit := State.mk (fun _ => ((), s))\n\ndef State.modify {σ : Type} (f : σ -> σ) : State σ Unit := State.mk (fun s => ((), f s))\n\ninductive Tree (α : Type) where\n  | leaf : Tree α\n  | node : Tree α -> α -> Tree α -> Tree α\n  deriving Repr, BEq\n\ndef Tree.single {α : Type} (x : α) : Tree α :=\n  Tree.node Tree.leaf x Tree.leaf\n\ndef fresh : State Nat Nat :=\n  State.mk (fun n => (n, n + 1))\n\ndef number {α : Type} : Tree α -> State Nat (Tree Nat)\n  | Tree.leaf => pure Tree.leaf\n  | Tree.node l _ r => do\n    let l2 <- number l\n    let n <- fresh\n    let r2 <- number r\n    pure (Tree.node l2 n r2)\n\ndef labelId (label : String) : State (List String) Nat := do\n  let seen <- State.get\n  match seen.findIdx? (fun x => x == label) with\n  | some i => pure i\n  | none =>\n    State.set (seen ++ [label])\n    pure seen.length\n\ndef numberLabels : Tree String -> State (List String) (Tree Nat)\n  | Tree.leaf => State.mk (fun seen => (Tree.leaf, seen))\n  | Tree.node l label r => State.mk (fun seen =>\n    let (l2, seen1) := (numberLabels l).run seen\n    let (n, seen2) := (labelId label).run seen1\n    let (r2, seen3) := (numberLabels r).run seen2\n    (Tree.node l2 n r2, seen3))\n"
+  ]
+}

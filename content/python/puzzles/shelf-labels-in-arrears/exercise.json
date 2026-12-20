@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/shelf-labels-in-arrears",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#len"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Two shelves take turns"
+    }
+  },
+  "examples": [
+    {
+      "expression": "merged_shelf_labels([1, 2], [2])",
+      "expected": "[1, 2, 2]"
+    },
+    {
+      "expression": "merged_shelf_labels([0], [0])",
+      "expected": "[0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first_shelf",
+      "type": "list[int]",
+      "example": "[1, 2]"
+    },
+    {
+      "name": "second_shelf",
+      "type": "list[int]",
+      "example": "[2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Always alternates",
+      "code": "def merged_shelf_labels(first_shelf, second_shelf):\n    result = []\n    for left, right in zip(first_shelf, second_shelf):\n        result.extend((left, right))\n    return result + first_shelf[len(second_shelf):] + second_shelf[len(first_shelf):]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "A tied label can come from the wrong shelf.",
+            "why": "This never compares the two labels currently at the front.",
+            "hints": [
+              "Try a turn for the second shelf when both shelves show the same label.",
+              "Which shelf should lose a label in that case?",
+              "Check the next two labels before consuming from the second shelf."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def merged_shelf_labels(first_shelf, second_shelf):\n    from collections import deque\n\n    left, right = deque(first_shelf), deque(second_shelf)\n    result = []\n    while left and right:\n        result.append(left.popleft())\n        while left and left[0] == right[0]:\n            result.append(left.popleft())\n        if left:\n            result.append(right.popleft())\n    result.extend(left)\n    result.extend(right)\n    return result\n",
+    "def merged_shelf_labels(first_shelf, second_shelf):\n    result = []\n    position = 0\n    for target in second_shelf:\n        if position < len(first_shelf):\n            result.append(first_shelf[position])\n            position += 1\n            end = position\n            while end < len(first_shelf) and first_shelf[end] == target:\n                end += 1\n            result.extend(first_shelf[position:end])\n            position = end\n        result.append(target)\n    result.extend(first_shelf[position:])\n    return result\n"
+  ]
+}

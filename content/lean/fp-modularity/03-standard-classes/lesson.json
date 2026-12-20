@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-modularity/03-standard-classes",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Basic-Classes/#basic-classes",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Deriving-Instances/#deriving-instances",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations"
+  ],
+  "i18n": {
+    "en": {
+      "title": "The standard classes and their rules",
+      "term": "Instance laws",
+      "termSummary": "Operators and printing are class functions: `==` is `BEq`, `+` is `HAdd` (from `Add`), `compare` is `Ord`, `toString` is `ToString`, `#eval` uses `Repr`. `deriving` writes instances from the shape of the type. Lean does not check the rules an instance should follow (for `Ord`: `compare a a` is `eq`, and swapping the arguments swaps `lt` and `gt`), so test them as properties.",
+      "tryPrompt": "Add `#eval compare (Cents.mk 3) (Cents.mk 3)` and run it. Then replace `deriving Repr, BEq, Ord` by `deriving Repr, BEq` and write `instance : Ord Cents where compare a b := compare b.amount a.amount`. What does `compare (Cents.mk 3) (Cents.mk 5)` give now?",
+      "stepNotes": {},
+      "simplified": "`a + b` is explained through `HAdd` and the instance that comes from `Add`. The classes that state the laws (such as `LawfulBEq`) need proofs and are only named. How `deriving Ord` compares is described for the types used in the lesson (enumerations and structures); Lean uses a different internal construction for types with ten or more constructors, with the same result."
+    }
+  }
+}

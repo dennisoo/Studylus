@@ -1,0 +1,70 @@
+{
+  "id": "python/kl-numpy/04-clip-and-normalize",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "packages": ["numpy"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://numpy.org/doc/stable/reference/generated/numpy.clip.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "NumPy arrays & vectorization",
+      "title": "Clip and normalize values"
+    }
+  },
+  "examples": [
+    {
+      "expression": "clip_normalize([-2, 0, 4, 10], 8)",
+      "expected": "[0.0, 0.0, 0.5, 1.0]"
+    },
+    {
+      "expression": "clip_normalize([], 4)",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "values",
+      "type": "list[float]",
+      "example": "[-2, 0, 4, 10]"
+    },
+    {
+      "name": "max_val",
+      "type": "float",
+      "example": "8"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Dividing by max_val without clipping out-of-range inputs",
+      "code": "import numpy as np\n\ndef clip_normalize(values, max_val):\n    if len(values) == 0:\n        return []\n    return (np.asarray(values, dtype=float) / max_val).tolist()",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Values below `0` or above `max_val` stay outside `[0.0, 1.0]` when you divide without clipping.",
+            "why": "`-2 / 8` gives `-0.25` and `10 / 8` gives `1.25` instead of `0.0` and `1.0`.",
+            "hints": [
+              "What happens to `-2` and `10` when `max_val` is `8`?",
+              "Clamp the array to `[0, max_val]` before dividing.",
+              "Use `np.clip(arr, 0, max_val) / max_val` and convert with `.tolist()`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": ["np.clip"],
+  "alternatives": [
+    "import numpy as np\n\ndef clip_normalize(values, max_val):\n    arr = np.asarray(values, dtype=float)\n    if arr.size == 0:\n        return []\n    clipped = np.minimum(np.maximum(arr, 0), max_val)\n    return (clipped / max_val).tolist()",
+    "def clip_normalize(values, max_val):\n    return [min(max(v, 0), max_val) / max_val for v in values]"
+  ]
+}

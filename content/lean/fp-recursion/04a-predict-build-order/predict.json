@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-recursion/04a-predict-build-order",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "expectedOutput": "[3, 2, 1, 0]\n[0, 1, 2, 3]\n[0]\n",
+  "i18n": {
+    "en": {
+      "title": "Which end gets the new item?",
+      "explanation": "`countDown` puts `n + 1` in front of the list for `n`, so the largest number comes first: `[3, 2, 1, 0]`. `countUp` appends `n + 1` after the list for `n`, so it ends with the largest: `[0, 1, 2, 3]`. For `0` both stop at the base case `[0]`."
+    }
+  }
+}

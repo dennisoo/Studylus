@@ -1,0 +1,2 @@
+def margin(text):
+    pass

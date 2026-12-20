@@ -1,0 +1,54 @@
+{
+  "id": "python/cards/38-group-by-first",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#dict.setdefault"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Group words by first letter"
+    }
+  },
+  "examples": [
+    {
+      "expression": "group_by_first(['ant', 'bat', 'axe'])",
+      "expected": "{'a': ['ant', 'axe'], 'b': ['bat']}"
+    },
+    {
+      "expression": "group_by_first([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "words",
+      "type": "list[str]",
+      "example": "['ant', 'bat', 'axe']"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Indexing word[0] crashes on empty string",
+      "code": "def group_by_first(words):\n    groups = {}\n    for word in words:\n        groups.setdefault(word[0], []).append(word)\n    return groups",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def group_by_first(words):\n    groups = {}\n    for word in words:\n        if word:\n            key = word[0]\n            if key not in groups:\n                groups[key] = []\n            groups[key].append(word)\n    return groups",
+    "def group_by_first(words):\n    from collections import defaultdict\n    groups = defaultdict(list)\n    for word in words:\n        if word:\n            groups[word[0]].append(word)\n    return dict(groups)"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/label-left-of-seam",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/functions.html#zip"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Letters after ink runs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rubs(['xxaxa'], 'x')",
+      "expected": "['aa']"
+    },
+    {
+      "expression": "rubs(['ax', 'xa'], 'x')",
+      "expected": "['', 'a']"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[str]",
+      "example": "['xxaxa']"
+    },
+    {
+      "name": "ink",
+      "type": "str",
+      "example": "'x'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Copies letters inside ink runs",
+      "code": "def rubs(rows, ink):\n    return [\n        ''.join(right for left, right in zip(row, row[1:]) if left == ink)\n        for row in rows\n    ]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Adjacent ink letters produce extra copies.",
+            "why": "Only the transition out of a run leaves an imprint.",
+            "hints": [
+              "Try three ink letters in a row.",
+              "Which adjacent pair ends a run?",
+              "Check both letters of a pair before copying the second."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rubs(rows, ink):\n    out = []\n    for row in rows:\n        after_ink = False\n        copied = []\n        for mark in row:\n            if after_ink and mark != ink:\n                copied.append(mark)\n            after_ink = mark == ink\n        out.append(''.join(copied))\n    return out\n",
+    "def rubs(rows, ink):\n    result = []\n    for row in rows:\n        pieces = row.split(ink)\n        result.append(''.join(piece[:1] for piece in pieces[1:]))\n    return result\n"
+  ]
+}

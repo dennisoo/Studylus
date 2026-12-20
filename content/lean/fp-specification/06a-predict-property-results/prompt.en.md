@@ -1,0 +1,1 @@
+The function `clampLow` is meant to force `x` into the range from `lo` to `hi`, but it has a mistake. `inRange` and `keepsInside` are two properties: each one answers `true` or `false` for **one** input. Write what each `#eval` shows, one line per `#eval`. Work out `clampLow` for the input first, then the property.

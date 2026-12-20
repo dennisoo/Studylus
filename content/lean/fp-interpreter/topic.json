@@ -1,0 +1,37 @@
+{
+  "id": "lean/fp-interpreter",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Interpreters: programs as data",
+      "summary": "Represent programs as trees and write the function that runs them: variables and scopes, errors, functions with closures, and statements that change a state."
+    }
+  },
+  "understand": [
+    "01-variables-and-environments",
+    "02-values-and-errors",
+    "03-functions-and-closures",
+    "04-statements-and-state"
+  ],
+  "predict": [
+    "05a-predict-scopes",
+    "05b-predict-closure"
+  ],
+  "write": [
+    "06-write-eval-env",
+    "06a-write-used-names",
+    "06b-fix-dynamic-scope",
+    "07-write-checked-eval",
+    "07a-write-stack-machine",
+    "07b-write-mini-language"
+  ],
+  "prove": [
+    "08-exam-logic-formulas",
+    "09-exam-simplify",
+    "10-exam-while-program"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "javascript/kl-arrays-iterables/05-fix-reduce-empty",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "keep-learning"
+  ],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Array methods & pipelines",
+      "title": "Fix reduce() on empty arrays"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sumPrices([{ price: 4 }, { price: 6 }])",
+      "expected": "10"
+    },
+    {
+      "expression": "sumPrices([])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "{ price: number }[]",
+      "example": "[{ price: 4 }, { price: 6 }]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Calling reduce without initial value throws on empty array",
+      "code": "function sumPrices(items) {\n  return items.map((item) => item.price).reduce((acc, p) => acc + p);\n}",
+      "rule": "runtime-error"
+    }
+  ],
+  "idioms": [
+    ".reduce"
+  ],
+  "alternatives": [
+    "function sumPrices(items) {\n  return items.map((item) => item.price).reduce((acc, p) => acc + p, 0);\n}",
+    "function sumPrices(items) {\n  let total = 0;\n  for (const item of items) {\n    total += item.price;\n  }\n  return total;\n}"
+  ]
+}

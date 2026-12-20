@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/tag-space-folding",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Space inside closed labels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "foldLabelSpaces(\"  \\\" a   b \\\"  \")",
+      "expected": "\"  \\\" a b \\\"  \""
+    },
+    {
+      "expression": "foldLabelSpaces(\"\\\"a\\t  b\\\"\")",
+      "expected": "\"\\\"a\\t b\\\"\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "\"  \\\" a   b \\\"  \""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Folds an unfinished region",
+      "code": "function foldLabelSpaces(text) {\n  return text.replace(/\"[^\"]*(?:\"|$)/g, region => region.replace(/ +/g, \" \"));\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Spaces after the unpaired quote change.",
+            "why": "A region does not qualify unless it has a closing quote.",
+            "hints": [
+              "Try an odd number of quotes.",
+              "Check which regions have both endpoints.",
+              "Leave the unmatched suffix as originally written."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function foldLabelSpaces(text) {\n  const pieces = text.split('\"');\n  return pieces.map((piece, index) =>\n    index % 2 === 1 && index < pieces.length - 1\n      ? piece.split(/ +/).join(\" \") : piece\n  ).join('\"');\n}\n",
+    "function foldLabelSpaces(text) {\n  let out = \"\";\n  let opener = -1;\n  let inside = \"\";\n  for (const ch of text) {\n    if (ch === '\"') {\n      if (opener !== -1) {\n        out += inside.replace(/ +/g, \" \") + ch;\n        opener = -1;\n      } else {\n        out += ch;\n        opener = out.length;\n        inside = \"\";\n      }\n    } else if (opener !== -1) {\n      inside += ch;\n    } else {\n      out += ch;\n    }\n  }\n  return opener === -1 ? out : out + inside;\n}\n"
+  ]
+}

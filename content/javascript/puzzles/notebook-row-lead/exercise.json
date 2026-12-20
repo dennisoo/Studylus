@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/notebook-row-lead",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "The notebook index"
+    }
+  },
+  "examples": [
+    {
+      "expression": "notebookIndex([[2,-4],[],[2,-2],[-1],[0,2,2],[0]])",
+      "expected": "[3, 1, 5, 2, 0, 4]"
+    },
+    {
+      "expression": "notebookIndex([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "number[][]",
+      "example": "[[2,-4],[],[2,-2],[-1],[0,2,2],[0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Measures the size of every cell separately",
+      "code": "function notebookIndex(rows) {\n  const keys = rows.map((row, id) => ({\n    id,\n    lead: row.find(value => value !== 0) ?? 0,\n    size: row.reduce((total, value) => total + Math.abs(value), 0)\n  }));\n  keys.sort((a, b) => a.lead - b.lead || a.size - b.size);\n  return keys.map(key => key.id);\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Rows sharing a lead may appear in the wrong order.",
+            "why": "Adding absolute cell values loses the cancellation between positive and negative entries.",
+            "hints": [
+              "Compare rows that contain both signs.",
+              "Distinguish the row sum from the sum of cell magnitudes.",
+              "Add the signed cells, then take the magnitude."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function notebookIndex(rows) {\n  const groups = new Map();\n  for (const [id, row] of rows.entries()) {\n    const lead = row.find(Boolean) ?? 0;\n    const size = Math.abs(row.reduce((a, b) => a + b, 0));\n    if (!groups.has(lead)) {\n      groups.set(lead, new Map());\n    }\n    const sizes = groups.get(lead);\n    if (!sizes.has(size)) {\n      sizes.set(size, []);\n    }\n    sizes.get(size).push(id);\n  }\n  const result = [];\n  for (const lead of [...groups.keys()].sort((a, b) => a - b)) {\n    const sizes = groups.get(lead);\n    for (const size of [...sizes.keys()].sort((a, b) => a - b)) {\n      result.push(...sizes.get(size));\n    }\n  }\n  return result;\n}",
+    "function notebookIndex(rows) {\n  const leads = rows.map(row => row.find(Boolean) ?? 0);\n  const sizes = rows.map(row => Math.abs(row.reduce((a, b) => a + b, 0)));\n  const result = Array(rows.length);\n  for (let id = 0; id < rows.length; id++) {\n    let rank = 0;\n    for (let other = 0; other < rows.length; other++) {\n      if (leads[other] < leads[id] || (leads[other] === leads[id] &&\n          (sizes[other] < sizes[id] || (sizes[other] === sizes[id] && other < id)))) {\n        rank++;\n      }\n    }\n    result[rank] = id;\n  }\n  return result;\n}"
+  ]
+}

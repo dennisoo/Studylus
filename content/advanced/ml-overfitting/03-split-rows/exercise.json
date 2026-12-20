@@ -1,0 +1,93 @@
+{
+  "id": "advanced/ml-overfitting/03-split-rows",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html",
+    "https://docs.python.org/3/library/math.html#math.ceil"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Overfitting: learned or memorized?",
+      "title": "Split by hand"
+    }
+  },
+  "examples": [
+    {
+      "expression": "split_rows([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.25)",
+      "expected": "([1, 2, 3, 4, 5, 6, 7], [8, 9, 10])"
+    },
+    {
+      "expression": "split_rows(['a', 'b', 'c', 'd'], 0.5)",
+      "expected": "(['a', 'b'], ['c', 'd'])"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[Any]",
+      "example": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+    },
+    {
+      "name": "test_share",
+      "type": "float",
+      "example": "0.25"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Rounds down",
+      "code": "def split_rows(rows, test_share):\n    test_count = int(len(rows) * test_share)\n    split = len(rows) - test_count\n    return rows[:split], rows[split:]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`int` cuts off the decimals, so the number of test rows is rounded **down**.",
+            "why": "With 10 rows and `0.25` there are 2.5 test rows. The task says to round up to 3.",
+            "hints": [
+              "Work out the sizes by hand for 10 rows and a share of 0.25.",
+              "Which direction does `int(2.5)` round, and which direction does the task want?",
+              "Use `math.ceil(...)` and import it with `from math import ceil`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Test part first",
+      "code": "from math import ceil\n\n\ndef split_rows(rows, test_share):\n    test_count = ceil(len(rows) * test_share)\n    return rows[test_count:], rows[:test_count]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The first rows become the test part.",
+            "why": "The task says that the **last** rows are the test part. Here the returned training part is the end of the list, and the test part is the beginning.",
+            "hints": [
+              "Look at which end of the list your test part comes from.",
+              "The test part is `rows[split:]`, where `split` is the number of training rows.",
+              "Training rows: `rows[:len(rows) - test_count]`. Test rows: the rest."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from math import ceil\n\n\ndef split_rows(rows, test_share):\n    train_count = len(rows) - ceil(len(rows) * test_share)\n    train = []\n    test = []\n    for position, row in enumerate(rows):\n        if position < train_count:\n            train.append(row)\n        else:\n            test.append(row)\n    return train, test\n",
+    "from math import ceil\n\n\ndef split_rows(rows, test_share):\n    test_count = ceil(len(rows) * test_share)\n    return rows[:-test_count], rows[-test_count:]\n"
+  ]
+}

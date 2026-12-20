@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/letter-runs-through-holes",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Letter runs through holes"
+    }
+  },
+  "examples": [
+    {
+      "expression": "matchingTails [[some 'x',some 'a',some 'b'],[some 'a',none,some 'b'],[some 'x']]",
+      "expected": "some (0, 1)"
+    },
+    {
+      "expression": "matchingTails [[some 'a',some 'b'],[some 'b',some 'a']]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Removes holes before selecting tails",
+      "code": "def matchingTails (board : List (List (Option Char))) : Option (Nat × Nat) := \n  let rows := (board.map (fun line =>\n    let flat := line.filterMap id\n    flat.drop (flat.length-2))).zipIdx\n  rows.findSome? fun (readout,r) =>\n    (rows.find? (fun (other,i) => r < i && readout == other)).map (fun (_,i) => (r,i))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Drops empty cells before taking the last two characters of the whole row.",
+            "why": "Flattening with filterMap merges separate runs across holes into a single run.",
+            "hints": [
+              "Use a row with one run on each side of a hole.",
+              "A hole ends the current run instead of being silently dropped.",
+              "Select the last two characters separately for every run."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def matchingTails (board : List (List (Option Char))) : Option (Nat × Nat) := \n  let read := fun (line : List (Option Char)) =>\n    line.zipIdx.filterMap fun (cell,i) =>\n      if (line[i+1]?).join.isSome && (line[i+2]?).join.isSome then none else cell\n  let (_,found) := (board.map read).zipIdx.foldl (fun (seen,found) (key,r) =>\n    if let some (_,i) := seen.find? (fun p => p.1 == key) then\n      (seen,(i,r)::found)\n    else (seen++[(key,r)],found)) (([] : List (List Char × Nat)),([] : List (Nat × Nat)))\n  (found.mergeSort (fun (a,b) (c,d) => a < c || (a == c && b <= d))).head?\n",
+    "def matchingTails (board : List (List (Option Char))) : Option (Nat × Nat) := Id.run do\n  let mut tags := #[]\n  for line in board do\n    let mut scanned := 0\n    let mut shown := []\n    for tile in line.reverse do\n      if let some ch := tile then\n        if scanned < 2 then shown := ch :: shown\n        scanned := scanned+1\n      else\n        scanned := 0\n    tags := tags.push shown\n  let mut groups : List (List Char × List Nat) := []\n  for (row,i) in tags.toList.zipIdx do\n    let previous := (groups.find? (fun p => p.1 == row)).map Prod.snd |>.getD []\n    groups := (row,previous++[i])::groups.eraseP (fun p => p.1 == row)\n  let pairs := groups.filterMap (fun (_,indices) =>\n    match indices with\n    | a :: b :: _ => some (a,b)\n    | _ => none)\n  return (pairs.mergeSort (fun (a,b) (c,d) => a < c || (a == c && b <= d))).head?\n"
+  ]
+}

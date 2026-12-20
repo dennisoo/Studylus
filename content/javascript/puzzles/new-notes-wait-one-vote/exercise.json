@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/new-notes-wait-one-vote",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "New notes wait one vote"
+    }
+  },
+  "examples": [
+    {
+      "expression": "noteLeader([[\"a\", 1], [\"b\", 1], [\"b\", 1], [\"a\", 1]])",
+      "expected": "[\"a\", \"a\", \"b\", \"b\"]"
+    },
+    {
+      "expression": "noteLeader([[\"a\", 2], [\"b\", 2], [\"c\", 3], [\"c\", -3]])",
+      "expected": "[\"a\", \"a\", \"c\", \"a\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "votes",
+      "type": "[string,number][]",
+      "example": "[[\"a\", 1], [\"b\", 1], [\"b\", 1], [\"a\", 1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Replaces the current leader on a tie",
+      "code": "function noteLeader(votes) {\n  const counts = new Map();\n  let current = null;\n  return votes.map(([label,change]) => {\n    counts.set(label,(counts.get(label) ?? 0) + change);\n    let leader = current;\n    let best = counts.get(current) ?? 0;\n    for (const [candidate,count] of counts) {\n      if (count >= best) {\n        leader = candidate;\n        best = count;\n      }\n    }\n    current = best > 0 ? leader : null;\n    return current;\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A different label can become leader without exceeding the previous leader.",
+            "why": "The best candidate also updates at an equal count.",
+            "hints": [
+              "Track a vote that catches up to the current leader.",
+              "Does catching up always make a new leader?",
+              "Only replace the current candidate when the other count is greater."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function noteLeader(votes) {\n  const known = new Map();\n  const buckets = new Map();\n  let leader = null;\n  return votes.map(([label,change]) => {\n    if (!known.has(label)) known.set(label,{ count:0,order:known.size });\n    const data = known.get(label);\n    if (data.count > 0) {\n      const bucket = buckets.get(data.count);\n      bucket.delete(label);\n      if (!bucket.size) buckets.delete(data.count);\n    }\n    data.count += change;\n    if (data.count > 0) {\n      if (!buckets.has(data.count)) buckets.set(data.count,new Set());\n      buckets.get(data.count).add(label);\n    }\n    let peak = 0;\n    for (const count of buckets.keys()) if (count > peak) peak = count;\n    if (peak === 0) leader = null;\n    else if (!buckets.get(peak).has(leader)) {\n      let first = Infinity;\n      for (const choice of buckets.get(peak)) {\n        const { order } = known.get(choice);\n        if (order < first) {\n          leader = choice;\n          first = order;\n        }\n      }\n    }\n    return leader;\n  });\n}\n",
+    "function noteLeader(votes) {\n  const histories = new Map();\n  for (const [time,[label,change]] of votes.entries()) {\n    if (!histories.has(label)) histories.set(label,[]);\n    const rows = histories.get(label);\n    rows.push([time,(rows.at(-1)?.[1] ?? 0) + change]);\n  }\n  function countAt(label,time) {\n    const rows = histories.get(label) ?? [];\n    let low = 0;\n    let high = rows.length;\n    while (low < high) {\n      const mid = (low + high) >>> 1;\n      if (rows[mid][0] <= time) low = mid + 1;\n      else high = mid;\n    }\n    return low === 0 ? 0 : rows[low - 1][1];\n  }\n  let winner = null;\n  return votes.map((vote,time) => {\n    let count = countAt(winner,time);\n    for (const label of histories.keys()) {\n      if (label === vote[0] || histories.get(label)[0][0] <= time) {\n        const votes = countAt(label,time);\n        if (votes > count) {\n          count = votes;\n          winner = label;\n        }\n      }\n    }\n    if (!count) winner = null;\n    return winner;\n  });\n}\n"
+  ]
+}

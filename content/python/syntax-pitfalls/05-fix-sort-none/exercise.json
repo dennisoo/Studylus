@@ -1,0 +1,70 @@
+{
+  "id": "python/syntax-pitfalls/05-fix-sort-none",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/howto/sorting.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Common Python pitfalls",
+      "title": "Fix sorted copy returning None"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sorted_copy([3, 1, 2])",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "sorted_copy([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "list[int]",
+      "example": "[3, 1, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning numbers.sort() gives None",
+      "code": "def sorted_copy(numbers):\n    return numbers.sort()",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "`numbers.sort()` modifies `numbers` in place and always returns `None`.",
+            "why": "Calling `return numbers.sort()` hands back `None` and mutates the caller’s list.",
+            "hints": [
+              "Look at what `list.sort()` returns in Python.",
+              "Which built-in function returns a new sorted list without mutating its input?",
+              "Replace `numbers.sort()` with `sorted(numbers)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sorted_copy(numbers):\n    copy = numbers.copy()\n    copy.sort()\n    return copy",
+    "def sorted_copy(numbers):\n    copy = list(numbers)\n    copy.sort()\n    return copy"
+  ]
+}

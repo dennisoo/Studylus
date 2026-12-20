@@ -1,0 +1,7 @@
+#eval Studylus.check "permitParts \"1.a2.b\"" (permitParts "1.a2.b") (some ("1.a2", "b"))
+#eval Studylus.check "permitParts \"1.2.a.4\"" (permitParts "1.2.a.4") (some ("1.2", "a.4"))
+#eval Studylus.check "permitParts \"a.2\"" (permitParts "a.2") (none)
+#eval Studylus.check "permitParts \".a1.x_\"" (permitParts ".a1.x_") (some (".a1", "x_"))
+#eval Studylus.check "permitParts \"1.\"" (permitParts "1.") (none)
+#eval Studylus.check "permitParts \"1.Ä\"" (permitParts "1.Ä") (none)
+#eval Studylus.check "permitParts \"\"" (permitParts "") (none)

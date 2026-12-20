@@ -1,0 +1,6 @@
+#eval Studylus.check "straddlingTrays [1,2,3,7,5,4,0,2]" (straddlingTrays [1,2,3,7,5,4,0,2]) (2)
+#eval Studylus.check "straddlingTrays [2,2,3,8,2,7]" (straddlingTrays [2,2,3,8,2,7]) (0)
+#eval Studylus.check "straddlingTrays [3,1,2]" (straddlingTrays [3,1,2]) (0)
+#eval Studylus.check "straddlingTrays [7,4,0]" (straddlingTrays [7,4,0]) (1)
+#eval Studylus.check "straddlingTrays [0,1,1,0,9,10]" (straddlingTrays [0,1,1,0,9,10]) (1)
+#eval Studylus.check "straddlingTrays [-10,-5,0]" (straddlingTrays [-10,-5,0]) (1)

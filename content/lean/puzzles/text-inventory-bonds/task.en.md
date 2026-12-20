@@ -1,0 +1,1 @@
+`bondText text` returns the text after processing each `|`. If a wall has an ASCII letter immediately before it in the original text, replace every occurrence of that exact letter until the next wall with `.`. If there is no such letter, make no replacements in that section. Keep all walls. Text before the first wall is unchanged.

@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-dataclasses-errors/04-order-totals",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/dataclasses.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dataclasses, typing & error handling",
+      "title": "Summarize order totals"
+    }
+  },
+  "examples": [
+    {
+      "expression": "summarize_orders([('Ada', 2, 15), ('Ben', 0, 10), ('Ada', 1, 5)])",
+      "expected": "{'Ada': 35}"
+    },
+    {
+      "expression": "summarize_orders([])",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[tuple[str, int, int]]",
+      "example": "[(\"Ada\", 2, 15), (\"Ben\", 0, 10), (\"Ada\", 1, 5)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Overwriting previous customer total instead of adding",
+      "code": "def summarize_orders(rows):\n    totals = {}\n    for customer, qty, price in rows:\n        if qty > 0 and price >= 0:\n            totals[customer] = qty * price\n    return totals",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Assigning `qty * price` replaces earlier orders for the same customer.",
+            "why": "A customer with multiple rows only keeps the last order instead of summing all of them.",
+            "hints": [
+              "Look at `'Ada'` in the first example — she has two valid orders.",
+              "Accumulate into `totals[customer]` instead of overwriting it.",
+              "Use `totals[customer] = totals.get(customer, 0) + qty * price`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def summarize_orders(rows: list[tuple[str, int, int]]) -> dict[str, int]:\n    totals: dict[str, int] = {}\n    for customer, qty, price in rows:\n        if qty > 0 and price >= 0:\n            totals[customer] = totals.get(customer, 0) + qty * price\n    return totals",
+    "from collections import defaultdict\n\ndef summarize_orders(rows: list[tuple[str, int, int]]) -> dict[str, int]:\n    totals: defaultdict[str, int] = defaultdict(int)\n    for customer, qty, price in rows:\n        if qty > 0 and price >= 0:\n            totals[customer] += qty * price\n    return dict(totals)"
+  ]
+}

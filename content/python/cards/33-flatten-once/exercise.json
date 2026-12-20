@@ -1,0 +1,68 @@
+{
+  "id": "python/cards/33-flatten-once",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Flatten one level of lists"
+    }
+  },
+  "examples": [
+    {
+      "expression": "flatten_once([[1, 2], [], [3]])",
+      "expected": "[1, 2, 3]"
+    },
+    {
+      "expression": "flatten_once([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "groups",
+      "type": "list[list[int]]",
+      "example": "[[1, 2], [], [3]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Appending group instead of extending keeps nested lists",
+      "code": "def flatten_once(groups):\n    result = []\n    for group in groups:\n        result.append(group)\n    return result",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "`result.append(group)` adds each inner list as one nested element.",
+            "why": "To flatten one level, add every element inside `group`.",
+            "hints": [
+              "Compare `.append(group)` with `.extend(group)`.",
+              "You want elements of `group`, not `group` itself.",
+              "Replace `.append(group)` with `.extend(group)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def flatten_once(groups):\n    result = []\n    for group in groups:\n        result.extend(group)\n    return result",
+    "def flatten_once(groups):\n    result = []\n    for group in groups:\n        for item in group:\n            result.append(item)\n    return result"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "intermediate/sorting-searching/06-exam-ranking",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/sorting-searching/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/howto/sorting.html",
+    "https://docs.python.org/3/library/stdtypes.html#list.sort"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Searching & sorting",
+      "title": "Ranking"
+    }
+  },
+  "examples": [
+    {
+      "expression": "rank_players([[\"mia\", 12], [\"ben\", 30], [\"ana\", 12]])",
+      "expected": "['ben', 'ana', 'mia']"
+    },
+    {
+      "expression": "rank_players([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "players",
+      "type": "list[list[str | int]]",
+      "example": "[[\"mia\", 12], [\"ben\", 30], [\"ana\", 12]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Ignores equal points",
+      "code": "def rank_players(players):\n    ranking = sorted(players, key=lambda player: -player[1])\n    return [name for name, _ in ranking]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This only compares the points. Players with the same points stay in their original order.",
+            "why": "The sort is stable, so equal points change nothing about the order. The task asks for alphabetical order there.",
+            "hints": [
+              "Look at `mia` and `ana` in the first example. Who has to come first?",
+              "What should decide when the points are equal?",
+              "Let the key function return a tuple with the points first and the name second."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Lowest points first",
+      "code": "def rank_players(players):\n    ranking = sorted(players, key=lambda player: (player[1], player[0]))\n    return [name for name, _ in ranking]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "This puts the fewest points first.",
+            "why": "Sorting is ascending unless you say otherwise, but a ranking starts with the most points.",
+            "hints": [
+              "Who should be first in the first example, and who is first in your result?",
+              "How can you turn the order around for the points, but not for the names?",
+              "Use the negative points in the key, for example `-player[1]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def rank_players(players):\n    by_name = sorted(players)\n    by_points = sorted(by_name, key=lambda player: player[1], reverse=True)\n    return [player[0] for player in by_points]\n",
+    "def rank_players(players):\n    pairs = sorted((-points, name) for name, points in players)\n    return [name for _, name in pairs]\n"
+  ]
+}

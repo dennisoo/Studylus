@@ -1,0 +1,146 @@
+{
+  "id": "lean/fp-interpreter/09-exam-simplify",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Interpreters: programs as data",
+      "title": "Simplify arithmetic expressions"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Expr.simplify s1",
+      "expected": "Expr.var \"x\""
+    },
+    {
+      "expression": "Expr.simplify s6",
+      "expected": "Expr.neg (Expr.var \"x\")"
+    },
+    {
+      "expression": "Expr.simplify s7",
+      "expected": "Expr.mul (Expr.var \"x\") (Expr.add (Expr.num 6) (Expr.var \"y\"))"
+    },
+    {
+      "expression": "Expr.size s1",
+      "expected": "7"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only the top of the tree is simplified",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.eval (env : List (Prod String Int)) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x =>\n    match env.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => 0\n  | .neg a => -(a.eval env)\n  | .add a b => a.eval env + b.eval env\n  | .mul a b => a.eval env * b.eval env\n\ndef Expr.size (e : Expr) : Nat :=\n  match e with\n  | .num _ => 1\n  | .var _ => 1\n  | .neg a => 1 + a.size\n  | .add a b => 1 + a.size + b.size\n  | .mul a b => 1 + a.size + b.size\n\ndef Expr.subst (e : Expr) (x : String) (r : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var y => if y == x then r else .var y\n  | .neg a => .neg (a.subst x r)\n  | .add a b => .add (a.subst x r) (b.subst x r)\n  | .mul a b => .mul (a.subst x r) (b.subst x r)\n\ndef Expr.simplify (e : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var x => .var x\n  | .neg a =>\n    match a.simplify with\n    | .num n => .num (-n)\n    | .neg b => b\n    | s => .neg s\n  | .add a b =>\n    match a, b with\n    | .num x, .num y => .num (x + y)\n    | .num 0, s => s\n    | s, .num 0 => s\n    | s, t => .add s t\n  | .mul a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x * y)\n    | .num 0, _ => .num 0\n    | _, .num 0 => .num 0\n    | .num 1, s => s\n    | s, .num 1 => s\n    | s, t => .mul s t\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 46,
+        "i18n": {
+          "en": {
+            "what": "The two parts of a sum are matched as they are, without being simplified first.",
+            "why": "The rules work bottom-up. `add (mul (num 1) x) (num 0)` needs `mul (num 1) x` to become `x` before the sum can be looked at.",
+            "hints": [
+              "What does `Expr.simplify s1` give? Which of the two parts of the sum was not simplified?",
+              "Where in your `add` arm is `simplify` called on `a` and `b`?",
+              "Match on `a.simplify, b.simplify`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "A product with zero on the right gives the left side",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.eval (env : List (Prod String Int)) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x =>\n    match env.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => 0\n  | .neg a => -(a.eval env)\n  | .add a b => a.eval env + b.eval env\n  | .mul a b => a.eval env * b.eval env\n\ndef Expr.size (e : Expr) : Nat :=\n  match e with\n  | .num _ => 1\n  | .var _ => 1\n  | .neg a => 1 + a.size\n  | .add a b => 1 + a.size + b.size\n  | .mul a b => 1 + a.size + b.size\n\ndef Expr.subst (e : Expr) (x : String) (r : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var y => if y == x then r else .var y\n  | .neg a => .neg (a.subst x r)\n  | .add a b => .add (a.subst x r) (b.subst x r)\n  | .mul a b => .mul (a.subst x r) (b.subst x r)\n\ndef Expr.simplify (e : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var x => .var x\n  | .neg a =>\n    match a.simplify with\n    | .num n => .num (-n)\n    | .neg b => b\n    | s => .neg s\n  | .add a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x + y)\n    | .num 0, s => s\n    | s, .num 0 => s\n    | s, t => .add s t\n  | .mul a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x * y)\n    | .num 0, _ => .num 0\n    | s, .num 0 => s\n    | .num 1, s => s\n    | s, .num 1 => s\n    | s, t => .mul s t\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 55,
+        "i18n": {
+          "en": {
+            "what": "For `mul s (num 0)` the rule gives `s`, as it does for `add`.",
+            "why": "A zero on either side makes a product zero. Giving back `s` is the rule of the sum, where zero changes nothing.",
+            "hints": [
+              "What does `Expr.simplify (Expr.mul x (n 0))` give? It should be `n 0`.",
+              "Compare the arm with the arm for a zero on the left.",
+              "Return `.num 0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The sign of a negated number is lost",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.eval (env : List (Prod String Int)) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x =>\n    match env.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => 0\n  | .neg a => -(a.eval env)\n  | .add a b => a.eval env + b.eval env\n  | .mul a b => a.eval env * b.eval env\n\ndef Expr.size (e : Expr) : Nat :=\n  match e with\n  | .num _ => 1\n  | .var _ => 1\n  | .neg a => 1 + a.size\n  | .add a b => 1 + a.size + b.size\n  | .mul a b => 1 + a.size + b.size\n\ndef Expr.subst (e : Expr) (x : String) (r : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var y => if y == x then r else .var y\n  | .neg a => .neg (a.subst x r)\n  | .add a b => .add (a.subst x r) (b.subst x r)\n  | .mul a b => .mul (a.subst x r) (b.subst x r)\n\ndef Expr.simplify (e : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var x => .var x\n  | .neg a =>\n    match a.simplify with\n    | .num n => .num n\n    | .neg b => b\n    | s => .neg s\n  | .add a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x + y)\n    | .num 0, s => s\n    | s, .num 0 => s\n    | s, t => .add s t\n  | .mul a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x * y)\n    | .num 0, _ => .num 0\n    | _, .num 0 => .num 0\n    | .num 1, s => s\n    | s, .num 1 => s\n    | s, t => .mul s t\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 42,
+        "i18n": {
+          "en": {
+            "what": "`neg (num a)` becomes `num a`: the minus is dropped.",
+            "why": "The rule says `neg (num a)` becomes `num (-a)`. Dropping the minus changes the value of the expression.",
+            "hints": [
+              "What does `Expr.simplify (Expr.neg (n 3))` give? It should be `n (-3)`.",
+              "Which number is written in the result of this arm?",
+              "Write `.num (-n)`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "subst replaces every name",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.eval (env : List (Prod String Int)) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x =>\n    match env.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => 0\n  | .neg a => -(a.eval env)\n  | .add a b => a.eval env + b.eval env\n  | .mul a b => a.eval env * b.eval env\n\ndef Expr.size (e : Expr) : Nat :=\n  match e with\n  | .num _ => 1\n  | .var _ => 1\n  | .neg a => 1 + a.size\n  | .add a b => 1 + a.size + b.size\n  | .mul a b => 1 + a.size + b.size\n\ndef Expr.subst (e : Expr) (x : String) (r : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var _ => r\n  | .neg a => .neg (a.subst x r)\n  | .add a b => .add (a.subst x r) (b.subst x r)\n  | .mul a b => .mul (a.subst x r) (b.subst x r)\n\ndef Expr.simplify (e : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var x => .var x\n  | .neg a =>\n    match a.simplify with\n    | .num n => .num (-n)\n    | .neg b => b\n    | s => .neg s\n  | .add a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x + y)\n    | .num 0, s => s\n    | s, .num 0 => s\n    | s, t => .add s t\n  | .mul a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x * y)\n    | .num 0, _ => .num 0\n    | _, .num 0 => .num 0\n    | .num 1, s => s\n    | s, .num 1 => s\n    | s, t => .mul s t\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 31,
+        "i18n": {
+          "en": {
+            "what": "Every variable is replaced, whatever its name.",
+            "why": "Only `var x` with the given name is replaced. Other variables stay.",
+            "hints": [
+              "What does `Expr.subst y \"x\" (n 3)` give? It should stay `y`.",
+              "Is the name of the variable compared with `x`?",
+              "Use `if y == x then r else .var y`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The node itself is not counted",
+      "code": "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.eval (env : List (Prod String Int)) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x =>\n    match env.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => 0\n  | .neg a => -(a.eval env)\n  | .add a b => a.eval env + b.eval env\n  | .mul a b => a.eval env * b.eval env\n\ndef Expr.size (e : Expr) : Nat :=\n  match e with\n  | .num _ => 1\n  | .var _ => 1\n  | .neg a => 1 + a.size\n  | .add a b => a.size + b.size\n  | .mul a b => a.size + b.size\n\ndef Expr.subst (e : Expr) (x : String) (r : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var y => if y == x then r else .var y\n  | .neg a => .neg (a.subst x r)\n  | .add a b => .add (a.subst x r) (b.subst x r)\n  | .mul a b => .mul (a.subst x r) (b.subst x r)\n\ndef Expr.simplify (e : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var x => .var x\n  | .neg a =>\n    match a.simplify with\n    | .num n => .num (-n)\n    | .neg b => b\n    | s => .neg s\n  | .add a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x + y)\n    | .num 0, s => s\n    | s, .num 0 => s\n    | s, t => .add s t\n  | .mul a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x * y)\n    | .num 0, _ => .num 0\n    | _, .num 0 => .num 0\n    | .num 1, s => s\n    | s, .num 1 => s\n    | s, t => .mul s t\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 25,
+        "i18n": {
+          "en": {
+            "what": "A sum or a product counts only its parts, not itself.",
+            "why": "The task counts every node, also the operation nodes. `add (num 1) x` has three nodes.",
+            "hints": [
+              "What does `Expr.size (Expr.add (n 1) x)` give? It should be `3`.",
+              "How many does the arm for `add` add to the sizes of the parts?",
+              "Add `1 +` in the arms for `add` and `mul`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.eval (env : List (Prod String Int)) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x =>\n    match env.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => 0\n  | .neg a => -(a.eval env)\n  | .add a b => a.eval env + b.eval env\n  | .mul a b => a.eval env * b.eval env\n\ndef Expr.size (e : Expr) : Nat :=\n  match e with\n  | .num _ => 1\n  | .var _ => 1\n  | .neg a => 1 + a.size\n  | .add a b => 1 + a.size + b.size\n  | .mul a b => 1 + a.size + b.size\n\ndef Expr.subst (e : Expr) (x : String) (r : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var y => if y == x then r else .var y\n  | .neg a => .neg (a.subst x r)\n  | .add a b => .add (a.subst x r) (b.subst x r)\n  | .mul a b => .mul (a.subst x r) (b.subst x r)\n\ndef mkNeg (s : Expr) : Expr :=\n  match s with\n  | .num n => .num (-n)\n  | .neg b => b\n  | _ => .neg s\n\ndef mkAdd (s t : Expr) : Expr :=\n  match s, t with\n  | .num x, .num y => .num (x + y)\n  | .num 0, _ => t\n  | _, .num 0 => s\n  | _, _ => .add s t\n\ndef mkMul (s t : Expr) : Expr :=\n  match s, t with\n  | .num x, .num y => .num (x * y)\n  | .num 0, _ => .num 0\n  | _, .num 0 => .num 0\n  | .num 1, _ => t\n  | _, .num 1 => s\n  | _, _ => .mul s t\n\ndef Expr.simplify (e : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var x => .var x\n  | .neg a => mkNeg a.simplify\n  | .add a b => mkAdd a.simplify b.simplify\n  | .mul a b => mkMul a.simplify b.simplify\n",
+    "inductive Expr where\n  | num (n : Int)\n  | var (name : String)\n  | neg (e : Expr)\n  | add (a b : Expr)\n  | mul (a b : Expr)\n  deriving Repr, BEq\n\ndef Expr.eval (env : List (Prod String Int)) (e : Expr) : Int :=\n  match e with\n  | .num n => n\n  | .var x =>\n    match env.find? (fun p => p.1 == x) with\n    | some p => p.2\n    | none => 0\n  | .neg a => 0 - a.eval env\n  | .add a b => a.eval env + b.eval env\n  | .mul a b => a.eval env * b.eval env\n\ndef Expr.size : Expr -> Nat\n  | .num _ => 1\n  | .var _ => 1\n  | .neg a => a.size + 1\n  | .add a b => a.size + b.size + 1\n  | .mul a b => a.size + b.size + 1\n\ndef Expr.subst (e : Expr) (x : String) (r : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var y => if y == x then r else .var y\n  | .neg a => .neg (a.subst x r)\n  | .add a b => .add (a.subst x r) (b.subst x r)\n  | .mul a b => .mul (a.subst x r) (b.subst x r)\n\ndef Expr.simplify (e : Expr) : Expr :=\n  match e with\n  | .num n => .num n\n  | .var x => .var x\n  | .neg a =>\n    match a.simplify with\n    | .num n => .num (-n)\n    | .neg b => b\n    | s => .neg s\n  | .add a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x + y)\n    | .num 0, s => s\n    | s, .num 0 => s\n    | s, t => Expr.add s t\n  | .mul a b =>\n    match a.simplify, b.simplify with\n    | .num x, .num y => .num (x * y)\n    | .num 0, _ => .num 0\n    | _, .num 0 => .num 0\n    | .num 1, s => s\n    | s, .num 1 => s\n    | s, t => .mul s t\n"
+  ]
+}

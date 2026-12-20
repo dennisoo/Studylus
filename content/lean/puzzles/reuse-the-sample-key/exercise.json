@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/reuse-the-sample-key",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Reuse the sample key"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sampleLog [(0,4,8),(1,4,7),(1,4,8),(2,4,0),(2,4,0)]",
+      "expected": "[none, some 8]"
+    },
+    {
+      "expression": "sampleLog [(1,2,9),(2,2,0),(0,2,9),(2,2,0)]",
+      "expected": "[none, none]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps a nonmatching request",
+      "code": "def sampleLog (events : List (Nat × Nat × Nat)) : List (Option Nat) := \n  let (_,_,answer) := events.foldl (fun (samples,waiting,out) (code,key,value) =>\n    if code == 0 then ((key,value)::samples,waiting,out)\n    else if code == 1 then (samples,waiting++[(key,value)],out)\n    else if code == 2 then\n      let entered := waiting.find? (fun p => p.1 == key)\n      let sample := (samples.find? (fun p => p.1 == key)).map Prod.snd\n      let result := entered.bind (fun p => if sample == some p.2 then some p.2 else none)\n      (samples,(if result.isSome then waiting.eraseP (fun p => p.1 == key) else waiting),result::out)\n    else (samples,waiting,out)) (([] : List (Nat × Nat)),([] : List (Nat × Nat)),[])\n  answer.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "A nonmatching request stays in the queue instead of being removed on inspection.",
+            "why": "The queue only removes the oldest request when `result.isSome`, so a mismatched request blocks later requests for the same key.",
+            "hints": [
+              "Place a matching request behind a stale one.",
+              "The stale request is still consumed on inspection.",
+              "Remove the inspected request even when its result is none."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sampleLog (events : List (Nat × Nat × Nat)) : List (Option Nat) := Id.run do\n  let mut pending : Nat → List Nat := fun _ => []\n  let mut latest : Nat → Option Nat := fun _ => none\n  let mut out := #[]\n  for (code,key,value) in events do\n    if code == 0 then\n      let before := latest\n      latest := fun k => if k == key then some value else before k\n    else if code == 1 then\n      let before := pending\n      pending := fun k => if k == key then before k ++ [value] else before k\n    else if code == 2 then\n      let before := pending\n      let value := (before key).head?\n      out := out.push (if value == latest key then value else none)\n      pending := fun k => if k == key then (before k).drop 1 else before k\n  return out.toList\n",
+    "def sampleLog (events : List (Nat × Nat × Nat)) : List (Option Nat) := \n  let rec history (todo : List (Nat × Nat × Nat)) (prior : List (Nat × Nat × Nat))\n      (expired : List Nat) (i : Nat) : List (Option Nat) :=\n    match todo with\n    | [] => []\n    | (code,key,v) :: rest =>\n      let extended := prior ++ [(code,key,v)]\n      if code != 2 then history rest extended expired (i+1) else\n        let newest : Option Nat := (prior.reverse.find? fun (c,k,_) => c == 0 && k == key).map (fun (_,_,value) => value)\n        let candidate := (prior.zipIdx).find? fun ((c,k,_),j) =>\n          c == 1 && k == key && !expired.contains j\n        match candidate with\n        | none => none :: history rest extended expired (i+1)\n        | some ((_,_,wanted),j) =>\n          (if newest == some wanted then some wanted else none) ::\n            history rest extended (j::expired) (i+1)\n  history events [] [] 0\n"
+  ]
+}

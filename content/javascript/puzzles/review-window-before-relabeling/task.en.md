@@ -1,0 +1,1 @@
+`relabelRecords(labels, edits)` gets ordered labels and edits [index,newLabel]. For each edit, record the old label at index and count how many positions strictly before index currently have newLabel. Then make the edit. Return the records [oldLabel,count] in order. Every index is valid and zero-based. Labels are nonempty strings.

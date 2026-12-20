@@ -1,0 +1,5 @@
+#eval Studylus.check "drawerRun 5 [(0,12),(1,8),(2,0),(1,3)]" (drawerRun 5 [(0,12),(1,8),(2,0),(1,3)]) (([5, 2, 3], 2))
+#eval Studylus.check "drawerRun 5 [(2,9),(1,3)]" (drawerRun 5 [(2,9),(1,3)]) (([0, 0], 0))
+#eval Studylus.check "drawerRun 2 []" (drawerRun 2 []) (([],0))
+#eval Studylus.check "drawerRun 0 [(0,2),(1,3),(2,0),(2,4)]" (drawerRun 0 [(0,2),(1,3),(2,0),(2,4)]) (([0,2,0],0))
+#eval Studylus.check "drawerRun 3 [(0,3),(2,0),(0,2),(9,9)]" (drawerRun 3 [(0,3),(2,0),(0,2),(9,9)]) (([0],5))

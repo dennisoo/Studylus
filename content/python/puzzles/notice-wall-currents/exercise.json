@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/notice-wall-currents",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Signs that hide light"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sign_light_rows('a/./b/.')",
+      "expected": "[1, 3]"
+    },
+    {
+      "expression": "sign_light_rows('ab/#.')",
+      "expected": "[0, 1]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'a/./b/.'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Shines through other signs",
+      "code": "def sign_light_rows(grid):\n    rows = grid.split('/') if grid else []\n    result = []\n    for i, row in enumerate(rows):\n        for j, value in enumerate(row):\n            if value not in '.#':\n                end = i\n                while end + 1 < len(rows) and rows[end + 1][j] != '#':\n                    end += 1\n                result.append(end)\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "The projection can continue beyond another sign.",
+            "why": "Only an empty dot lets the beam continue.",
+            "hints": [
+              "Put two signs in one column.",
+              "What other obstacle besides a wall can stop the ray?",
+              "Continue only while the next cell is a dot."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sign_light_rows(grid):\n    rows = grid.split('/') if grid else []\n    if not rows:\n        return []\n    width = len(rows[0])\n    last_clear = [len(rows) - 1] * width\n    answer = []\n    for i in range(len(rows) - 1, -1, -1):\n        for j in range(width - 1, -1, -1):\n            value = rows[i][j]\n            if value not in '#.':\n                answer.append(last_clear[j])\n            if value != '.':\n                last_clear[j] = i - 1\n    return answer[::-1]\n",
+    "def sign_light_rows(grid):\n    import re\n\n    rows = grid.split('/') if grid else []\n    ends = {}\n    for j, column in enumerate(zip(*rows)):\n        for found in re.finditer(r'[^.#]\\.*', ''.join(column)):\n            ends[found.start(), j] = found.end() - 1\n    return [ends[key] for key in sorted(ends)]\n"
+  ]
+}

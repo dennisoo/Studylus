@@ -1,0 +1,8 @@
+#eval Studylus.check "seamAt \"\"" (seamAt "") (none)
+#eval Studylus.check "seamAt \"||\"" (seamAt "||") (some 0)
+#eval Studylus.check "seamAt \"a|bb|c\"" (seamAt "a|bb|c") (some 1)
+#eval Studylus.check "seamAt \"\\\"a|b\\\"|c\"" (seamAt "\"a|b\"|c") (some 5)
+#eval Studylus.check "seamAt \"|\\\"a|b\"" (seamAt "|\"a|b") (some 0)
+#eval Studylus.check "seamAt \"\\\"|\\\"\"" (seamAt "\"|\"") (none)
+#eval Studylus.check "seamAt \"猫\\\"\\\"||z\"" (seamAt "猫\"\"||z") (some 3)
+#eval Studylus.check "seamAt \"a|||b\"" (seamAt "a|||b") (some 2)

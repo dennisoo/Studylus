@@ -1,0 +1,6 @@
+#eval Studylus.check "recover [[none, some 3]] [5] [2,3]" (recover [[none, some 3]] [5] [2,3]) (some (0, 0, 2))
+#eval Studylus.check "recover [[none, some 3]] [5] [1,4]" (recover [[none, some 3]] [5] [1,4]) (none)
+#eval Studylus.check "recover [] [] []" (recover [] [] []) (none)
+#eval Studylus.check "recover [[none,none]] [4] [2,2]" (recover [[none,none]] [4] [2,2]) (none)
+#eval Studylus.check "recover [[some 1,some 2],[none,some 7]] [3,11] [8,6]" (recover [[some 1,some 2],[none,some 7]] [3,11] [8,6]) (some (1,0,4))
+#eval Studylus.check "recover [[some 9],[none]] [9,0] [9]" (recover [[some 9],[none]] [9,0] [9]) (some (1,0,0))

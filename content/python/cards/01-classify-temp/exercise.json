@@ -1,0 +1,54 @@
+{
+  "id": "python/cards/01-classify-temp",
+  "area": "python",
+  "language": "python",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "complete-beginner",
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Classify temperature"
+    }
+  },
+  "examples": [
+    {
+      "expression": "classify_temp(0)",
+      "expected": "'freezing'"
+    },
+    {
+      "expression": "classify_temp(25)",
+      "expected": "'hot'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "c",
+      "type": "int",
+      "example": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Excluding 0 from freezing with <",
+      "code": "def classify_temp(c):\n    if c < 0:\n        return \"freezing\"\n    if c < 25:\n        return \"mild\"\n    return \"hot\"",
+      "rule": "wrong-boundary"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def classify_temp(c):\n    if c <= 0:\n        return \"freezing\"\n    elif c <= 24:\n        return \"mild\"\n    else:\n        return \"hot\"",
+    "def classify_temp(c):\n    return \"freezing\" if c <= 0 else (\"mild\" if c < 25 else \"hot\")"
+  ]
+}

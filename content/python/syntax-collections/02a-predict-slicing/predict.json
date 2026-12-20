@@ -1,0 +1,24 @@
+{
+  "id": "python/syntax-collections/02a-predict-slicing",
+  "area": "python",
+  "language": "python",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/tutorial/introduction.html#lists"
+  ],
+  "expectedOutput": "[20, 30]\n[40, 30, 20, 10]\n10 [20, 30] 40\n",
+  "i18n": {
+    "en": {
+      "title": "Negative slicing and starred unpacking",
+      "explanation": "`nums[1:-1]` drops the first and last items, `nums[::-1]` reverses into a new list, and `head, *mid, tail` captures the middle items."
+    }
+  }
+}

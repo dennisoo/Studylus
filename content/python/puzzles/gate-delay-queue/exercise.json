@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/gate-delay-queue",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/collections.html#collections.deque.rotate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Two clear ticks to send"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sent_requests('ab!..')",
+      "expected": "'b'"
+    },
+    {
+      "expression": "sent_requests('a.b..')",
+      "expected": "'a'"
+    },
+    {
+      "expression": "sent_requests('a....')",
+      "expected": "'a'"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "str",
+      "example": "'ab!..'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Leaves a clear tick across a rotation",
+      "code": "def sent_requests(events):\n    from collections import deque\n\n    waiting = deque()\n    sent = []\n    clear = False\n    for event in events:\n        if event == '.':\n            if clear and waiting:\n                sent.append(waiting.popleft())\n            clear = not clear\n        elif event == '!':\n            waiting.rotate(-1)\n        else:\n            clear = False\n            waiting.append(event)\n    return ''.join(sent)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "A request can be sent after nonconsecutive clear ticks.",
+            "why": "A rotation must also clear the pending clear tick.",
+            "hints": [
+              "Put an exclamation mark between two dots.",
+              "How many clear ticks are consecutive after the rotation?",
+              "Reset the clear count when rotating the queue."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def sent_requests(events):\n    from itertools import groupby\n\n    waiting = []\n    sent = []\n    for is_clear, group in groupby(events, key=lambda event: event == '.'):\n        if is_clear:\n            count = sum(1 for _ in group) // 2\n            sent.extend(waiting[:count])\n            del waiting[:count]\n        else:\n            for event in group:\n                if event == '!':\n                    waiting = waiting[1:] + waiting[:1]\n                else:\n                    waiting.append(event)\n    return ''.join(sent)\n",
+    "def sent_requests(events):\n    from collections import deque\n    import re\n\n    queue = deque()\n    result = []\n    for token in re.findall(r'\\.\\.|\\.|!|[a-z]', events):\n        if token == '..':\n            if queue:\n                result.append(queue.popleft())\n        elif token == '!':\n            if queue:\n                queue.append(queue.popleft())\n        elif token != '.':\n            queue.append(token)\n    return ''.join(result)\n"
+  ]
+}

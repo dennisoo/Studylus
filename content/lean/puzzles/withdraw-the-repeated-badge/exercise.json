@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/withdraw-the-repeated-badge",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Withdraw the repeated badge"
+    }
+  },
+  "examples": [
+    {
+      "expression": "badgeReceipts [Sum.inl (2,10),Sum.inl (2,11),Sum.inr 2]",
+      "expected": "[10]"
+    },
+    {
+      "expression": "badgeReceipts [Sum.inl (2,10),Sum.inl (3,12),Sum.inl (2,11),Sum.inr 2]",
+      "expected": "[12, 11]"
+    },
+    {
+      "expression": "badgeReceipts [Sum.inr 2,Sum.inl (2,10)]",
+      "expected": "[10]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Chooses the newest after just one tail label matches",
+      "code": "def badgeReceipts (events : List (Sum (Nat × Nat) Nat)) : List Nat :=\n  let rec removeFirst (label : Nat) : List (Nat × Nat) → List (Nat × Nat)\n    | [] => []\n    | card :: tail => if card.1 == label then tail else card :: removeFirst label tail\n  let newestFirst := events.foldl (fun live event =>\n    match event with\n    | .inl card => card :: live\n    | .inr label =>\n      match live with\n      | a :: b :: rest =>\n        if a.1 == label || b.1 == label then b :: rest\n        else (removeFirst label live.reverse).reverse\n      | _ => removeFirst label live) []\n  newestFirst.reverse.map Prod.snd\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Chooses the newest after just one tail label matches.",
+            "why": "Matching just one of the last two is not enough to replace the normal oldest-first rule.",
+            "hints": [
+              "Try a withdrawal when just one of the last two badges matches.",
+              "The newest exception needs two witnesses.",
+              "Use the newest badge only when both of the last two labels match."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def badgeReceipts (events : List (Sum (Nat × Nat) Nat)) : List Nat := Id.run do\n  let data := events.toArray\n  let mut living := Array.replicate data.size false\n  let mut latest : List Nat := []\n  for (event, i) in events.zipIdx do\n    match event with\n    | .inl _ =>\n      living := living.set! i true\n      latest := i :: latest\n    | .inr label =>\n      let same := fun j => match data[j]? with\n        | some (.inl (x, _)) => x == label\n        | _ => false\n      let target := match latest with\n        | a :: b :: _ =>\n          if same a && same b then some a\n          else (List.range i).find? (fun j => living[j]! && same j)\n        | _ => (List.range i).find? (fun j => living[j]! && same j)\n      if let some j := target then\n        living := living.set! j false\n        latest := latest.filter (· != j)\n  return (events.zipIdx).filterMap fun (event, i) =>\n    match event with\n    | .inl (_, receipt) => if living[i]! then some receipt else none\n    | .inr _ => none\n",
+    "def badgeReceipts (events : List (Sum (Nat × Nat) Nat)) : List Nat :=\n  let issued := events.foldl (fun active event =>\n    match event with\n    | .inl card => active ++ [card]\n    | .inr label =>\n      let candidates := active.zipIdx.filter (fun (card, _) => card.1 == label)\n      let chosen := match candidates.reverse with\n        | (_, x) :: (_, y) :: _ =>\n          if x + 1 == active.length && y + 2 == active.length then some x else\n            candidates.head?.map Prod.snd\n        | _ => candidates.head?.map Prod.snd\n      (active.zipIdx).filterMap (fun (card, index) => if some index != chosen then some card else none)) []\n  issued.map Prod.snd\n"
+  ]
+}

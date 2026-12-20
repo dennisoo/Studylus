@@ -1,0 +1,90 @@
+{
+  "id": "python/kl-pydantic/07-exam-valid-bookings",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "keep-learning"
+  ],
+  "packages": [
+    "pydantic"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.pydantic.dev/latest/concepts/validators/",
+    "https://docs.pydantic.dev/latest/concepts/models/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Pydantic: check data at the door",
+      "title": "Keep the valid bookings"
+    }
+  },
+  "examples": [
+    {
+      "expression": "valid_bookings([{'start': 9, 'end': 11}, {'start': 5, 'end': 5}, {'start': '13', 'end': '14'}])",
+      "expected": "[(9, 11), (13, 14)]"
+    },
+    {
+      "expression": "valid_bookings([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "list[dict[str, int | str]]",
+      "example": "[{\"start\": 9, \"end\": 11}, {\"start\": 5, \"end\": 5}, {\"start\": \"13\", \"end\": \"14\"}]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "An empty booking is allowed",
+      "code": "from pydantic import BaseModel, Field, ValidationError, model_validator\n\n\nclass Booking(BaseModel):\n    start: int = Field(ge=0, le=24)\n    end: int = Field(ge=0, le=24)\n\n    @model_validator(mode=\"after\")\n    def check_order(self):\n        if self.end < self.start:\n            raise ValueError(\"the end must be after the start\")\n        return self\n\n\ndef valid_bookings(rows):\n    result = []\n    for row in rows:\n        try:\n            booking = Booking.model_validate(row)\n        except ValidationError:\n            continue\n        result.append((booking.start, booking.end))\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "This accepts a booking that ends in the hour in which it starts.",
+            "why": "`end` must be **later** than `start`. With `<`, the case `5` to `5` is not rejected.",
+            "hints": [
+              "What does your rule say about `start = 5` and `end = 5`?",
+              "Equal hours must be an error too.",
+              "Write `if self.end <= self.start:`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "One bad booking ends the whole loop",
+      "code": "from pydantic import BaseModel, Field, ValidationError, model_validator\n\n\nclass Booking(BaseModel):\n    start: int = Field(ge=0, le=24)\n    end: int = Field(ge=0, le=24)\n\n    @model_validator(mode=\"after\")\n    def check_order(self):\n        if self.end <= self.start:\n            raise ValueError(\"the end must be after the start\")\n        return self\n\n\ndef valid_bookings(rows):\n    result = []\n    try:\n        for row in rows:\n            booking = Booking.model_validate(row)\n            result.append((booking.start, booking.end))\n    except ValidationError:\n        pass\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The `try` is around the whole loop, so the first invalid booking ends it.",
+            "why": "All bookings after it are lost, even if they are valid.",
+            "hints": [
+              "What happens to the bookings after the first invalid one?",
+              "Each booking needs its own `try`.",
+              "Put the `try` inside the loop and continue with the next booking in the `except`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from pydantic import BaseModel, Field, ValidationError\n\n\nclass Booking(BaseModel):\n    start: int = Field(ge=0, le=24)\n    end: int = Field(ge=0, le=24)\n\n\ndef valid_bookings(rows):\n    result = []\n    for row in rows:\n        try:\n            booking = Booking(**row)\n        except ValidationError:\n            continue\n        if booking.start < booking.end:\n            result.append((booking.start, booking.end))\n    return result\n",
+    "from pydantic import BaseModel, Field, ValidationError, model_validator\n\n\nclass Booking(BaseModel):\n    start: int = Field(ge=0, lt=24)\n    end: int = Field(gt=0, le=24)\n\n    @model_validator(mode=\"after\")\n    def check_order(self):\n        if self.start >= self.end:\n            raise ValueError(\"wrong order\")\n        return self\n\n\ndef parse(row):\n    try:\n        return Booking.model_validate(row)\n    except ValidationError:\n        return None\n\n\ndef valid_bookings(rows):\n    return [(b.start, b.end) for b in map(parse, rows) if b is not None]\n"
+  ]
+}

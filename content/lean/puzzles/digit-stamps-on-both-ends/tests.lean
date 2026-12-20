@@ -1,0 +1,7 @@
+#eval Studylus.check "winningStamp 0 12 1 2" (winningStamp 0 12 1 2) (none)
+#eval Studylus.check "winningStamp 10 22 1 2" (winningStamp 10 22 1 2) (none)
+#eval Studylus.check "winningStamp 10 20 1 2" (winningStamp 10 20 1 2) (some 1)
+#eval Studylus.check "winningStamp 0 9 1 2" (winningStamp 0 9 1 2) (some 2)
+#eval Studylus.check "winningStamp 20 20 0 1" (winningStamp 20 20 0 1) (none)
+#eval Studylus.check "winningStamp 101 99 0 9" (winningStamp 101 99 0 9) (none)
+#eval Studylus.check "winningStamp 91 110 1 0" (winningStamp 91 110 1 0) (none)

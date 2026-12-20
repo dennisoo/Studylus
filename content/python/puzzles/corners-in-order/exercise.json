@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/corners-in-order",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#membership-test-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A three-mark turn from a corner"
+    }
+  },
+  "examples": [
+    {
+      "expression": "first_corner_turn('ab/cd', 'abd')",
+      "expected": "0"
+    },
+    {
+      "expression": "first_corner_turn('ab/cd', 'cdb')",
+      "expected": "2"
+    },
+    {
+      "expression": "first_corner_turn('ab/cd', 'abc')",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'ab/cd'"
+    },
+    {
+      "name": "codes",
+      "type": "str",
+      "example": "'abd'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Starts away from a corner",
+      "code": "def first_corner_turn(grid, codes):\n    if not grid:\n        return -1\n    rows = grid.split('/')\n    height, width = len(rows), len(rows[0])\n    for i in range(height):\n        for j in range(width):\n            for dr in (-1, 1):\n                for dc in (-1, 1):\n                    r, c = i + dr, j + dc\n                    if 0 <= r < height and 0 <= c < width:\n                        for mid in (rows[r][j], rows[i][c]):\n                            if rows[i][j] + mid + rows[r][c] == codes:\n                                return i * width + j\n    return -1\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A matching turn may start at an interior cell.",
+            "why": "Only the four corners are legal starts.",
+            "hints": [
+              "Put the first code only in an interior cell.",
+              "Can an otherwise valid path start there?",
+              "Restrict the initial candidates to the four corners."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def first_corner_turn(grid, codes):\n    if not grid:\n        return -1\n    rows = grid.split('/')\n    height, width = len(rows), len(rows[0])\n    if height < 2 or width < 2:\n        return -1\n    boxes = [(0, 0), (0, width - 2), (height - 2, 0), (height - 2, width - 2)]\n    vertices = ((0, 0), (0, 1), (1, 0), (1, 1))\n    result = []\n    for tag, (top, left) in enumerate(boxes):\n        square = [rows[top + r][left + c] for r, c in vertices]\n        if any(square[tag] + square[mid] + square[3 - tag] == codes\n               for mid in (tag ^ 1, tag ^ 2)):\n            r, c = vertices[tag]\n            result.append((top + r) * width + left + c)\n    return min(result, default=-1)\n",
+    "def first_corner_turn(grid, codes):\n    if not grid:\n        return -1\n    rows = grid.split('/')\n    height, width = len(rows), len(rows[0])\n    directions = ((-1, 0), (1, 0), (0, -1), (0, 1))\n\n    def ways(r, c, stage, last):\n        if not (0 <= r < height and 0 <= c < width and rows[r][c] == codes[stage]):\n            return False\n        if stage == 2:\n            return True\n        return any(ways(r + dr, c + dc, stage + 1, dr != 0)\n                   for dr, dc in directions if last is None or (dr != 0) != last)\n\n    starts = {r * width + c for r in (0, height - 1) for c in (0, width - 1)\n              if ways(r, c, 0, None)}\n    return min(starts, default=-1)\n"
+  ]
+}

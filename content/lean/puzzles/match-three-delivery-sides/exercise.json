@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/match-three-delivery-sides",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Match three delivery sides"
+    }
+  },
+  "examples": [
+    {
+      "expression": "deliverySides [(4,9,0),(4,5,3)] [(4,5,1)] [(4,6,0)] 0",
+      "expected": "some (0, 0, 0)"
+    },
+    {
+      "expression": "deliverySides [(4,9,0),(6,5,3)] [(3,9,1),(6,5,1)] [(4,3,0),(6,5,4)] 1",
+      "expected": "some (1, 1, 1)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Prioritizes cost over the weakest rank",
+      "code": "def deliverySides (starts hubs ends : List (Nat × Nat × Nat)) (slack : Nat) : Option (Nat × Nat × Nat) := Id.run do\n  let mut best : Option (Nat × Nat × Nat × Nat × Nat) := none\n  for ((atStart,sRank,sCost),i) in starts.zipIdx do\n    for ((atHub,hRank,hCost),j) in hubs.zipIdx do\n      for ((atEnd,eRank,eCost),k) in ends.zipIdx do\n        if atStart == atEnd && (atHub-atStart)+(atStart-atHub) <= slack then\n          let floor := min sRank (min hRank eRank)\n          let fee := sCost+hCost+eCost\n          if best.all (fun (r,c,_,_,_) => fee < c || (fee == c && floor > r)) then\n            best := some (floor,fee,i,j,k)\n  return best.map (fun (_,_,i,j,k) => (i,j,k))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Minimizes total cost first and uses minimum rank only as a tie-breaker.",
+            "why": "The comparison checks fee < c before floor > r, reversing the required priority.",
+            "hints": [
+              "Try an expensive triple whose three ranks are all higher.",
+              "Cost is a tie-break only after comparing the lowest ranks.",
+              "Compare the minimum ranks first, and compare costs only when they tie."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def deliverySides (starts hubs ends : List (Nat × Nat × Nat)) (slack : Nat) : Option (Nat × Nat × Nat) := \n  let ranks := ((starts++hubs++ends).map (fun (_,r,_) => r)).eraseDups.mergeSort (· >= ·)\n  let times := (starts.map (fun (t,_,_) => t)).eraseDups\n  let choose := fun (choices : List (Nat × Nat × Nat)) allowed floor =>\n    let qualifying := choices.zipIdx.filterMap fun ((t,r,c),i) =>\n      if allowed t && r >= floor then some (c,i) else none\n    (qualifying.mergeSort (fun (a,i) (b,j) => a < b || (a == b && i <= j))).head?\n  let result := ranks.findSome? fun floor =>\n    let options := times.filterMap fun time => do\n      let (a,i) ← choose starts (fun t => t == time) floor\n      let (c,k) ← choose ends (fun t => t == time) floor\n      let (b,j) ← choose hubs (fun t => (t-time)+(time-t) <= slack) floor\n      some (a+b+c,i,j,k)\n    (options.mergeSort (fun (c,i,j,k) (d,a,b,e) =>\n      c < d || (c == d && (i < a || (i == a && (j < b || (j == b && k <= e))))))).head?\n  result.map (fun (_,i,j,k) => (i,j,k))\n",
+    "def deliverySides (starts hubs ends : List (Nat × Nat × Nat)) (slack : Nat) : Option (Nat × Nat × Nat) := \n  let options := starts.zipIdx.flatMap fun ((time,rank,cost),i) =>\n    ends.zipIdx.filterMap fun ((arrive,other,expense),k) =>\n      if time != arrive then none else\n        let band := min rank other\n        let near := hubs.zipIdx.filterMap fun ((h,r,c),j) =>\n          if (h-time)+(time-h) <= slack then some (min band r,c,j) else none\n        let preferred := near.foldl (fun (best : Option (Nat × Nat × Nat)) (r,c,j) =>\n          if best.all (fun (p,a,_) => r > p || (r == p && c < a)) then some (r,c,j) else best) none\n        preferred.map (fun (r,c,j) => (r,c+cost+expense,i,j,k))\n  let sorted := options.mergeSort (fun (r,c,i,j,k) (q,d,a,b,e) =>\n    r > q || (r == q && (c < d || (c == d && (i < a || (i == a && (j < b || (j == b && k <= e))))))))\n  sorted.head?.map (fun (_,_,i,j,k) => (i,j,k))\n"
+  ]
+}

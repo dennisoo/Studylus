@@ -1,0 +1,3 @@
+`crossOwners(board)` gets a rectangular grid of lowercase English letters and dots. A crossing is a letter cell with an equal side neighbor horizontally and an equal side neighbor vertically. Visit crossings in row order, left to right, and return one nonempty string per row that has crossings, joining that row's owner letters. A letter's horizontal start is the leftmost cell of its unbroken row run; its vertical start is the topmost cell of its unbroken column run. Give the crossing to H if its horizontal start is no farther away than its vertical start, and V otherwise.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

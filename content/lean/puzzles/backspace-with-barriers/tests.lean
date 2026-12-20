@@ -1,0 +1,6 @@
+#eval Studylus.check "wallErase \"ab|c~~d\"" (wallErase "ab|c~~d") ("ab|d")
+#eval Studylus.check "wallErase \"a~b~\"" (wallErase "a~b~") ("")
+#eval Studylus.check "wallErase \"|~~|x\"" (wallErase "|~~|x") ("||x")
+#eval Studylus.check "wallErase \"π~é\"" (wallErase "π~é") ("é")
+#eval Studylus.check "wallErase \"||\"" (wallErase "||") ("||")
+#eval Studylus.check "wallErase \"~abc~~\"" (wallErase "~abc~~") ("a")

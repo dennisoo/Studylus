@@ -1,0 +1,127 @@
+{
+  "id": "lean/fp-modularity/08b-fix-shift-order",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Basic-Classes/#basic-classes",
+    "https://lean-lang.org/doc/reference/latest/Type-Classes/Instance-Declarations/#instance-declarations",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/Inductive-Types/#structure-constructors"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "i18n": {
+    "en": {
+      "topic": "Modularity: abstraction, interfaces and modules",
+      "title": "Fix a shift type and its order"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(Shift.make? 3 24).map Shift.hour",
+      "expected": "none"
+    },
+    {
+      "expression": "compare (sh 1 9) (sh 1 9)",
+      "expected": "Ordering.eq"
+    },
+    {
+      "expression": "compare (sh 1 20) (sh 2 8)",
+      "expected": "Ordering.lt"
+    },
+    {
+      "expression": "countUpTo (sh 2 5) [sh 1 1, sh 2 5, sh 2 5, sh 3 0]",
+      "expected": "3"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Equal shifts are now smaller",
+      "code": "structure Shift where\n  private mk ::\n  private wd : Nat\n  private hr : Nat\n  deriving Repr, BEq\n\nnamespace Shift\n\ndef make? (d h : Nat) : Option Shift :=\n  if d <= 6 && h <= 24 then some (Shift.mk d h) else none\n\ndef weekday (s : Shift) : Nat := s.wd\n\ndef hour (s : Shift) : Nat := s.hr\n\ndef cmp (a b : Shift) : Ordering :=\n  if a.wd < b.wd then .lt\n  else if a.wd > b.wd then .gt\n  else if a.hr < b.hr then .lt\n  else if a.hr == b.hr then .lt\n  else .gt\n\nend Shift\n\ninstance : Ord Shift := ⟨Shift.cmp⟩\n\ninstance : LE Shift := leOfOrd\n\ndef earliest (xs : List Shift) : Option Shift :=\n  match xs with\n  | [] => none\n  | x :: rest =>\n    match earliest rest with\n    | none => some x\n    | some best => if compare best x == .lt then some best else some x\n\ndef countUpTo (limit : Shift) (xs : List Shift) : Nat :=\n  (xs.filter (fun s => s <= limit)).length\n\ndef sortShifts (xs : List Shift) : List Shift :=\n  xs.mergeSort (fun a b => compare a b != .gt)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "Shifts with the same hour now give `Ordering.lt` instead of `Ordering.eq`. The rule \"a shift is not smaller than itself\" is still broken.",
+            "why": "`compare a a` has to be `eq`. The three results `lt`, `eq` and `gt` need three different tests: smaller, equal, bigger.",
+            "hints": [
+              "What does `compare (sh 1 9) (sh 1 9)` give now?",
+              "Which result belongs to two shifts with the same weekday and the same hour?",
+              "The last case needs `Ordering.eq`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The hour is compared before the weekday",
+      "code": "structure Shift where\n  private mk ::\n  private wd : Nat\n  private hr : Nat\n  deriving Repr, BEq\n\nnamespace Shift\n\ndef make? (d h : Nat) : Option Shift :=\n  if d <= 6 && h <= 24 then some (Shift.mk d h) else none\n\ndef weekday (s : Shift) : Nat := s.wd\n\ndef hour (s : Shift) : Nat := s.hr\n\ndef cmp (a b : Shift) : Ordering :=\n  if a.hr < b.hr then .lt\n  else if a.hr > b.hr then .gt\n  else if a.wd < b.wd then .lt\n  else if a.wd > b.wd then .gt\n  else .eq\n\nend Shift\n\ninstance : Ord Shift := ⟨Shift.cmp⟩\n\ninstance : LE Shift := leOfOrd\n\ndef earliest (xs : List Shift) : Option Shift :=\n  match xs with\n  | [] => none\n  | x :: rest =>\n    match earliest rest with\n    | none => some x\n    | some best => if compare best x == .lt then some best else some x\n\ndef countUpTo (limit : Shift) (xs : List Shift) : Nat :=\n  (xs.filter (fun s => s <= limit)).length\n\ndef sortShifts (xs : List Shift) : List Shift :=\n  xs.mergeSort (fun a b => compare a b != .gt)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "The order starts with the hour, not with the weekday, so a Tuesday morning comes before a Monday evening.",
+            "why": "The task says: first by weekday, and only if the weekday is the same, by the start hour.",
+            "hints": [
+              "Is Monday at 20:00 before Tuesday at 8:00? What does `compare (sh 1 20) (sh 2 8)` say?",
+              "Which field decides first in the task?",
+              "Compare the weekdays first."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the order is fixed",
+      "code": "structure Shift where\n  private mk ::\n  private wd : Nat\n  private hr : Nat\n  deriving Repr, BEq\n\nnamespace Shift\n\ndef make? (d h : Nat) : Option Shift :=\n  if d <= 6 && h <= 24 then some (Shift.mk d h) else none\n\ndef weekday (s : Shift) : Nat := s.wd\n\ndef hour (s : Shift) : Nat := s.hr\n\ndef cmp (a b : Shift) : Ordering :=\n  if a.wd < b.wd then .lt\n  else if a.wd > b.wd then .gt\n  else if a.hr < b.hr then .lt\n  else if a.hr > b.hr then .gt\n  else .eq\n\nend Shift\n\ninstance : Ord Shift := ⟨Shift.cmp⟩\n\ninstance : LE Shift := leOfOrd\n\ndef earliest (xs : List Shift) : Option Shift :=\n  match xs with\n  | [] => none\n  | x :: rest =>\n    match earliest rest with\n    | none => some x\n    | some best => if compare best x == .lt then some best else some x\n\ndef countUpTo (limit : Shift) (xs : List Shift) : Nat :=\n  (xs.filter (fun s => s <= limit)).length\n\ndef sortShifts (xs : List Shift) : List Shift :=\n  xs.mergeSort (fun a b => compare a b != .gt)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "The `compare` function is right now, but `make?` still accepts the hour `24`.",
+            "why": "The invariant says the hour is at most 23. `h <= 24` lets `24` through; the first rule of the task is still broken.",
+            "hints": [
+              "What does `(Shift.make? 3 24).map Shift.hour` give?",
+              "Look at the border value of the hour. Which comparison is wrong?",
+              "Use `h <= 23`, or `h < 24`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only the hour check is fixed",
+      "code": "structure Shift where\n  private mk ::\n  private wd : Nat\n  private hr : Nat\n  deriving Repr, BEq\n\nnamespace Shift\n\ndef make? (d h : Nat) : Option Shift :=\n  if d <= 6 && h <= 23 then some (Shift.mk d h) else none\n\ndef weekday (s : Shift) : Nat := s.wd\n\ndef hour (s : Shift) : Nat := s.hr\n\ndef cmp (a b : Shift) : Ordering :=\n  if a.wd < b.wd then .lt\n  else if a.wd > b.wd then .gt\n  else if a.hr < b.hr then .lt\n  else .gt\n\nend Shift\n\ninstance : Ord Shift := ⟨Shift.cmp⟩\n\ninstance : LE Shift := leOfOrd\n\ndef earliest (xs : List Shift) : Option Shift :=\n  match xs with\n  | [] => none\n  | x :: rest =>\n    match earliest rest with\n    | none => some x\n    | some best => if compare best x == .lt then some best else some x\n\ndef countUpTo (limit : Shift) (xs : List Shift) : Nat :=\n  (xs.filter (fun s => s <= limit)).length\n\ndef sortShifts (xs : List Shift) : List Shift :=\n  xs.mergeSort (fun a b => compare a b != .gt)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "`make?` is right now, but `compare` still says that a shift is bigger than itself.",
+            "why": "There are two defects. Fixing the check of `make?` does not change the order. The last case of `cmp` has to tell `eq` from `gt`.",
+            "hints": [
+              "What does `compare (sh 2 0) (sh 2 0)` give? What should it give?",
+              "Look at the last two lines of `cmp`: which cases can happen there?",
+              "Add a test for `a.hr > b.hr`, and return `.eq` otherwise."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Shift where\n  private mk ::\n  private wd : Nat\n  private hr : Nat\n  deriving Repr, BEq\n\nnamespace Shift\n\ndef make? (d h : Nat) : Option Shift :=\n  if d <= 6 && h < 24 then some (Shift.mk d h) else none\n\ndef weekday (s : Shift) : Nat := s.wd\n\ndef hour (s : Shift) : Nat := s.hr\n\ndef cmp (a b : Shift) : Ordering :=\n  if a.wd < b.wd then .lt\n  else if a.wd > b.wd then .gt\n  else if a.hr < b.hr then .lt\n  else if a.hr == b.hr then .eq\n  else .gt\n\nend Shift\n\ninstance : Ord Shift := ⟨Shift.cmp⟩\n\ninstance : LE Shift := leOfOrd\n\ndef earliest (xs : List Shift) : Option Shift :=\n  match xs with\n  | [] => none\n  | x :: rest =>\n    match earliest rest with\n    | none => some x\n    | some best => if compare best x == .lt then some best else some x\n\ndef countUpTo (limit : Shift) (xs : List Shift) : Nat :=\n  (xs.filter (fun s => s <= limit)).length\n\ndef sortShifts (xs : List Shift) : List Shift :=\n  xs.mergeSort (fun a b => compare a b != .gt)\n",
+    "structure Shift where\n  private mk ::\n  private wd : Nat\n  private hr : Nat\n  deriving Repr, BEq\n\nnamespace Shift\n\ndef make? (d h : Nat) : Option Shift :=\n  if d <= 6 && h <= 23 then some (Shift.mk d h) else none\n\ndef weekday (s : Shift) : Nat := s.wd\n\ndef hour (s : Shift) : Nat := s.hr\n\ndef cmp (a b : Shift) : Ordering :=\n  match compare a.wd b.wd with\n  | .eq => compare a.hr b.hr\n  | other => other\n\nend Shift\n\ninstance : Ord Shift := ⟨Shift.cmp⟩\n\ninstance : LE Shift := leOfOrd\n\ndef earliest (xs : List Shift) : Option Shift :=\n  match xs with\n  | [] => none\n  | x :: rest =>\n    match earliest rest with\n    | none => some x\n    | some best => if compare best x == .lt then some best else some x\n\ndef countUpTo (limit : Shift) (xs : List Shift) : Nat :=\n  (xs.filter (fun s => s <= limit)).length\n\ndef sortShifts (xs : List Shift) : List Shift :=\n  xs.mergeSort (fun a b => compare a b != .gt)\n"
+  ]
+}

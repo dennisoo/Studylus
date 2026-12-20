@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/annotations-with-snapshots",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Annotations with snapshots"
+    }
+  },
+  "examples": [
+    {
+      "expression": "noteSnapshots \"a:b~a:\" 'a' 'b'",
+      "expected": "[(2, 1)]"
+    },
+    {
+      "expression": "noteSnapshots \"ab::~~:\" 'a' 'b'",
+      "expected": "[(1, 1)]"
+    },
+    {
+      "expression": "noteSnapshots \"~a:ab:\" 'a' 'b'",
+      "expected": "[(1, 0), (2, 1)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Resets the running counts when removing a snapshot",
+      "code": "def noteSnapshots (text : String) (first second : Char) : List (Nat × Nat) :=\n  let (_, _, stack) := text.toList.foldl (fun (a, b, living) c =>\n    if c == first then (a + 1, b, living)\n    else if c == second then (a, b + 1, living)\n    else if c == ':' then (a, b, (a, b) :: living)\n    else if c == '~' then (0, 0, living.drop 1)\n    else (a, b, living)) ((0, 0, []) : Nat × Nat × List (Nat × Nat))\n  stack.reverse\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Resets the running counts when removing a snapshot.",
+            "why": "The undo clears the counters, although it should affect the saved list only.",
+            "hints": [
+              "Try writing a mark, saving it, undoing the save, and saving again.",
+              "Does undo change the running counts or only which snapshots exist?",
+              "Remove the snapshot without changing either counter."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def noteSnapshots (text : String) (first second : Char) : List (Nat × Nat) :=\n  let chars := text.toList\n  let (_, positions) := chars.zipIdx.reverse.foldl (fun (removals, positions) (c, i) =>\n    if c == '~' then (removals + 1, positions)\n    else if c == ':' then\n      if removals > 0 then (removals - 1, positions) else (0, i :: positions)\n    else (removals, positions)) ((0, []) : Nat × List Nat)\n  positions.map fun i =>\n    let earlier := chars.take i\n    (earlier.count first, earlier.count second)\n",
+    "def noteSnapshots (text : String) (first second : Char) : List (Nat × Nat) :=\n  let chars := text.toList\n  (chars.zipIdx).filterMap fun (c, i) =>\n    if c != ':' then none\n    else\n      let later := chars.drop (i + 1)\n      let (_, survives) := later.foldl (fun (available, lives) next =>\n        if !lives then (0, false)\n        else if next == ':' then (available + 1, true)\n        else if next == '~' then\n          if available == 0 then (0, false) else (available - 1, true)\n        else (available, lives)) ((0, true) : Nat × Bool)\n      if survives then\n        let earlier := chars.take i\n        some (earlier.count first, earlier.count second)\n      else none\n"
+  ]
+}

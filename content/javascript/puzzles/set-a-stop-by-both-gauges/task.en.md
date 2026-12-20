@@ -1,0 +1,3 @@
+Use `gaugeStop(entries, origin, limit, required)` to choose a cut between entries, including both ends. Each entry gives [signed mass, label]. Left mass is the sum of each entry’s mass multiplied by its original one-based position, considering only entries before the cut. This sum must not exceed limit. The right part must contain at least required distinct labels. Return the cut index closest to origin, choosing the smaller index on a tie, or -1. There are at most 1000 entries, masses within ±1000, limit within ±1,000,000,000, and origin and required are integers 0–1000.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

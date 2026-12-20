@@ -1,0 +1,6 @@
+#eval Studylus.check "changePockets 17 3" (changePockets 17 3) (some (2, 2))
+#eval Studylus.check "changePockets 9 3" (changePockets 9 3) (none)
+#eval Studylus.check "changePockets 5 5" (changePockets 5 5) (some (0, 0))
+#eval Studylus.check "changePockets 4 5" (changePockets 4 5) (none)
+#eval Studylus.check "changePockets 10 3" (changePockets 10 3) (some (1, 1))
+#eval Studylus.check "changePockets 13 10" (changePockets 13 10) (none)

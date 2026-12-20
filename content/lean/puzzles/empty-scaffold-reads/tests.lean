@@ -1,0 +1,5 @@
+#eval Studylus.check "scaffoldRead [[],[5,0]] [(0,0),(1,1),(2,0)]" (scaffoldRead [[],[5,0]] [(0,0),(1,1),(2,0)]) ([Sum.inl true, Sum.inr 0, Sum.inl false])
+#eval Studylus.check "scaffoldRead [] [(3,4)]" (scaffoldRead [] [(3,4)]) ([Sum.inl false])
+#eval Studylus.check "scaffoldRead [[4]] []" (scaffoldRead [[4]] []) ([])
+#eval Studylus.check "scaffoldRead [[0],[]] [(0,2),(0,0),(0,0),(1,0)]" (scaffoldRead [[0],[]] [(0,2),(0,0),(0,0),(1,0)]) ([Sum.inl true,Sum.inr 0,Sum.inr 0,Sum.inl true])
+#eval Studylus.check "scaffoldRead [[],[],[9]] [(2,0),(1,9),(3,0)]" (scaffoldRead [[],[],[9]] [(2,0),(1,9),(3,0)]) ([Sum.inr 9,Sum.inl true,Sum.inl false])

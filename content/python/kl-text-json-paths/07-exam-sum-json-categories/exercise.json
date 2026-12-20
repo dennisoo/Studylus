@@ -1,0 +1,64 @@
+{
+  "id": "python/kl-text-json-paths/07-exam-sum-json-categories",
+  "area": "python",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": ["keep-learning"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/json.html#json.loads"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text, JSON, regex & paths",
+      "title": "Sum amounts from JSON"
+    }
+  },
+  "examples": [
+    {
+      "expression": "sum_json_categories('[{\"category\": \"books\", \"amount\": 12}, {\"category\": \"food\", \"amount\": 8}, {\"category\": \"books\", \"amount\": 5}]')",
+      "expected": "{'books': 17, 'food': 8}"
+    },
+    {
+      "expression": "sum_json_categories('[]')",
+      "expected": "{}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "json_text",
+      "type": "str",
+      "example": "\"[{\\\"category\\\": \\\"books\\\", \\\"amount\\\": 12}, {\\\"category\\\": \\\"food\\\", \\\"amount\\\": 8}]\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Overwriting category total instead of accumulating",
+      "code": "import json\n\ndef sum_json_categories(json_text: str) -> dict[str, int]:\n    totals = {}\n    for entry in json.loads(json_text):\n        totals[entry[\"category\"]] = entry[\"amount\"]\n    return totals",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Assigning `entry[\"amount\"]` overwrites earlier entries in the same category.",
+            "why": "Repeated categories should add up instead of replacing the previous value.",
+            "hints": [
+              "What happens to `'books'` on its second entry?",
+              "Add `entry[\"amount\"]` onto the existing total for that category.",
+              "Use `totals[cat] = totals.get(cat, 0) + entry[\"amount\"]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "from collections import defaultdict\nimport json\n\ndef sum_json_categories(json_text: str) -> dict[str, int]:\n    totals: defaultdict[str, int] = defaultdict(int)\n    for entry in json.loads(json_text):\n        totals[entry[\"category\"]] += entry[\"amount\"]\n    return dict(totals)",
+    "from collections import Counter\nimport json\n\ndef sum_json_categories(json_text: str) -> dict[str, int]:\n    totals: Counter[str] = Counter()\n    for entry in json.loads(json_text):\n        totals[entry[\"category\"]] += entry[\"amount\"]\n    return dict(totals)"
+  ]
+}

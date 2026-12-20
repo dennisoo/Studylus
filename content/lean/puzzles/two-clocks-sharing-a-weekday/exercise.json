@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/two-clocks-sharing-a-weekday",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Two clocks sharing a weekday"
+    }
+  },
+  "examples": [
+    {
+      "expression": "weekdayPair [9,9,1,2,8]",
+      "expected": "some (0, 3)"
+    },
+    {
+      "expression": "weekdayPair [2,2,4,4]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts repeats in the same week",
+      "code": "def weekdayPair (days : List Nat) : Option (Nat × Nat) := \n  days.zipIdx.findSome? fun (a,i) =>\n    (days.zipIdx.find? (fun (b,j) => i < j && a%7 == b%7)).map\n      (fun (_,j) => (i,j))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "Accepts two observations from the same week as a valid pair.",
+            "why": "The check only compares `a % 7 == b % 7` and forgets to require different week indices (`a / 7 != b / 7`).",
+            "hints": [
+              "Try listing the same day twice.",
+              "A pair must span two different weeks.",
+              "Compare the week numbers as well as weekday positions."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def weekdayPair (days : List Nat) : Option (Nat × Nat) := \n  let indexed := days.zipIdx\n  let pairs := (List.range 7).filterMap fun residue =>\n    let group := indexed.filter (fun (d,_) => d%7 == residue)\n    match group with\n    | [] => none\n    | (first,i) :: later =>\n      (later.find? (fun (d,_) => d != first)).map (fun (_,j) => (i,j))\n  (pairs.mergeSort (fun (a,b) (c,d) => a < c || (a == c && b <= d))).head?\n",
+    "def weekdayPair (days : List Nat) : Option (Nat × Nat) := Id.run do\n  let mut found : Option (Nat × Nat) := none\n  let mut seen : List (Nat × Nat × Nat) := []\n  for (v,j) in days.zipIdx do\n    if let some (_,_,i) := seen.find? (fun (day,week,_) => day == v%7 && week != v/7) then\n      if found.all (fun (a,b) => i < a || (i == a && j < b)) then found := some (i,j)\n    if !seen.any (fun (day,week,_) => day == v%7 && week == v/7) then\n      seen := seen ++ [(v%7,v/7,j)]\n  return found\n"
+  ]
+}

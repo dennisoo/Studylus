@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/ledger-with-one-gap",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Natural-Numbers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Only one shelf can take the remainder"
+    }
+  },
+  "examples": [
+    {
+      "expression": "soleShelf 9 4 1 [(1, 5, 5), (2, 4, 7)]",
+      "expected": "some 2"
+    },
+    {
+      "expression": "soleShelf 9 4 3 [(1, 5, 5), (2, 4, 7)]",
+      "expected": "none"
+    },
+    {
+      "expression": "soleShelf 2 2 1 [(2, 0, 4)]",
+      "expected": "some 2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats a shelf label as one-based position",
+      "code": "def soleShelf (stock used last : Nat) (shelves : List (Nat × Nat × Nat)) : Option Nat :=\n  if used > stock then none\n  else match shelves.filter (fun (label, low, high) =>\n    label != last - 1 && low ≤ stock - used && stock - used ≤ high) with\n    | [only] => some only.1\n    | _ => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The program excludes the preceding numeric label.",
+            "why": "It subtracts one from a label before comparing, as if converting a position to zero-based indexing.",
+            "hints": [
+              "Try a shelf whose label equals last.",
+              "Are shelf labels compared directly or shifted by one?",
+              "Compare label directly with last instead of last - 1."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def soleShelf (stock used last : Nat) (shelves : List (Nat × Nat × Nat)) : Option Nat := Id.run do\n  if used > stock then return none\n  let mut candidate := none\n  for (label, low, high) in shelves do\n    if label != last && used + low ≤ stock && stock ≤ used + high then\n      if candidate.isSome then return none\n      candidate := some label\n  return candidate\n",
+    "def soleShelf (stock used last : Nat) (shelves : List (Nat × Nat × Nat)) : Option Nat :=\n  if used > stock then none\n  else\n    let offers := shelves.zipIdx\n    let qualifies := fun (shelf : Nat × Nat × Nat) =>\n      let (label, low, high) := shelf\n      label != last && used + low ≤ stock && stock ≤ used + high\n    let count := (offers.map (fun (shelf, _) => if qualifies shelf then 1 else 0)).sum\n    let label := (offers.map (fun (shelf, _) => if qualifies shelf then shelf.1 else 0)).sum\n    if count == 1 then some label else none\n"
+  ]
+}

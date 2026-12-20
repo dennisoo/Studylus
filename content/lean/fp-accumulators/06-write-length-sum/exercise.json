@@ -1,0 +1,109 @@
+{
+  "id": "lean/fp-accumulators/06-write-length-sum",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#partial-fixpoint-tailrec"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Accumulators: recursion that does not pile up",
+      "title": "Length and sum without waiting calls"
+    }
+  },
+  "examples": [
+    {
+      "expression": "myLength [4, 4, 4]",
+      "expected": "3"
+    },
+    {
+      "expression": "mySum [4, 5, 6]",
+      "expected": "15"
+    },
+    {
+      "expression": "mySum (List.range 1000000)",
+      "expected": "499999500000"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A plain recursion with a waiting addition",
+      "code": "def myLength (xs : List Nat) : Nat :=\n  match xs with\n  | [] => 0\n  | _ :: rest => 1 + myLength rest\n\ndef mySum (xs : List Nat) : Nat :=\n  match xs with\n  | [] => 0\n  | x :: rest => x + mySum rest\n",
+      "rule": "deep-recursion"
+    },
+    {
+      "label": "The sum starts at 1",
+      "code": "def myLength (xs : List Nat) : Nat :=\n  go 0 xs\nwhere\n  go (acc : Nat) : List Nat -> Nat\n    | [] => acc\n    | _ :: rest => go (acc + 1) rest\n\ndef mySum (xs : List Nat) : Nat :=\n  go 1 xs\nwhere\n  go (acc : Nat) : List Nat -> Nat\n    | [] => acc\n    | x :: rest => go (acc + x) rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "This starts the sum at `1`, so every sum is one too big.",
+            "why": "The helper returns the accumulator plus the sum of the list. The start value is added to the answer, so it has to be the neutral value of `+`, which is `0`.",
+            "hints": [
+              "Compare `mySum []` with `0`. What does your function give?",
+              "What does the helper return for the empty list? Is that the right answer for an empty sum?",
+              "Start with `go 0 xs`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The length adds the items",
+      "code": "def myLength (xs : List Nat) : Nat :=\n  go 0 xs\nwhere\n  go (acc : Nat) : List Nat -> Nat\n    | [] => acc\n    | x :: rest => go (acc + x) rest\n\ndef mySum (xs : List Nat) : Nat :=\n  go 0 xs\nwhere\n  go (acc : Nat) : List Nat -> Nat\n    | [] => acc\n    | x :: rest => go (acc + x) rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "This adds the value of each item to the count instead of adding one.",
+            "why": "A length counts items, not their values. Every item counts the same, `1`, whatever number it holds.",
+            "hints": [
+              "Compare `myLength [10, 0, 5, 0]` with `4`.",
+              "What should one item add to the accumulator, and does it depend on the value of the item?",
+              "Replace `acc + x` by `acc + 1`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The base case forgets the accumulator",
+      "code": "def myLength (xs : List Nat) : Nat :=\n  go 0 xs\nwhere\n  go (acc : Nat) : List Nat -> Nat\n    | [] => acc\n    | _ :: rest => go (acc + 1) rest\n\ndef mySum (xs : List Nat) : Nat :=\n  go 0 xs\nwhere\n  go (acc : Nat) : List Nat -> Nat\n    | [] => 0\n    | x :: rest => go (acc + x) rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "This returns `0` for the empty rest instead of the accumulator, so the sum collected so far is thrown away.",
+            "why": "The accumulator holds the whole answer when the list is used up. The base case has to hand it back.",
+            "hints": [
+              "`mySum [7]` should be `7`. What do you get?",
+              "When the list is empty, where is the sum of all the items you have seen?",
+              "Return `acc` in the base case: `| [] => acc`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def lengthFrom (acc : Nat) (xs : List Nat) : Nat :=\n  match xs with\n  | [] => acc\n  | _ :: rest => lengthFrom (acc + 1) rest\n\ndef myLength (xs : List Nat) : Nat :=\n  lengthFrom 0 xs\n\ndef sumFrom (acc : Nat) (xs : List Nat) : Nat :=\n  match xs with\n  | [] => acc\n  | x :: rest => sumFrom (acc + x) rest\n\ndef mySum (xs : List Nat) : Nat :=\n  sumFrom 0 xs",
+    "def myLength (xs : List Nat) : Nat :=\n  xs.foldl (fun acc _ => acc + 1) 0\n\ndef mySum (xs : List Nat) : Nat :=\n  xs.foldl (fun acc x => acc + x) 0"
+  ]
+}

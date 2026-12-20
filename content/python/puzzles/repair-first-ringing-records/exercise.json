@@ -1,0 +1,70 @@
+{
+  "id": "python/puzzles/repair-first-ringing-records",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/reference/expressions.html#binary-bitwise-operations"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Rings that start together"
+    }
+  },
+  "examples": [
+    {
+      "expression": "new_alarm_masks([1, 3])",
+      "expected": "[1, 2]"
+    },
+    {
+      "expression": "new_alarm_masks([3, 3])",
+      "expected": "[1, 0]"
+    },
+    {
+      "expression": "new_alarm_masks([0, 7])",
+      "expected": "[0, 5]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "masks",
+      "type": "list[int]",
+      "example": "[1, 3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Suppresses a ring beside an older one",
+      "code": "def new_alarm_masks(masks):\n    previous = 0\n    result = []\n    for current in masks:\n        new = current & ~previous\n        if current & 3 == 3:\n            new &= ~2\n        result.append(new)\n        previous = current\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "Alarm 2 can be suppressed even when alarm 1 did not just start.",
+            "why": "The check uses all active alarms instead of only new rings.",
+            "hints": [
+              "Try a tick where alarm 1 keeps ringing and alarm 2 starts.",
+              "Do both alarms need to start at that tick?",
+              "Apply the suppression test to the bits for newly started alarms."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def new_alarm_masks(masks):\n    result = [0] * len(masks)\n    for alarm in (1, 2, 4):\n        on = False\n        for i, current in enumerate(masks):\n            ringing = bool(current & alarm)\n            if ringing and not on:\n                result[i] += alarm\n            on = ringing\n    return [value - 2 if value & 3 == 3 else value for value in result]\n",
+    "def new_alarm_masks(masks):\n    previous_alarms = set()\n    result = []\n    for tick in masks:\n        active = {alarm for alarm in (1, 2, 4) if tick & alarm}\n        new = active - previous_alarms\n        if 1 in new:\n            new.discard(2)\n        result.append(sum(new))\n        previous_alarms = active\n    return result\n"
+  ]
+}

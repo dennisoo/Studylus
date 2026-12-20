@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/reserve-travel-coupons",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Return an unexpired coupon"
+    }
+  },
+  "examples": [
+    {
+      "expression": "unclaimed_coupon_counts([3, 0, -1])",
+      "expected": "[1, 0, 1]"
+    },
+    {
+      "expression": "unclaimed_coupon_counts([2, 0, -1])",
+      "expected": "[1, 0, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "commands",
+      "type": "list[int]",
+      "example": "[3, 0, -1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returns a coupon on its expiry tick",
+      "code": "def unclaimed_coupon_counts(commands):\n    from heapq import heappop, heappush\n\n    free, claimed = [], []\n    result = []\n    for now, command in enumerate(commands):\n        while free and free[0][0] <= now:\n            heappop(free)\n        while claimed and claimed[0][0] < now:\n            heappop(claimed)\n        if command > 0:\n            heappush(free, (now + command, now))\n        elif command == 0 and free:\n            heappush(claimed, heappop(free))\n        elif command == -1 and claimed:\n            heappush(free, heappop(claimed))\n        result.append(len(free))\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "An expired coupon can appear in the unclaimed count.",
+            "why": "Expiry must remove the coupon before the command at that tick.",
+            "hints": [
+              "Try returning a coupon at its exact expiry tick.",
+              "Is that coupon still valid before the return is processed?",
+              "Remove expired coupons from both pools at the start of each tick."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def unclaimed_coupon_counts(commands):\n    from heapq import heappop, heappush\n\n    free, claimed = [], []\n    result = []\n    for now, command in enumerate(commands):\n        while free and free[0][0] <= now:\n            heappop(free)\n        while claimed and claimed[0][0] <= now:\n            heappop(claimed)\n        if command > 0:\n            heappush(free, (now + command, now))\n        elif command == 0 and free:\n            heappush(claimed, heappop(free))\n        elif command == -1 and claimed:\n            heappush(free, heappop(claimed))\n        result.append(len(free))\n    return result\n",
+    "def unclaimed_coupon_counts(commands):\n    from collections import Counter\n\n    free, used = Counter(), Counter()\n    result = []\n    for tick, command in enumerate(commands):\n        free.pop(tick, None)\n        used.pop(tick, None)\n        if command > 0:\n            free[tick + command] += 1\n        else:\n            source, target = (used, free) if command < 0 else (free, used)\n            if source:\n                soon = min(source)\n                source[soon] -= 1\n                if source[soon] == 0:\n                    del source[soon]\n                target[soon] += 1\n        result.append(free.total())\n    return result\n"
+  ]
+}

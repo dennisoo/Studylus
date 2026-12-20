@@ -1,0 +1,1 @@
+Write what each `#eval` shows, one line per `#eval`. In a `do` block over lists, the first `<-` is the outer loop, and each later `<-` runs for every result of the ones before it. An empty list gives no results. `List.range n` is `[0, 1, ..., n - 1]`.

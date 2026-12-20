@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/only-the-first-damaged-letter",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Only the first damaged letter"
+    }
+  },
+  "examples": [
+    {
+      "expression": "damagedFields(\"ax.abx.a...\", \"ab\")",
+      "expected": "[0, 1]"
+    },
+    {
+      "expression": "damagedFields(\"b.bbb.ab\", \"ab\")",
+      "expected": "[0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"ax.abx.a...\""
+    },
+    {
+      "name": "seal",
+      "type": "string",
+      "example": "\"ab\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts fields with no errors",
+      "code": "function damagedFields(line, seal) {\n  return line.split(\".\").flatMap((field, index) => {\n    let errors = 0;\n    for (let offset = 0; offset < field.length && errors < 2; offset += 1) {\n      if (field[offset] !== seal[offset % seal.length]) errors += 1;\n    }\n    return errors <= 1 ? [index] : [];\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "A field that matches perfectly can count.",
+            "why": "The final condition also admits zero errors.",
+            "hints": [
+              "Try a field that matches the seal exactly.",
+              "Which permitted error count does the condition accept besides one?",
+              "Require an exact error count before returning the index."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function damagedFields(line, seal) {\n  const damaged = [];\n  let field = 0;\n  let notch = 0;\n  let errors = 0;\n  for (const letter of line + \".\") {\n    if (letter === \".\") {\n      if (errors === 1) damaged.push(field);\n      field += 1;\n      notch = 0;\n      errors = 0;\n    } else {\n      errors += Number(letter !== seal[notch]);\n      notch = (notch + 1) % seal.length;\n    }\n  }\n  return damaged;\n}\n",
+    "function damagedFields(line, seal) {\n  const fields = line.split(\".\");\n  const width = fields.reduce((largest, field) => Math.max(largest, field.length), 0);\n  const pattern = seal.repeat(Math.ceil(width / seal.length));\n  return fields.flatMap((field, index) => {\n    const matches = [...field].filter((letter, offset) => letter === pattern[offset]).length;\n    return field.length - matches === 1 ? [index] : [];\n  });\n}\n"
+  ]
+}

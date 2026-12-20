@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/the-room-with-borrowed-chairs",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "The room with borrowed chairs"
+    }
+  },
+  "examples": [
+    {
+      "expression": "borrowChairs([5, 0, 0], [[0, 0, 1, 2], [0, 0, 2, 1], [1, 0, 0, 0]])",
+      "expected": "[3, 2, 0]"
+    },
+    {
+      "expression": "borrowChairs([2, 0, 0], [[0, 0, 1, 2], [0, 1, 2, 2], [1, 0, 0, 0]])",
+      "expected": "[0, 0, 2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "initial",
+      "type": "number[]",
+      "example": "[5, 0, 0]"
+    },
+    {
+      "name": "events",
+      "type": "[number,number,number,number][]",
+      "example": "[[0, 0, 1, 2], [0, 0, 2, 1], [1, 0, 0, 0]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Cannot reclaim an exact amount",
+      "code": "function borrowChairs(initial, events) {\n  const chairs = initial.slice();\n  const loans = initial.map(() => []);\n  for (const [kind,lender,borrower,count] of events) {\n    if (kind === 0 && chairs[lender] >= count) {\n      chairs[lender] -= count;\n      chairs[borrower] += count;\n      loans[lender].push([borrower,count]);\n    }\n    if (kind === 1 && loans[lender].length) {\n      const [room,amount] = loans[lender].at(-1);\n      if (chairs[room] > amount) {\n        chairs[room] -= amount;\n        chairs[lender] += amount;\n        loans[lender].pop();\n      }\n    }\n  }\n  return chairs;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "A valid reclaim can fail.",
+            "why": "The condition requires strictly more chairs than the outstanding count.",
+            "hints": [
+              "Try reclaiming all chairs held by the borrower.",
+              "Is an empty room allowed after repayment?",
+              "Accept equality when comparing availability with the outstanding amount."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function borrowChairs(initial, events) {\n  const choices = [];\n  const chairs = initial.slice();\n  for (const [kind,lender,borrower,count] of events) {\n    if (kind === 0) {\n      if (chairs[lender] < count) continue;\n      choices.push({ lender,borrower,count,returned: false });\n      chairs[lender] -= count;\n      chairs[borrower] += count;\n    } else {\n      const last = choices.findLast((entry) => entry.lender === lender && !entry.returned);\n      if (last && chairs[last.borrower] >= last.count) {\n        chairs[last.borrower] -= last.count;\n        chairs[lender] += last.count;\n        last.returned = true;\n      }\n    }\n  }\n  return chairs;\n}\n",
+    "function borrowChairs(initial, events) {\n  const delta = initial.map(() => 0);\n  const loans = new Map();\n  function pay(from,to,charge) {\n    if (initial[from] + delta[from] < charge) return false;\n    delta[from] -= charge;\n    delta[to] += charge;\n    return true;\n  }\n  for (const [kind,lender,borrower,count] of events) {\n    const latest = loans.get(lender);\n    if (kind === 0 && pay(lender,borrower,count)) {\n      loans.set(lender,{ borrower,count,prev: latest });\n    } else if (kind === 1 && latest && pay(latest.borrower,lender,latest.count)) {\n      loans.set(lender,latest.prev);\n    }\n  }\n  return initial.map((value,index) => value + delta[index]);\n}\n"
+  ]
+}

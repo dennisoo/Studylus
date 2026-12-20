@@ -1,0 +1,60 @@
+{
+  "id": "lean/pz-state-search/05-fix-tank-alarm",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Fix the tank alarm"
+    }
+  },
+  "examples": [
+    {
+      "expression": "tankAlarm 2 0 [2]",
+      "expected": "(2, 1)"
+    },
+    {
+      "expression": "tankAlarm 2 1 [3, -5, 4]",
+      "expected": "(3, 2)"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Leaving the mark counts as a new arrival",
+      "code": "def tankAlarm (mark start : Int) (changes : List Int) : Int × Nat :=\n  changes.foldl (fun (state : Int × Nat) change =>\n    let next := state.1 + change\n    let crossed := state.1 <= mark && mark <= next\n    (next, if crossed then state.2 + 1 else state.2)) (start, 0)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "The old-reading check includes equality.",
+            "why": "An upward crossing must start strictly below the mark.",
+            "hints": [
+              "Start on the mark, then add zero.",
+              "Which comparison describes the starting point?",
+              "Exclude equality only on the old reading."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def tankAlarm (mark start : Int) (changes : List Int) : Int × Nat :=\n  let rec follow (reading : Int) : List Int -> Int × Nat\n    | [] => (reading, 0)\n    | delta :: rest =>\n      let next := reading + delta\n      let (last, count) := follow next rest\n      (last, if reading < mark && mark <= next then count + 1 else count)\n  follow start changes",
+    "def readingsFrom (reading : Int) : List Int -> List Int\n  | [] => [reading]\n  | change :: rest => reading :: readingsFrom (reading + change) rest\n\ndef tankAlarm (mark start : Int) (changes : List Int) : Int × Nat :=\n  let readings := readingsFrom start changes\n  let steps := readings.zip (readings.drop 1)\n  let alarms := steps.filter (fun step => decide (step.1 < mark) && decide (mark <= step.2))\n  (start + changes.sum, alarms.length)"
+  ]
+}

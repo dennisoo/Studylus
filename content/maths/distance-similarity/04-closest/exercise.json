@@ -1,0 +1,120 @@
+{
+  "id": "maths/distance-similarity/04-closest",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "forbiddenImports": [
+      "numpy",
+      "scipy",
+      "sklearn"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/math.html#math.dist",
+    "https://docs.python.org/3/library/functions.html#min",
+    "https://scikit-learn.org/stable/modules/metrics.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Distance and similarity",
+      "title": "The closest point"
+    }
+  },
+  "examples": [
+    {
+      "expression": "closest([1, 1], [[4, 4], [6, 1]])",
+      "expected": "0"
+    },
+    {
+      "expression": "closest([0, 0], [[3, 4], [-3, -4], [0, 6]])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "point",
+      "type": "list[float]",
+      "example": "[1, 1]"
+    },
+    {
+      "name": "others",
+      "type": "list[list[float]]",
+      "example": "[[4, 4], [6, 1]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Takes the last of equal points",
+      "code": "import math\n\n\ndef closest(point, others):\n    best = 0\n    best_distance = math.dist(point, others[0])\n    for index, other in enumerate(others):\n        distance = math.dist(point, other)\n        if distance <= best_distance:\n            best, best_distance = index, distance\n    return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "`<=` replaces the best point by a later one with the same distance.",
+            "why": "The task wants the first of equal points. With `<=` the last one wins.",
+            "hints": [
+              "Try `closest([0, 0], [[3, 4], [-3, -4]])`. Both are 5 away.",
+              "When should the best point change: when it is equal, or only when it is really smaller?",
+              "Use `<`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "City blocks instead of the straight line",
+      "code": "def closest(point, others):\n    best = 0\n    best_distance = sum(abs(a - b) for a, b in zip(point, others[0]))\n    for index, other in enumerate(others):\n        distance = sum(abs(a - b) for a, b in zip(point, other))\n        if distance < best_distance:\n            best, best_distance = index, distance\n    return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The distance is the Manhattan distance.",
+            "why": "The task asks for the straight-line (Euclidean) distance. The two can pick different points: from `[1, 1]`, point `[4, 4]` is 6 blocks away but only about 4.24 in a straight line.",
+            "hints": [
+              "Compare `closest([1, 1], [[4, 4], [6, 1]])` with the example in the task.",
+              "Which of the two kinds of distance uses squares?",
+              "Use `math.dist`, or sum the squared differences."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Compares only x",
+      "code": "def closest(point, others):\n    best = 0\n    for index, other in enumerate(others):\n        if abs(point[0] - other[0]) < abs(point[0] - others[best][0]):\n            best = index\n    return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Only the first coordinate is compared.",
+            "why": "The second coordinate decides as well. A point can be right next to you in x and still be far away in y.",
+            "hints": [
+              "Which point does `closest([0, 0], [[1, 9], [2, 0]])` pick, and which one should it be?",
+              "A distance uses all coordinates.",
+              "Compute the distance for each point instead of one coordinate."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def closest(point, others):\n    def squared(other):\n        if len(other) != len(point):\n            raise ValueError(\"different number of coordinates\")\n        return sum((a - b) ** 2 for a, b in zip(point, other))\n\n    return min(range(len(others)), key=lambda index: squared(others[index]))\n",
+    "import math\n\n\ndef closest(point, others):\n    distances = [math.dist(point, other) for other in others]\n    return distances.index(min(distances))\n"
+  ]
+}

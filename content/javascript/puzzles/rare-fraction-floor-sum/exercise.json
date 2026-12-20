@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/rare-fraction-floor-sum",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Scoring stair labels"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stairInk(3, 9, 4, 2)",
+      "expected": "2"
+    },
+    {
+      "expression": "stairInk(7, 7, 4, 2)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "first",
+      "type": "number",
+      "example": "3"
+    },
+    {
+      "name": "last",
+      "type": "number",
+      "example": "9"
+    },
+    {
+      "name": "width",
+      "type": "number",
+      "example": "4"
+    },
+    {
+      "name": "gate",
+      "type": "number",
+      "example": "2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The final label has no effect",
+      "code": "function stairInk(first, last, width, gate) {\n  if (first > last) return 0;\n  function before(end) {\n    const full = Math.floor(end / width);\n    const rest = end % width;\n    const fullAwards = (width - gate) * (full * (full - 1) / 2);\n    return fullAwards + full * Math.max(0, rest - gate);\n  }\n  return before(last) - before(first);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "The final label has no effect.",
+            "why": "Both endpoints count, even when they are the same label.",
+            "hints": [
+              "Choose a range containing just one scoring label.",
+              "What does before(end) leave out?",
+              "Make the upper endpoint inclusive without changing the lower one."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function stairInk(first, last, width, gate) {\n  if (first > last) return 0;\n  let answer = 0;\n  for (let column = gate; column < width; column++) {\n    const low = Math.ceil((first - column) / width);\n    const high = Math.floor((last - column) / width);\n    if (high >= low) answer += (high - low + 1) * (low + high) / 2;\n  }\n  return answer;\n}\n",
+    "function stairInk(first, last, width, gate) {\n  if (first > last) return 0;\n  const low = Math.floor(first / width);\n  const high = Math.floor(last / width);\n  const openIn = (from, to) => Math.max(0, to - Math.max(from, gate));\n  if (low === high) return low * openIn(first % width, last % width + 1);\n  const start = low * openIn(first % width, width);\n  const finish = high * openIn(0, last % width + 1);\n  const between = (high - low - 1) * (low + high) / 2;\n  return start + finish + between * (width - gate);\n}\n"
+  ]
+}

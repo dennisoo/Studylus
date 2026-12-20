@@ -1,0 +1,6 @@
+#eval Studylus.check "keptMarks [Sum.inl 1, Sum.inl 2, Sum.inl 1, Sum.inr 1]" (keptMarks [Sum.inl 1, Sum.inl 2, Sum.inl 1, Sum.inr 1]) ([0, 1])
+#eval Studylus.check "keptMarks [Sum.inr 2, Sum.inl 2]" (keptMarks [Sum.inr 2, Sum.inl 2]) ([1])
+#eval Studylus.check "keptMarks []" (keptMarks []) ([])
+#eval Studylus.check "keptMarks [Sum.inl 1, Sum.inr 1, Sum.inr 1]" (keptMarks [Sum.inl 1, Sum.inr 1, Sum.inr 1]) ([])
+#eval Studylus.check "keptMarks [Sum.inl 0, Sum.inl 1, Sum.inr 0, Sum.inl 0]" (keptMarks [Sum.inl 0, Sum.inl 1, Sum.inr 0, Sum.inl 0]) ([1, 3])
+#eval Studylus.check "keptMarks [Sum.inl 1, Sum.inl 1, Sum.inr 2]" (keptMarks [Sum.inl 1, Sum.inl 1, Sum.inr 2]) ([0, 1])

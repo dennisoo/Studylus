@@ -1,0 +1,57 @@
+{
+  "id": "javascript/syntax-functions/05-fix-arrow-object",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/functions/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Functions, arrows & closures",
+      "title": "Fix returning an object from an arrow function"
+    }
+  },
+  "examples": [
+    {
+      "expression": "makePoint(2, 5)",
+      "expected": "{ x: 2, y: 5 }"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "x",
+      "type": "number",
+      "example": "2"
+    },
+    {
+      "name": "y",
+      "type": "number",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning undefined with unparenthesized block",
+      "code": "const makePoint = (x, y) => {\n  const obj = { x, y };\n};",
+      "rule": "missing-return"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function makePoint(x, y) {\n  return { x, y };\n}",
+    "const makePoint = (x, y) => {\n  return { x: x, y: y };\n};"
+  ]
+}

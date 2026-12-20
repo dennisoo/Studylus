@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/two-accepted-stamp-forms",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/endsWith"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Two accepted stamp forms"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stampForms([\"ab\", \"cat\"], [\"abba\", \"catm\", \"outac\"])",
+      "expected": "\"cat\""
+    },
+    {
+      "expression": "stampForms([\"ab\"], [\"abxx\", \"xxba\"])",
+      "expected": "\"ab\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "labels",
+      "type": "string[]",
+      "example": "[\"ab\", \"cat\"]"
+    },
+    {
+      "name": "records",
+      "type": "string[]",
+      "example": "[\"abba\", \"catm\", \"outac\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses one record for both jobs",
+      "code": "function stampForms(labels, records) {\n  for (const label of labels) {\n    const backward = [...label].reverse().join(\"\");\n    const prefix = records.findIndex((record) => record.startsWith(label));\n    if (prefix >= 0 && records.some((record) => record.endsWith(backward))) return label;\n    const suffix = records.findIndex((record) => record.endsWith(backward));\n    if (suffix >= 0 && records.some((record,index) => index !== suffix && record.startsWith(label))) return label;\n  }\n  return \"\";\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A lone record can satisfy both checks.",
+            "why": "The suffix check does not exclude the chosen prefix record.",
+            "hints": [
+              "Try one record that starts and ends with the two required forms.",
+              "How many physical record entries are required?",
+              "Check that the qualifying prefix and suffix records have different indices."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function stampForms(labels, records) {\n  const lengths = new Set(labels.map((label) => label.length));\n  const starts = new Map();\n  const ends = new Map();\n  for (const [index,record] of records.entries()) {\n    for (const size of lengths) {\n      if (size > record.length) continue;\n      const prefix = record.slice(0,size);\n      const suffix = [...record.slice(-size)].reverse().join(\"\");\n      if (!starts.has(prefix)) starts.set(prefix,new Set());\n      if (!ends.has(suffix)) ends.set(suffix,new Set());\n      starts.get(prefix).add(index);\n      ends.get(suffix).add(index);\n    }\n  }\n  return labels.find((label) => {\n    const a = starts.get(label);\n    const b = ends.get(label);\n    if (!a || !b) return false;\n    return a.size > 1 || b.size > 1 || a.values().next().value !== b.values().next().value;\n  }) ?? \"\";\n}\n",
+    "function stampForms(labels, records) {\n  function insert(word,index,root) {\n    let node = root;\n    for (const letter of word) {\n      if (!node.next.has(letter)) node.next.set(letter,{ low:index,high:index,next:new Map() });\n      node = node.next.get(letter);\n      node.high = index;\n    }\n  }\n  function lookup(label,root) {\n    let node = root;\n    for (const letter of label) {\n      node = node.next.get(letter);\n      if (!node) return null;\n    }\n    return node;\n  }\n  const starts = { next:new Map() };\n  const reversed = { next:new Map() };\n  for (const [index,record] of records.entries()) {\n    insert(record,index,starts);\n    insert([...record].reverse(),index,reversed);\n  }\n  return labels.find((label) => {\n    const a = lookup(label,starts);\n    const b = lookup(label,reversed);\n    return a && b && (a.low !== b.high || a.high !== b.low);\n  }) ?? \"\";\n}\n"
+  ]
+}

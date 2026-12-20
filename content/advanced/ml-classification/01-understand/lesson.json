@@ -1,0 +1,40 @@
+{
+  "id": "advanced/ml-classification/01-understand",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/neighbors.html#classification",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html",
+    "https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-f-measure-metrics"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Which group does it belong to?",
+      "term": "Classification",
+      "termSummary": "Classification predicts a group instead of a number. K nearest neighbours gives a new point the group that most of its k nearest known points have. Accuracy counts all right answers, and a confusion matrix shows which kinds of mistakes a model makes.",
+      "tryPrompt": "Change `n_neighbors=3` to `1` and click Show steps. Does the new fruit still count as an apple? Then change it back and look at the numbers that `predict_proba` prints.",
+      "simplified": "Eight fruits are far too few for a real model. The idea of voting by the nearest neighbours is the same with thousands of points.",
+      "stepNotes": {
+        "1": "Import the model. Its name says what it does: it looks at the nearest neighbours.",
+        "3": "The input: one row per fruit, with two features, the width and the height.",
+        "4": "The known groups, one per row. These are the answers the model learns from.",
+        "5": "A new model. `n_neighbors=3` means that three neighbours vote.",
+        "6": "`fit` only stores the known fruits. The work happens when we ask for a prediction.",
+        "7": "The groups the model knows, in sorted order. Every other output follows this order.",
+        "8": "The new fruit looks at its three nearest known fruits and takes the majority.",
+        "9": "The share of the three neighbours that belong to each group, in the order of `classes_`."
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "javascript/cards/18-dedupe-order",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "classics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Small classics",
+      "title": "Deduplicate preserving order"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dedupeOrder([3, 1, 3, 2, 1])",
+      "expected": "[3, 1, 2]"
+    },
+    {
+      "expression": "dedupeOrder([])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "(number | string)[]",
+      "example": "[3, 1, 3, 2, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning inside the loop stops on the first unique element",
+      "code": "function dedupeOrder(items) {\n  const seen = new Set();\n  const result = [];\n  for (const item of items) {\n    if (!seen.has(item)) {\n      seen.add(item);\n      result.push(item);\n    }\n    return result;\n  }\n  return result;\n}",
+      "rule": "early-return"
+    }
+  ],
+  "idioms": [
+    "Set"
+  ],
+  "alternatives": [
+    "function dedupeOrder(items) {\n  return [...new Set(items)];\n}",
+    "function dedupeOrder(items) {\n  return Array.from(new Set(items));\n}"
+  ]
+}

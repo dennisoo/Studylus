@@ -1,0 +1,72 @@
+{
+  "id": "python/puzzles/turn-cards-edge",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html#divmod",
+    "https://docs.python.org/3.14/library/functions.html#enumerate"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "First return across the seam"
+    }
+  },
+  "examples": [
+    {
+      "expression": "return_turn(4,[4,-1])",
+      "expected": "2"
+    },
+    {
+      "expression": "return_turn(3,[1,-1,0])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "int",
+      "example": "4"
+    },
+    {
+      "name": "moves",
+      "type": "list[int]",
+      "example": "[4, -1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts moves that miss the seam",
+      "code": "def return_turn(size, moves):\n    pos = first = 0\n    for number, move in enumerate(moves, 1):\n        laps, pos = divmod(pos + move, size)\n        if move:\n            direction = 1 if laps > 0 else -1\n            if first and first != direction:\n                return number\n            first = direction\n    return 0\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "A change of direction can be reported while the dial stays on the same side of the seam.",
+            "why": "A nonzero step count does not guarantee a completed crossing.",
+            "hints": [
+              "Cross forward once, then take one more short step forward without wrapping.",
+              "Which value reports the number of whole boundaries passed?",
+              "Only record a direction when the quotient shows a crossing."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def return_turn(size, moves):\n    pos = 0\n    signs = set()\n    for number, move in enumerate(moves, 1):\n        delta = 1 if move > 0 else -1\n        for _ in range(abs(move)):\n            next_pos = (pos + delta) % size\n            if (delta > 0 and next_pos == 0) or (delta < 0 and pos == 0):\n                signs.add(delta)\n            pos = next_pos\n        if len(signs) == 2:\n            return number\n    return 0\n",
+    "def return_turn(size, moves):\n    from itertools import accumulate, pairwise\n\n    laps = (where // size for where in accumulate(moves, initial=0))\n    first_up = first_down = 0\n    for n, (left, right) in enumerate(pairwise(laps), 1):\n        if right > left and not first_up:\n            first_up = n\n        if right < left and not first_down:\n            first_down = n\n    return max(first_up, first_down) if first_up and first_down else 0\n"
+  ]
+}

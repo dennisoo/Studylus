@@ -1,0 +1,6 @@
+#eval Studylus.check "slotWeights 1 8 2 5" (slotWeights 1 8 2 5) (34)
+#eval Studylus.check "slotWeights 1 4 2 2" (slotWeights 1 4 2 2) (8)
+#eval Studylus.check "slotWeights 4 1 2 3" (slotWeights 4 1 2 3) (0)
+#eval Studylus.check "slotWeights 0 4 2 0" (slotWeights 0 4 2 0) (8)
+#eval Studylus.check "slotWeights 2 2 2 3" (slotWeights 2 2 2 3) (4)
+#eval Studylus.check "slotWeights 6 12 3 9" (slotWeights 6 12 3 9) (57)

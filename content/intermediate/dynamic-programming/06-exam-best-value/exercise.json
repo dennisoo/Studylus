@@ -1,0 +1,95 @@
+{
+  "id": "intermediate/dynamic-programming/06-exam-best-value",
+  "area": "intermediate",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/dynamic-programming/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://xlinux.nist.gov/dads/HTML/knapsackProblem.html",
+    "https://xlinux.nist.gov/dads/HTML/dynamicprog.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Dynamic programming",
+      "title": "Pack the backpack"
+    }
+  },
+  "examples": [
+    {
+      "expression": "best_value([[2, 3], [3, 4], [4, 5]], 5)",
+      "expected": "7"
+    },
+    {
+      "expression": "best_value([[5, 10]], 4)",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "list[list[int]]",
+      "example": "[[2, 3], [3, 4], [4, 5]]"
+    },
+    {
+      "name": "capacity",
+      "type": "int",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Takes the most valuable items first",
+      "code": "def best_value(items, capacity):\n    total = 0\n    for weight, value in sorted(items, key=lambda item: item[1], reverse=True):\n        if weight <= capacity:\n            capacity -= weight\n            total += value\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "This always packs the most valuable item that still fits.",
+            "why": "One valuable item can take the space of several others that are worth more together.",
+            "hints": [
+              "The capacity is 4. One item weighs 4 and is worth 7, two others weigh 2 and are worth 4 each. What does your function pack?",
+              "For each item there are two choices. Which ones?",
+              "Find the best value for every smaller capacity, with and without the current item."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Packs an item more than once",
+      "code": "def best_value(items, capacity):\n    best = [0] * (capacity + 1)\n    for weight, value in items:\n        for room in range(weight, capacity + 1):\n            best[room] = max(best[room], best[room - weight] + value)\n    return best[capacity]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "This can use a cell that already contains the current item, and then adds the item again.",
+            "why": "The loop goes from small to large capacities. So the smaller cell was already updated for this item.",
+            "hints": [
+              "What does your function return for one item with weight 1 and capacity 3?",
+              "Which cells still show the values from before the current item?",
+              "Go through the capacities from large to small, or use a new row for every item."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def best_value(items, capacity):\n    best = [0] * (capacity + 1)\n    for weight, value in items:\n        for room in range(capacity, weight - 1, -1):\n            best[room] = max(best[room], best[room - weight] + value)\n    return best[capacity]\n",
+    "from functools import cache\n\n\ndef best_value(items, capacity):\n    @cache\n    def best(count, room):\n        if count == 0:\n            return 0\n        weight, value = items[count - 1]\n        without = best(count - 1, room)\n        if weight > room:\n            return without\n        return max(without, best(count - 1, room - weight) + value)\n\n    return best(len(items), capacity)\n"
+  ]
+}

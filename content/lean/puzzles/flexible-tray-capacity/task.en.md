@@ -1,0 +1,1 @@
+`trayShortages trays` returns the unfilled demand for each tray. A tray gives its side, capacity, and demand. Use its own capacity plus any unused capacity from the immediately previous tray of the same side. At a side change, discard old spare capacity. Keep unused capacity for the next tray; unfilled demand never carries forward. Start with no spare.

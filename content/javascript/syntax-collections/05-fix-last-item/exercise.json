@@ -1,0 +1,70 @@
+{
+  "id": "javascript/syntax-collections/05-fix-last-item",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [
+    "learn-syntax"
+  ],
+  "helpLink": {
+    "itemId": "python/lists/01-understand",
+    "kind": "beginner"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Arrays, objects & destructuring",
+      "title": "Fix reading the last element"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lastOrNull([10, 20, 30])",
+      "expected": "30"
+    },
+    {
+      "expression": "lastOrNull([])",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "items",
+      "type": "number[]",
+      "example": "[10, 20, 30]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Negative bracket indexing returns undefined in JS",
+      "code": "function lastOrNull(items) {\n  if (items.length === 0) {\n    return null;\n  }\n  return items[-1];\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "JavaScript arrays do not support negative bracket indices like `items[-1]`.",
+            "why": "`items[-1]` looks up the string property `\"-1\"` on the array object, returning `undefined`.",
+            "hints": [
+              "What does `[10, 20][-1]` evaluate to in JavaScript?",
+              "ES2022 added a method for negative indexing, or you can compute the last index with `.length`.",
+              "Use `items.at(-1)` or `items[items.length - 1]`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function lastOrNull(items) {\n  return items.length === 0 ? null : items[items.length - 1];\n}",
+    "function lastOrNull(items) {\n  return items.at(-1) ?? null;\n}"
+  ]
+}

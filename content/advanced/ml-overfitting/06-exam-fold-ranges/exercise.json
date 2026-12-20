@@ -1,0 +1,98 @@
+{
+  "id": "advanced/ml-overfitting/06-exam-fold-ranges",
+  "area": "advanced",
+  "language": "python",
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "machine-learning"
+  ],
+  "constraints": {
+    "forbiddenImports": [
+      "sklearn"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.KFold.html",
+    "https://scikit-learn.org/stable/modules/cross_validation.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Overfitting: learned or memorized?",
+      "title": "Cut the rows into folds"
+    }
+  },
+  "examples": [
+    {
+      "expression": "fold_ranges(10, 5)",
+      "expected": "[[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]"
+    },
+    {
+      "expression": "fold_ranges(10, 3)",
+      "expected": "[[0, 1, 2, 3], [4, 5, 6], [7, 8, 9]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "count",
+      "type": "int",
+      "example": "10"
+    },
+    {
+      "name": "folds",
+      "type": "int",
+      "example": "5"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Extra rows at the end",
+      "code": "def fold_ranges(count, folds):\n    size, extra = divmod(count, folds)\n    result = []\n    start = 0\n    for fold in range(folds):\n        length = size + 1 if fold >= folds - extra else size\n        result.append(list(range(start, start + length)))\n        start += length\n    return result\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The extra rows go to the **last** folds.",
+            "why": "The task says that the first folds get an extra row. With 10 rows and 3 folds, the first fold must have 4 rows, not the last.",
+            "hints": [
+              "Work out the three folds for 10 rows by hand. Which one has 4 rows?",
+              "The condition decides which folds are one row longer. Look at its direction.",
+              "A fold is longer when `fold < extra`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Same length for all folds",
+      "code": "def fold_ranges(count, folds):\n    size = -(-count // folds)\n    return [list(range(start, min(start + size, count))) for start in range(0, count, size)]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "Every fold gets the rounded-up length, so the last fold is smaller, or some folds are missing.",
+            "why": "With 10 rows and 4 folds this makes folds of 3, 3, 3 and 1 rows. The right sizes are 3, 3, 2 and 2.",
+            "hints": [
+              "Compare the sizes for 10 rows and 4 folds with the rule in the task.",
+              "Only the first `count % folds` folds are longer. The other folds have the shorter length.",
+              "Use `divmod(count, folds)` for the short length and the number of longer folds."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def fold_ranges(count, folds):\n    size, extra = divmod(count, folds)\n    result = []\n    for fold in range(folds):\n        start = fold * size + min(fold, extra)\n        end = start + size + (1 if fold < extra else 0)\n        result.append(list(range(start, end)))\n    return result\n",
+    "def fold_ranges(count, folds):\n    sizes = [count // folds + (1 if fold < count % folds else 0) for fold in range(folds)]\n    result = []\n    next_row = 0\n    for length in sizes:\n        result.append([next_row + offset for offset in range(length)])\n        next_row += length\n    return result\n"
+  ]
+}

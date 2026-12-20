@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/which-end-has-a-blank",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Which end has a blank"
+    }
+  },
+  "examples": [
+    {
+      "expression": "blankEnds([\".x\", \"x.\", \".\", \"\", \"x\"])",
+      "expected": "[\"L\", \"R\", \"-\", \"-\", \"-\"]"
+    },
+    {
+      "expression": "blankEnds([\"..\", \"xx\"])",
+      "expected": "[\"-\", \"-\"]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "rows",
+      "type": "string[]",
+      "example": "[\".x\", \"x.\", \".\", \"\", \"x\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Assigns rows blank at both ends to one side",
+      "code": "function blankEnds(rows) {\n  return rows.map((row) => {\n    const left = row[0] === \".\";\n    const right = row.at(-1) === \".\";\n    if (!left && !right) return \"-\";\n    return left ? \"L\" : \"R\";\n  });\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "Two blank endpoints can be marked left.",
+            "why": "The neutral case checks only two nonblank endpoints.",
+            "hints": [
+              "Try a one-cell dot.",
+              "Are its two endpoints different?",
+              "Treat rows with equal endpoint statuses the same way."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function blankEnds(rows) {\n  return rows.map((row) => {\n    if (/^\\..*[a-z]$/.test(row)) return \"L\";\n    if (/^[a-z].*\\.$/.test(row)) return \"R\";\n    return \"-\";\n  });\n}\n",
+    "function blankEnds(rows) {\n  const states = [\"-\",\"R\",\"L\",\"-\"];\n  return rows.map((row) => states[2 * Number(row.startsWith(\".\")) + Number(row.endsWith(\".\"))]);\n}\n"
+  ]
+}

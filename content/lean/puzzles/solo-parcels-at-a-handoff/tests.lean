@@ -1,0 +1,6 @@
+#eval Studylus.check "soloParcels [(1, 2), (1, 3), (2, 4)]" (soloParcels [(1, 2), (1, 3), (2, 4)]) (2)
+#eval Studylus.check "soloParcels [(2, 2), (2, 3)]" (soloParcels [(2, 2), (2, 3)]) (0)
+#eval Studylus.check "soloParcels []" (soloParcels []) (0)
+#eval Studylus.check "soloParcels [(0, 1)]" (soloParcels [(0, 1)]) (1)
+#eval Studylus.check "soloParcels [(8, 8), (1, 2), (1, 3), (0, 9)]" (soloParcels [(8, 8), (1, 2), (1, 3), (0, 9)]) (2)
+#eval Studylus.check "soloParcels [(2, 2)]" (soloParcels [(2, 2)]) (0)

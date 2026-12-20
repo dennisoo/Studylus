@@ -1,0 +1,3 @@
+Use `pauseAtEnd left right events` to report remaining left work, right work, and whether paused. Start unpaused. Code 0 schedules a pause when the shorter active job finishes (left on ties; ignore idle jobs). If both are idle, pause immediately. Ignore requests while pending or paused. Code 1 removes one unit from each active job unless paused; after the selected job reaches zero, pause. Codes 2 and 3 start a left or right job with the given work only if that side is idle and not paused. Code 4 cancels the request and unpauses. Starts never change the pending target. Ignore other codes.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

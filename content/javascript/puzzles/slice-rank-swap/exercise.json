@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/slice-rank-swap",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Hinged strips"
+    }
+  },
+  "examples": [
+    {
+      "expression": "turnedSlots(6, [[0,4],[2,5]])",
+      "expected": "[0, 1, 2, 5]"
+    },
+    {
+      "expression": "turnedSlots(0, [])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "number",
+      "example": "6"
+    },
+    {
+      "name": "strips",
+      "type": "[number, number][]",
+      "example": "[[0,4],[2,5]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Mistakes which strips have a fixed slot",
+      "code": "function turnedSlots(size, strips) {\n  const flips = Array(size + 1).fill(0);\n  const centers = Array(size).fill(0);\n  for (const [left, right] of strips) {\n    flips[left]++;\n    flips[right + 1]--;\n    if ((right - left) % 2 === 1) {\n      centers[(left + right) / 2]++;\n    }\n  }\n  const answer = [];\n  let active = 0;\n  for (let i = 0; i < size; i++) {\n    active += flips[i];\n    if ((active - centers[i]) % 2 === 1) {\n      answer.push(i);\n    }\n  }\n  return answer;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "An odd-length strip may turn its middle slot.",
+            "why": "An integer midpoint exists when the endpoints sum to an even number.",
+            "hints": [
+              "Compare strips covering three slots and four slots.",
+              "When does the midpoint name an actual slot?",
+              "Exclude the center only when the endpoints have the same parity."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function turnedSlots(size, strips) {\n  return [...Array(size).keys()].filter(i =>\n    strips.filter(([lo, hi]) => lo <= i && i <= hi && 2 * i !== lo + hi).length % 2 === 1\n  );\n}",
+    "function turnedSlots(size, strips) {\n  const down = Array(size).fill(false);\n  for (const strip of strips) {\n    let [lo, hi] = strip;\n    while (lo < hi) {\n      down[lo] = !down[lo];\n      down[hi] = !down[hi];\n      lo++;\n      hi--;\n    }\n  }\n  return [...down.keys()].filter(i => down[i]);\n}"
+  ]
+}

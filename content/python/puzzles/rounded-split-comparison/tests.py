@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("duos([(1, 2), (4, 3)])", lambda: mod.duos([(1, 2), (4, 3)]), 1)
+    case("duos([(-1, 2), (1, 3)])", lambda: mod.duos([(-1, 2), (1, 3)]), 1)
+    case("duos([])", lambda: mod.duos([]), 0)
+    case("duos([(3, 4), (5, 4)])", lambda: mod.duos([(3, 4), (5, 4)]), 0)
+    case("duos([(2, 2), (4, 3)])", lambda: mod.duos([(2, 2), (4, 3)]), 0)
+    case("duos([(1,2),(1,2),(4,3)])", lambda: mod.duos([(1,2),(1,2),(4,3)]), 2)
+    case("duos([(2,4),(5,4),(6,5)])", lambda: mod.duos([(2,4),(5,4),(6,5)]), 1)
+    case("duos([(-4, 3), (-2, 3)])", lambda: mod.duos([(-4, 3), (-2, 3)]), 0)
+    case("duos([(1, 3), (8, 5)])", lambda: mod.duos([(1, 3), (8, 5)]), 0)

@@ -1,0 +1,1 @@
+`collapse_capital_lines(text)` takes lines separated by slashes. Lines contain only ASCII letters and spaces. On a line whose first letter is uppercase, replace every run of spaces between letters with one space. Preserve leading and trailing spaces and leave other lines unchanged. An empty line or a line with only spaces does not change. Return the lines joined by slashes.

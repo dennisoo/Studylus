@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/old-ink-dries-beneath-new-ink",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Old ink dries beneath new ink"
+    }
+  },
+  "examples": [
+    {
+      "expression": "dryLayers([4, -1, 2, -3])",
+      "expected": "[2]"
+    },
+    {
+      "expression": "dryLayers([4, 2, -6])",
+      "expected": "[]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "events",
+      "type": "number[]",
+      "example": "[4, -1, 2, -3]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Loses spare drying time",
+      "code": "function dryLayers(events) {\n  const stack = [];\n  for (const event of events) {\n    if (event > 0) {\n      stack.push(event);\n      continue;\n    }\n    let time = -event;\n    while (time > 0 && stack.length) {\n      const top = stack.pop();\n      if (top > time) {\n        stack.push(top - time);\n        break;\n      }\n      time = 0;\n    }\n  }\n  return stack;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 15,
+        "i18n": {
+          "en": {
+            "what": "Lower layers can remain too wet.",
+            "why": "Time left after removing a layer is dropped.",
+            "hints": [
+              "Try a long wait after stacking two layers.",
+              "How much time remains when the upper layer disappears?",
+              "Subtract only the top layer's remaining units from the time supplied."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function dryLayers(events) {\n  const starts = [];\n  let units = 0;\n  for (const event of events) {\n    if (event > 0) {\n      starts.push(units);\n      units += event;\n    } else {\n      units = Math.max(0,units + event);\n      while (starts.length && starts.at(-1) >= units) starts.pop();\n    }\n  }\n  return starts.map((start,index) => (starts[index + 1] ?? units) - start);\n}\n",
+    "function dryLayers(events) {\n  const surviving = [];\n  let future = 0;\n  for (let index = events.length - 1; index >= 0; index -= 1) {\n    const event = events[index];\n    if (event <= 0) future -= event;\n    else if (future >= event) future -= event;\n    else {\n      surviving.push(event - future);\n      future = 0;\n    }\n  }\n  return surviving.reverse();\n}\n"
+  ]
+}

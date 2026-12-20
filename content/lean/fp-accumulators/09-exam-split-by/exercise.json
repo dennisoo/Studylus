@@ -1,0 +1,134 @@
+{
+  "id": "lean/fp-accumulators/09-exam-split-by",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Accumulators: recursion that does not pile up",
+      "title": "Sort into groups in one pass"
+    }
+  },
+  "examples": [
+    {
+      "expression": "splitBy (fun x => x > 3) [5, 1, 4, 2, 6]",
+      "expected": "([5, 4, 6], [1, 2])"
+    },
+    {
+      "expression": "splitAround 3 [5, 3, 1, 3, 4]",
+      "expected": "{ small := [1], same := [3, 3], large := [5, 4] }"
+    },
+    {
+      "expression": "splitAlternate [\"a\", \"b\", \"c\", \"d\", \"e\"]",
+      "expected": "([\"a\", \"c\", \"e\"], [\"b\", \"d\"])"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "The groups come out backwards",
+      "code": "structure Parts where\n  small : List Nat\n  same : List Nat\n  large : List Nat\n  deriving Repr, BEq\n\ndef splitBy (p : Nat -> Bool) (xs : List Nat) : Prod (List Nat) (List Nat) :=\n  go [] [] xs\nwhere\n  go (yes no : List Nat) : List Nat -> Prod (List Nat) (List Nat)\n    | [] => (yes, no)\n    | x :: rest => if p x then go (x :: yes) no rest else go yes (x :: no) rest\n\ndef splitAround (pivot : Nat) (xs : List Nat) : Parts :=\n  go [] [] [] xs\nwhere\n  go (small same large : List Nat) : List Nat -> Parts\n    | [] => { small := small.reverse, same := same.reverse, large := large.reverse }\n    | x :: rest =>\n      if x < pivot then go (x :: small) same large rest\n      else if x == pivot then go small (x :: same) large rest\n      else go small same (x :: large) rest\n\ndef splitAlternate {α : Type} (xs : List α) : Prod (List α) (List α) :=\n  go [] [] xs\nwhere\n  go (first second : List α) : List α -> Prod (List α) (List α)\n    | [] => (first.reverse, second.reverse)\n    | [x] => ((x :: first).reverse, second.reverse)\n    | x :: y :: rest => go (x :: first) (y :: second) rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "This returns the two accumulators as they are. Every item was put in front of the earlier ones, so both lists are in the opposite order.",
+            "why": "Putting an item in front of an accumulator turns the order around. To keep the order of the input, both lists have to be turned around once at the end.",
+            "hints": [
+              "What does `splitBy (fun x => x > 3) [5, 1, 4, 2, 6]` give? Compare it with `([5, 4, 6], [1, 2])`.",
+              "In which order are the items in `yes` when the list is used up?",
+              "Turn both lists around in the base case with `.reverse`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Only one group is turned around",
+      "code": "structure Parts where\n  small : List Nat\n  same : List Nat\n  large : List Nat\n  deriving Repr, BEq\n\ndef splitBy (p : Nat -> Bool) (xs : List Nat) : Prod (List Nat) (List Nat) :=\n  go [] [] xs\nwhere\n  go (yes no : List Nat) : List Nat -> Prod (List Nat) (List Nat)\n    | [] => (yes.reverse, no)\n    | x :: rest => if p x then go (x :: yes) no rest else go yes (x :: no) rest\n\ndef splitAround (pivot : Nat) (xs : List Nat) : Parts :=\n  go [] [] [] xs\nwhere\n  go (small same large : List Nat) : List Nat -> Parts\n    | [] => { small := small.reverse, same := same.reverse, large := large.reverse }\n    | x :: rest =>\n      if x < pivot then go (x :: small) same large rest\n      else if x == pivot then go small (x :: same) large rest\n      else go small same (x :: large) rest\n\ndef splitAlternate {α : Type} (xs : List α) : Prod (List α) (List α) :=\n  go [] [] xs\nwhere\n  go (first second : List α) : List α -> Prod (List α) (List α)\n    | [] => (first.reverse, second.reverse)\n    | [x] => ((x :: first).reverse, second.reverse)\n    | x :: y :: rest => go (x :: first) (y :: second) rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "Only the first list is turned back into the original order. The second list stays in the opposite order.",
+            "why": "Both accumulators collect their items in front. Both have to be turned around at the end, not only one of them.",
+            "hints": [
+              "Compare the second list of `splitBy (fun x => x > 3) [5, 1, 4, 2, 6]` with `[1, 2]`.",
+              "Which of the two lists is still in the wrong order?",
+              "Use `no.reverse` as well."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The pivot is counted as small",
+      "code": "structure Parts where\n  small : List Nat\n  same : List Nat\n  large : List Nat\n  deriving Repr, BEq\n\ndef splitBy (p : Nat -> Bool) (xs : List Nat) : Prod (List Nat) (List Nat) :=\n  go [] [] xs\nwhere\n  go (yes no : List Nat) : List Nat -> Prod (List Nat) (List Nat)\n    | [] => (yes.reverse, no.reverse)\n    | x :: rest => if p x then go (x :: yes) no rest else go yes (x :: no) rest\n\ndef splitAround (pivot : Nat) (xs : List Nat) : Parts :=\n  go [] [] [] xs\nwhere\n  go (small same large : List Nat) : List Nat -> Parts\n    | [] => { small := small.reverse, same := same.reverse, large := large.reverse }\n    | x :: rest =>\n      if x <= pivot then go (x :: small) same large rest\n      else if x == pivot then go small (x :: same) large rest\n      else go small same (x :: large) rest\n\ndef splitAlternate {α : Type} (xs : List α) : Prod (List α) (List α) :=\n  go [] [] xs\nwhere\n  go (first second : List α) : List α -> Prod (List α) (List α)\n    | [] => (first.reverse, second.reverse)\n    | [x] => ((x :: first).reverse, second.reverse)\n    | x :: y :: rest => go (x :: first) (y :: second) rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 20,
+        "i18n": {
+          "en": {
+            "what": "This sends the items that are equal to the pivot into `small`, so `same` is always empty.",
+            "why": "An item equal to the pivot belongs in `same`. The first test only catches items that are strictly smaller than the pivot.",
+            "hints": [
+              "What is `same` for `splitAround 3 [5, 3, 1, 3, 4]`? It should be `[3, 3]`.",
+              "Which branch gets an item that is equal to the pivot?",
+              "Test `x < pivot` first, then `x == pivot`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The cards are dealt starting with the second",
+      "code": "structure Parts where\n  small : List Nat\n  same : List Nat\n  large : List Nat\n  deriving Repr, BEq\n\ndef splitBy (p : Nat -> Bool) (xs : List Nat) : Prod (List Nat) (List Nat) :=\n  go [] [] xs\nwhere\n  go (yes no : List Nat) : List Nat -> Prod (List Nat) (List Nat)\n    | [] => (yes.reverse, no.reverse)\n    | x :: rest => if p x then go (x :: yes) no rest else go yes (x :: no) rest\n\ndef splitAround (pivot : Nat) (xs : List Nat) : Parts :=\n  go [] [] [] xs\nwhere\n  go (small same large : List Nat) : List Nat -> Parts\n    | [] => { small := small.reverse, same := same.reverse, large := large.reverse }\n    | x :: rest =>\n      if x < pivot then go (x :: small) same large rest\n      else if x == pivot then go small (x :: same) large rest\n      else go small same (x :: large) rest\n\ndef splitAlternate {α : Type} (xs : List α) : Prod (List α) (List α) :=\n  go [] [] xs\nwhere\n  go (first second : List α) : List α -> Prod (List α) (List α)\n    | [] => (first.reverse, second.reverse)\n    | [x] => (first.reverse, (x :: second).reverse)\n    | x :: y :: rest => go (y :: first) (x :: second) rest\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 30,
+        "i18n": {
+          "en": {
+            "what": "This puts the 2nd, 4th, ... items into the first list and the 1st, 3rd, ... items into the second list. The two lists are swapped.",
+            "why": "The task says that the first list gets the 1st, 3rd, 5th, ... item. In `x :: y :: rest`, `x` is the first of the two and goes to the first list.",
+            "hints": [
+              "What is the first list of `splitAlternate [1, 2, 3, 4]`? It should be `[1, 3]`.",
+              "In the pattern `x :: y :: rest`, which of `x` and `y` is earlier in the list, and which list gets it?",
+              "Put `x` in front of the first list and `y` in front of the second."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The walk leaves a pair waiting",
+      "code": "structure Parts where\n  small : List Nat\n  same : List Nat\n  large : List Nat\n  deriving Repr, BEq\n\ndef splitBy (p : Nat -> Bool) (xs : List Nat) : Prod (List Nat) (List Nat) :=\n  match xs with\n  | [] => ([], [])\n  | x :: rest =>\n    let r := splitBy p rest\n    if p x then (x :: r.1, r.2) else (r.1, x :: r.2)\n\ndef splitAround (pivot : Nat) (xs : List Nat) : Parts :=\n  go [] [] [] xs\nwhere\n  go (small same large : List Nat) : List Nat -> Parts\n    | [] => { small := small.reverse, same := same.reverse, large := large.reverse }\n    | x :: rest =>\n      if x < pivot then go (x :: small) same large rest\n      else if x == pivot then go small (x :: same) large rest\n      else go small same (x :: large) rest\n\ndef splitAlternate {α : Type} (xs : List α) : Prod (List α) (List α) :=\n  go [] [] xs\nwhere\n  go (first second : List α) : List α -> Prod (List α) (List α)\n    | [] => (first.reverse, second.reverse)\n    | [x] => ((x :: first).reverse, second.reverse)\n    | x :: y :: rest => go (x :: first) (y :: second) rest\n",
+      "rule": "deep-recursion"
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Parts where\n  small : List Nat\n  same : List Nat\n  large : List Nat\n  deriving Repr, BEq\n\ndef splitBy (p : Nat -> Bool) (xs : List Nat) : Prod (List Nat) (List Nat) :=\n  let r := xs.foldl (fun (acc : Prod (List Nat) (List Nat)) x => if p x then (x :: acc.1, acc.2) else (acc.1, x :: acc.2)) ([], [])\n  (r.1.reverse, r.2.reverse)\n\ndef splitAround (pivot : Nat) (xs : List Nat) : Parts :=\n  let r := xs.foldl (fun (acc : Parts) x =>\n    if x < pivot then { acc with small := x :: acc.small }\n    else if x == pivot then { acc with same := x :: acc.same }\n    else { acc with large := x :: acc.large }) { small := [], same := [], large := [] }\n  { small := r.small.reverse, same := r.same.reverse, large := r.large.reverse }\n\ndef splitAlternate {α : Type} (xs : List α) : Prod (List α) (List α) :=\n  let r := xs.foldl (fun (acc : Prod (Prod (List α) (List α)) Bool) x =>\n    if acc.2 then ((x :: acc.1.1, acc.1.2), false) else ((acc.1.1, x :: acc.1.2), true)) (([], []), true)\n  (r.1.1.reverse, r.1.2.reverse)\n",
+    "structure Parts where\n  small : List Nat\n  same : List Nat\n  large : List Nat\n  deriving Repr, BEq\n\ndef splitBy (p : Nat -> Bool) (xs : List Nat) : Prod (List Nat) (List Nat) :=\n  go [] [] xs.reverse\nwhere\n  go (yes no : List Nat) : List Nat -> Prod (List Nat) (List Nat)\n    | [] => (yes, no)\n    | x :: rest => if p x then go (x :: yes) no rest else go yes (x :: no) rest\n\ndef splitAround (pivot : Nat) (xs : List Nat) : Parts :=\n  go { small := [], same := [], large := [] } xs.reverse\nwhere\n  go (acc : Parts) : List Nat -> Parts\n    | [] => acc\n    | x :: rest =>\n      match compare x pivot with\n      | .lt => go { acc with small := x :: acc.small } rest\n      | .eq => go { acc with same := x :: acc.same } rest\n      | .gt => go { acc with large := x :: acc.large } rest\n\ndef splitAlternate {α : Type} (xs : List α) : Prod (List α) (List α) :=\n  go [] [] xs.reverse (xs.length % 2 == 0)\nwhere\n  go (first second : List α) : List α -> Bool -> Prod (List α) (List α)\n    | [], _ => (first, second)\n    | x :: rest, toSecond =>\n      if toSecond then go first (x :: second) rest false else go (x :: first) second rest true\n"
+  ],
+  "constraints": {
+    "forbiddenCalls": [
+      "List.partition",
+      "List.filter"
+    ]
+  }
+}

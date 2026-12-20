@@ -1,0 +1,35 @@
+{
+  "id": "intermediate/stacks-queues",
+  "area": "intermediate",
+  "language": "python",
+  "paths": [
+    "intermediate"
+  ],
+  "helpLink": {
+    "itemId": "intermediate/stacks-queues/00-concept",
+    "kind": "concept"
+  },
+  "i18n": {
+    "en": {
+      "title": "Stacks & queues",
+      "summary": "Take the newest or the oldest item first, with list as a stack and deque as a queue."
+    }
+  },
+  "understand": [
+    "00-concept",
+    "01-python-understand"
+  ],
+  "predict": [
+    "02a-predict-stack",
+    "02b-predict-queue"
+  ],
+  "write": [
+    "03-type-keys",
+    "04-serve-line",
+    "05-fix-brackets"
+  ],
+  "prove": [
+    "06-exam-postfix",
+    "07-exam-finish-order"
+  ]
+}

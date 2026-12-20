@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/traces-reaching-a-pause",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Traces reaching a pause"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pauseWitness [[none,some 2],[some 7,none,some 7,some 2]]",
+      "expected": "some (1, 1)"
+    },
+    {
+      "expression": "pauseWitness [[some 2,none,none,some 2],[some 3,none,some 0]]",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Accepts two missing readings as a repeated value",
+      "code": "def pauseWitness (traces : List (List (Option Nat))) : Option (Nat × Nat) := \n  traces.zipIdx.findSome? fun (line,r) =>\n    let triples := line.zip ((line.drop 1).zip (line.drop 2))\n    (triples.findIdx? (fun (a,b,c) => b.isNone && a == c)).map (fun i => (r,i+1))\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 4,
+        "i18n": {
+          "en": {
+            "what": "Treats three consecutive pauses as a valid witness.",
+            "why": "Comparing `a == c` succeeds when both neighbors are `none`, even though both adjacent entries must hold a present reading.",
+            "hints": [
+              "Try three pauses in a row.",
+              "No neighboring value is not a reading.",
+              "Require a present value before comparing the two readings for equality."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pauseWitness (traces : List (List (Option Nat))) : Option (Nat × Nat) := \n  let rec find (line : List (Option Nat)) (position : Nat)\n      (before last : Option Nat) : Option Nat :=\n    match line with\n    | [] => none\n    | head :: rest =>\n      if before.isSome && before == head && last.isNone then some (position-1)\n      else find rest (position+1) last head\n  let answer := traces.zipIdx.findSome? (fun (line,i) => (find line 0 none none).map (i,·))\n  answer\n",
+    "def pauseWitness (traces : List (List (Option Nat))) : Option (Nat × Nat) := \n  let flags := traces.zipIdx.flatMap fun (line,r) =>\n    (line.zipIdx.filterMap fun (entry,i) => if i > 0 && entry.isNone then some (r,i) else none)\n  flags.find? fun (r,i) =>\n    let line := traces[r]?.getD []\n    let previous := (line[i-1]?).join\n    previous.isSome && (line[i+1]?).join == previous\n"
+  ]
+}

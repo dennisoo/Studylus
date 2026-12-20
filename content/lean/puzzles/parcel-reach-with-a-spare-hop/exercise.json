@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/parcel-reach-with-a-spare-hop",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "Parcel reach with a spare hop"
+    }
+  },
+  "examples": [
+    {
+      "expression": "spareHop [5,2,4] [(0,1),(1,2)] 0 2",
+      "expected": "some 2"
+    },
+    {
+      "expression": "spareHop [1,4,2] [(0,1),(1,2)] 0 2",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Allows the exception after any hop",
+      "code": "def spareHop (heights : List Int) (links : List (Nat × Nat)) (start goal : Nat) : Option Nat := \n  let n := heights.length\n  if start >= n || goal >= n then none else\n    let outgoing := fun (i,_down,spent) =>\n      links.filterMap fun (a,b) =>\n        if a != i then none else\n          match heights[a]?,heights[b]? with\n          | some before,some after =>\n            let normal := before.natAbs%2 != after.natAbs%2\n            if normal || !spent then\n              some (b,decide (after < before),spent || !normal)\n            else none\n          | _,_ => none\n    let rec expand (fuel steps : Nat) (level seen : List (Nat × Bool × Bool)) : Option Nat :=\n      match fuel with\n      | 0 => none\n      | k+1 =>\n        if level.any (fun (v,_,_) => v == goal) then some steps\n        else\n          let reached := ((level.flatMap outgoing).filter (fun s => !seen.contains s)).eraseDups\n          if reached.isEmpty then none else expand k (steps+1) reached (seen++reached)\n    let seed := (start,false,false)\n    expand (4*n+1) 0 [seed] [seed]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Allows the spare same-parity hop at any time instead of only immediately after a downward hop.",
+            "why": "Checking `!spent` without checking `down` lets routes use the spare hop from the start or after an upward or flat hop.",
+            "hints": [
+              "Arrive at a higher station before attempting a same-parity hop.",
+              "Being unused is only one part of the exception rule.",
+              "Carry whether the immediately previous hop was descending."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def spareHop (heights : List Int) (links : List (Nat × Nat)) (start goal : Nat) : Option Nat := \n  let n := heights.length\n  if start >= n || goal >= n then none else\n    let outgoing : Nat × Bool × Bool → List (Nat × Bool × Bool) := fun (i,down,spent) =>\n      links.filterMap fun (a,b) =>\n        if a != i then none else\n          match heights[a]?,heights[b]? with\n          | some before,some after =>\n            let normal := Int.natAbs before%2 != Int.natAbs after%2\n            if normal || (down && !spent) then\n              some (b,decide (after < before),spent || !normal)\n            else none\n          | _,_ => none\n    let states := (List.range n).flatMap (fun i =>\n      [(i,false,false),(i,true,false),(i,false,true),(i,true,true)])\n    let graph := states.map fun source => (source,outgoing source)\n    let goals := states.filter (fun (v,_,_) => v == goal)\n    let rec reverseLayers (fuel time : Nat) (level reached : List (Nat × Bool × Bool)) : Option Nat :=\n      match fuel with\n      | 0 => none\n      | k+1 =>\n        if level.contains (start,false,false) then some time else\n          let parents := graph.filterMap (fun (key,next) =>\n            if !reached.contains key && next.any level.contains then some key else none)\n          if parents.isEmpty then none else reverseLayers k (time+1) parents (reached++parents)\n    reverseLayers (states.length+1) 0 goals goals\n",
+    "def spareHop (heights : List Int) (links : List (Nat × Nat)) (start goal : Nat) : Option Nat := Id.run do\n  let n := heights.length\n  if start >= n || goal >= n then return none\n  let code := fun i (down spent : Bool) => i*4+down.toNat*2+spent.toNat\n  let mut dist : Array (Option Nat) := (Array.replicate (4*n) none).set! (code start false false) (some 0)\n  for _ in List.range (4*n) do\n    for (a,b) in links do\n      if let (some fromHeight,some toHeight) := (heights[a]?,heights[b]?) then\n        let normal := fromHeight.natAbs%2 != toHeight.natAbs%2\n        let after := decide (toHeight < fromHeight)\n        for down in [false,true] do\n          for spent in [false,true] do\n            if normal || (down && !spent) then\n              if let some previous := (dist[code a down spent]?).join then\n                let pos := code b after (spent || !normal)\n                if (dist[pos]?).join.all (fun current => previous+1 < current) then\n                  dist := dist.set! pos (some (previous+1))\n  let options := (List.range 4).filterMap (fun k => (dist[4*goal+k]?).join)\n  return options.min?\n"
+  ]
+}

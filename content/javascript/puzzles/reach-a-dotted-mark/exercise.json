@@ -1,0 +1,81 @@
+{
+  "id": "javascript/puzzles/reach-a-dotted-mark",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/endsWith",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/max"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A strip under two stencils"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stencilStrip(\"10.\", \".10\", 1)",
+      "expected": "\"000\""
+    },
+    {
+      "expression": "stencilStrip(\"00\", \"00\", 1)",
+      "expected": "\"01\""
+    },
+    {
+      "expression": "stencilStrip(\"11\", \"11\", 0)",
+      "expected": "\"-\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "left",
+      "type": "string",
+      "example": "\"10.\""
+    },
+    {
+      "name": "right",
+      "type": "string",
+      "example": "\".10\""
+    },
+    {
+      "name": "misses",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Counts a shared slot only once",
+      "code": "function stencilStrip(left, right, misses) {\n  function visit(prefix, leftNeeded, rightNeeded) {\n    const i = prefix.length;\n    const slots = left.length - i;\n    if (leftNeeded < 0 || rightNeeded < 0) return \"-\";\n    if (leftNeeded + rightNeeded > slots) return \"-\";\n    if (slots === 0) return prefix;\n    for (const digit of \"01\") {\n      if (digit === \"1\" && prefix.endsWith(\"1\")) continue;\n      const cost = mark => Number(mark !== \".\" && mark !== digit);\n      const found = visit(prefix + digit, leftNeeded - cost(left[i]),\n                          rightNeeded - cost(right[i]));\n      if (found !== \"-\") return found;\n    }\n    return \"-\";\n  }\n  return visit(\"\", misses, misses);\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The search skips some prefixes that could lead to a valid answer.",
+            "why": "One strip digit can differ from both stencils, so the two counts do not need separate slots.",
+            "hints": [
+              "Try matching two identical stencils with exactly one miss.",
+              "How many counters can one digit change?",
+              "Compare each remaining miss count with the available slots separately."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function stencilStrip(left, right, misses) {\n  const width = left.length;\n  for (let value = 0; value < 2 ** width; value++) {\n    if ((value & (value >> 1)) !== 0) continue;\n    const strip = width === 0 ? \"\" : value.toString(2).padStart(width, \"0\");\n    if ([left, right].every(stencil =>\n      [...stencil].filter((mark, i) => mark !== \".\" && mark !== strip[i]).length === misses)) {\n      return strip;\n    }\n  }\n  return \"-\";\n}\n",
+    "function stencilStrip(left, right, misses) {\n  let choices = [{word: \"\", a: 0, b: 0}];\n  for (let i = 0; i < left.length; i++) {\n    const next = new Map();\n    for (const {word, a, b} of choices) {\n      for (const bit of \"01\") {\n        if (bit === \"1\" && word.endsWith(\"1\")) continue;\n        const x = a + Number(left[i] !== \".\" && left[i] !== bit);\n        const y = b + Number(right[i] !== \".\" && right[i] !== bit);\n        const key = [bit, x, y].join(\":\");\n        if (x <= misses && y <= misses && !next.has(key)) {\n          next.set(key, {word: word + bit, a: x, b: y});\n        }\n      }\n    }\n    choices = [...next.values()];\n  }\n  return choices.find(item => item.a === misses && item.b === misses)?.word ?? \"-\";\n}\n"
+  ]
+}

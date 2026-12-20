@@ -1,0 +1,56 @@
+{
+  "id": "javascript/cards/08-min-max-pair",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "learn-syntax"
+  ],
+  "deck": "basics",
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Basics",
+      "title": "Min and max pair"
+    }
+  },
+  "examples": [
+    {
+      "expression": "minMax([4, 1, 9, 2])",
+      "expected": "[1, 9]"
+    },
+    {
+      "expression": "minMax([])",
+      "expected": "null"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "numbers",
+      "type": "number[]",
+      "example": "[4, 1, 9, 2]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Returning inside loop checks only first element",
+      "code": "function minMax(numbers) {\n  if (numbers.length === 0) return null;\n  let min = numbers[0];\n  let max = numbers[0];\n  for (const n of numbers) {\n    if (n < min) min = n;\n    if (n > max) max = n;\n    return [min, max];\n  }\n  return [min, max];\n}",
+      "rule": "early-return"
+    }
+  ],
+  "idioms": [
+    "Math.min",
+    "Math.max"
+  ],
+  "alternatives": [
+    "function minMax(numbers) {\n  if (numbers.length === 0) return null;\n  return [Math.min(...numbers), Math.max(...numbers)];\n}",
+    "function minMax(numbers) {\n  if (!numbers.length) return null;\n  let lo = Infinity;\n  let hi = -Infinity;\n  for (const x of numbers) {\n    lo = Math.min(lo, x);\n    hi = Math.max(hi, x);\n  }\n  return [lo, hi];\n}"
+  ]
+}

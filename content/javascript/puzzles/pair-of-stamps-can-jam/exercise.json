@@ -1,0 +1,80 @@
+{
+  "id": "javascript/puzzles/pair-of-stamps-can-jam",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Pair of stamps can jam"
+    }
+  },
+  "examples": [
+    {
+      "expression": "jam([false], [[0, \"flip\"]], [[0, \"flip\"]])",
+      "expected": "[true]"
+    },
+    {
+      "expression": "jam([false], [[0, \"on\"]], [[0, \"off\"]])",
+      "expected": "[false]"
+    },
+    {
+      "expression": "jam([true, false], [[0, \"off\"]], [null, [1, \"flip\"]])",
+      "expected": "[false, true]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "initial",
+      "type": "boolean[]",
+      "example": "[false]"
+    },
+    {
+      "name": "left",
+      "type": "([number, string] | null)[]",
+      "example": "[[0, \"flip\"]]"
+    },
+    {
+      "name": "right",
+      "type": "([number, string] | null)[]",
+      "example": "[[0, \"flip\"]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Lets the second command win a conflict",
+      "code": "function jam(initial, left, right) {\n  const flags = initial.slice();\n  for (let tick = 0; tick < Math.max(left.length, right.length); tick += 1) {\n    const outcomes = new Map();\n    for (const command of [left[tick], right[tick]]) {\n      if (!command) continue;\n      const [index, kind] = command;\n      const choice = kind === \"flip\" ? !flags[index] : kind === \"on\";\n      if (!outcomes.has(index)) outcomes.set(index, choice);\n      else if (outcomes.get(index) !== choice) outcomes.set(index, choice);\n    }\n    for (const [index, value] of outcomes) flags[index] = value;\n  }\n  return flags;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "Lets the second command win a conflict.",
+            "why": "Both commands are evaluated against the old state; disagreement keeps that state.",
+            "hints": [
+              "Try on and off for the same initially false slot.",
+              "Do those two commands propose the same flag?",
+              "On disagreement restore the value from the start of the tick."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function jam(initial, left, right) {\n  const effect = (command, original) => (\n    command[1] === \"flip\" ? !original : command[1] === \"on\"\n  );\n  return initial.map((original, index) => {\n    let value = original;\n    for (let t = 0; t < Math.max(left.length, right.length); t += 1) {\n      const a = left[t]?.[0] === index;\n      const b = right[t]?.[0] === index;\n      if (a && b) {\n        const first = effect(left[t], value);\n        if (first === effect(right[t], value)) value = first;\n      } else if (a || b) {\n        value = effect(a ? left[t] : right[t], value);\n      }\n    }\n    return value;\n  });\n}\n",
+    "function jam(initial, left, right) {\n  const states = initial.map(Number);\n  for (let t = 0; t < Math.max(left.length, right.length); t += 1) {\n    const masks = Array(states.length).fill(0);\n    for (const commands of [left, right]) {\n      const entry = commands[t];\n      if (entry === undefined || entry === null) continue;\n      const [slot, op] = entry;\n      const bit = op === \"on\" ? 1 : op === \"off\" ? 0 : 1 - states[slot];\n      masks[slot] |= 1 << bit;\n    }\n    for (let i = 0; i < states.length; i += 1) {\n      if (masks[i] === 1) states[i] = 0;\n      if (masks[i] === 2) states[i] = 1;\n    }\n  }\n  return states.map(Boolean);\n}\n"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "intermediate/recursion-javascript/03-factorial",
+  "area": "intermediate",
+  "language": "javascript",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "intermediate-javascript"
+  ],
+  "constraints": {
+    "requireRecursion": "factorial"
+  },
+  "helpLink": {
+    "itemId": "intermediate/recursion/00-concept",
+    "kind": "concept"
+  },
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Recursive factorial"
+    }
+  },
+  "examples": [
+    {
+      "expression": "factorial(4)",
+      "expected": "24"
+    },
+    {
+      "expression": "factorial(0)",
+      "expected": "1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "number",
+      "example": "4"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Solving with a loop instead of recursion",
+      "code": "function factorial(n) {\n  let result = 1;\n  for (let i = 2; i <= n; i++) {\n    result *= i;\n  }\n  return result;\n}",
+      "rule": "recursion-required"
+    },
+    {
+      "label": "Missing the base case overflows the stack",
+      "code": "function factorial(n) {\n  return n * factorial(n - 1);\n}",
+      "rule": "missing-base-case"
+    },
+    {
+      "label": "Returns 0 in the base case",
+      "code": "function factorial(n) {\n  if (n === 0) {\n    return 0;\n  }\n  return n * factorial(n - 1);\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 3,
+        "i18n": {
+          "en": {
+            "what": "The base case returns `0`, and every waiting call multiplies by it.",
+            "why": "Multiplying by `0` always gives `0`, so the whole result becomes `0`. By definition, `factorial(0)` is `1`.",
+            "hints": [
+              "What does `factorial(1)` compute with this base case?",
+              "Which number leaves a product unchanged?",
+              "Return `1` in the base case."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function factorial(n) {\n  return n <= 1 ? 1 : n * factorial(n - 1);\n}",
+    "const factorial = (n) => {\n  if (n === 0) {\n    return 1;\n  }\n  return n * factorial(n - 1);\n};"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "advanced/ml-overfitting/02b-predict-memorize",
+  "area": "advanced",
+  "language": "python",
+  "paths": [
+    "machine-learning"
+  ],
+  "packages": [
+    "scikit-learn",
+    "matplotlib"
+  ],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html"
+  ],
+  "expectedOutput": "1.0\n0.5\n",
+  "i18n": {
+    "en": {
+      "title": "Perfect on its own data",
+      "explanation": "All four points are different, so each one is its own nearest neighbour and gets its own label back: the score is 1.0, although the labels alternate without any pattern. For the new points, 1.4 is closest to 1 (label 0, correct), and 2.6 is closest to 3 (label 0, but the answer is 1, wrong). One of two is right: 0.5."
+    }
+  }
+}

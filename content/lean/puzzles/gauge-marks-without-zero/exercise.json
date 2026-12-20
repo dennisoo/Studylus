@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/gauge-marks-without-zero",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Integers/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Gauge marks on both sides"
+    }
+  },
+  "examples": [
+    {
+      "expression": "gaugeMarks (-12) 12 0",
+      "expected": "3"
+    },
+    {
+      "expression": "gaugeMarks (-12) 12 2",
+      "expected": "4"
+    },
+    {
+      "expression": "gaugeMarks (-9) (-1) 0",
+      "expected": "0"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Includes a negative copy of zero",
+      "code": "def gaugeMarks (lower upper : Int) (digit : Nat) : Nat :=\n  let count (small large : Nat) : Nat :=\n    let earliest := small + (digit + 10 - small % 10) % 10\n    if earliest > large then 0 else (large - earliest) / 10 + 1\n  if upper < lower then 0\n  else\n    let neg := if lower < 0 then count (min upper 0).natAbs lower.natAbs else 0\n    let pos := if upper ≥ 0 then count (max lower 0).toNat upper.toNat else 0\n    neg + pos\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Includes a negative copy of zero.",
+            "why": "The negative subrange ends one value too late and counts zero even when zero is credited by the nonnegative subrange.",
+            "hints": [
+              "Try a range spanning zero and request digit zero.",
+              "Which sign slice contains the reading zero?",
+              "The negative slice ends at minus one, so only the nonnegative slice can contain zero."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def gaugeMarks (lower upper : Int) (digit : Nat) : Nat :=\n  (List.range (upper - lower + 1).toNat).countP (fun i =>\n    (lower + Int.ofNat i).natAbs % 10 == digit)\n",
+    "def gaugeMarks (lower upper : Int) (digit : Nat) : Nat :=\n  let countFromZero (n : Int) : Nat :=\n    if n < 0 then 0 else\n      n.toNat / 10 + if digit ≤ n.toNat % 10 then 1 else 0\n  if lower > upper then 0\n  else if upper < 0 then\n    countFromZero (-lower) - countFromZero (-upper - 1)\n  else if lower ≥ 0 then countFromZero upper - countFromZero (lower - 1)\n  else\n    (countFromZero (-lower) - countFromZero 0) + countFromZero upper\n"
+  ]
+}

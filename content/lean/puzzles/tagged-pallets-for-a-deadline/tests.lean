@@ -1,0 +1,7 @@
+#eval Studylus.check "taggedShift 3" (taggedShift 3) ((2, 2, 3))
+#eval Studylus.check "taggedShift 4" (taggedShift 4) ((4, 4, 5))
+#eval Studylus.check "taggedShift 8" (taggedShift 8) ((5, 6, 8))
+#eval Studylus.check "taggedShift 0" (taggedShift 0) ((0, 0, 0))
+#eval Studylus.check "taggedShift 1" (taggedShift 1) ((1, 1, 1))
+#eval Studylus.check "taggedShift 10" (taggedShift 10) ((7, 9, 11))
+#eval Studylus.check "taggedShift 15" (taggedShift 15) ((8, 12, 15))

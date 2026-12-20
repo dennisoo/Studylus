@@ -1,0 +1,41 @@
+{
+  "id": "lean/fp-lambda-calculus",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Lambda calculus: functions are enough",
+      "summary": "The tiny language behind functional programming: variables, functions and application. Substitution and reduction, and numbers and truth values built from functions alone."
+    }
+  },
+  "understand": [
+    "01-terms",
+    "01b-bound-and-free",
+    "02-substitution",
+    "02b-capture",
+    "03-reduction",
+    "03b-strategies",
+    "04-church-numbers",
+    "04b-church-booleans"
+  ],
+  "predict": [
+    "05a-predict-shadowing",
+    "05b-predict-church"
+  ],
+  "write": [
+    "06-write-render",
+    "06a-write-free-vars",
+    "06b-write-subst-closed",
+    "07-fix-shadowed-subst",
+    "07a-write-church-numbers",
+    "07b-write-reducer"
+  ],
+  "prove": [
+    "08-exam-church-booleans",
+    "09-exam-alpha-equivalence",
+    "10-exam-nameless-terms"
+  ]
+}

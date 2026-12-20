@@ -1,0 +1,1 @@
+`proof(text)` returns the one-based numbers of sentences whose first word and last word start with different letters, ignoring case. A sentence ends at a period, exclamation mark, or question mark; check the final part even without punctuation. A word is a run of ASCII letters. Ignore parts with no words when numbering sentences.

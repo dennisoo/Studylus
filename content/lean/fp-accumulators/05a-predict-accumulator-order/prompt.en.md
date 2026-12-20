@@ -1,0 +1,1 @@
+`collect` walks through a list and puts every item in front of an accumulator. Write what each `#eval` shows, one line per `#eval`. Watch where each new item goes: in front of what is already collected.

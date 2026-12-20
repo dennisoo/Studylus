@@ -1,0 +1,66 @@
+{
+  "id": "javascript/puzzles/parts-of-a-stamped-code",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Parts of a stamped code"
+    }
+  },
+  "examples": [
+    {
+      "expression": "stampRuns(\"a212:99r302\")",
+      "expected": "[[5, 3], [5, 8]]"
+    },
+    {
+      "expression": "stampRuns(\":12a01\")",
+      "expected": "[[1, 5]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "line",
+      "type": "string",
+      "example": "\"a212:99r302\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Keeps the first largest digit",
+      "code": "function stampRuns(line) {\n  const records = [];\n  let index = 0;\n  while (index < line.length) {\n    if (line[index] < \"0\" || line[index] > \"9\") {\n      index += 1;\n      continue;\n    }\n    const start = index;\n    let sum = 0;\n    let greatest = -1;\n    let last = index;\n    while (line[index] >= \"0\" && line[index] <= \"9\") {\n      const digit = Number(line[index]);\n      sum += digit;\n      if (digit > greatest) {\n        greatest = digit;\n        last = index;\n      }\n      index += 1;\n    }\n    if (line[start - 1] !== \":\") records.push([sum,last]);\n  }\n  return records;\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 16,
+        "i18n": {
+          "en": {
+            "what": "A tied largest digit can point at an earlier occurrence.",
+            "why": "The selected index changes only for a strictly greater digit.",
+            "hints": [
+              "Try a run beginning and ending with the same largest digit.",
+              "When should a repeated maximum move the index?",
+              "Update the position when the current digit equals the best digit too."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function stampRuns(line) {\n  return [...line.matchAll(/[0-9]+/g)].flatMap((run) => {\n    if (line[run.index - 1] === \":\") return [];\n    const digits = [...run[0]].map(Number);\n    const greatest = digits.reduce((best,digit) => Math.max(best,digit),0);\n    return [[digits.reduce((sum,digit) => sum + digit,0),run.index + digits.lastIndexOf(greatest)]];\n  });\n}\n",
+    "function stampRuns(line) {\n  const dividers = [-1];\n  for (const [i,char] of [...line].entries()) if (!/[0-9]/.test(char)) dividers.push(i);\n  dividers.push(line.length);\n  const output = [];\n  for (let i = 1; i < dividers.length; i += 1) {\n    const start = dividers[i - 1] + 1;\n    const end = dividers[i];\n    if (start === end || line[start - 1] === \":\") continue;\n    const digits = line.slice(start,end);\n    let sum = 0;\n    let winner = -1;\n    for (let digit = 0; digit < 10; digit += 1) {\n      const positions = digits.split(String(digit));\n      if (positions.length > 1) {\n        sum += digit * (positions.length - 1);\n        winner = end - 1 - positions.at(-1).length;\n      }\n    }\n    output.push([sum,winner]);\n  }\n  return output;\n}\n"
+  ]
+}

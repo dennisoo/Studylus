@@ -1,0 +1,2 @@
+function medianPoint(points, targets) {
+}

@@ -1,0 +1,66 @@
+{
+  "id": "javascript/pz-arrays-strings/03-compress-runs",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Run-length string encoding"
+    }
+  },
+  "examples": [
+    {
+      "expression": "encodeRuns('aaabbc')",
+      "expected": "\"a3b2c1\""
+    },
+    {
+      "expression": "encodeRuns('')",
+      "expected": "\"\""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "example": "'aaabbc'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Forgetting to flush the final run after the loop",
+      "code": "function encodeRuns(text) {\n  if (text.length === 0) return \"\";\n  let out = \"\";\n  let current = text[0];\n  let count = 1;\n  for (let i = 1; i < text.length; i++) {\n    if (text[i] === current) {\n      count += 1;\n    } else {\n      out += current + count;\n      current = text[i];\n      count = 1;\n    }\n  }\n  return out;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 14,
+        "i18n": {
+          "en": {
+            "what": "The last character run is never appended when the loop finishes.",
+            "why": "Inside the loop you only flush when a *different* character appears, leaving the final run in `current` and `count`.",
+            "hints": [
+              "Trace `encodeRuns(\"aaa\")` through your loop.",
+              "How does the final run get added to `out`?",
+              "Append `out += current + count;` right before `return out;`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function encodeRuns(text) {\n  if (text === \"\") return \"\";\n  const parts = [];\n  let current = text[0];\n  let len = 1;\n  for (let i = 1; i < text.length; i++) {\n    if (text[i] === current) {\n      len += 1;\n    } else {\n      parts.push(`${current}${len}`);\n      current = text[i];\n      len = 1;\n    }\n  }\n  parts.push(`${current}${len}`);\n  return parts.join(\"\");\n}",
+    "function encodeRuns(text) {\n  let result = \"\";\n  let i = 0;\n  while (i < text.length) {\n    let j = i;\n    while (j < text.length && text[j] === text[i]) j += 1;\n    result += text[i] + (j - i);\n    i = j;\n  }\n  return result;\n}"
+  ]
+}

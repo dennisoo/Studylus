@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/dot-over-notch",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "Dot over notch"
+    }
+  },
+  "examples": [
+    {
+      "expression": "notchDots [['.', 'x'], ['v', 'v', 'v']]",
+      "expected": "[(1, 0, true), (1, 2, false)]"
+    },
+    {
+      "expression": "notchDots [['v'],[],['v']]",
+      "expected": "[(0, 0, false), (2, 0, false)]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Confuses a letter with a missing cell",
+      "code": "def notchDots (board : List (List Char)) : List (Nat × Nat × Bool) := \n  board.zipIdx.flatMap fun (row, r) =>\n    row.zipIdx.filterMap fun (tile, c) =>\n      if tile != 'v' then none else\n        match (if r == 0 then none else board[r-1]?) >>= (fun line => line[c]?) with\n        | some '.' => some (r,c,true)\n        | _ => some (r,c,false)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Try a notch below a letter.",
+            "why": "An existing letter is not the same as a missing position.",
+            "hints": [
+              "Try a notch below a letter.",
+              "An existing letter is not the same as a missing position.",
+              "Distinguish a dot, no cell and any other cell."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def notchDots (board : List (List Char)) : List (Nat × Nat × Bool) := \n  let rec scan (rows : List (List Char)) (above : List Char) (r : Nat) :\n      List (Nat × Nat × Bool) :=\n    match rows with\n    | [] => []\n    | line :: rest =>\n      let selected := line.zipIdx.filterMap fun (tile,c) =>\n        if tile != 'v' then none else\n          if c >= above.length then some (r,c,false)\n          else if above[c]? == some '.' then some (r,c,true) else none\n      selected ++ scan rest line (r + 1)\n  scan board [] 0\n",
+    "def notchDots (board : List (List Char)) : List (Nat × Nat × Bool) := Id.run do\n  let mut result := #[]\n  let mut dots : List Nat := []\n  let mut width := 0\n  for (line, r) in board.zipIdx do\n    for (tile, c) in line.zipIdx do\n      if tile == 'v' && (c >= width || dots.contains c) then\n        result := result.push (r,c,decide (c < width))\n    dots := line.zipIdx.filterMap (fun (tile,c) => if tile == '.' then some c else none)\n    width := line.length\n  return result.toList\n"
+  ]
+}

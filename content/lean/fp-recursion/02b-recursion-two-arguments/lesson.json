@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-recursion/02b-recursion-two-arguments",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#recursive-definitions",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Thinking recursively: two arguments, lists and numbers together",
+      "term": "Case table",
+      "termSummary": "When a function takes two recursive arguments, list the combinations of their shapes, decide for each combination what the answer is, and let each recursive call shrink at least one argument.",
+      "tryPrompt": "In `addPairs`, swap the two arms so that `_, _ => []` stands first and run it: every answer becomes `[]`, because the first matching arm wins.",
+      "stepNotes": {},
+      "simplified": "For functions like `merge`, where either of two arguments may shrink, Lean looks for a measure on its own (here: the two lists together get shorter). The lesson only says \"in every call the two lists together get shorter, and Lean finds that by itself\" and does not explain how the measure is found."
+    }
+  }
+}

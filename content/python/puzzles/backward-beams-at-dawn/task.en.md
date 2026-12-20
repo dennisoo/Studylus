@@ -1,0 +1,3 @@
+`beam_cell_counts(grid, queries)` takes a rectangular grid of strings and a flat list of query triples: row, start column, end column. The query list length is a multiple of three. The grid contains dots and hash signs. For each query, walk along that row from start to end, including both ends and reversing direction when needed. Count visited cells until the first hash sign after a dot has been visited. Do not count that stopping hash sign. Other hash signs count. Return one count per query. All indices are valid and zero-based. The grid and query list each have at most 100,000 cells or values.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

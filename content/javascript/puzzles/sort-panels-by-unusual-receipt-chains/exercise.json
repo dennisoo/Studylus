@@ -1,0 +1,76 @@
+{
+  "id": "javascript/puzzles/sort-panels-by-unusual-receipt-chains",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "Sort panels by unusual receipt chains"
+    }
+  },
+  "examples": [
+    {
+      "expression": "panelRanks(4, [[0, 2], [3, 0]], [0, 3, 1])",
+      "expected": "[3, 0, 1]"
+    },
+    {
+      "expression": "panelRanks(5, [[3, 1], [1, 4]], [3, 4, 3])",
+      "expected": "[4, 3, 4]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "size",
+      "type": "number",
+      "example": "4"
+    },
+    {
+      "name": "moves",
+      "type": "[number,number][]",
+      "example": "[[0, 2], [3, 0]]"
+    },
+    {
+      "name": "watched",
+      "type": "number[]",
+      "example": "[0, 3, 1]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Leaves out the far boundary",
+      "code": "function panelRanks(size, moves, watched) {\n  const positions = new Map(watched.map((id) => [id,id]));\n  for (const [from,to] of moves) {\n    for (const [id,position] of positions) {\n      if (position === from) positions.set(id,to);\n      else if (from < position && position < to) positions.set(id,position - 1);\n      else if (to <= position && position < from) positions.set(id,position + 1);\n    }\n  }\n  return size === 0 ? [] : watched.map((id) => positions.get(id));\n}\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "A panel at an insertion boundary can keep its old rank.",
+            "why": "A panel occupying the destination is missing from the shifted range.",
+            "hints": [
+              "Watch the panel currently at the destination of a forward move.",
+              "Is it inside or beyond the range of ranks that change?",
+              "Include the destination rank among panels moving one slot to the left."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function panelRanks(size, moves, watched) {\n  function count(node) { return node?.count ?? 0; }\n  function height(node) { return node?.height ?? 0; }\n  function update(node) {\n    node.count = 1 + count(node.left) + count(node.right);\n    node.height = 1 + Math.max(height(node.left),height(node.right));\n    return node;\n  }\n  function rotateLeft(node) {\n    const next = node.right;\n    node.right = next.left;\n    next.left = update(node);\n    return update(next);\n  }\n  function rotateRight(node) {\n    const next = node.left;\n    node.left = next.right;\n    next.right = update(node);\n    return update(next);\n  }\n  function repair(node) {\n    if (height(node.left) > height(node.right) + 1) {\n      if (height(node.left.right) > height(node.left.left)) node.left = rotateLeft(node.left);\n      return rotateRight(node);\n    }\n    if (height(node.right) > height(node.left) + 1) {\n      if (height(node.right.left) > height(node.right.right)) node.right = rotateRight(node.right);\n      return rotateLeft(node);\n    }\n    return update(node);\n  }\n  function join(left,panel,right) {\n    if (height(left) > height(right) + 1) {\n      left.right = join(left.right,panel,right);\n      return repair(left);\n    }\n    if (height(right) > height(left) + 1) {\n      right.left = join(left,panel,right.left);\n      return repair(right);\n    }\n    panel.left = left;\n    panel.right = right;\n    return update(panel);\n  }\n  function split(root,n) {\n    if (!root || n === 0) return [null,root];\n    if (n === count(root)) return [root,null];\n    const { left,right } = root;\n    const entries = count(left);\n    if (n <= entries) {\n      const [first,rest] = split(left,n);\n      return [first,join(rest,root,right)];\n    }\n    const [first,rest] = split(right,n - entries - 1);\n    return [join(left,root,first),rest];\n  }\n  function build(low,high) {\n    if (low >= high) return null;\n    const id = (low + high) >>> 1;\n    return join(build(low,id),{ id },build(id + 1,high));\n  }\n  let tree = build(0,size);\n  for (const [from,to] of moves) {\n    if (from === to) continue;\n    const [before,rest] = split(tree,from);\n    const [panel,after] = split(rest,1);\n    let joined = before;\n    if (after) {\n      const [first,other] = split(after,1);\n      joined = join(before,first,other);\n    }\n    const [left,right] = split(joined,to);\n    tree = join(left,panel,right);\n  }\n  const pos = [];\n  let rank = 0;\n  function walk(node) {\n    if (!node) return;\n    walk(node.left);\n    pos[node.id] = rank;\n    rank += 1;\n    walk(node.right);\n  }\n  walk(tree);\n  return watched.map((id) => pos[id]);\n}\n",
+    "function panelRanks(size, moves, watched) {\n  function chunks(items) {\n    const result = [];\n    for (let index = 0; index < items.length; index += 128) result.push(items.slice(index,index + 128));\n    return result;\n  }\n  let table = chunks([...Array(size).keys()]);\n  function find(index) {\n    let block = 0;\n    while (block + 1 < table.length && index >= table[block].length) {\n      index -= table[block].length;\n      block += 1;\n    }\n    return [block,index];\n  }\n  for (const [index,[from,to]] of moves.entries()) {\n    if (from === to) continue;\n    const [a,i] = find(from);\n    const [panel] = table[a].splice(i,1);\n    const [b,j] = find(to);\n    table[b].splice(j,0,panel);\n    if (index % 128 === 127) table = chunks(table.flat());\n  }\n  const positions = [];\n  for (const [index,id] of table.flat().entries()) positions[id] = index;\n  return watched.map((id) => positions[id]);\n}\n"
+  ]
+}

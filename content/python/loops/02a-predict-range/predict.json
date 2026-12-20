@@ -1,0 +1,18 @@
+{
+  "id": "python/loops/02a-predict-range",
+  "area": "python",
+  "language": "python",
+  "paths": ["complete-beginner"],
+  "pythonVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/stdtypes.html#range"
+  ],
+  "expectedOutput": "10\n20\n30\n",
+  "i18n": {
+    "en": {
+      "title": "Where range() stops",
+      "explanation": "`range(1, 4)` produces `1`, `2`, and `3` (it stops before `4`). Multiplying each by `10` prints `10`, `20`, and `30`."
+    }
+  }
+}

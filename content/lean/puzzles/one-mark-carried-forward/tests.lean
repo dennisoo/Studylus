@@ -1,0 +1,6 @@
+#eval Studylus.check "forwardMarks [\"a:\", \"ba\", \"a\"] 'a'" (forwardMarks ["a:", "ba", "a"] 'a') ([1, 2, 1])
+#eval Studylus.check "forwardMarks [\"a:\", \"\", \"a\"] 'a'" (forwardMarks ["a:", "", "a"] 'a') ([1, 0, 1])
+#eval Studylus.check "forwardMarks [\"a:\", \"a:\", \"a\"] 'a'" (forwardMarks ["a:", "a:", "a"] 'a') ([1, 2, 2])
+#eval Studylus.check "forwardMarks [\"ba:\", \"a\"] 'a'" (forwardMarks ["ba:", "a"] 'a') ([1, 1])
+#eval Studylus.check "forwardMarks [\"a:\", \"ba:\", \"aa\"] 'a'" (forwardMarks ["a:", "ba:", "aa"] 'a') ([1, 2, 2])
+#eval Studylus.check "forwardMarks [] 'a'" (forwardMarks [] 'a') ([])

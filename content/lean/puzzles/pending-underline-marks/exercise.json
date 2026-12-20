@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/pending-underline-marks",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "text",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Text",
+      "title": "Pending underline marks"
+    }
+  },
+  "examples": [
+    {
+      "expression": "underlinePairs \"_1_2_3\"",
+      "expected": "\"11_233\""
+    },
+    {
+      "expression": "underlinePairs \"__1x_2\"",
+      "expected": "\"_11x_2\""
+    },
+    {
+      "expression": "underlinePairs \"_a_\"",
+      "expected": "\"_a_\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Never alternates after a qualifying pair",
+      "code": "def underlinePairs (text : String) : String :=\n  let rec rewrite (fuel : Nat) (rest : List Char) (change : Bool) : List Char :=\n    match fuel, rest with\n    | _, [] | 0, _ => []\n    | fuel + 1, '_' :: digit :: tail =>\n      if digit.isDigit then\n        (if change then digit else '_') :: digit :: rewrite fuel tail change\n      else '_' :: rewrite fuel (digit :: tail) change\n    | fuel + 1, c :: tail => c :: rewrite fuel tail change\n  String.ofList (rewrite text.toList.length text.toList true)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 7,
+        "i18n": {
+          "en": {
+            "what": "Never alternates after a qualifying pair.",
+            "why": "The toggle retains its previous value after each eligible pair.",
+            "hints": [
+              "Try two adjacent eligible pairs.",
+              "When should the rewrite state switch?",
+              "Toggle after each eligible pair, even when it is left unchanged."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def underlinePairs (text : String) : String :=\n  let chars := text.toList\n  let starts := (chars.zip (chars.drop 1)).zipIdx.filterMap fun ((a, b), index) =>\n    if a == '_' && b.isDigit then some (index, b) else none\n  let changes := (starts.zipIdx).filterMap fun (entry, rank) =>\n    if rank % 2 == 0 then some entry else none\n  String.ofList ((chars.zipIdx).map fun (c, i) =>\n    match changes.find? (fun p => p.1 == i) with\n    | some (_, b) => b\n    | none => c)\n",
+    "def underlinePairs (text : String) : String :=\n  let pieces := text.toList.foldr (fun c chunks =>\n    if c == '_' then [] :: chunks\n    else match chunks with\n      | [] => [[c]]\n      | head :: tail => (c :: head) :: tail) [[]]\n  match pieces with\n  | [] => \"\"\n  | first :: rest =>\n    let (_, buffers) := rest.foldl (fun (change, buffers) piece =>\n      match piece.head? with\n      | some digit =>\n        if digit.isDigit then\n          let head := if change then digit else '_'\n          (!change, (head :: piece) :: buffers)\n        else (change, ('_' :: piece) :: buffers)\n      | none => (change, ['_'] :: buffers)) (true, [])\n    String.ofList (first ++ buffers.reverse.flatten)\n"
+  ]
+}

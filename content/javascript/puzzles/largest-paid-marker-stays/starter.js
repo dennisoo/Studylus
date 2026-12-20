@@ -1,0 +1,2 @@
+function sitOut(marks) {
+}

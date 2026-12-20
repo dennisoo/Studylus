@@ -1,0 +1,134 @@
+{
+  "id": "maths/distance-similarity/07-exam-pairwise",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "constraints": {
+    "forbiddenImports": [
+      "numpy",
+      "scipy",
+      "sklearn"
+    ]
+  },
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/math.html#math.dist",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.pairwise_distances.html",
+    "https://scikit-learn.org/stable/modules/metrics.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Distance and similarity",
+      "title": "Distances between all points"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pairwise([[0, 0], [3, 4]])",
+      "expected": "[[0.0, 5.0], [5.0, 0.0]]"
+    },
+    {
+      "expression": "pairwise([[1, 2]])",
+      "expected": "[[0.0]]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "points",
+      "type": "list[list[float]]",
+      "example": "[[0, 0], [3, 4]]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Only the upper triangle",
+      "code": "import math\n\n\ndef pairwise(points):\n    size = len(points)\n    matrix = [[0.0] * size for _ in range(size)]\n    for i in range(size):\n        for j in range(i + 1, size):\n            matrix[i][j] = round(math.dist(points[i], points[j]), 4)\n    return matrix\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Only the cells above the diagonal are filled.",
+            "why": "The distance from point 1 to point 0 is the same as from point 0 to point 1, but the lower cells still hold their start value 0.0.",
+            "hints": [
+              "Print the matrix for two points. Is it symmetric?",
+              "Each distance belongs into two cells.",
+              "Also set `matrix[j][i]`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "All rows are the same list",
+      "code": "import math\n\n\ndef pairwise(points):\n    size = len(points)\n    matrix = [[0.0] * size] * size\n    for i in range(size):\n        for j in range(i + 1, size):\n            matrix[i][j] = matrix[j][i] = round(math.dist(points[i], points[j]), 4)\n    return matrix\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "`[row] * size` repeats one and the same row list.",
+            "why": "Every change to one row shows up in all rows. The matrix ends up with the same row several times.",
+            "hints": [
+              "Change `matrix[0][1]` and look at `matrix[1][1]`.",
+              "`*` copies the reference to the list, not the list.",
+              "Build each row with its own list comprehension."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Manhattan distance",
+      "code": "def pairwise(points):\n    return [[round(sum(abs(a - b) for a, b in zip(p, q)), 4) for q in points] for p in points]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 2,
+        "i18n": {
+          "en": {
+            "what": "The cells hold the city-block distance.",
+            "why": "The task asks for the straight-line distance. For `[0, 0]` and `[3, 4]` this gives 7 instead of 5.0.",
+            "hints": [
+              "Compare the example with the task: 5.0, not 7.",
+              "Which distance uses a square root?",
+              "Use `math.dist`, or take the root of the sum of squares."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Not rounded",
+      "code": "import math\n\n\ndef pairwise(points):\n    return [[math.dist(p, q) for q in points] for p in points]\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 5,
+        "i18n": {
+          "en": {
+            "what": "The distances keep all their decimals.",
+            "why": "The task asks for 4 decimals. For `[0, 0]` and `[1, 1]` the cell holds `1.4142135623730951`.",
+            "hints": [
+              "Print the matrix for `[[0, 0], [1, 1]]`.",
+              "The task says how to round.",
+              "Wrap each distance in `round(..., 4)`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "import math\n\n\ndef pairwise(points):\n    return [[round(math.dist(p, q), 4) for q in points] for p in points]\n",
+    "def pairwise(points):\n    matrix = []\n    for p in points:\n        row = []\n        for q in points:\n            if len(p) != len(q):\n                raise ValueError(\"different number of coordinates\")\n            row.append(round(sum((a - b) ** 2 for a, b in zip(p, q)) ** 0.5, 4))\n        matrix.append(row)\n    return matrix\n"
+  ]
+}

@@ -1,0 +1,5 @@
+#eval Studylus.check "notePins [(1,5),(0,1),(1,7),(2,0),(0,0),(3,0)]" (notePins [(1,5),(0,1),(1,7),(2,0),(0,0),(3,0)]) ([some 5])
+#eval Studylus.check "notePins [(3,0),(1,0),(3,9),(2,8),(3,2)]" (notePins [(3,0),(1,0),(3,9),(2,8),(3,2)]) ([none, some 0, none])
+#eval Studylus.check "notePins []" (notePins []) ([])
+#eval Studylus.check "notePins [(1,2),(1,7),(9,2),(3,1)]" (notePins [(1,2),(1,7),(9,2),(3,1)]) ([some 7])
+#eval Studylus.check "notePins [(1,7),(0,1),(3,0),(0,0),(3,0)]" (notePins [(1,7),(0,1),(3,0),(0,0),(3,0)]) ([none,some 7])

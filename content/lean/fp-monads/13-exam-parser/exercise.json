@@ -1,0 +1,145 @@
+{
+  "id": "lean/fp-monads/13-exam-parser",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/",
+    "https://lean-lang.org/functional_programming_in_lean/Monads/The-Monad-Type-Class/#monad-type-class"
+  ],
+  "kind": "exercise",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "i18n": {
+    "en": {
+      "topic": "Monads: chaining steps with a context",
+      "title": "A small parser for lists of numbers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "(orElse (item >>= fun _ => char 'z') (char 'a')).run \"ab\".toList",
+      "expected": "some ('a', ['b'])"
+    },
+    {
+      "expression": "(many pairOf).run \"abcde\".toList",
+      "expected": "some ([('a', 'b'), ('c', 'd')], ['e'])"
+    },
+    {
+      "expression": "numberList.run \"[7]rest\".toList",
+      "expected": "some ([7], ['r', 'e', 's', 't'])"
+    },
+    {
+      "expression": "parseNumbers \"[1,22,3]x\"",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "bind gives the next parser the old input",
+      "code": "structure Parser (α : Type) where\n  run : List Char -> Option (α × List Char)\n\ndef Parser.fail {α : Type} : Parser α :=\n  Parser.mk (fun _ => none)\n\ninstance : Monad Parser where\n  pure x := Parser.mk (fun input => some (x, input))\n  bind p f := Parser.mk (fun input =>\n    match p.run input with\n    | none => none\n    | some (a, rest) => (f a).run input)\n\ndef item : Parser Char :=\n  Parser.mk (fun input =>\n    match input with\n    | [] => none\n    | c :: rest => some (c, rest))\n\ndef sat (p : Char -> Bool) : Parser Char := do\n  let c <- item\n  if p c then pure c else Parser.fail\n\ndef char (c : Char) : Parser Char :=\n  sat (fun x => x == c)\n\ndef orElse {α : Type} (p q : Parser α) : Parser α :=\n  Parser.mk (fun input =>\n    match p.run input with\n    | some r => some r\n    | none => q.run input)\n\ndef manyN {α : Type} : Nat -> Parser α -> Parser (List α)\n  | 0, _ => pure []\n  | k + 1, p =>\n    let more : Parser (List α) := do\n      let x <- p\n      let xs <- manyN k p\n      pure (x :: xs)\n    orElse more (pure [])\n\ndef many {α : Type} (p : Parser α) : Parser (List α) :=\n  Parser.mk (fun input => (manyN input.length p).run input)\n\ndef digit : Parser Nat := do\n  let c <- sat Char.isDigit\n  pure (c.toNat - '0'.toNat)\n\ndef number : Parser Nat := do\n  let first <- digit\n  let more <- many digit\n  pure ((first :: more).foldl (fun acc d => acc * 10 + d) 0)\n\ndef commaNumber : Parser Nat := do\n  let _ <- char ','\n  number\n\ndef numberList : Parser (List Nat) :=\n  let empty : Parser (List Nat) := do\n    let _ <- char '['\n    let _ <- char ']'\n    pure []\n  let full : Parser (List Nat) := do\n    let _ <- char '['\n    let first <- number\n    let more <- many commaNumber\n    let _ <- char ']'\n    pure (first :: more)\n  orElse empty full\n\ndef parseNumbers (s : String) : Option (List Nat) :=\n  match numberList.run s.toList with\n  | some (xs, []) => some xs\n  | _ => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "`f a` starts again at the beginning of the input and reads the same characters a second time.",
+            "why": "The point of `bind` here is to pass on what is left. The parser `p` has consumed some characters, and the next parser has to start after them. The result of `p.run input` is `(a, rest)`, and `rest` is the new input.",
+            "hints": [
+              "What is `(item >>= fun _ => item).run \"ab\".toList`? Should the second `item` read the same character as the first?",
+              "Which input do you give to `f a`? Which names does the pattern `some (a, rest)` give you?",
+              "Run `f a` on `rest`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "many stops after a fixed number of tries",
+      "code": "structure Parser (α : Type) where\n  run : List Char -> Option (α × List Char)\n\ndef Parser.fail {α : Type} : Parser α :=\n  Parser.mk (fun _ => none)\n\ninstance : Monad Parser where\n  pure x := Parser.mk (fun input => some (x, input))\n  bind p f := Parser.mk (fun input =>\n    match p.run input with\n    | none => none\n    | some (a, rest) => (f a).run rest)\n\ndef item : Parser Char :=\n  Parser.mk (fun input =>\n    match input with\n    | [] => none\n    | c :: rest => some (c, rest))\n\ndef sat (p : Char -> Bool) : Parser Char := do\n  let c <- item\n  if p c then pure c else Parser.fail\n\ndef char (c : Char) : Parser Char :=\n  sat (fun x => x == c)\n\ndef orElse {α : Type} (p q : Parser α) : Parser α :=\n  Parser.mk (fun input =>\n    match p.run input with\n    | some r => some r\n    | none => q.run input)\n\ndef manyN {α : Type} : Nat -> Parser α -> Parser (List α)\n  | 0, _ => pure []\n  | k + 1, p =>\n    let more : Parser (List α) := do\n      let x <- p\n      let xs <- manyN k p\n      pure (x :: xs)\n    orElse more (pure [])\n\ndef many {α : Type} (p : Parser α) : Parser (List α) :=\n  Parser.mk (fun input => (manyN 10 p).run input)\n\ndef digit : Parser Nat := do\n  let c <- sat Char.isDigit\n  pure (c.toNat - '0'.toNat)\n\ndef number : Parser Nat := do\n  let first <- digit\n  let more <- many digit\n  pure ((first :: more).foldl (fun acc d => acc * 10 + d) 0)\n\ndef commaNumber : Parser Nat := do\n  let _ <- char ','\n  number\n\ndef numberList : Parser (List Nat) :=\n  let empty : Parser (List Nat) := do\n    let _ <- char '['\n    let _ <- char ']'\n    pure []\n  let full : Parser (List Nat) := do\n    let _ <- char '['\n    let first <- number\n    let more <- many commaNumber\n    let _ <- char ']'\n    pure (first :: more)\n  orElse empty full\n\ndef parseNumbers (s : String) : Option (List Nat) :=\n  match numberList.run s.toList with\n  | some (xs, []) => some xs\n  | _ => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 43,
+        "i18n": {
+          "en": {
+            "what": "A fixed limit of `10` cuts off every longer input.",
+            "why": "The limit has to be big enough for every input. The input can have any length, and one success uses up at least one character, so the number of characters is always enough.",
+            "hints": [
+              "What is `(many (char 'a')).run (List.replicate 20 'a')`?",
+              "Where does the number `10` come from? What if the input has 20 characters?",
+              "Use `input.length` as the limit."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "number reads the digits backwards",
+      "code": "structure Parser (α : Type) where\n  run : List Char -> Option (α × List Char)\n\ndef Parser.fail {α : Type} : Parser α :=\n  Parser.mk (fun _ => none)\n\ninstance : Monad Parser where\n  pure x := Parser.mk (fun input => some (x, input))\n  bind p f := Parser.mk (fun input =>\n    match p.run input with\n    | none => none\n    | some (a, rest) => (f a).run rest)\n\ndef item : Parser Char :=\n  Parser.mk (fun input =>\n    match input with\n    | [] => none\n    | c :: rest => some (c, rest))\n\ndef sat (p : Char -> Bool) : Parser Char := do\n  let c <- item\n  if p c then pure c else Parser.fail\n\ndef char (c : Char) : Parser Char :=\n  sat (fun x => x == c)\n\ndef orElse {α : Type} (p q : Parser α) : Parser α :=\n  Parser.mk (fun input =>\n    match p.run input with\n    | some r => some r\n    | none => q.run input)\n\ndef manyN {α : Type} : Nat -> Parser α -> Parser (List α)\n  | 0, _ => pure []\n  | k + 1, p =>\n    let more : Parser (List α) := do\n      let x <- p\n      let xs <- manyN k p\n      pure (x :: xs)\n    orElse more (pure [])\n\ndef many {α : Type} (p : Parser α) : Parser (List α) :=\n  Parser.mk (fun input => (manyN input.length p).run input)\n\ndef digit : Parser Nat := do\n  let c <- sat Char.isDigit\n  pure (c.toNat - '0'.toNat)\n\ndef number : Parser Nat := do\n  let first <- digit\n  let more <- many digit\n  pure ((first :: more).foldr (fun d acc => acc * 10 + d) 0)\n\ndef commaNumber : Parser Nat := do\n  let _ <- char ','\n  number\n\ndef numberList : Parser (List Nat) :=\n  let empty : Parser (List Nat) := do\n    let _ <- char '['\n    let _ <- char ']'\n    pure []\n  let full : Parser (List Nat) := do\n    let _ <- char '['\n    let first <- number\n    let more <- many commaNumber\n    let _ <- char ']'\n    pure (first :: more)\n  orElse empty full\n\ndef parseNumbers (s : String) : Option (List Nat) :=\n  match numberList.run s.toList with\n  | some (xs, []) => some xs\n  | _ => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 52,
+        "i18n": {
+          "en": {
+            "what": "`foldr` starts at the **last** digit, so `123` becomes `321`.",
+            "why": "The number is built from the left: each new digit is put at the end of what you have, `acc * 10 + d`. That is what `foldl` does. `foldr` goes through the list from the right.",
+            "hints": [
+              "What is `number.run \"123abc\".toList`?",
+              "In which order does `foldr` see the digits `1`, `2`, `3`?",
+              "Use `foldl` so that the first digit is the first one added."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "numberList does not read the closing bracket after numbers",
+      "code": "structure Parser (α : Type) where\n  run : List Char -> Option (α × List Char)\n\ndef Parser.fail {α : Type} : Parser α :=\n  Parser.mk (fun _ => none)\n\ninstance : Monad Parser where\n  pure x := Parser.mk (fun input => some (x, input))\n  bind p f := Parser.mk (fun input =>\n    match p.run input with\n    | none => none\n    | some (a, rest) => (f a).run rest)\n\ndef item : Parser Char :=\n  Parser.mk (fun input =>\n    match input with\n    | [] => none\n    | c :: rest => some (c, rest))\n\ndef sat (p : Char -> Bool) : Parser Char := do\n  let c <- item\n  if p c then pure c else Parser.fail\n\ndef char (c : Char) : Parser Char :=\n  sat (fun x => x == c)\n\ndef orElse {α : Type} (p q : Parser α) : Parser α :=\n  Parser.mk (fun input =>\n    match p.run input with\n    | some r => some r\n    | none => q.run input)\n\ndef manyN {α : Type} : Nat -> Parser α -> Parser (List α)\n  | 0, _ => pure []\n  | k + 1, p =>\n    let more : Parser (List α) := do\n      let x <- p\n      let xs <- manyN k p\n      pure (x :: xs)\n    orElse more (pure [])\n\ndef many {α : Type} (p : Parser α) : Parser (List α) :=\n  Parser.mk (fun input => (manyN input.length p).run input)\n\ndef digit : Parser Nat := do\n  let c <- sat Char.isDigit\n  pure (c.toNat - '0'.toNat)\n\ndef number : Parser Nat := do\n  let first <- digit\n  let more <- many digit\n  pure ((first :: more).foldl (fun acc d => acc * 10 + d) 0)\n\ndef commaNumber : Parser Nat := do\n  let _ <- char ','\n  number\n\ndef numberList : Parser (List Nat) :=\n  let empty : Parser (List Nat) := do\n    let _ <- char '['\n    let _ <- char ']'\n    pure []\n  let full : Parser (List Nat) := do\n    let _ <- char '['\n    let first <- number\n    let more <- many commaNumber\n    pure (first :: more)\n  orElse empty full\n\ndef parseNumbers (s : String) : Option (List Nat) :=\n  match numberList.run s.toList with\n  | some (xs, []) => some xs\n  | _ => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 67,
+        "i18n": {
+          "en": {
+            "what": "After the numbers the `]` is not read, so `[1,2` is accepted and for `[1,22,3]` the `]` stays in the rest.",
+            "why": "The format needs the closing bracket. If it is missing, the list is not valid and the parser has to fail. If it is not read, the rest of the input is wrong too.",
+            "hints": [
+              "What is `numberList.run \"[1,22,3]\".toList`? What is left over? And for `\"[1,2\"`?",
+              "Which characters does the branch for a non-empty list read, from start to end?",
+              "Read `char ']'` after the numbers."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "parseNumbers accepts leftover input",
+      "code": "structure Parser (α : Type) where\n  run : List Char -> Option (α × List Char)\n\ndef Parser.fail {α : Type} : Parser α :=\n  Parser.mk (fun _ => none)\n\ninstance : Monad Parser where\n  pure x := Parser.mk (fun input => some (x, input))\n  bind p f := Parser.mk (fun input =>\n    match p.run input with\n    | none => none\n    | some (a, rest) => (f a).run rest)\n\ndef item : Parser Char :=\n  Parser.mk (fun input =>\n    match input with\n    | [] => none\n    | c :: rest => some (c, rest))\n\ndef sat (p : Char -> Bool) : Parser Char := do\n  let c <- item\n  if p c then pure c else Parser.fail\n\ndef char (c : Char) : Parser Char :=\n  sat (fun x => x == c)\n\ndef orElse {α : Type} (p q : Parser α) : Parser α :=\n  Parser.mk (fun input =>\n    match p.run input with\n    | some r => some r\n    | none => q.run input)\n\ndef manyN {α : Type} : Nat -> Parser α -> Parser (List α)\n  | 0, _ => pure []\n  | k + 1, p =>\n    let more : Parser (List α) := do\n      let x <- p\n      let xs <- manyN k p\n      pure (x :: xs)\n    orElse more (pure [])\n\ndef many {α : Type} (p : Parser α) : Parser (List α) :=\n  Parser.mk (fun input => (manyN input.length p).run input)\n\ndef digit : Parser Nat := do\n  let c <- sat Char.isDigit\n  pure (c.toNat - '0'.toNat)\n\ndef number : Parser Nat := do\n  let first <- digit\n  let more <- many digit\n  pure ((first :: more).foldl (fun acc d => acc * 10 + d) 0)\n\ndef commaNumber : Parser Nat := do\n  let _ <- char ','\n  number\n\ndef numberList : Parser (List Nat) :=\n  let empty : Parser (List Nat) := do\n    let _ <- char '['\n    let _ <- char ']'\n    pure []\n  let full : Parser (List Nat) := do\n    let _ <- char '['\n    let first <- number\n    let more <- many commaNumber\n    let _ <- char ']'\n    pure (first :: more)\n  orElse empty full\n\ndef parseNumbers (s : String) : Option (List Nat) :=\n  match numberList.run s.toList with\n  | some (xs, _) => some xs\n  | _ => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 73,
+        "i18n": {
+          "en": {
+            "what": "Whatever is left after the list is ignored.",
+            "why": "`parseNumbers` is for a text that is **only** a list. `\"[1,22,3]x\"` has a character that does not belong to it, so the whole text is not valid.",
+            "hints": [
+              "What is `parseNumbers \"[1,22,3]x\"`?",
+              "What does your match do with the characters that are left?",
+              "Only the case where the rest is `[]` is a success."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "structure Parser (α : Type) where\n  run : List Char -> Option (α × List Char)\n\ndef Parser.fail {α : Type} : Parser α :=\n  Parser.mk (fun _ => none)\n\ninstance : Monad Parser where\n  pure x := Parser.mk (fun input => some (x, input))\n  bind p f := Parser.mk (fun input => (p.run input).bind (fun (a, rest) => (f a).run rest))\n\ndef item : Parser Char :=\n  Parser.mk (fun input =>\n    match input with\n    | [] => none\n    | c :: rest => some (c, rest))\n\ndef sat (p : Char -> Bool) : Parser Char :=\n  item >>= fun c => if p c then pure c else Parser.fail\n\ndef char (c : Char) : Parser Char :=\n  sat (fun x => x == c)\n\ndef orElse {α : Type} (p q : Parser α) : Parser α :=\n  Parser.mk (fun input => (p.run input).orElse (fun _ => q.run input))\n\ndef manyN {α : Type} : Nat -> Parser α -> Parser (List α)\n  | 0, _ => pure []\n  | k + 1, p =>\n    Parser.mk (fun input =>\n      match p.run input with\n      | none => some ([], input)\n      | some (x, rest) => ((manyN k p).run rest).map (fun (xs, rest2) => (x :: xs, rest2)))\n\ndef many {α : Type} (p : Parser α) : Parser (List α) :=\n  Parser.mk (fun input => (manyN input.length p).run input)\n\ndef digit : Parser Nat :=\n  sat Char.isDigit >>= fun c => pure (c.toNat - '0'.toNat)\n\ndef number : Parser Nat :=\n  digit >>= fun first =>\n  many digit >>= fun more =>\n  pure (more.foldl (fun acc d => acc * 10 + d) first)\n\ndef numberList : Parser (List Nat) :=\n  char '[' >>= fun _ =>\n  orElse\n    (char ']' >>= fun _ => pure [])\n    (number >>= fun first =>\n     many (char ',' >>= fun _ => number) >>= fun more =>\n     char ']' >>= fun _ =>\n     pure (first :: more))\n\ndef parseNumbers (s : String) : Option (List Nat) :=\n  (numberList.run s.toList).bind (fun (xs, rest) => if rest.isEmpty then some xs else none)\n",
+    "structure Parser (α : Type) where\n  run : List Char -> Option (α × List Char)\n\ndef Parser.fail {α : Type} : Parser α :=\n  Parser.mk (fun _ => none)\n\ninstance : Monad Parser where\n  pure x := Parser.mk (fun input => some (x, input))\n  bind p f := Parser.mk (fun input =>\n    match p.run input with\n    | some (a, rest) => (f a).run rest\n    | none => none)\n\ndef item : Parser Char :=\n  Parser.mk (fun input => input.head?.map (fun c => (c, input.tail)))\n\ndef sat (p : Char -> Bool) : Parser Char := do\n  let c <- item\n  if p c then pure c else Parser.fail\n\ndef char (c : Char) : Parser Char :=\n  sat (fun x => x == c)\n\ndef orElse {α : Type} (p q : Parser α) : Parser α :=\n  Parser.mk (fun input =>\n    match p.run input with\n    | none => q.run input\n    | some r => some r)\n\ndef manyN {α : Type} : Nat -> Parser α -> Parser (List α)\n  | 0, _ => pure []\n  | k + 1, p =>\n    orElse (p >>= fun x => (fun xs => x :: xs) <$> manyN k p) (pure [])\n\ndef many {α : Type} (p : Parser α) : Parser (List α) :=\n  Parser.mk (fun input => (manyN input.length p).run input)\n\ndef digit : Parser Nat := do\n  let c <- sat Char.isDigit\n  return c.toNat - '0'.toNat\n\ndef number : Parser Nat := do\n  let ds <- many digit\n  match ds with\n  | [] => Parser.fail\n  | _ => pure (ds.foldl (fun acc d => acc * 10 + d) 0)\n\ndef numberList : Parser (List Nat) := do\n  let _ <- char '['\n  let nonEmpty : Parser (List Nat) := do\n    let first <- number\n    let more <- many (char ',' *> number)\n    pure (first :: more)\n  let items <- orElse nonEmpty (pure [])\n  let _ <- char ']'\n  pure items\n\ndef parseNumbers (s : String) : Option (List Nat) :=\n  match numberList.run s.toList with\n  | some (xs, rest) => if rest.length == 0 then some xs else none\n  | none => none\n"
+  ]
+}

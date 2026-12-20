@@ -1,0 +1,92 @@
+{
+  "name": "studylus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop app for learning to code on your own again",
+  "author": "dennisoo",
+  "license": "0BSD",
+  "type": "module",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "typecheck": "tsc",
+    "build": "electron-vite build",
+    "sync-packages": "node scripts/sync-pyodide-packages.mjs",
+    "postinstall": "node scripts/sync-pyodide-packages.mjs",
+    "test": "npm run build && vitest run",
+    "dist": "npm run build && node scripts/collect-licenses.mjs && electron-builder --win"
+  },
+  "devDependencies": {
+    "@astral-sh/ruff-wasm-web": "^0.17.7",
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@jitl/quickjs-wasmfile-release-sync": "^0.32.0",
+    "@lezer/highlight": "^1.2.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "astring": "^1.9.0",
+    "codemirror": "^6.0.2",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "katex": "^0.19.1",
+    "playwright-core": "^1.66.0",
+    "pyodide": "^314.0.8",
+    "quickjs-emscripten-core": "^0.32.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "app.studylus",
+    "productName": "Studylus",
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**/*",
+      "!out/**/*.map",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "content/LICENSE",
+        "to": "LICENSE-content.txt"
+      },
+      {
+        "from": "out/THIRD_PARTY_LICENSES.txt",
+        "to": "THIRD_PARTY_LICENSES.txt"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "resources/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "LICENSE",
+      "artifactName": "Studylus-Setup-${version}.exe"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+def run(mod, case):
+    case("meet((2, -4), (-1, 5))", lambda: mod.meet((2, -4), (-1, 5)), (3.0, 2.0))
+    case("meet((-1, 5), (2, -4))", lambda: mod.meet((-1, 5), (2, -4)), (3.0, 2.0))
+    case("meet((0.5, 1), (-1.5, 5))", lambda: mod.meet((0.5, 1), (-1.5, 5)), (2.0, 2.0))
+    case("meet((1, 3), (2, 5))", lambda: mod.meet((1, 3), (2, 5)), (-2.0, 1.0))
+    case("meet((0, 4), (2, 0))", lambda: mod.meet((0, 4), (2, 0)), (2.0, 4.0))
+    case("meet((3, -2), (1, 4))", lambda: mod.meet((3, -2), (1, 4)), (3.0, 7.0))
+    case("meet((2, 1), (2, 5))", lambda: mod.meet((2, 1), (2, 5)), None)
+    case("meet((2, 1), (2, 1))", lambda: mod.meet((2, 1), (2, 1)), None)
+    case("meet((0, 3), (0, 3))", lambda: mod.meet((0, 3), (0, 3)), None)

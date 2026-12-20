@@ -1,0 +1,71 @@
+{
+  "id": "python/puzzles/overlapping-meter-multiples",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "numbers",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/math.html#math.lcm"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Numbers",
+      "title": "Only two meters ring"
+    }
+  },
+  "examples": [
+    {
+      "expression": "duet(12, [2, 3, 4])",
+      "expected": "5"
+    },
+    {
+      "expression": "duet(8, [1, 2, 2, 4])",
+      "expected": "0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "n",
+      "type": "int",
+      "example": "12"
+    },
+    {
+      "name": "meters",
+      "type": "list[int]",
+      "example": "[2, 3, 4]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A tick can be removed more than once for the same pair",
+      "code": "def duet(n, meters):\n    from itertools import combinations\n    from math import lcm\n\n    total = 0\n    for i, j in combinations(range(len(meters)), 2):\n        base = lcm(meters[i], meters[j])\n        count = n // base\n        for k, period in enumerate(meters):\n            if k not in (i, j):\n                count -= n // lcm(base, period)\n        total += (j - i) * count\n    return total\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "A tick can be removed more than once for the same pair.",
+            "why": "Extra meters may ring together. Their excluded sets are not disjoint.",
+            "hints": [
+              "Consider four meters ringing together.",
+              "For a chosen pair, track how often that tick is subtracted.",
+              "Correct for intersections of all sizes among the excluded sets."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def duet(n, meters):\n    from math import lcm\n\n    cycle = lcm(*meters)\n    turns, rest = divmod(n, cycle)\n    score = 0\n    for tick in range(1, min(n, cycle) + 1):\n        hits = [i for i, period in enumerate(meters) if tick % period == 0]\n        if len(hits) == 2:\n            score += (hits[1] - hits[0]) * (turns + (tick <= rest))\n    return score\n",
+    "def duet(n, meters):\n    from itertools import combinations\n    from math import lcm\n\n    total = 0\n    for i, j in combinations(range(len(meters)), 2):\n        base = lcm(meters[i], meters[j])\n        others = [p for k, p in enumerate(meters) if k not in (i, j)]\n        weight = j - i\n        for k in range(len(others) + 1):\n            for blocked in combinations(others, k):\n                total += weight * (-1) ** k * (n // lcm(base, *blocked))\n    return total\n"
+  ]
+}

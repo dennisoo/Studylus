@@ -1,0 +1,23 @@
+{
+  "id": "maths/distance-similarity/02a-predict-rankings",
+  "area": "maths",
+  "language": "python",
+  "paths": [
+    "ml-maths"
+  ],
+  "packages": [],
+  "languageVersion": "3.14",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3/library/math.html#math.dist",
+    "https://scikit-learn.org/stable/modules/metrics.html"
+  ],
+  "expectedOutput": "4.24 5.0\n6 5\nstraight line: a\ncity blocks: b\n",
+  "i18n": {
+    "en": {
+      "title": "Which one is closer?",
+      "explanation": "The straight distances are $\\sqrt{18}$, rounded to 4.24, and 5.0, so `a` is closer by the straight line. The city blocks are $3 + 3 = 6$ and $5 + 0 = 5$, so `b` is closer by blocks. The two rulers rank the points differently."
+    }
+  }
+}

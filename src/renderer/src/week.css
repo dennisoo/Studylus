@@ -1,0 +1,84 @@
+/* The week on Home: study time per day, and the days that count for the weekly goal. */
+.week-time {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.week-time strong {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  height: 92px;
+}
+
+.week-bars > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.week-bars i {
+  display: block;
+  flex: none;
+  width: min(100%, 26px);
+  min-height: 3px;
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+.week-bars i.has-time {
+  background: var(--accent);
+}
+
+.week-bars span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--bg-app);
+  border-radius: 50%;
+}
+
+.week-bars .is-done {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+/* The way back at the start of a page. It scrolls away with the page. */
+.library-top {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 0 0 14px 4px;
+}
+
+.library-top h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.page-back {
+  flex-shrink: 0;
+}
+
+.course-grid > .page-back {
+  grid-column: 1 / -1;
+  justify-self: start;
+}

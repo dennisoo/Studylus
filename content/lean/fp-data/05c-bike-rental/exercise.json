@@ -1,0 +1,196 @@
+{
+  "id": "lean/fp-data/05c-bike-rental",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Modelling data: structures and inductive types",
+      "title": "Bike rental: a small data model"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Rental.price { bike := Bike.city, hours := 5, member := true }",
+      "expected": "12"
+    },
+    {
+      "expression": "Rental.bestQuote { bike := Bike.electric 10, hours := 2, member := false }",
+      "expected": "some 10"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Cargo bikes: wrong limit",
+      "code": "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg < 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery >= 20\n    | _ => true\n  bikeReady && r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  match r.quote with\n  | some p => some p\n  | none => r.recharge.quote\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 17,
+        "i18n": {
+          "en": {
+            "what": "A cargo bike for exactly 100 kg costs 7.",
+            "why": "\"Up to 100 kg\" includes 100, so the cheap rate must be used for it.",
+            "hints": [
+              "What does `Bike.hourlyRate (Bike.cargo 100)` return?",
+              "Which comparison includes the equal case?",
+              "Use `kg <= 100`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Discount subtracts a fifth instead of taking four fifths",
+      "code": "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total - total / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery >= 20\n    | _ => true\n  bikeReady && r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  match r.quote with\n  | some p => some p\n  | none => r.recharge.quote\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 21,
+        "i18n": {
+          "en": {
+            "what": "For a 1-hour city rental, a member pays 3 instead of 2.",
+            "why": "`total / 5` rounds down before it is subtracted, so the discount is too small. The task says to multiply by 4 first and divide afterwards.",
+            "hints": [
+              "Compute the member price of 1 hour on a city bike by hand: 3 * 4 / 5.",
+              "Where does the rounding happen in your code?",
+              "Write `total * 4 / 5`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Extend replaces the hours",
+      "code": "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery >= 20\n    | _ => true\n  bikeReady && r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  match r.quote with\n  | some p => some p\n  | none => r.recharge.quote\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 24,
+        "i18n": {
+          "en": {
+            "what": "`extend` forgets the hours the rental already had.",
+            "why": "In `{ r with hours := ... }` the part after `:=` is the whole new value.",
+            "hints": [
+              "What are the hours after extending a 5 hour rental by 2?",
+              "The new value has to use the old one: `r.hours`.",
+              "Write `hours := r.hours + extra`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Battery limit is exclusive",
+      "code": "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery > 20\n    | _ => true\n  bikeReady && r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  match r.quote with\n  | some p => some p\n  | none => r.recharge.quote\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 29,
+        "i18n": {
+          "en": {
+            "what": "An electric bike with exactly 20 percent cannot start.",
+            "why": "\"At least 20 percent\" includes 20.",
+            "hints": [
+              "Test a battery of exactly 20.",
+              "Which comparison includes the equal case?",
+              "Use `battery >= 20`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Zero hours can start",
+      "code": "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery >= 20\n    | _ => true\n  bikeReady\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  match r.quote with\n  | some p => some p\n  | none => r.recharge.quote\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 31,
+        "i18n": {
+          "en": {
+            "what": "A rental for 0 hours gets a price.",
+            "why": "The rental needs at least 1 hour as well as a ready bike.",
+            "hints": [
+              "Which field is never checked in `canStart`?",
+              "Both conditions must hold.",
+              "Write `bikeReady && r.hours > 0`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Charging turns every bike into an electric bike",
+      "code": "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery >= 20\n    | _ => true\n  bikeReady && r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | _ => .electric 100\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  match r.quote with\n  | some p => some p\n  | none => r.recharge.quote\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 39,
+        "i18n": {
+          "en": {
+            "what": "A charged city bike becomes an electric bike.",
+            "why": "Only an electric bike has a battery. All other kinds must stay as they are.",
+            "hints": [
+              "What does `Bike.charge Bike.city` return?",
+              "The last arm must give back the bike it received.",
+              "Write `| other => other`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Recharging forgets the membership",
+      "code": "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery >= 20\n    | _ => true\n  bikeReady && r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { bike := r.bike.charge, hours := r.hours, member := false }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  match r.quote with\n  | some p => some p\n  | none => r.recharge.quote\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 42,
+        "i18n": {
+          "en": {
+            "what": "A recharged rental of a member is no longer a member rental.",
+            "why": "Building a new rental by hand makes you copy every field. `{ r with ... }` keeps the others for you.",
+            "hints": [
+              "Which field is not copied from `r`?",
+              "Which form changes one field and keeps the rest?",
+              "Write `{ r with bike := r.bike.charge }`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Best quote never tries recharging",
+      "code": "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery >= 20\n    | _ => true\n  bikeReady && r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  match r.quote with\n  | some p => some p\n  | none => none\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 47,
+        "i18n": {
+          "en": {
+            "what": "An electric bike with a low battery gets no price.",
+            "why": "The second case is the whole point: when the first quote is `none`, the quote of the recharged rental is the answer.",
+            "hints": [
+              "What does `bestQuote` return for an electric bike with 10 percent and 2 hours?",
+              "Which rental should you ask for a quote in the `none` arm?",
+              "Write `| none => r.recharge.quote`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  match r.bike with\n  | .electric battery => battery >= 20 && r.hours > 0\n  | _ => r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  match r.quote with\n  | some p => some p\n  | none => r.recharge.quote\n",
+    "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate : Bike -> Nat\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery >= 20\n    | _ => true\n  bikeReady && r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  if r.canStart then r.quote else r.recharge.quote\n",
+    "inductive Bike where\n  | city\n  | electric (battery : Nat)\n  | cargo (kg : Nat)\n  deriving Repr, BEq\n\nstructure Rental where\n  bike : Bike\n  hours : Nat\n  member : Bool\n  deriving Repr, BEq\n\ndef Bike.hourlyRate (b : Bike) : Nat :=\n  match b with\n  | .city => 3\n  | .electric _ => 5\n  | .cargo kg => if kg <= 100 then 4 else 7\n\ndef Rental.price (r : Rental) : Nat :=\n  let total := r.bike.hourlyRate * r.hours\n  if r.member then total * 4 / 5 else total\n\ndef Rental.extend (r : Rental) (extra : Nat) : Rental :=\n  { r with hours := r.hours + extra }\n\ndef Rental.canStart (r : Rental) : Bool :=\n  let bikeReady :=\n    match r.bike with\n    | .electric battery => battery >= 20\n    | _ => true\n  bikeReady && r.hours > 0\n\ndef Rental.quote (r : Rental) : Option Nat :=\n  if r.canStart then some r.price else none\n\ndef Bike.charge (b : Bike) : Bike :=\n  match b with\n  | .electric _ => .electric 100\n  | other => other\n\ndef Rental.recharge (r : Rental) : Rental :=\n  { r with bike := r.bike.charge }\n\ndef Rental.bestQuote (r : Rental) : Option Nat :=\n  r.recharge.quote\n"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "lean/fp-monad-transformers/07b-predict-layers",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Varieties-of-Monads/",
+    "https://lean-lang.org/doc/reference/latest/Functors___-Monads-and--do--Notation/Lifting-Monads/"
+  ],
+  "expectedOutput": "Except.ok (3, [8, 12, 10])\nExcept.error \"52 is too high\"\nExcept.ok ((), [1, 2, 30])\n",
+  "i18n": {
+    "en": {
+      "title": "Settings, state and a lifted step",
+      "explanation": "`Meter α` is `Nat -> List Nat -> Except String (α × List Nat)`. Line 1: the factor is 2, so `sample 4` adds 8 to the list. The second call reads 3, because `withReader` changes the settings for that step, and adds 12. The third call reads 2 again and adds 10. The result is the length of the list, 3. Line 2: 4 * 12 = 48 is fine, but the second call gives 4 * 13 = 52. `checkLow` throws, the whole chain stops, and the list with 48 is lost, because the state is inside the `Except`. Line 3: the state starts as `[1, 2]`, and 30 is added at the end. `sample` has the result `()`."
+    }
+  }
+}

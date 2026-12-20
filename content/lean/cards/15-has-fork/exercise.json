@@ -1,0 +1,62 @@
+{
+  "id": "lean/cards/15-has-fork",
+  "area": "lean",
+  "language": "lean",
+  "kind": "card",
+  "mode": "exam",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "deck": "recursion",
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/",
+    "https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Recursion",
+      "title": "Find a full fork"
+    }
+  },
+  "examples": [
+    {
+      "expression": "hasFork (.node (.node .empty .empty) (.node .empty .empty))",
+      "expected": "true"
+    },
+    {
+      "expression": "hasFork (.node .empty .empty)",
+      "expected": "false"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Checks only the root",
+      "code": "inductive Twig where\n  | empty\n  | node (left right : Twig)\n  deriving Repr, BEq\n\ndef hasFork : Twig -> Bool\n  | .node (.node _ _) (.node _ _) => true\n  | _ => false\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 8,
+        "i18n": {
+          "en": {
+            "what": "Rejects every root with fewer than two nonempty children.",
+            "why": "A child farther down may itself have two nonempty children.",
+            "hints": [
+              "What if a single right child contains a fork?",
+              "Rejecting the root does not reject the whole tree.",
+              "Search any nonempty child before deciding the answer is false."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Twig where\n  | empty\n  | node (left right : Twig)\n  deriving Repr, BEq\n\ndef hasFork : Twig -> Bool\n  | .empty => false\n  | .node left right =>\n    (left != .empty && right != .empty) || hasFork left || hasFork right",
+    "inductive Twig where\n  | empty\n  | node (left right : Twig)\n  deriving Repr, BEq\n\ndef isNode : Twig -> Bool\n  | .empty => false\n  | .node _ _ => true\n\ndef hasFork : Twig -> Bool\n  | .empty => false\n  | .node left right =>\n    if isNode left && isNode right then true\n    else hasFork left || hasFork right"
+  ]
+}

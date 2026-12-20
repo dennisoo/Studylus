@@ -1,0 +1,1 @@
+`shelfCorrection first second` returns the correction for two shelves. Each triple gives label, observed stock, and target stock. A shelf's raw correction is observed minus target. If labels differ, double each negative correction before adding. If labels match, add the raw corrections before doubling a negative total. Leave nonnegative corrections unchanged.

@@ -1,0 +1,63 @@
+{
+  "id": "lean/puzzles/a-gap-that-credits-the-far-side",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "easy",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "A gap that credits the far side"
+    }
+  },
+  "examples": [
+    {
+      "expression": "gapCredit [3, 8, 3]",
+      "expected": "some 6"
+    },
+    {
+      "expression": "gapCredit [4, -5, 1, 3]",
+      "expected": "some 5"
+    },
+    {
+      "expression": "gapCredit []",
+      "expected": "none"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Skips the shortest slices",
+      "code": "def gapCredit (values : List Int) : Option Int := Id.run do\n  let data := values.toArray\n  let mut best : Option Int := none\n  for start in [:data.size] do\n    let mut total : Int := 0\n    let mut bestChange : Option Int := none\n    for finish in [start:data.size] do\n      total := total + data[finish]!\n      if finish ≥ start + 3 then\n        let change := -data[finish - 1]! - Int.ofNat (data[finish]! - data[finish - 2]!).natAbs\n        bestChange := some (max (bestChange.getD change) change)\n        let score := total + bestChange.getD change\n        best := some (max (best.getD score) score)\n  return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 9,
+        "i18n": {
+          "en": {
+            "what": "Skips the shortest slices.",
+            "why": "A slice of length three has ending index start + 2, not start + 3.",
+            "hints": [
+              "Try a list with only three entries.",
+              "How many entries must the shortest slice contain?",
+              "Allow the first ending index that gives one strictly interior entry."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def gapCredit (values : List Int) : Option Int := Id.run do\n  let data := values.toArray\n  let mut best : Option Int := none\n  for gap in [1:data.size - 1] do\n    let mut leftBest := data[gap - 1]!\n    let mut left := (0 : Int)\n    for offset in [:gap] do\n      left := left + data[gap - 1 - offset]!\n      leftBest := max leftBest left\n    let mut rightBest := data[gap + 1]!\n    let mut right := (0 : Int)\n    for index in [gap + 1:data.size] do\n      right := right + data[index]!\n      rightBest := max rightBest right\n    let score := leftBest + rightBest - Int.ofNat (data[gap + 1]! - data[gap - 1]!).natAbs\n    best := some (max (best.getD score) score)\n  return best\n",
+    "def gapCredit (values : List Int) : Option Int := Id.run do\n  let data := values.toArray\n  let mut ending := #[]\n  let mut sum := (0 : Int)\n  for value in data do\n    sum := max sum 0 + value\n    ending := ending.push sum\n  let mut starting := #[]\n  sum := 0\n  for index in (List.range data.size).reverse do\n    let value := data[index]!\n    sum := max sum 0 + value\n    starting := starting.push sum\n  let mut best : Option Int := none\n  for gap in [1:data.size - 1] do\n    let penalty := Int.ofNat (data[gap - 1]! - data[gap + 1]!).natAbs\n    let score := ending[gap - 1]! + starting[data.size - gap - 2]! - penalty\n    best := some (max (best.getD score) score)\n  return best\n"
+  ]
+}

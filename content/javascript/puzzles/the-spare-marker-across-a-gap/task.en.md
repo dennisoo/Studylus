@@ -1,0 +1,3 @@
+Use `spareMarkers(labels, anchor, prefix, low, high)` to choose two markers in original order. The first label must equal anchor and the second must start with prefix. The number of entries strictly between them must be from low to high, inclusive. An empty prefix matches every label. Return [first index, second index], preferring the smallest first index then the smallest second index, or [] if there is no pair. Labels are strings. There are at most 1000 labels; low and high are integers 0–1000 with low no greater than high.
+
+The code below gives wrong results for some inputs. Find the bug and fix it.

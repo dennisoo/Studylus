@@ -1,0 +1,26 @@
+{
+  "id": "lean/fp-lambda-calculus/01b-bound-and-free",
+  "area": "lean",
+  "language": "lean",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://plato.stanford.edu/entries/lambda-calculus/",
+    "https://lean-lang.org/doc/reference/latest/Terms/Functions/#function-terms",
+    "https://lean-lang.org/doc/reference/latest/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "title": "Bound and free variables, shadowing",
+      "term": "Free and bound variables",
+      "termSummary": "In `λx. t`, the occurrences of `x` in `t` are bound by the nearest binder with that name. Other occurrences are free. A term without free variables is closed. Renaming a bound variable does not change the meaning (alpha equivalence).",
+      "tryPrompt": "Add `#eval (lam \"x\" (app (var \"x\") (lam \"x\" (app (var \"x\") (var \"y\"))))).freeVars` and think about which `x` belongs to which binder before you run it.",
+      "stepNotes": {},
+      "simplified": "Alpha equivalence is explained by examples and one warning (do not rename into a free name), not with the full definition. `freeVars` lists each name once in the order of its first free occurrence; this order is our own choice and is not part of the calculus."
+    }
+  }
+}

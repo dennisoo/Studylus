@@ -1,0 +1,59 @@
+{
+  "id": "lean/puzzles/pause-toggle-queries",
+  "area": "lean",
+  "language": "lean",
+  "kind": "puzzle",
+  "difficulty": "hard",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "4.27.0",
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/4.27.0/Basic-Types/Linked-Lists/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "Pause toggle queries"
+    }
+  },
+  "examples": [
+    {
+      "expression": "pauseTicks [false,true,false,false,true,false] [(0,6),(2,5),(1,4)]",
+      "expected": "[2, 2, 0]"
+    },
+    {
+      "expression": "pauseTicks [false,true,true,false] [(3,20),(0,4),(1,3)]",
+      "expected": "[1, 2, 0]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A replay inherits its earlier mode.",
+      "code": "def pauseTicks (ops : List Bool) (spans : List (Nat × Nat)) : List Nat :=\n  let table := ops.foldl (fun (a : Array (Bool × Nat × Nat)) flip =>\n    let (running, on, off) := a.back?.getD (true, 0, 0)\n    if flip then a.push (!running, on, off)\n    else if running then a.push (true, on + 1, off)\n    else a.push (false, on, off + 1)) #[(true, 0, 0)]\n  let last := table.back?.getD (true, 0, 0)\n  spans.map (fun (first, stop) =>\n    let (_, x, _) := table.getD first last\n    let (_, a, _) := table.getD stop last\n    a - x)\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 11,
+        "i18n": {
+          "en": {
+            "what": "The result uses the global running clock even when a replay begins in a globally paused section.",
+            "why": "Starting a new replay always starts it running; earlier flips do not count.",
+            "hints": [
+              "Try starting immediately after a toggle.",
+              "The same stored command can be active in one replay and paused in another.",
+              "Which total corresponds to the mode at the start of this range?"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def pauseTicks (ops : List Bool) (spans : List (Nat × Nat)) : List Nat :=\n  let (flips, awake, asleep, _) := ops.zipIdx.foldl\n    (fun (s : Array Nat × Array Nat × Array Nat × Bool) (flip, i) =>\n      let (f, a, b, running) := s\n      if flip then (f.push i, a, b, !running)\n      else if running then (f, a.push i, b, true)\n      else (f, a, b.push i, false)) (#[], #[], #[], true)\n  let below := fun (xs : Array Nat) (key : Nat) =>\n    let rec bisect : Nat -> Nat -> Nat -> Nat\n      | 0, lo, _ => lo\n      | fuel + 1, lo, hi =>\n        if lo >= hi then lo else\n          let mid := (lo + hi) / 2\n          if xs.getD mid 0 < key then bisect fuel (mid + 1) hi\n          else bisect fuel lo mid\n    bisect (xs.size + 1) 0 xs.size\n  spans.map (fun (lo, hi) =>\n    let ticks := if below flips lo % 2 == 0 then awake else asleep\n    below ticks hi - below ticks lo)\n",
+    "def pauseTicks (ops : List Bool) (spans : List (Nat × Nat)) : List Nat :=\n  let stop := ops.length\n  let queries := spans.toArray\n  let requests := spans.zipIdx.foldl (fun (b : Array (List (Nat × Bool))) entry =>\n    let ((lo, hi), i) := entry\n    let withStart := b.modify (min lo stop) (fun xs => (i, true) :: xs)\n    withStart.modify (min hi stop) (fun xs => (i, false) :: xs))\n    (Array.replicate (stop + 1) [])\n  let work := ops.map some ++ [none]\n  let (_, _, _, starts, ends) := work.zipIdx.foldl\n    (fun (s : Bool × Nat × Nat × Array (Bool × Nat × Nat) × Array (Nat × Nat)) (cmd, i) =>\n      let (run, a, b, starts, ends) := s\n      let (ss, ee) := (requests.getD i []).foldl (fun (pair : Array (Bool × Nat × Nat) × Array (Nat × Nat)) (q, isStart) =>\n        if isStart then (pair.1.setIfInBounds q (run,a,b), pair.2)\n        else (pair.1, pair.2.setIfInBounds q (a,b))) (starts, ends)\n      match cmd with\n      | some true => (!run, a, b, ss, ee)\n      | some false => (run, a + (if run then 1 else 0), b + (if run then 0 else 1), ss, ee)\n      | none => (run, a, b, ss, ee))\n    (true, 0, 0, Array.replicate queries.size (true,0,0), Array.replicate queries.size (0,0))\n  (List.range queries.size).map (fun q =>\n    let (run, a, b) := starts.getD q (true,0,0)\n    let (x, y) := ends.getD q (0,0)\n    if run then x - a else y - b)\n"
+  ]
+}

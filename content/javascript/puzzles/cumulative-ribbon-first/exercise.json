@@ -1,0 +1,71 @@
+{
+  "id": "javascript/puzzles/cumulative-ribbon-first",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "lists",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/length"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Lists",
+      "title": "A lead that lasts"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lastingLead([4,-3,1,2], 1)",
+      "expected": "2"
+    },
+    {
+      "expression": "lastingLead([2,-2], 0)",
+      "expected": "-1"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "changes",
+      "type": "number[]",
+      "example": "[4,-3,1,2]"
+    },
+    {
+      "name": "target",
+      "type": "number",
+      "example": "1"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Treats a tie as a lead",
+      "code": "function lastingLead(changes, target) {\n  let score = 0;\n  let start = 0;\n  for (let i = 0; i < changes.length; i++) {\n    score += changes[i];\n    if (score < target) {\n      start = i + 1;\n    }\n  }\n  return start < changes.length ? start : -1;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 6,
+        "i18n": {
+          "en": {
+            "what": "The reported lead may include a tie.",
+            "why": "The reset checks only scores below the target.",
+            "hints": [
+              "Try a tie between two leads.",
+              "Is a tied score strictly above the target?",
+              "Break the run for ties as well as lower scores."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function lastingLead(changes, target) {\n  let score = changes.reduce((sum, value) => sum + value, 0);\n  let first = -1;\n  for (let i = changes.length - 1; i >= 0 && score > target; i--) {\n    first = i;\n    score -= changes[i];\n  }\n  return first;\n}",
+    "function lastingLead(changes, target) {\n  let score = 0;\n  const scores = changes.map(change => (score += change));\n  return scores.findIndex((value, i) => value > target && scores.slice(i + 1).every(rest => rest > target));\n}"
+  ]
+}

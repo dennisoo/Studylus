@@ -1,0 +1,67 @@
+{
+  "id": "javascript/puzzles/locker-release-tickets",
+  "area": "javascript",
+  "language": "javascript",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "simulation",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "ES2023",
+  "status": "reviewed",
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Simulation",
+      "title": "The returning locker ticket"
+    }
+  },
+  "examples": [
+    {
+      "expression": "lockerTickets(\"abaab\")",
+      "expected": "[1, 2, 1]"
+    },
+    {
+      "expression": "lockerTickets(\"abbaab\")",
+      "expected": "[1, 2, 1, 2]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "scans",
+      "type": "string",
+      "example": "\"abaab\""
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Prints an occupied locker again",
+      "code": "function lockerTickets(scans) {\n  const last = new Map();\n  const inside = new Set();\n  const occupied = new Set();\n  const tickets = [];\n  for (const badge of scans) {\n    if (inside.has(badge)) {\n      inside.delete(badge);\n      occupied.delete(last.get(badge));\n    } else {\n      let locker = last.get(badge);\n      if (locker === undefined) {\n        locker = 1;\n        while (occupied.has(locker)) locker++;\n      }\n      last.set(badge, locker);\n      inside.add(badge);\n      occupied.add(locker);\n      tickets.push(locker);\n    }\n  }\n  return tickets;\n}",
+      "rule": "known-mistake",
+      "note": {
+        "line": 12,
+        "i18n": {
+          "en": {
+            "what": "A repeat visitor can receive a locker someone else is using.",
+            "why": "Remembering the last number does not reserve it while the visitor is outside.",
+            "hints": [
+              "Let a new visitor take a locker just after it is freed.",
+              "What should happen if the previous holder comes back before it is freed again?",
+              "Use a previous number only if that specific locker is still free."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "function lockerTickets(scans) {\n  const doors = [];\n  const history = new Map();\n  const tickets = [];\n  for (const badge of scans) {\n    const door = doors.indexOf(badge);\n    if (door >= 0) {\n      doors[door] = \"\";\n      continue;\n    }\n    const old = history.get(badge);\n    let next = old !== undefined && doors[old] === \"\" ? old : doors.indexOf(\"\");\n    if (next < 0) next = doors.length;\n    doors[next] = badge;\n    history.set(badge, next);\n    tickets.push(next + 1);\n  }\n  return tickets;\n}",
+    "function lockerTickets(scans) {\n  const stays = [];\n  const tickets = [];\n  for (let time = 0; time < scans.length; time++) {\n    const badge = scans[time];\n    const last = stays.findLast(stay => stay.badge === badge);\n    if (last && time <= last.end) continue;\n    const end = scans.indexOf(badge, time + 1);\n    const used = new Set(stays.filter(stay => time < stay.end).map(stay => stay.locker));\n    let locker = last ? last.locker : 1;\n    if (used.has(locker)) {\n      locker = 1;\n      while (used.has(locker)) locker++;\n    }\n    stays.push({badge, locker, end: end < 0 ? scans.length : end});\n    tickets.push(locker);\n  }\n  return tickets;\n}"
+  ]
+}

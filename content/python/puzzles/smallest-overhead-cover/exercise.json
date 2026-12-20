@@ -1,0 +1,75 @@
+{
+  "id": "python/puzzles/smallest-overhead-cover",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "grids",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/collections.html#collections.Counter"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Grids",
+      "title": "A clear cover with all samples"
+    }
+  },
+  "examples": [
+    {
+      "expression": "smallest_clear_cover('aba', 'aa')",
+      "expected": "[3, 0]"
+    },
+    {
+      "expression": "smallest_clear_cover('a#b', 'ab')",
+      "expected": "[]"
+    },
+    {
+      "expression": "smallest_clear_cover('ab/ba', 'ab')",
+      "expected": "[2, 0]"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "grid",
+      "type": "str",
+      "example": "'aba'"
+    },
+    {
+      "name": "required",
+      "type": "str",
+      "example": "'aa'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Uses one occurrence for repeated requirements",
+      "code": "def smallest_clear_cover(grid, required):\n    if not grid or not required:\n        return []\n    rows = grid.split('/')\n    best = []\n    for i in range(len(rows)):\n        for j in range(len(rows[0])):\n            for y in range(i + 1, len(rows) + 1):\n                for x in range(j + 1, len(rows[0]) + 1):\n                    cells = set(''.join(row[j:x] for row in rows[i:y]))\n                    if '#' not in cells and set(required) <= cells:\n                        score = [(y - i) * (x - j), i * len(rows[0]) + j]\n                        best = min(best, score) if best else score\n    return best\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 10,
+        "i18n": {
+          "en": {
+            "what": "A rectangle may count even though it has too few copies of a color.",
+            "why": "A set cannot represent the required number of each color.",
+            "hints": [
+              "Try requiring a color twice when a candidate rectangle only has one copy.",
+              "Which requirement cannot be encoded by a set?",
+              "Keep and compare counts per color instead of just testing membership."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def smallest_clear_cover(grid, required):\n    from collections import Counter\n\n    if not grid or not required:\n        return []\n    rows = grid.split('/')\n    height, width = len(rows), len(rows[0])\n    required = Counter(required)\n    best = None\n    for top in range(height):\n        columns = [Counter() for _ in range(width)]\n        for bottom in range(top, height):\n            for x, value in enumerate(rows[bottom]):\n                columns[x][value] += 1\n            running = Counter()\n            left = 0\n            for right, col in enumerate(columns):\n                if col['#']:\n                    left = right + 1\n                    running.clear()\n                    continue\n                running.update(col)\n                while left <= right and all(running[key] >= need\n                                            for key, need in required.items()):\n                    area = (right - left + 1) * (bottom - top + 1)\n                    score = (area, top * width + left)\n                    best = score if best is None else min(best, score)\n                    running.subtract(columns[left])\n                    left += 1\n    return list(best) if best is not None else []\n",
+    "def smallest_clear_cover(grid, required):\n    from collections import Counter\n\n    if not grid or not required:\n        return []\n    rows = grid.split('/')\n    height, width = len(rows), len(rows[0])\n    required = Counter(required)\n    shapes = sorted((h * w, h, w) for h in range(1, height + 1)\n                    for w in range(1, width + 1) if h * w >= len(required))\n    result = []\n    for area, h, w in shapes:\n        if result and result[0] < area:\n            break\n        for i in range(height - h + 1):\n            for j in range(width - w + 1):\n                region = Counter(''.join(row[j:j + w] for row in rows[i:i + h]))\n                if not region['#'] and required <= region:\n                    score = [area, i * width + j]\n                    result = min(result, score) if result else score\n    return result\n"
+  ]
+}

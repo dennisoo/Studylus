@@ -1,0 +1,1 @@
+`protectFlag text flag` returns the fewest characters to delete while protecting the character at the original zero-based index `flag`. Keep the remaining characters in order. No two retained dots may touch. No retained dot may touch the protected character. Return `none` when the flag is out of range or points to a dot. The text has at most 14 characters.

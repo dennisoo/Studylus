@@ -1,0 +1,66 @@
+{
+  "id": "python/puzzles/shelf-relocation",
+  "area": "python",
+  "language": "python",
+  "kind": "puzzle",
+  "difficulty": "medium",
+  "category": "search",
+  "mode": "learn",
+  "form": "function",
+  "task": "fix",
+  "paths": [],
+  "languageVersion": "3.14",
+  "status": "reviewed",
+  "sources": [
+    "https://docs.python.org/3.14/library/functions.html"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Search",
+      "title": "A shelf with the same neighbors"
+    }
+  },
+  "examples": [
+    {
+      "expression": "move('a.b.c')",
+      "expected": "4"
+    },
+    {
+      "expression": "move('.a.')",
+      "expected": "2"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "row",
+      "type": "str",
+      "example": "'a.b.c'"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "A lifted book still blocks the new view",
+      "code": "def move(row):\n    def view(shelves, i):\n        left = shelves[:i].replace('.', '')[-1:]\n        right = shelves[i + 1:].replace('.', '')[:1]\n        return left, right\n\n    count = 0\n    for i, label in enumerate(row):\n        if label == '.':\n            continue\n        lifted = row[:i] + '.' + row[i + 1:]\n        for j, slot in enumerate(row):\n            if slot == '.' and view(lifted, i) == view(row, j):\n                count += 1\n    return count\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 13,
+        "i18n": {
+          "en": {
+            "what": "A lifted book still blocks the new view.",
+            "why": "The target is checked against the original row, where the moving book can be its own neighbor.",
+            "hints": [
+              "Follow a move starting in the first of two shelves.",
+              "Which labels are still present while you compare positions?",
+              "Use the row after lifting for both views."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "def move(row):\n    total = 0\n    for origin, chosen in enumerate(row):\n        if chosen == '.':\n            continue\n        left = [''] * len(row)\n        before = ''\n        for i, book in enumerate(row):\n            left[i] = before\n            if book != '.' and i != origin:\n                before = book\n        right = ''\n        views = []\n        for i in range(len(row) - 1, -1, -1):\n            views.append((left[i], right))\n            if row[i] != '.' and i != origin:\n                right = row[i]\n        views.reverse()\n        total += sum(c == '.' and v == views[origin] for c, v in zip(row, views))\n    return total\n",
+    "def move(row):\n    books = [i for i, c in enumerate(row) if c != '.']\n    total = 0\n    for pos in books:\n        bounds = [-1] + [i for i in books if i != pos] + [len(row)]\n        groups = {}\n        wanted = None\n        for a, b in zip(bounds, bounds[1:]):\n            key = (row[a] if a >= 0 else '', row[b:b + 1])\n            width = b - a - 1\n            if a < pos < b:\n                wanted = key\n                width -= 1\n            groups[key] = groups.get(key, 0) + width\n        total += groups[wanted]\n    return total\n"
+  ]
+}

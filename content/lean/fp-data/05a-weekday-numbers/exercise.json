@@ -1,0 +1,119 @@
+{
+  "id": "lean/fp-data/05a-weekday-numbers",
+  "area": "lean",
+  "language": "lean",
+  "kind": "exercise",
+  "mode": "learn",
+  "form": "function",
+  "task": "write",
+  "paths": [
+    "functional-programming"
+  ],
+  "languageVersion": "4.27.0",
+  "contentVersion": 1,
+  "status": "reviewed",
+  "sources": [
+    "https://lean-lang.org/doc/reference/latest/Terms/Pattern-Matching/#pattern-matching",
+    "https://lean-lang.org/doc/reference/latest/The-Type-System/",
+    "https://lean-lang.org/functional_programming_in_lean/"
+  ],
+  "i18n": {
+    "en": {
+      "topic": "Modelling data: structures and inductive types",
+      "title": "Days of the week and their numbers"
+    }
+  },
+  "examples": [
+    {
+      "expression": "Weekday.ofNumber 3",
+      "expected": "some (Weekday.wed)"
+    },
+    {
+      "expression": "Weekday.advance Weekday.sat 3",
+      "expected": "Weekday.tue"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "label": "Every other number becomes Sunday",
+      "code": "inductive Weekday where\n  | mon\n  | tue\n  | wed\n  | thu\n  | fri\n  | sat\n  | sun\n  deriving Repr, BEq\n\ndef Weekday.number (d : Weekday) : Nat :=\n  match d with\n  | .mon => 1\n  | .tue => 2\n  | .wed => 3\n  | .thu => 4\n  | .fri => 5\n  | .sat => 6\n  | .sun => 7\n\ndef Weekday.ofNumber (n : Nat) : Option Weekday :=\n  match n with\n  | 1 => some .mon\n  | 2 => some .tue\n  | 3 => some .wed\n  | 4 => some .thu\n  | 5 => some .fri\n  | 6 => some .sat\n  | 7 => some .sun\n  | _ => some .sun\n\ndef Weekday.isWeekend (d : Weekday) : Bool :=\n  d == .sat || d == .sun\n\ndef Weekday.advance (d : Weekday) (n : Nat) : Weekday :=\n  match Weekday.ofNumber ((d.number - 1 + n) % 7 + 1) with\n  | some w => w\n  | none => d\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 30,
+        "i18n": {
+          "en": {
+            "what": "Numbers like 0 or 8 give `some Weekday.sun` instead of `none`.",
+            "why": "The `_` arm catches every number that is not 1 to 7. Those have no day, so the honest answer is `none`.",
+            "hints": [
+              "What does `Weekday.ofNumber 8` return in your code?",
+              "Which value of `Option` means \"there is no day for this number\"?",
+              "Write `| _ => none` as the last arm."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Weekend is only Saturday",
+      "code": "inductive Weekday where\n  | mon\n  | tue\n  | wed\n  | thu\n  | fri\n  | sat\n  | sun\n  deriving Repr, BEq\n\ndef Weekday.number (d : Weekday) : Nat :=\n  match d with\n  | .mon => 1\n  | .tue => 2\n  | .wed => 3\n  | .thu => 4\n  | .fri => 5\n  | .sat => 6\n  | .sun => 7\n\ndef Weekday.ofNumber (n : Nat) : Option Weekday :=\n  match n with\n  | 1 => some .mon\n  | 2 => some .tue\n  | 3 => some .wed\n  | 4 => some .thu\n  | 5 => some .fri\n  | 6 => some .sat\n  | 7 => some .sun\n  | _ => none\n\ndef Weekday.isWeekend (d : Weekday) : Bool :=\n  d == .sat\n\ndef Weekday.advance (d : Weekday) (n : Nat) : Weekday :=\n  match Weekday.ofNumber ((d.number - 1 + n) % 7 + 1) with\n  | some w => w\n  | none => d\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 33,
+        "i18n": {
+          "en": {
+            "what": "Sunday is not reported as a weekend day.",
+            "why": "The check has to accept two days, Saturday and Sunday.",
+            "hints": [
+              "Which day is missing from your check?",
+              "`||` means \"or\" for `Bool`.",
+              "Write `d == .sat || d == .sun`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "The week does not start at 0 before adding",
+      "code": "inductive Weekday where\n  | mon\n  | tue\n  | wed\n  | thu\n  | fri\n  | sat\n  | sun\n  deriving Repr, BEq\n\ndef Weekday.number (d : Weekday) : Nat :=\n  match d with\n  | .mon => 1\n  | .tue => 2\n  | .wed => 3\n  | .thu => 4\n  | .fri => 5\n  | .sat => 6\n  | .sun => 7\n\ndef Weekday.ofNumber (n : Nat) : Option Weekday :=\n  match n with\n  | 1 => some .mon\n  | 2 => some .tue\n  | 3 => some .wed\n  | 4 => some .thu\n  | 5 => some .fri\n  | 6 => some .sat\n  | 7 => some .sun\n  | _ => none\n\ndef Weekday.isWeekend (d : Weekday) : Bool :=\n  d == .sat || d == .sun\n\ndef Weekday.advance (d : Weekday) (n : Nat) : Weekday :=\n  match Weekday.ofNumber ((d.number + n) % 7 + 1) with\n  | some w => w\n  | none => d\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 36,
+        "i18n": {
+          "en": {
+            "what": "`advance` lands one day too late.",
+            "why": "The remainder `% 7` works with the numbers 0 to 6, but days are numbered 1 to 7. Without subtracting 1 first, Monday plus 0 days already gives Tuesday.",
+            "hints": [
+              "What does `Weekday.advance .mon 0` return in your code?",
+              "Convert to counting from 0 before you add and take the remainder.",
+              "Write `(d.number - 1 + n) % 7 + 1`."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "No wrap-around",
+      "code": "inductive Weekday where\n  | mon\n  | tue\n  | wed\n  | thu\n  | fri\n  | sat\n  | sun\n  deriving Repr, BEq\n\ndef Weekday.number (d : Weekday) : Nat :=\n  match d with\n  | .mon => 1\n  | .tue => 2\n  | .wed => 3\n  | .thu => 4\n  | .fri => 5\n  | .sat => 6\n  | .sun => 7\n\ndef Weekday.ofNumber (n : Nat) : Option Weekday :=\n  match n with\n  | 1 => some .mon\n  | 2 => some .tue\n  | 3 => some .wed\n  | 4 => some .thu\n  | 5 => some .fri\n  | 6 => some .sat\n  | 7 => some .sun\n  | _ => none\n\ndef Weekday.isWeekend (d : Weekday) : Bool :=\n  d == .sat || d == .sun\n\ndef Weekday.advance (d : Weekday) (n : Nat) : Weekday :=\n  match Weekday.ofNumber (d.number + n) with\n  | some w => w\n  | none => d\n",
+      "rule": "known-mistake",
+      "note": {
+        "line": 36,
+        "i18n": {
+          "en": {
+            "what": "After Sunday the result is `d` again, not Monday.",
+            "why": "Numbers above 7 have no day, so `ofNumber` gives `none` and the `none` arm returns the old day. The week has to wrap around.",
+            "hints": [
+              "What is `Weekday.advance .sun 1` in your code?",
+              "Which operator gives you the remainder after division by 7?",
+              "Take the result modulo 7: `(d.number - 1 + n) % 7 + 1`."
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "idioms": [],
+  "alternatives": [
+    "inductive Weekday where\n  | mon\n  | tue\n  | wed\n  | thu\n  | fri\n  | sat\n  | sun\n  deriving Repr, BEq\n\ndef Weekday.number (d : Weekday) : Nat :=\n  match d with\n  | .mon => 1\n  | .tue => 2\n  | .wed => 3\n  | .thu => 4\n  | .fri => 5\n  | .sat => 6\n  | .sun => 7\n\ndef Weekday.ofNumber (n : Nat) : Option Weekday :=\n  match n with\n  | 1 => some .mon\n  | 2 => some .tue\n  | 3 => some .wed\n  | 4 => some .thu\n  | 5 => some .fri\n  | 6 => some .sat\n  | 7 => some .sun\n  | _ => none\n\ndef Weekday.isWeekend (d : Weekday) : Bool :=\n  match d with\n  | .sat => true\n  | .sun => true\n  | _ => false\n\ndef Weekday.advance (d : Weekday) (n : Nat) : Weekday :=\n  match Weekday.ofNumber ((d.number - 1 + n) % 7 + 1) with\n  | some w => w\n  | none => d\n",
+    "inductive Weekday where\n  | mon\n  | tue\n  | wed\n  | thu\n  | fri\n  | sat\n  | sun\n  deriving Repr, BEq\n\ndef Weekday.number (d : Weekday) : Nat :=\n  match d with\n  | .mon => 1\n  | .tue => 2\n  | .wed => 3\n  | .thu => 4\n  | .fri => 5\n  | .sat => 6\n  | .sun => 7\n\ndef Weekday.ofNumber (n : Nat) : Option Weekday :=\n  match n with\n  | 1 => some .mon\n  | 2 => some .tue\n  | 3 => some .wed\n  | 4 => some .thu\n  | 5 => some .fri\n  | 6 => some .sat\n  | 7 => some .sun\n  | _ => none\n\ndef Weekday.isWeekend (d : Weekday) : Bool :=\n  d == .sat || d == .sun\n\ndef Weekday.advance (d : Weekday) (n : Nat) : Weekday :=\n  (Weekday.ofNumber ((d.number - 1 + n) % 7 + 1)).getD d\n"
+  ]
+}
